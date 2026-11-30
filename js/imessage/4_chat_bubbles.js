@@ -2669,7 +2669,9 @@
                 messageColumn = messageRow?.classList?.contains('ai-row')
                     ? messageRow.children?.[1]
                     : null,
-                bubbleLine = messageColumn?.lastElementChild;
+                bubbleLine =
+                    messageColumn?.querySelector(':scope > .im-single-ai-text-line') ||
+                    messageColumn?.lastElementChild;
             if (messageColumn && bubbleLine) {
                 row_9.classList.add('chat-cot-row-inline');
                 messageColumn.insertBefore(row_9, bubbleLine);
