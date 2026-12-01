@@ -63,10 +63,15 @@
     selectedPreset = null,
     tokenUrl = '',
     modalGeneration = 0;
-  function customPresets() {
-    const data = JSON.parse(localStorage.getItem(presetStorageKey) || '[]');
+  function customPresets(data = window.appStorage.loadLegacyKey(presetStorageKey, [])) {
     if (!Array.isArray(data)) throw new Error('预设配置读取失败');
     return data;
+  }
+  function updateCustomPresets(update) {
+    return window.appStorage.commitDomain('legacy', legacy => {
+      legacy[presetStorageKey] = update(customPresets(legacy[presetStorageKey] ?? []));
+      return legacy;
+    }, { reason: 'mcp-presets' });
   }
   function renderPresets() {
     try {
@@ -109,7 +114,11 @@
   }
   function editTokenLink() {
     if (presetMode === 'use' && tokenUrl) {
-      window.open(tokenUrl, '_blank', 'noopener,noreferrer');
+      try {
+        window.open(parseTokenUrl(tokenUrl), '_blank', 'noopener,noreferrer');
+      } catch {
+        handleAction_27('请输入有效的 Token 获取地址', true);
+      }
       return;
     }
     options.token_url.value = tokenUrl;
@@ -138,31 +147,46 @@
       preventScroll: true
     });
   }
-  function saveTokenLink(event) {
+  function parseTokenUrl(input) {
+    const value = input.trim();
+    if (!value || (/^[a-z][a-z0-9+.-]*:/i.test(value) && !/^https?:\/\//i.test(value))) throw new Error();
+    const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error();
+    return url.href;
+  }
+  async function saveTokenLink(event) {
     event.preventDefault();
+    if (enabled_4) return;
+    const generation = modalGeneration;
+    const preset = selectedPreset;
     try {
-      const input = options.token_url.value;
-      if (!input.trim()) throw new Error();
-      if (/^[a-z][a-z0-9+.-]*:/i.test(input.trim()) && !/^https?:\/\//i.test(input.trim())) throw new Error();
-      const url = new URL(/^https?:\/\//i.test(input.trim()) ? input.trim() : 'https://' + input.trim());
-      if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error();
-      if (presetMode === 'use' && selectedPreset && !builtinPresets.includes(selectedPreset)) {
-        const presets = customPresets();
-        const item = presets.find(p => p.id === selectedPreset.id);
-        if (!item) throw new Error();
-        item.tokenUrl = url.href;
-        localStorage.setItem(presetStorageKey, JSON.stringify(presets));
+      const url = parseTokenUrl(options.token_url.value);
+      if (presetMode === 'use' && preset && !builtinPresets.includes(preset)) {
+        enabled_4 = true;
+        await updateCustomPresets(presets => {
+          const item = presets.find(p => p.id === preset.id);
+          if (!item) throw new Error('预设已不存在');
+          item.tokenUrl = url;
+          return presets;
+        });
+        renderPresets();
       }
-      tokenUrl = url.href;
+      if (generation !== modalGeneration) return;
+      tokenUrl = url;
       closeTokenDialog();
-    } catch (_) {
-      options.token_error.textContent = '请输入有效的 Token 获取地址';
+    } catch (error) {
+      if (generation !== modalGeneration) return;
+      options.token_error.textContent = error.message || '请输入有效的 Token 获取地址';
       options.token_error.hidden = false;
+    } finally {
+      enabled_4 = false;
     }
   }
-  function savePreset() {
+  async function savePreset() {
     const config = handleAction_39();
     if (!config) return;
+    enabled_4 = true;
+    const generation = modalGeneration;
     try {
       window.mcpIntegration.validateServer({
         ...config,
@@ -170,29 +194,36 @@
           type: 'none'
         }
       });
-      const presets = customPresets();
-      presets.push({
+      const preset = {
         ...config,
         id: 'preset_' + (globalThis.crypto?.randomUUID?.() || Date.now() + '_' + Math.random().toString(36).slice(2)),
         tokenUrl
-      });
-      localStorage.setItem(presetStorageKey, JSON.stringify(presets));
-      handleModal_cancelClick();
+      };
+      await updateCustomPresets(presets => [...presets, preset]);
       renderPresets();
+      if (generation !== modalGeneration) return;
+      handleModal_cancelClick();
       handleAction_12('预设已保存到本机');
     } catch (error) {
-      handleAction_27(error.message || '保存失败', true);
+      if (generation === modalGeneration) handleAction_27(error.message || '保存失败', true);
+    } finally {
+      enabled_4 = false;
     }
   }
-  function deletePreset() {
-    if (enabled_4 || !selectedPreset || builtinPresets.includes(selectedPreset)) return;
-    if (!window.confirm('删除“' + selectedPreset.name + '”预设？')) return;
+  async function deletePreset() {
+    const preset = selectedPreset;
+    if (enabled_4 || !preset || builtinPresets.includes(preset)) return;
+    if (!window.confirm('删除“' + preset.name + '”预设？')) return;
+    enabled_4 = true;
+    const generation = modalGeneration;
     try {
-      localStorage.setItem(presetStorageKey, JSON.stringify(customPresets().filter(p => p.id !== selectedPreset.id)));
-      handleModal_cancelClick();
+      await updateCustomPresets(presets => presets.filter(p => p.id !== preset.id));
       renderPresets();
+      if (generation === modalGeneration) handleModal_cancelClick();
     } catch (error) {
-      handleAction_27(error.message || '删除失败', true);
+      if (generation === modalGeneration) handleAction_27(error.message || '删除失败', true);
+    } finally {
+      enabled_4 = false;
     }
   }
   function validatePresetEndpoint(config) {

@@ -47,6 +47,7 @@
     appVersion: "app_version",
     imMomentsCoverAssetId: "im_moments_cover_asset_id"
   };
+  const mcpPresetStorageKey = "lhv_mcp_presets_v1";
   const scopeValue17 = new Map();
   const scopeValue18 = new Map();
   const scopeValue19 = 120;
@@ -4721,19 +4722,20 @@
       storageSchemaVersion: Number(scopeValue1574) || 0
     };
   }
+  function mcpConfigsForBackup(configs) {
+    return configs.map(config => ({
+      ...config,
+      auth: { type: "none" },
+      customHeaders: []
+    }));
+  }
   async function scopeValue231(scopeValue1590, scopeValue1591) {
     const scopeValue1592 = scopeValue47(scopeValue1591);
     if (scopeValue1590 === scopeValue9.appDomains && scopeValue1592?.name === "legacy" && scopeValue1592.value) {
-      ["u2phone_mcp_http_servers_v2", "u2phone_mcp_http_servers_v3"].forEach(scopeValue1593 => {
+      ["u2phone_mcp_http_servers_v2", "u2phone_mcp_http_servers_v3", mcpPresetStorageKey].forEach(scopeValue1593 => {
         const scopeValue1594 = scopeValue1592.value[scopeValue1593];
         if (Array.isArray(scopeValue1594)) {
-          scopeValue1592.value[scopeValue1593] = scopeValue1594.map(scopeValue1595 => ({
-            ...scopeValue1595,
-            auth: {
-              type: "none"
-            },
-            customHeaders: []
-          }));
+          scopeValue1592.value[scopeValue1593] = mcpConfigsForBackup(scopeValue1594);
         }
       });
     }
@@ -6202,6 +6204,7 @@
   }
   async function scopeValue284(scopeValue2080) {
     scopeValue51(scopeValue2080, "正在完成待保存数据...", 0);
+    if (scopeValue32) await scopeValue32;
     if (!(await scopeValue116())) throw new Error("Pending writes could not be completed before export.");
     const scopeValue2081 = await scopeValue234(scopeValue2080);
     const scopeValue2082 = await scopeValue235(scopeValue2081, scopeValue2080);
@@ -6324,7 +6327,7 @@
   }, {
     id: "mcp",
     name: "MCP",
-    legacy: ["u2phone_mcp_http_servers_v3", "u2phone_mcp_chat_config_v1"]
+    legacy: ["u2phone_mcp_http_servers_v3", "u2phone_mcp_chat_config_v1", mcpPresetStorageKey]
   }, {
     id: "ao3",
     name: "AO3",
@@ -6544,6 +6547,8 @@
       return Object.fromEntries(scopeValue10.map((newScope2323, newScope2324) => [newScope2323, newScope2321[newScope2324]]));
     });
     const newScope2316 = Object.fromEntries(newScope2314.map(newScope2325 => [newScope2325, newScope306(newScope300.find(newScope2326 => newScope2326.id === newScope2325), newScope2315)]));
+    const presets = newScope2316.mcp?.legacy[mcpPresetStorageKey];
+    if (Array.isArray(presets)) newScope2316.mcp.legacy[mcpPresetStorageKey] = mcpConfigsForBackup(presets);
     const newScope2317 = newScope307(newScope2316);
     const newScope2318 = [];
     for (const newScope2327 of newScope2315[scopeValue9.assets]) {
@@ -7680,6 +7685,35 @@
     }
     return scopeValue2378;
   }
+  async function migrateMcpPresets() {
+    let rawPresets;
+    try {
+      rawPresets = window.localStorage.getItem(mcpPresetStorageKey);
+    } catch {
+      return;
+    }
+    if (rawPresets === null) return;
+    let presets;
+    try {
+      presets = JSON.parse(rawPresets);
+    } catch {
+      return;
+    }
+    if (!Array.isArray(presets)) return;
+    await scopeValue83([scopeValue9.appDomains], "readwrite", async stores => {
+      const domains = stores[scopeValue9.appDomains];
+      const legacy = await scopeValue77(domains.get("legacy"));
+      if (Object.hasOwn(legacy?.value || {}, mcpPresetStorageKey)) return;
+      domains.put({
+        name: "legacy",
+        schemaVersion: scopeValue5,
+        revision: (Number(legacy?.revision) || 0) + 1,
+        updatedAt: Date.now(),
+        value: { ...legacy?.value, [mcpPresetStorageKey]: presets }
+      });
+    });
+    window.localStorage.removeItem(mcpPresetStorageKey);
+  }
   async function scopeValue311() {
     scopeValue30.status = "initializing";
     await scopeValue279();
@@ -7749,6 +7783,7 @@
     scopeValue30.lastOptimization = await scopeValue132("storage_last_optimization");
     scopeValue30.lastVoiceCleanup = await scopeValue132("storage_last_voice_cleanup");
     scopeValue30.lastImageCompression = await scopeValue132("storage_last_image_compression");
+    await migrateMcpPresets();
     const scopeValue2384 = await scopeValue87(scopeValue9.appDomains);
     for (const scopeValue2408 of scopeValue2384) {
       if (!scopeValue2408?.name) continue;
@@ -7952,10 +7987,19 @@
       scopeValue2450 = true;
     } catch (scopeValue2458) {}
     const [scopeValue2451, scopeValue2452, scopeValue2453, scopeValue2454] = await Promise.all([scopeValue78(scopeValue0), scopeValue78("iiso_imessage_storage"), scopeValue79(), scopeValue80()]);
+    const localStorageRemovedKeys = [];
+    try {
+      if (window.localStorage.getItem(mcpPresetStorageKey) !== null) {
+        window.localStorage.removeItem(mcpPresetStorageKey);
+        localStorageRemovedKeys.push(mcpPresetStorageKey);
+      }
+    } catch (error) {
+      if (error.name !== "SecurityError") throw error;
+    }
     return {
       runtimeCacheCleared: true,
       localStorageCleared: false,
-      localStorageRemovedKeys: [],
+      localStorageRemovedKeys,
       sessionStorageCleared: scopeValue2450,
       databases: [scopeValue2451, scopeValue2452],
       caches: scopeValue2453,
