@@ -19385,28 +19385,37 @@ button.moment-private-chat-bubble.has-translation {
 }
 :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .user-row {
     --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fsvg%3E");
-    --im-tail-left: auto;
-    --im-tail-right: 0;
+    --im-tail-side: right;
+    --im-bubble-fill: #a0a0a0;
 }
 :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .ai-row {
     --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-    --im-tail-left: 0;
-    --im-tail-right: auto;
+    --im-tail-side: left;
+    --im-bubble-fill: #e9e9ea;
 }
-.im-chat-char .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after,
-#msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
+.im-chat-char .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
+#msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone:is(.user-row, .ai-row) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+    isolation: isolate;
+    background-color: transparent;
+}
+.im-chat-char .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before,
+#msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before {
     content: '';
-    display: block;
     position: absolute;
-    width: 24px;
-    height: 21px;
-    bottom: -7px;
-    left: var(--im-tail-left);
-    right: var(--im-tail-right);
-    background-color: inherit;
-    -webkit-mask: var(--im-tail-mask) center / contain no-repeat;
-    mask: var(--im-tail-mask) center / contain no-repeat;
+    inset: 0 0 -7px;
+    z-index: -1;
     pointer-events: none;
+    background-color: var(--im-bubble-fill);
+    --im-bubble-shape:
+        linear-gradient(#000 0 0) center top / calc(100% - 35px) calc(100% - 7px) no-repeat,
+        linear-gradient(#000 0 0) left 17.5px / 100% calc(100% - 42px) no-repeat,
+        radial-gradient(circle closest-side, #000 calc(100% - .3px), transparent 100%) left top / 35px 35px no-repeat,
+        radial-gradient(circle closest-side, #000 calc(100% - .3px), transparent 100%) right top / 35px 35px no-repeat,
+        radial-gradient(circle closest-side, #000 calc(100% - .3px), transparent 100%) left bottom 7px / 35px 35px no-repeat,
+        radial-gradient(circle closest-side, #000 calc(100% - .3px), transparent 100%) right bottom 7px / 35px 35px no-repeat,
+        var(--im-tail-mask) var(--im-tail-side) bottom / 24px 21px no-repeat;
+    -webkit-mask: var(--im-bubble-shape);
+    mask: var(--im-bubble-shape);
 }
 .im-chat-char .ins-chat-input-container > * {
     pointer-events: auto;
