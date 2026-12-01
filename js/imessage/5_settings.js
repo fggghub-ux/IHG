@@ -5376,7 +5376,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             if (toggle) toggle.checked = friend_57[key] !== false;
         }
         if (apk110New_1228)
-            apk110New_1228.value = friend_57.replyStyle === 'outside' ? 'outside' : 'inside';
+            apk110New_1228.value = friend_57.replyStyle !== 'inside' ? 'outside' : 'inside';
         const avatarBody = document.getElementById('avatar-position-body');
         const avatarSelect = document.getElementById('avatar-position-select');
         if (avatarBody) avatarBody.style.display = friend_57.showAvatar ? 'flex' : 'none';
@@ -5446,7 +5446,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                 (timestampPositionBodyElement_912.style.display = 'flex'),
             timestampPositionSelectElement_913 &&
                 (timestampPositionSelectElement_913.value =
-                    friend_57.timestampPosition || 'inside'));
+                    friend_57.timestampPosition || 'outside'));
         updateStatusBarBtnCount_2(friend_57);
         return friend_57;
     }
@@ -5471,7 +5471,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         page_3.classList.toggle('show-timestamps', !!friend_59.showTimestamp);
         page_3.classList.toggle(
             'timestamp-outside',
-            !!friend_59.showTimestamp && friend_59.timestampPosition === 'outside',
+            !!friend_59.showTimestamp && (friend_59.timestampPosition || (friend_59.type === 'char' ? 'outside' : 'inside')) === 'outside',
         );
         page_3.classList.toggle(
             'separate-bubbles',
@@ -5479,7 +5479,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         );
         page_3.classList.toggle(
             'reply-outside',
-            friend_59.type === 'char' && friend_59.replyStyle === 'outside',
+            friend_59.type === 'char' && friend_59.replyStyle !== 'inside',
         );
     }
     function handleAction_89(currentSettingsFriend_9) {
@@ -5656,7 +5656,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         ((timestampPositionSelectElement.dataset.bound = 'true'),
         timestampPositionSelectElement.addEventListener('change', async (event_202) => {
             if (window.imData.currentSettingsFriend) {
-                const value_16 = window.imData.currentSettingsFriend.timestampPosition || 'inside';
+                const value_16 = window.imData.currentSettingsFriend.timestampPosition || 'outside';
                 const timestampPosition_2 = event_202.target.value;
                 const value_205 = await commitSettingsFriendChange(
                         (value_206) => {
@@ -6400,7 +6400,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             'chat-reply-style-select',
             'replyStyle',
             (apk110New_1388) => (apk110New_1388 === 'outside' ? 'outside' : 'inside'),
-            '回复样式保存失败',
+            '引用样式保存失败',
             true,
         ],
     ]) {
@@ -6414,7 +6414,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                     apk110New_1382 === 'continuousBubbles'
                         ? apk110New_1390[apk110New_1382] !== false
                         : apk110New_1382 === 'replyStyle'
-                          ? apk110New_1390[apk110New_1382] === 'outside'
+                          ? apk110New_1390[apk110New_1382] !== 'inside'
                               ? 'outside'
                               : 'inside'
                           : apk110New_1390[apk110New_1382] === true;

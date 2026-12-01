@@ -1974,7 +1974,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             page_9.classList.toggle('show-timestamps', !!friend_6.showTimestamp);
             page_9.classList.toggle(
                 'timestamp-outside',
-                !!friend_6.showTimestamp && friend_6.timestampPosition === 'outside',
+                !!friend_6.showTimestamp && (friend_6.timestampPosition || (friend_6.type === 'char' ? 'outside' : 'inside')) === 'outside',
             );
             page_9.classList.toggle(
                 'separate-bubbles',
@@ -1982,7 +1982,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             );
             page_9.classList.toggle(
                 'reply-outside',
-                friend_6.type === 'char' && friend_6.replyStyle === 'outside',
+                friend_6.type === 'char' && friend_6.replyStyle !== 'inside',
             );
             if (friend_6.isPinned) page_9.classList.add('pinned-chat');
             else page_9.classList.remove('pinned-chat');

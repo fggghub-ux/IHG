@@ -2667,7 +2667,7 @@
                         String(child.getAttribute?.('data-message-id') || '') === messageId_5,
                 ),
                 messageColumn = messageRow?.classList?.contains('ai-row')
-                    ? messageRow.children?.[1]
+                    ? messageRow.querySelector(':scope > .im-quote-band') || messageRow.children?.[1]
                     : null,
                 bubbleLine =
                     messageColumn?.querySelector(':scope > .im-single-ai-text-line') ||
@@ -3237,7 +3237,7 @@ if (msg_10.type === "group_announcement") {
             String(friend_18?.avatarDisplayMode || 'one'),
             getChatTranslationStyle(friend_18),
             friend_18?.continuousBubbles === false ? 0 : 1,
-            String(friend_18?.replyStyle || 'inside'),
+            String(friend_18?.replyStyle || 'outside'),
             friend_18?.showTimestamp ? 1 : 0,
             friend_18?.timeAware === false ? 0 : 1,
             friend_18?.customTimeEnabled === true ? 1 : 0,
@@ -3918,6 +3918,52 @@ if (msg_10.type === "group_announcement") {
         element_602.appendChild(div);
         return div;
     }
+    function findQuotedMessage(friend, message, text) {
+        const history = friend.messages || [];
+        if (message?.replyToMessageId)
+            return history.find(item => item.id === message.replyToMessageId);
+        const position = message?.id ? history.findIndex(item => item.id === message.id) : -1;
+        const quote = String(text).trim();
+        for (let i = (position < 0 ? history.length : position) - 1; i >= 0; i--) {
+            const item = history[i];
+            if (item.role !== 'assistant' && item.role !== 'user') continue;
+            if (message?.timestamp && item.timestamp > message.timestamp) continue;
+            if ([item.content, item.text, window.imApp.getFriendMessagePreview(item)]
+                .some(value => typeof value === 'string' && value.trim() === quote)) return item;
+        }
+    }
+
+    function layoutOutsideQuote(row, friend, message, text) {
+        if (!text || friend?.type !== 'char' || friend.replyStyle === 'inside') return;
+        const bubble = row.querySelector('.chat-bubble');
+        const quote = bubble.querySelector('.msg-reply-quote');
+        const source = findQuotedMessage(friend, message, text);
+        const userReply = row.classList.contains('user-row');
+        const userSource = source ? source.role === 'user' : !userReply;
+        row.classList.add('im-quoted-row');
+        row.dataset.quoteAuthor = userSource ? 'user' : 'char';
+        const band = document.createElement('div');
+        band.className = 'im-quote-band';
+        quote.removeAttribute('style');
+        const label = document.createElement('span');
+        label.textContent = text;
+        quote.replaceChildren(label);
+        band.append(quote);
+        const body = bubble.parentElement.parentElement;
+        body.classList.add('im-quote-body');
+        body.after(band);
+        const header = body.querySelector('.chat-message-header');
+        if (header) row.append(header);
+        if (source?.type === 'image') {
+            const image = new Image();
+            image.alt = text;
+            image.onload = () => {
+                quote.classList.add('im-quote-image');
+                quote.replaceChildren(image);
+            };
+            handleAction_27(source, 0).then(url => { if (url) image.src = url; }).catch(() => {});
+        }
+    }
     function renderUserBubble_2(
         value_224,
         element_606_2,
@@ -3958,13 +4004,11 @@ if (msg_10.type === "group_announcement") {
         );
         handleAction_20(element_618, friend_26, userMessage);
         let text_619 = '';
-        const apk110New_822 =
-            friend_26?.type === 'char' && friend_26.replyStyle === 'outside' && !!value_608_2;
         value_608_2 &&
-            !apk110New_822 &&
             (text_619 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                value_608_2 +
+                (friend_26?.type === 'char' && friend_26.replyStyle !== 'inside'
+                    ? escapeHtml(String(value_608_2)) : value_608_2) +
                 '</div>');
         text_619 += value_224;
         value_609_2 &&
@@ -3991,14 +4035,9 @@ if (msg_10.type === "group_announcement") {
                 ? '<i class="fas fa-exclamation-circle chat-delivery-failed is-user" aria-label="发送失败"></i>'
                 : '') +
             '\n                    ' +
-            (apk110New_822
-                ? '<div class="im-reply-stack is-user"><div class="msg-reply-quote im-reply-outside-quote"><span>' +
-                  escapeHtml(String(value_608_2)) +
-                  '</span></div><div class="chat-bubble user-bubble">' +
-                  text_619 +
-                  '</div></div>'
-                : '<div class="chat-bubble user-bubble">' + text_619 + '</div>') +
+            '<div class="chat-bubble user-bubble">' + text_619 + '</div>' +
             '\n                </div>\n            </div>\n        ';
+        layoutOutsideQuote(element_618, friend_26, userMessage, value_608_2);
         element_606_2.appendChild(element_618);
         decorateMessageRowAvatar(element_618, friend_26, userMessage);
         window.imChat.scrollToBottom(element_606_2, {
@@ -4118,13 +4157,11 @@ if (msg_10.type === "group_announcement") {
             row_12.setAttribute('data-speaker-member-id', String(speakerMemberId_2));
         thought_2 && row_12.setAttribute('data-thought', thought_2);
         let text_642 = '';
-        const apk110New_847 =
-            friend_27?.type === 'char' && friend_27.replyStyle === 'outside' && !!value_628;
         value_628 &&
-            !apk110New_847 &&
             (text_642 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(0,0,0,0.6); background: rgba(0,0,0,0.05); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                value_628 +
+                (friend_27?.type === 'char' && friend_27.replyStyle !== 'inside'
+                    ? escapeHtml(String(value_628)) : value_628) +
                 '</div>');
         text_642 += value_243;
         !isSingleText &&
@@ -4157,13 +4194,7 @@ if (msg_10.type === "group_announcement") {
                 text_642 +
                 '</div>\n                    </div>\n                </div>\n            ';
         } else
-            text_645 = apk110New_847
-                ? '<div class="im-reply-stack is-ai"><div class="msg-reply-quote im-reply-outside-quote"><span>' +
-                  escapeHtml(String(value_628)) +
-                  '</span></div><div class="chat-bubble ai-bubble">' +
-                  text_642 +
-                  '</div></div>'
-                : '<div class="chat-bubble ai-bubble">' + text_642 + '</div>';
+            text_645 = '<div class="chat-bubble ai-bubble">' + text_642 + '</div>';
         row_12.innerHTML =
             '\n            <div class="chat-checkbox-wrapper" style="display: ' +
             (window.imData.batchSelectMode ? 'flex' : 'none') +
@@ -4179,6 +4210,7 @@ if (msg_10.type === "group_announcement") {
                 ? '<i class="fas fa-exclamation-circle chat-delivery-failed is-char" aria-label="发送失败"></i>'
                 : '') +
             '\n                </div>\n            </div>\n        ';
+        layoutOutsideQuote(row_12, friend_27, value_262, value_628);
         if (isSingleText && value_626 && value_248)
             setChatBubbleTranslation(row_12.querySelector('.ai-bubble'), true, value_626, friend_27);
         element_245.appendChild(row_12);
