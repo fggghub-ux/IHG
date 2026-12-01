@@ -5355,7 +5355,7 @@
     function scopeValue389() {
       const scopeValue1430 = document.getElementById("vector-memory-config-status"),
         scopeValue1431 = scopeValue382(scopeValue12);
-      scopeValue1430 && (scopeValue1430.textContent = scopeValue1431.enabled ? scopeValue1431.apiKey && scopeValue1431.model && (scopeValue1431.provider !== "openai-compatible" || scopeValue1431.endpoint) ? "已启用" : "待配置" : "Close");
+      scopeValue1430 && (scopeValue1430.textContent = scopeValue1431.enabled ? scopeValue1431.apiKey && scopeValue1431.model && (scopeValue1431.provider !== "openai-compatible" || scopeValue1431.endpoint) ? "On" : "待配置" : "Off");
       const scopeValue1432 = window.imVectorMemory?.getStatus?.();
       UI.inputs.vectorMemoryIndexStatus && (UI.inputs.vectorMemoryIndexStatus.textContent = scopeValue1432?.message || (scopeValue1431.enabled ? "保存后将自动同步全部记忆" : "未启用"));
     }
