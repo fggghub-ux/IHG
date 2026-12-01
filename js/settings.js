@@ -2076,10 +2076,15 @@
     --im-tail-side: left;
     --im-bubble-fill: #e9e9ea;
 }
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+    --im-tail-mask: linear-gradient(transparent, transparent);
+}
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
 :scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     isolation: isolate;
     background-color: transparent;
 }
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
 :scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before {
     content: '';
     position: absolute;
@@ -2587,10 +2592,15 @@
     --im-tail-side: left;
     --im-bubble-fill: #e9e9ea;
 }
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+    --im-tail-mask: linear-gradient(transparent, transparent);
+}
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
 :scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     isolation: isolate;
     background-color: transparent;
 }
+:scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
 :scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before {
     content: '';
     position: absolute;
