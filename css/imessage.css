@@ -15300,6 +15300,13 @@ button.moment-private-chat-bubble.has-translation {
     -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M7%204V15C7%2034%2017%2043%2036%2043H44%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cpath%20d%3D%22M7%204V15C7%2034%2017%2043%2036%2043H44%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%224.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
 }
+.im-chat-char .user-row[data-quote-author="char"] .im-quote-band:has(> .msg-reply-quote:not(.im-quote-image))::after {
+    left: 10px;
+    bottom: -30px;
+}
+.active-chat-interface.im-chat-char .ins-chat-messages.avatar-mode-two .user-row + .ai-row.im-quoted-row[data-quote-author="user"] {
+    margin-top: 12px !important;
+}
 .im-chat-char .ai-row[data-quote-author="user"] .im-quote-band::after {
     left: 9px;
     bottom: 2px;
@@ -19271,33 +19278,6 @@ button.moment-private-chat-bubble.has-translation {
     background-color: #e9e9ea;
     color: #000;
 }
-#msg-context-bubble-clone[data-chat-type="char"]
-    .msg-context-row-clone:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    content: '';
-    position: absolute;
-    width: 15px;
-    height: 15px;
-    display: block;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-#msg-context-bubble-clone[data-chat-type="char"]
-    .msg-context-row-clone.user-row:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    right: 7px;
-    bottom: -5px;
-    transform: rotate(16deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23a0a0a0'/%3E%3C/svg%3E");
-}
-#msg-context-bubble-clone[data-chat-type="char"]
-    .msg-context-row-clone.ai-row:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    left: -7px;
-    bottom: -10px;
-    transform: rotate(-16deg) scaleX(-1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23e9e9ea'/%3E%3C/svg%3E");
-}
 .im-chat-char .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     background-color: #a0a0a0;
     color: #fff;
@@ -19403,34 +19383,30 @@ button.moment-private-chat-bubble.has-translation {
 .im-chat-char .ai-row.has-next .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     border-radius: 22px;
 }
-.im-chat-char
-    .chat-row:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
+:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .user-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fsvg%3E");
+    --im-tail-left: auto;
+    --im-tail-right: 0;
+}
+:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .ai-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    --im-tail-left: 0;
+    --im-tail-right: auto;
+}
+.im-chat-char .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after,
+#msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
     content: '';
-    position: absolute;
-    width: 15px;
-    height: 15px;
     display: block;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-.im-chat-char
-    .chat-row:not(.has-next)
-    .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    right: 7px;
-    bottom: -5px;
-    transform-origin: bottom left;
-    transform: rotate(16deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23a0a0a0'/%3E%3C/svg%3E");
-}
-.im-chat-char
-    .chat-row:not(.has-next)
-    .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    left: -7px;
-    bottom: -10px;
-    transform-origin: bottom right;
-    transform: rotate(-16deg) scaleX(-1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23e9e9ea'/%3E%3C/svg%3E");
+    position: absolute;
+    width: 24px;
+    height: 21px;
+    bottom: -7px;
+    left: var(--im-tail-left);
+    right: var(--im-tail-right);
+    background-color: inherit;
+    -webkit-mask: var(--im-tail-mask) center / contain no-repeat;
+    mask: var(--im-tail-mask) center / contain no-repeat;
+    pointer-events: none;
 }
 .im-chat-char .ins-chat-input-container > * {
     pointer-events: auto;
@@ -19765,9 +19741,6 @@ button.moment-private-chat-bubble.has-translation {
     width: 100%;
     transform: none;
     transition: none;
-}
-#msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone.ai-row .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
- content: none !important; display: none !important; background-image: none !important;
 }
 
 /* The list badge is a separate flex item, within the existing title height. */

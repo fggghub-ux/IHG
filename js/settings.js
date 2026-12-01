@@ -2066,34 +2066,29 @@
 :scope .ai-row.has-next .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     border-radius: 22px;
 }
-:scope
-    .chat-row:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
+:scope .user-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fsvg%3E");
+    --im-tail-left: auto;
+    --im-tail-right: 0;
+}
+:scope .ai-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    --im-tail-left: 0;
+    --im-tail-right: auto;
+}
+:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
     content: '';
-    position: absolute;
-    width: 15px;
-    height: 15px;
     display: block;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-:scope
-    .chat-row:not(.has-next)
-    .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    right: 7px;
-    bottom: -5px;
-    transform-origin: bottom left;
-    transform: rotate(16deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23a0a0a0'/%3E%3C/svg%3E");
-}
-:scope
-    .chat-row:not(.has-next)
-    .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    left: -7px;
-    bottom: -10px;
-    transform-origin: bottom right;
-    transform: rotate(-16deg) scaleX(-1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23e9e9ea'/%3E%3C/svg%3E");
+    position: absolute;
+    width: 24px;
+    height: 21px;
+    bottom: -7px;
+    left: var(--im-tail-left);
+    right: var(--im-tail-right);
+    background-color: inherit;
+    -webkit-mask: var(--im-tail-mask) center / contain no-repeat;
+    mask: var(--im-tail-mask) center / contain no-repeat;
+    pointer-events: none;
 }`;
       navigator.clipboard.writeText(scopeValue832).then(() => {
         if (window.showToast) window.showToast("已复制真实气泡源码");
@@ -2574,34 +2569,29 @@
 :scope .ai-row.has-next .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
     border-radius: 22px;
 }
-:scope
-    .chat-row:not(.has-next)
-    .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
+:scope .user-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fsvg%3E");
+    --im-tail-left: auto;
+    --im-tail-right: 0;
+}
+:scope .ai-row {
+    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+    --im-tail-left: 0;
+    --im-tail-right: auto;
+}
+:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
     content: '';
-    position: absolute;
-    width: 15px;
-    height: 15px;
     display: block;
-    background-repeat: no-repeat;
-    background-size: contain;
-}
-:scope
-    .chat-row:not(.has-next)
-    .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    right: 7px;
-    bottom: -5px;
-    transform-origin: bottom left;
-    transform: rotate(16deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23a0a0a0'/%3E%3C/svg%3E");
-}
-:scope
-    .chat-row:not(.has-next)
-    .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::after {
-    left: -7px;
-    bottom: -10px;
-    transform-origin: bottom right;
-    transform: rotate(-16deg) scaleX(-1);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23e9e9ea'/%3E%3C/svg%3E");
+    position: absolute;
+    width: 24px;
+    height: 21px;
+    bottom: -7px;
+    left: var(--im-tail-left);
+    right: var(--im-tail-right);
+    background-color: inherit;
+    -webkit-mask: var(--im-tail-mask) center / contain no-repeat;
+    mask: var(--im-tail-mask) center / contain no-repeat;
+    pointer-events: none;
 }
 :scope .ins-chat-input-container > * {
     pointer-events: auto;
