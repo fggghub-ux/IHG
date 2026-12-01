@@ -7668,7 +7668,7 @@
           scopeValue1817();
           const scopeValue1915 = await window.u2ExportFile({
             blob: scopeValue1914,
-            fileName: "u2phone_backup_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".json",
+            fileName: "LHV_backup_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".json",
             title: "U2 完整数据备份"
           });
           if (scopeValue1915 === "shared" || scopeValue1915 === "downloaded") showToast("数据导出成功");else {
@@ -7752,7 +7752,7 @@
           scopeValue1817();
           const scopeValue1931 = await window.u2ExportFile({
             blob: scopeValue1930,
-            fileName: "u2phone_apps_backup_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".json",
+            fileName: "LHV_apps_backup_" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".json",
             title: "U2 应用备份"
           });
           if (scopeValue1931 === "shared" || scopeValue1931 === "downloaded") showToast("已导出 " + newScope2016.length + " 个应用");else {
@@ -7825,7 +7825,7 @@
             scopeValue1949 = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19),
             scopeValue1950 = await window.u2ExportFile({
               blob: scopeValue1946,
-              fileName: "u2phone_char_chat_memory_" + scopeValue1948 + "_" + scopeValue1949 + ".json",
+              fileName: "LHV_char_chat_memory_" + scopeValue1948 + "_" + scopeValue1949 + ".json",
               title: "U2 Char 轻量备份"
             });
           if (scopeValue1950 === "shared" || scopeValue1950 === "downloaded") showToast("轻量备份已导出");else {

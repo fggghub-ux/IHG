@@ -48,7 +48,7 @@
                 const status = await bridge.exportFile({
                     blob: blob,
                     fileName:
-                        'u2phone_backup_' +
+                        'LHV_backup_' +
                         new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) +
                         '.json',
                     title: 'U2 完整数据备份',
