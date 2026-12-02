@@ -2769,7 +2769,7 @@ if (msg_10.type === "group_announcement") {
                 window.imChat.renderFakeLinkBubble(msg_10, friend_16, container_6, msgTime),
                 handleAction_19(msg_10, friend_16, container_6)
             );
-        if (msg_10.type === 'file') {
+        if (msg_10.type === 'file' || msg_10.type === 'official_file') {
             renderFileBubble(msg_10, friend_16, container_6, msgTime);
             return handleAction_19(msg_10, friend_16, container_6);
         }
@@ -3933,8 +3933,12 @@ if (msg_10.type === "group_announcement") {
         }
     }
 
+    function usesOutsideQuote(friend) {
+        return friend?.type === 'official' ||
+            (friend?.type === 'char' && friend.replyStyle !== 'inside');
+    }
     function layoutOutsideQuote(row, friend, message, text) {
-        if (!text || friend?.type !== 'char' || friend.replyStyle === 'inside') return;
+        if (!text || !usesOutsideQuote(friend)) return;
         const bubble = row.querySelector('.chat-bubble');
         const quote = bubble.querySelector('.msg-reply-quote');
         const source = findQuotedMessage(friend, message, text);
@@ -4007,7 +4011,7 @@ if (msg_10.type === "group_announcement") {
         value_608_2 &&
             (text_619 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (friend_26?.type === 'char' && friend_26.replyStyle !== 'inside'
+                (usesOutsideQuote(friend_26)
                     ? escapeHtml(String(value_608_2)) : value_608_2) +
                 '</div>');
         text_619 += value_224;
@@ -4160,7 +4164,7 @@ if (msg_10.type === "group_announcement") {
         value_628 &&
             (text_642 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(0,0,0,0.6); background: rgba(0,0,0,0.05); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (friend_27?.type === 'char' && friend_27.replyStyle !== 'inside'
+                (usesOutsideQuote(friend_27)
                     ? escapeHtml(String(value_628)) : value_628) +
                 '</div>');
         text_642 += value_243;
@@ -6673,6 +6677,7 @@ if (msg_10.type === "group_announcement") {
     window.imChat.renderTimestamp = renderTimestamp_3;
     window.imChat.renderMessageBubble = renderMessageBubble_3;
     window.imChat.renderCotSummaryCard = renderCotSummaryCard_3;
+    window.imChat.usesOutsideQuote = usesOutsideQuote;
     window.imChat.renderUserBubble = renderUserBubble_2;
     window.imChat.syncGroupUserAvatarState = syncGroupUserAvatarState_3;
     window.imChat.renderAiBubble = renderAiBubble_2;
@@ -6874,6 +6879,20 @@ if (msg_10.type === "group_announcement") {
     window.addEventListener('account-updated', apk110New_25);
     window.addEventListener('user-state-updated', apk110New_25);
 function renderFileBubble(apk119Value1269, apk119Value1270, apk119Value1271, apk119Value1272 = Date.now()) {
+  const officialFile = apk119Value1269.officialFile;
+  // Keep the stored message and its identity intact for LHV generation and message actions.
+  const fileForDisplay = apk119Value1269.type === 'official_file'
+    ? {
+        ...apk119Value1269,
+        fileData: {
+          name: officialFile?.name,
+          size: officialFile?.size,
+          mimeType: officialFile?.type,
+          text: officialFile?.text,
+          format: /\.(md|markdown)$/i.test(officialFile?.name || '') ? 'markdown' : 'text',
+        },
+      }
+    : apk119Value1269;
   const apk119Value1273 = apk119Value1269.role === "user",
     apk119Value1274 = !apk119Value1273 && apk119Value1270?.["type"] === "group",
     apk119Value1275 = apk119Value1274 ? resolveGroupBubbleIdentity(apk119Value1270, apk119Value1269) : null,
@@ -6894,7 +6913,7 @@ function renderFileBubble(apk119Value1269, apk119Value1270, apk119Value1271, apk
   apk119Value1281.className = "chat-row " + (apk119Value1273 ? "user-row" : "ai-row") + " " + (apk119Value1279 ? "has-prev" : "") + " " + (apk119Value1274 ? "group-ai-row" : "") + " " + (apk119Value1274 && apk119Value1280 ? "group-ai-row-continuous" : ""), apk119Value1281.setAttribute("data-timestamp", apk119Value1272), apk119Value1281.setAttribute("data-message-id", window.imChat.ensureMessageId(apk119Value1269, "file"));
   if (apk119Value1276) apk119Value1281.setAttribute("data-speaker", apk119Value1276);
   handleAction_22(apk119Value1281, apk119Value1270, apk119Value1269), handleAction_20(apk119Value1281, apk119Value1270, apk119Value1269);
-  const apk119Value1282 = "<div class=\"chat-bubble " + (apk119Value1273 ? "user-bubble" : "ai-bubble") + " im-card-bubble im-file-card\" role=\"button\" tabindex=\"0\" aria-label=\"查看文件：" + escapeHtml(apk119Value1269.fileData?.["name"] || "文件") + "\">" + window.imChat.buildFileCardHtml(apk119Value1269) + "</div>";
+  const apk119Value1282 = "<div class=\"chat-bubble " + (apk119Value1273 ? "user-bubble" : "ai-bubble") + " im-card-bubble im-file-card\" role=\"button\" tabindex=\"0\" aria-label=\"查看文件：" + escapeHtml(fileForDisplay.fileData?.["name"] || "文件") + "\">" + window.imChat.buildFileCardHtml(fileForDisplay) + "</div>";
   let apk119Value1283 = apk119Value1282;
   if (apk119Value1274) {
     const apk119Value1288 = String(apk119Value1276 || "?").trim().charAt(0) || "?",
@@ -6905,11 +6924,11 @@ function renderFileBubble(apk119Value1269, apk119Value1270, apk119Value1271, apk
   apk119Value1281.innerHTML = "\n            <div class=\"chat-checkbox-wrapper\" style=\"display:" + (window.imData.batchSelectMode ? "flex" : "none") + ";width:40px;justify-content:center;align-items:flex-end;padding-bottom:10px;flex-shrink:0;cursor:pointer;transition:all .2s;\">\n                <i class=\"far fa-circle chat-checkbox\" data-timestamp=\"" + apk119Value1272 + "\" style=\"color:#c7c7cc;font-size:22px;\"></i>\n            </div>\n            <div style=\"flex:1;display:flex;flex-direction:column;min-width:0;\">\n                " + apk119Value1284 + "\n                <div style=\"display:flex;justify-content:" + (apk119Value1273 ? "flex-end" : "flex-start") + ";align-items:flex-end;width:100%;\">" + apk119Value1283 + "</div>\n            </div>";
   const apk119Value1285 = apk119Value1281.querySelector(".im-file-card");
   apk119Value1285?.["addEventListener"]("click", () => {
-    if (!window.imData.batchSelectMode) window.imChat.openFileDetail(apk119Value1269, {friend: apk119Value1270});
+    if (!window.imData.batchSelectMode) window.imChat.openFileDetail(fileForDisplay, {friend: apk119Value1270});
   }), apk119Value1285?.["addEventListener"]("keydown", apk119Value1290 => {
     if (apk119Value1290.key !== "Enter" && apk119Value1290.key !== " ") return;
     apk119Value1290.preventDefault();
-    if (!window.imData.batchSelectMode) window.imChat.openFileDetail(apk119Value1269, {friend: apk119Value1270});
+    if (!window.imData.batchSelectMode) window.imChat.openFileDetail(fileForDisplay, {friend: apk119Value1270});
   }), apk119Value1271.appendChild(apk119Value1281), window.imChat.scrollToBottom(apk119Value1271);
 }
 function renderFakeLinkDetailPane(apk119Value1382, apk119Value1383) {

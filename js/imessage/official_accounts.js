@@ -1047,7 +1047,7 @@ Complete world-book entries explicitly named this turn: ` +
         return (
             (element_252.className = 'chat-row ai-row typing-row official-generation-row'),
             (element_252.innerHTML =
-                '<div><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>'),
+                '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>'),
             element_250.appendChild(element_252),
             value_2.imChat?.scrollToBottom?.(element_250),
             element_252
@@ -2152,6 +2152,7 @@ Complete world-book entries explicitly named this turn: ` +
     }
     value_2.u2OfficialAccounts = {
         id: id_2,
+        avatarUrl: value_14,
         get: get_2,
         add: add_2,
         enter: enter_2,

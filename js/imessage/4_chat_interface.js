@@ -700,7 +700,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             onConfirm: async (value) => {
                 const normalized = String(value == null ? '' : value).trim();
                 await window.appStorage?.saveLegacyKey?.(IM_CHAT_BACK_BADGE_STORAGE_KEY, normalized);
-                document.querySelectorAll('.active-chat-interface.im-chat-char').forEach((chatPage) => {
+                document.querySelectorAll('.active-chat-interface.im-chat-char:has(.im-chat-back-count)').forEach((chatPage) => {
                     renderChatBackBadge(chatPage, normalized);
                 });
                 clearModalClass();
@@ -709,6 +709,53 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
         if (modalInput) modalInput.inputMode = 'numeric';
     }
 
+
+    function bindOfficialComposer(page, friend, input, sendButton, micButton, messages) {
+        let sending = false;
+        const send = async () => {
+            if (sending || !input.value.trim()) return;
+            sending = true;
+            sendButton.disabled = true;
+            try {
+                await imChat_2.handleSend(friend, input, messages);
+            } catch (error) {
+                console.error('[iMessage] failed to send message', error);
+                window.showToast?.('消息发送失败');
+            } finally {
+                sending = false;
+                sendButton.disabled = false;
+                resizeInput();
+            }
+        };
+
+        const resizeInput = () => {
+            page.style.removeProperty('--lhv-input-height');
+            page.style.setProperty('--lhv-input-height', input.scrollHeight + 'px');
+        };
+        input.addEventListener('input', resizeInput);
+        sendButton.addEventListener('click', send);
+        micButton.addEventListener('click', () => {
+            const officialAccounts = window.u2OfficialAccounts;
+            if (officialAccounts?.isGenerating?.(friend.id)) officialAccounts.stop(friend.id);
+            else void send();
+        });
+
+        const syncGeneration = () => {
+            const generating = window.u2OfficialAccounts?.isGenerating?.(friend.id) === true;
+            micButton.classList.toggle('is-generating', generating);
+            micButton.setAttribute('aria-label', generating ? '停止LHV生成' : '发送给LHV');
+            micButton.title = generating ? '停止生成' : '发送给LHV';
+        };
+        const onGenerationState = (event) => {
+            if (!page.isConnected) {
+                window.removeEventListener('u2:official-generation-state', onGenerationState);
+                return;
+            }
+            if (String(event.detail?.friendId || '') === String(friend.id)) syncGeneration();
+        };
+        syncGeneration();
+        window.addEventListener('u2:official-generation-state', onGenerationState);
+    }
 
     async function openChatTab_2(friend_6) {
         const value_34 = ++count,
@@ -761,19 +808,19 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             page_9 = document.getElementById(id_4);
         const isGroupChat = friend_6.type === 'group',
             isNpcChat = friend_6.type === 'npc',
-            value_134 = friend_6.type === 'official',
-            isCharChat = !isGroupChat && !isNpcChat && !value_134,
+            isOfficialChat = friend_6.type === 'official',
+            isCharChat = !isGroupChat && !isNpcChat && !isOfficialChat,
+            usesSingleChatAppearance = isCharChat || isOfficialChat,
             className_2 =
                 'active-chat-interface im-chat-interface ' +
                 (isGroupChat
                     ? 'im-chat-group'
                     : isNpcChat
                       ? 'im-chat-npc'
-                      : value_134
+                      : isOfficialChat
                         ? 'im-chat-official'
-                        : 'im-chat-single') + (isCharChat ? ' im-chat-char' : ''),
+                        : 'im-chat-single') + (usesSingleChatAppearance ? ' im-chat-char' : ''),
             isSleeping_2 = window.imApp.isCharacterSleeping(friend_6),
-            statusLabel = formatStatusLabel(isSleeping_2 ? 'offline' : 'online', isSleeping_2),
             value_44 = isSleeping_2 ? '#8e8e93' : '#34c759';
         page_9 &&
             ((page_9.className = className_2),
@@ -789,10 +836,13 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             touchChatPageCache(page_9);
             page_9.style.setProperty('--im-chat-status-color', value_44);
             let value_143_2;
+            const avatarUrl = isOfficialChat
+                ? window.u2OfficialAccounts?.avatarUrl || friend_6.avatarUrl
+                : friend_6.avatarUrl;
             isGroupChat
                 ? (value_143_2 = renderGroupHeaderAvatarInnerHtml(friend_6))
-                : (value_143_2 = friend_6.avatarUrl
-                      ? '<img src="' + escapeChatIdentity(friend_6.avatarUrl) + '" style="display: block;">'
+                : (value_143_2 = avatarUrl
+                      ? '<img src="' + escapeChatIdentity(avatarUrl) + '" style="display: block;">'
                       : '<i class="fas fa-user"></i>');
             let text_57 = '';
             if (isGroupChat)
@@ -805,53 +855,13 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     formatGroupMemberCount(getGroupMemberCount(friend_6)) +
                     `</div>
                    </div>`;
-            else {
-                if (friend_6.type === 'official')
-                    text_57 =
-                        `<div class="im-chat-avatar-wrap">
-                        <div class="ins-chat-avatar" style="pointer-events: none;">
-                            ` +
-                        value_143_2 +
-                        `
-                        </div>
+            else
+                text_57 = `<div class="im-chat-avatar-wrap">
+                        <div class="ins-chat-avatar">${value_143_2}</div>
                    </div>
                    <div class="im-chat-title-wrap">
-                        <div class="ins-chat-name">` +
-                        escapeChatIdentity(friend_6.nickname === '有兔' ? 'LHV' : friend_6.nickname) +
-                        `</div>
-                        <div class="ins-chat-sign"><div class="im-chat-status-dot"></div><span>` +
-                        statusLabel +
-                        `</span></div>
+                        <div class="ins-chat-name">${escapeChatIdentity(isOfficialChat ? 'LHV' : friend_6.nickname)}</div>
                    </div>`;
-                else
-                    isNpcChat
-                        ? (text_57 =
-                              `<div class="im-chat-avatar-wrap">
-                        <div class="ins-chat-avatar">
-                            ` +
-                              value_143_2 +
-                              `
-                        </div>
-                   </div>
-                   <div class="im-chat-title-wrap">
-                        <div class="ins-chat-name">` +
-                              escapeChatIdentity(friend_6.nickname) +
-                              `</div>
-                   </div>`)
-                        : (text_57 =
-                              `<div class="im-chat-avatar-wrap">
-                        <div class="ins-chat-avatar">
-                            ` +
-                              value_143_2 +
-                              `
-                        </div>
-                   </div>
-                   <div class="im-chat-title-wrap">
-                        <div class="ins-chat-name">` +
-                              escapeChatIdentity(friend_6.nickname) +
-                              `</div>
-                   </div>`);
-            }
             let text_146 = '';
             if (isGroupChat)
                 text_146 =
@@ -860,20 +870,14 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     value_143_2 +
                     `</div>
                    </button>`;
-            else {
-                if (friend_6.type === 'official')
-                    text_146 =
-                        '<button type="button" class="chat-menu-btn im-chat-icon-btn official-settings-btn" aria-label="office 设置" title="office 设置"><i class="fas fa-bars"></i></button>';
-                else
-                    isNpcChat
-                        ? (text_146 =
-                              '<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="聊天设置" title="聊天设置"><i class="fas fa-bars" aria-hidden="true"></i></button>')
-                        : (text_146 = `<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="Chat Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg></button>`);
-            }
+            else if (isNpcChat)
+                text_146 = '<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="聊天设置" title="聊天设置"><i class="fas fa-bars" aria-hidden="true"></i></button>';
+            else
+                text_146 = `<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="${isOfficialChat ? 'LHV 设置' : 'Chat Settings'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg></button>`;
             const value_147_2 = isGroupChat
                 ? '<button type="button" class="chat-back-btn im-chat-back-btn im-chat-group-back-btn" aria-label="返回聊天列表" title="返回聊天列表"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>'
-                : isCharChat
-                  ? `<button type="button" class="chat-back-btn im-chat-back-btn" aria-label="返回"><svg class="im-chat-back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L8.5 12 L15 18"></path></svg><span class="im-chat-back-count"></span></button><button type="button" class="im-chat-back-restore-hotspot" aria-label="编辑数字" hidden></button>`
+                : usesSingleChatAppearance
+                  ? `<button type="button" class="chat-back-btn im-chat-back-btn" aria-label="返回"><svg class="im-chat-back-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 L8.5 12 L15 18"></path></svg>${isCharChat ? '<span class="im-chat-back-count"></span>' : ''}</button>${isCharChat ? '<button type="button" class="im-chat-back-restore-hotspot" aria-label="编辑数字" hidden></button>' : ''}`
                   : '<button type="button" class="chat-back-btn im-chat-back-btn" aria-label="返回聊天列表" title="返回聊天列表"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>';
             let text_60 = '';
             isGroupChat
@@ -952,7 +956,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         <button type="button" class="reply-cancel-btn" aria-label="取消回复" title="取消回复" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; background: #ccc; color: #fff; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 10px;"><i class="fas fa-times" aria-hidden="true"></i></button>
                     </div>
                     ` +
-                (isNpcChat || value_134
+                (isNpcChat || isOfficialChat
                     ? ''
                     : '<div class="im-sticker-suggestion-panel" aria-label="表情包建议" hidden></div>') +
                 `
@@ -962,13 +966,12 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     ? ''
                     : '<button type="button" class="ins-input-icon plus-btn" aria-label="添加附件" title="添加附件"><i class="fas fa-plus" aria-hidden="true"></i></button>') +
                 `
-                        <input type="text" placeholder="iMessage" class="ins-message-input chat-input" inputmode="text" enterkeyhint="send" autocomplete="off">
+                        ${isOfficialChat
+                            ? '<textarea rows="1" placeholder="iMessage" class="ins-message-input chat-input" inputmode="text" enterkeyhint="enter" autocomplete="off"></textarea>'
+                            : '<input type="text" placeholder="iMessage" class="ins-message-input chat-input" inputmode="text" enterkeyhint="send" autocomplete="off">'}
                         <div class="im-chat-input-actions">
-                            ` +
-                (value_134
-                    ? '<button type="button" class="send-btn-icon mic-btn official-send-control" aria-label="发送给LHV" title="发送给LHV"><i class="fas fa-arrow-up"></i></button>'
-                    : '<button type="button" class="send-btn-icon send-btn" aria-label="发送消息" title="发送消息"><i class="fas fa-paper-plane" aria-hidden="true"></i></button><button type="button" class="send-btn-icon mic-btn" aria-label="生成回复" title="生成回复"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>') +
-                `
+                            <button type="button" class="send-btn-icon send-btn" aria-label="发送消息" title="发送消息"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+                            <button type="button" class="send-btn-icon mic-btn" aria-label="生成回复" title="生成回复"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
                         </div>
                     </div>
                     ` +
@@ -1172,7 +1175,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     true,
                 );
             const replyCancelBtn = page_9.querySelector('.reply-cancel-btn');
-            if (friend_6.type === 'char') {
+            if (friend_6.type === 'char' || isOfficialChat) {
                 const preview = page_9.querySelector('.reply-preview-container');
                 const messages = page_9.querySelector('.ins-chat-messages');
                 let replySpace = 0;
@@ -1859,77 +1862,57 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                             value_152.dispatchEvent(new Event('input'));
                     }),
                     (imChat_2._stickerSuggestionsDataRefreshBound = true)));
-            let enabled_2 = false;
-            const value_161 = () => {
-                if (enabled_2) return;
-                enabled_2 = true;
-                sendBtn && ((sendBtn.disabled = true), sendBtn.classList.add('is-sending'));
-                Promise.resolve()
-                    .then(() =>
-                        window.imChat.handleSend(
-                            window.imData.currentActiveFriend || friend_6,
-                            input_2,
-                            msgContainer_3,
-                        ),
-                    )
-                    ['catch']((value_229) => {
-                        console.error('[iMessage] failed to send message', value_229);
-                        window.showToast?.('消息发送失败');
-                    })
-                    ['finally'](() => {
-                        enabled_2 = false;
-                        sendBtn &&
-                            ((sendBtn.disabled = false), sendBtn.classList.remove('is-sending'));
-                    });
-                const atMentionListElement_153 = page_9.querySelector('.at-mention-list');
-                if (atMentionListElement_153) atMentionListElement_153.style.display = 'none';
-                _hideStickerSuggestions_2();
-            };
-            input_2.addEventListener('keydown', (e_10) => {
-                if (e_10.isComposing || e_10.keyCode === 229) return;
-                if (
-                    e_10.key !== 'Enter' ||
-                    e_10.shiftKey ||
-                    e_10.ctrlKey ||
-                    e_10.altKey ||
-                    e_10.metaKey
-                )
-                    return;
-                e_10.preventDefault();
-                value_161();
-            });
-            const handleClick_3 = (event_231) => {
-                if (event_231 && typeof event_231.preventDefault === 'function')
-                    event_231.preventDefault();
-                value_161();
-            };
-            sendBtn && sendBtn.addEventListener('click', handleClick_3);
-            const value_163 = (value_232 = false) => {
-                    if (!value_134 || !micBtn) return;
-                    const value_233 = value_232 === true;
-                    micBtn.classList.toggle('is-generating', value_233);
-                    micBtn.setAttribute('aria-label', value_233 ? '停止LHV生成' : '发送给LHV');
-                    micBtn.setAttribute('title', value_233 ? '停止生成' : '发送给LHV');
-                    const icon_2 = micBtn.querySelector('i');
-                    if (icon_2) icon_2.className = value_233 ? 'fas fa-pause' : 'fas fa-arrow-up';
-                },
-                handleClick_4 = (event_235) => {
-                    if (event_235 && typeof event_235.preventDefault === 'function')
-                        event_235.preventDefault();
-                    if (value_134) {
-                        const u2OfficialAccounts_237 = window.u2OfficialAccounts;
-                        if (u2OfficialAccounts_237?.isGenerating?.(friend_6.id)) {
-                            u2OfficialAccounts_237.stop(friend_6.id);
-                            return;
-                        }
-                        if (input_2?.value.trim())
+            if (isOfficialChat) {
+                bindOfficialComposer(page_9, friend_6, input_2, sendBtn, micBtn, msgContainer_3);
+            } else {
+                let enabled_2 = false;
+                const value_161 = () => {
+                    if (enabled_2) return;
+                    enabled_2 = true;
+                    sendBtn && ((sendBtn.disabled = true), sendBtn.classList.add('is-sending'));
+                    Promise.resolve()
+                        .then(() =>
                             window.imChat.handleSend(
                                 window.imData.currentActiveFriend || friend_6,
                                 input_2,
                                 msgContainer_3,
-                            );
+                            ),
+                        )
+                        ['catch']((value_229) => {
+                            console.error('[iMessage] failed to send message', value_229);
+                            window.showToast?.('消息发送失败');
+                        })
+                        ['finally'](() => {
+                            enabled_2 = false;
+                            sendBtn &&
+                                ((sendBtn.disabled = false), sendBtn.classList.remove('is-sending'));
+                        });
+                    const atMentionListElement_153 = page_9.querySelector('.at-mention-list');
+                    if (atMentionListElement_153) atMentionListElement_153.style.display = 'none';
+                    _hideStickerSuggestions_2();
+                };
+                input_2.addEventListener('keydown', (e_10) => {
+                    if (e_10.isComposing || e_10.keyCode === 229) return;
+                    if (
+                        e_10.key !== 'Enter' ||
+                        e_10.shiftKey ||
+                        e_10.ctrlKey ||
+                        e_10.altKey ||
+                        e_10.metaKey
+                    )
                         return;
-                    }
+                    e_10.preventDefault();
+                    value_161();
+                });
+                const handleClick_3 = (event_231) => {
+                    if (event_231 && typeof event_231.preventDefault === 'function')
+                        event_231.preventDefault();
+                    value_161();
+                };
+                sendBtn && sendBtn.addEventListener('click', handleClick_3);
+                const handleClick_4 = (event_235) => {
+                    if (event_235 && typeof event_235.preventDefault === 'function')
+                        event_235.preventDefault();
                     console.log('Mic button clicked!');
                     const currentFriend = window.imData.currentActiveFriend || friend_6;
                     if (window.imChat && window.imChat.handleAiReply)
@@ -1939,13 +1922,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         if (window.showToast) window.showToast('无法调用 AI 接口');
                     }
                 };
-            micBtn.addEventListener('click', handleClick_4);
-            value_134 &&
-                (value_163(window.u2OfficialAccounts?.isGenerating?.(friend_6.id) === true),
-                window.addEventListener('u2:official-generation-state', (value_238) => {
-                    if (String(value_238.detail?.friendId || '') !== String(friend_6.id)) return;
-                    value_163(value_238.detail?.generating === true);
-                }));
+                micBtn.addEventListener('click', handleClick_4);
+            }
             window.imChat.renderChatHistory(friend_6, msgContainer_3, {
                 resetWindow: true,
             });
@@ -1974,7 +1952,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             page_9.classList.toggle('show-timestamps', !!friend_6.showTimestamp);
             page_9.classList.toggle(
                 'timestamp-outside',
-                !!friend_6.showTimestamp && (friend_6.timestampPosition || (friend_6.type === 'char' ? 'outside' : 'inside')) === 'outside',
+                !!friend_6.showTimestamp && (friend_6.timestampPosition || (friend_6.type === 'char' || isOfficialChat ? 'outside' : 'inside')) === 'outside',
             );
             page_9.classList.toggle(
                 'separate-bubbles',
@@ -1982,7 +1960,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             );
             page_9.classList.toggle(
                 'reply-outside',
-                friend_6.type === 'char' && friend_6.replyStyle !== 'inside',
+                imChat_2.usesOutsideQuote(friend_6),
             );
             if (friend_6.isPinned) page_9.classList.add('pinned-chat');
             else page_9.classList.remove('pinned-chat');
@@ -2109,7 +2087,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             msgContextBubbleCloneElement_274.innerHTML = '';
             msgContextBubbleCloneElement_274.classList.toggle('msg-context-full-card', retainsCardAppearance);
             const activeFriend = window.imData.currentActiveFriend;
-            msgContextBubbleCloneElement_274.dataset.chatType = activeFriend?.type || 'char';
+            msgContextBubbleCloneElement_274.dataset.chatType =
+                activeFriend?.type === 'official' ? 'char' : activeFriend?.type || 'char';
             activeFriend?.id != null
                 ? msgContextBubbleCloneElement_274.setAttribute(
                       'data-current-friend-id',

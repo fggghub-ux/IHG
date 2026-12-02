@@ -7573,21 +7573,6 @@ button.group-private-chat-detail-bubble {
     background: #2c2c2e;
 }
 
-.im-chat-official .official-send-control {
-    border: 0;
-    background: #111;
-    color: #fff;
-    appearance: none;
-}
-
-.im-chat-official .official-send-control.is-generating {
-    background: #ff3b30;
-}
-
-.im-chat-official .plus-btn {
-    cursor: pointer;
-}
-
 /* Chat Tool Button in Settings */
 .chat-tool-btn {
     display: flex;
@@ -15521,15 +15506,6 @@ button.moment-private-chat-bubble.has-translation {
     color: #111;
 }
 
-.im-chat-official .official-settings-btn {
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    color: inherit;
-    font: inherit;
-    appearance: none;
-    -webkit-appearance: none;
-}
 .u2-official-settings-nav {
     min-height: calc(62px + env(safe-area-inset-top));
     padding: env(safe-area-inset-top) 16px 0;
@@ -19755,6 +19731,32 @@ button.moment-private-chat-bubble.has-translation {
     width: 100%;
     transform: none;
     transition: none;
+}
+
+.active-chat-interface.im-chat-char.im-chat-official {
+    --im-chat-input-space: calc(
+        72px + env(safe-area-inset-bottom, 0px) + clamp(0px, var(--lhv-input-height, 42px) - 42px, 78px)
+    );
+}
+.im-chat-char.im-chat-official .im-chat-title-wrap {
+    padding-inline: 16px;
+}
+.im-chat-char.im-chat-official .im-chat-title-wrap::after {
+    content: none;
+}
+.im-chat-char.im-chat-official textarea.ins-message-input {
+    box-sizing: border-box;
+    resize: none;
+    line-height: 1.25;
+    padding-block: 11px;
+    min-height: 42px;
+    max-height: 120px;
+    height: var(--lhv-input-height, 42px) !important;
+}
+.im-chat-char.im-chat-official .mic-btn.is-generating::after {
+    background: none;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='4' width='4' height='16' rx='1.5'/%3E%3Crect x='14' y='4' width='4' height='16' rx='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 /* The list badge is a separate flex item, within the existing title height. */

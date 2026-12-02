@@ -173,10 +173,9 @@
         if (value_30.type === 'group')
             nickname_31 = '<span class="chat-group-name-text">' + nickname_31 +
                 '</span><span class="chat-group-label">group</span>';
-        else
-            value_30.type === 'official' &&
-                (nickname_31 +=
-                    ' <span style="background:#e5e5ea; color:#8e8e93; font-size:10px; padding:2px 6px; border-radius:10px; margin-left:6px; vertical-align: middle;">office</span>');
+        else if (value_30.type === 'official')
+            nickname_31 = '<span class="chat-group-name-text">' + nickname_31 +
+                '</span><span class="chat-group-label">office</span>';
         return nickname_31;
     }
     function buildChatUnreadHtml(friend) {

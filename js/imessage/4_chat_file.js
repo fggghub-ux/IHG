@@ -286,10 +286,15 @@
   function apk119Value26(apk119Value122, options = {}) {
     const apk119Value123 = apk119Value12(apk119Value122.fileData),
       apk119Value124 = apk119Value24(apk119Value123.name, options.container);
+    const isOfficialFile = apk119Value122.type === 'official_file';
+    if (isOfficialFile && typeof apk119Value122.fileData?.text === 'string') {
+      apk119Value123.text = apk119Value122.fileData.text;
+      apk119Value123.truncated = false;
+    }
     apk119Value124.overlay.classList.add("is-file-reader"), apk119Value124.body.innerHTML = "<div class=\"im-file-info\">" + apk119Value8(apk119Value22(apk119Value123.size)) + "</div><div class=\"im-file-status\" role=\"status\">" + apk119Value8(apk119Value15(apk119Value123)) + "</div><div class=\"im-file-document\"></div>";
     const apk119Value125 = apk119Value124.body.querySelector(".im-file-document");
     apk119Value125.classList.toggle("is-plain", apk119Value123.format !== "markdown"), apk119Value125.textContent = apk119Value123.text, apk119Value124.footer.innerHTML = "<button type=\"button\" data-copy title=\"复制正文\" aria-label=\"复制正文\"><i class=\"far fa-copy\" aria-hidden=\"true\"></i></button><button type=\"button\" data-translate title=\"查看翻译\" aria-label=\"查看翻译\" aria-pressed=\"false\"><i class=\"fas fa-language\" aria-hidden=\"true\"></i></button><button type=\"button\" data-download title=\"下载文件\" aria-label=\"下载文件\"><i class=\"fas fa-download\" aria-hidden=\"true\"></i></button>";
-    if (options.friend && apk119Value122.id && apk119Value1.treasureStore) {
+    if (!isOfficialFile && options.friend && apk119Value122.id && apk119Value1.treasureStore) {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('data-treasure-button', '');
@@ -313,7 +318,9 @@
     const apk119Value128 = apk119Value124.footer.querySelector("[data-translate]");
     apk119Value128.disabled = !apk119Value123.translation;
     if (!apk119Value123.translation) apk119Value128.title = "暂无翻译";
-    apk119Value124.footer.querySelector("[data-download]").addEventListener("click", async apk119Value130 => {
+    const downloadButton = apk119Value124.footer.querySelector("[data-download]");
+    if (isOfficialFile) downloadButton.remove();
+    else downloadButton.addEventListener("click", async apk119Value130 => {
       const apk119Value131 = apk119Value130.currentTarget;
       if (apk119Value131.disabled) return;
       apk119Value131.disabled = true;
