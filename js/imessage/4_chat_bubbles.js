@@ -169,6 +169,11 @@
     }
     function controls(f, m) {
         const s = stateOf(f, m);
+        if (f.type === 'group') {
+            const heights = [21, 16, 12, 22, 13, 17, 18, 17, 12, 16, 21, 14, 9, 10, 10, 16];
+            const wave = heights.map((height, i) => `<span style="height:${height}px;--bar:${i}"></span>`).join('');
+            return `<div class="group-voice-controls"><button type="button" class="voice-message-play" aria-label="播放语音"><i aria-hidden="true"></i></button><button type="button" class="voice-message-bubble-inner" aria-expanded="false" aria-label="展开语音转文字"><span class="group-wave" aria-hidden="true">${wave}</span><span class="voice-message-duration">${format(s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3))))}</span></button></div>`;
+        }
         return `<div class="voice-message-bubble-main"><button type="button" class="voice-message-play" aria-label="播放语音"><i class="fas fa-play" aria-hidden="true"></i></button><button type="button" class="voice-message-bubble-inner" aria-expanded="false" aria-label="展开语音转文字"><span class="voice-message-wave" aria-hidden="true">${bars(m)}</span><span class="voice-message-duration">${format(s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3))))}</span></button></div>`;
     }
     function paint(s) {
@@ -248,7 +253,9 @@
         const s = stateOf(f, m);
         if (s.busy) return;
         if (!restart && s.audio && !s.audio.ended) {
-            if (s.audio.paused) await window.u2Tts.resumeAudio(s.audio); else s.audio.pause();
+            if (s.audio.paused && f.type === 'group' && !window.u2Tts?.resumeAudio) await s.audio.play();
+            else if (s.audio.paused) await window.u2Tts.resumeAudio(s.audio);
+            else s.audio.pause();
             paint(s); return;
         }
         s.busy = true; paint(s);
@@ -413,6 +420,7 @@
     }
     function syncGroupUserAvatarState_3(friend, container) {
         syncSingleChatAvatarState(friend, container);
+        if (friend?.type === 'group') container?.classList.toggle('group-receipts-visible', friend.showGroupReceipts === true);
     }
     function syncSingleChatAvatarState(friend, container) {
         if (!container) return;
@@ -473,7 +481,7 @@
         return null;
     }
     function handleAction_19(message_4, friend_5, value_127) {
-        syncSingleChatAvatarState(friend_5, value_127);
+        syncGroupUserAvatarState_3(friend_5, value_127);
         const messageId_2 = String(message_4?.id || ''),
             row_3 = handleAction_18(
                 value_127,
@@ -484,7 +492,7 @@
             );
         if (row_3) {
             decorateMessageRowAvatar(row_3, friend_5, message_4);
-            apk110New_23(row_3, friend_5, message_4);
+            if (friend_5.type === 'group') decorateGroupMessage(row_3, friend_5, message_4);
             if (message_4.deliveryStatus === 'blocked' && !row_3.querySelector('.chat-delivery-failed')) {
                 const failure = document.createElement('span');
                 failure.className = 'chat-delivery-failed is-char';
@@ -495,49 +503,72 @@
         }
         return true;
     }
-    function apk110New_23(apk110New_155, apk110New_156, apk110New_157) {
-        if (
-            !apk110New_155 ||
-            !window.imApp?.areGroupTitlesEnabled?.(apk110New_156) ||
-            !['user', 'assistant'].includes(apk110New_157?.role)
-        )
-            return;
-        const apk110New_158 = apk110New_157.role === 'user',
-            apk110New_159 = apk110New_158
-                ? ''
-                : String(resolveGroupBubbleIdentity(apk110New_156, apk110New_157).memberId || ''),
-            apk110New_160 = apk110New_158
-                ? window.imApp?.getGroupOwnerTitle?.(apk110New_156)
-                : window.imApp?.getGroupMemberTitle?.(apk110New_156, apk110New_159);
-        if (!apk110New_160) return;
-        const apk110New_161 = document.createElement('span');
-        apk110New_161.className =
-            'im-group-title-badge' +
-            (!apk110New_158 && window.imApp?.isGroupAdmin?.(apk110New_156, apk110New_159)
-                ? ' is-admin'
-                : '');
-        apk110New_161.textContent = apk110New_160;
-        const apk110New_162 = apk110New_155.querySelector(
-            apk110New_158
-                ? '.user-header .chat-header-name'
-                : '.group-ai-speaker-name, .ai-header .chat-header-name',
-        );
-        if (apk110New_162) {
-            apk110New_162.appendChild(apk110New_161);
-            return;
+    function decorateGroupMessage(row, group, message) {
+        const bubble = row.querySelector('.chat-bubble');
+        if (!bubble || row.dataset.groupDecorated || !['user', 'assistant'].includes(message.role)) return;
+        row.dataset.groupDecorated = 'true';
+        const user = message.role === 'user';
+        const identity = user ? getEffectiveUserProfile(group, message) : resolveGroupBubbleIdentity(group, message);
+        if (!user) {
+            row.dataset.speaker = identity.name;
+            if (identity.memberId) row.dataset.speakerMemberId = identity.memberId;
+            if (message.thought) row.dataset.thought = message.thought;
         }
-        if (!apk110New_158 || apk110New_155.classList.contains('has-prev')) return;
-        const apk110New_163 = apk110New_155.querySelector('.user-bubble')?.parentElement;
-        if (!apk110New_163?.parentElement) return;
-        const apk110New_164 = document.createElement('div');
-        apk110New_164.className = 'im-group-user-speaker-name';
-        apk110New_164.append(
-            document.createTextNode(
-                getEffectiveUserProfile(apk110New_156, apk110New_157).name || 'User',
-            ),
-            apk110New_161,
-        );
-        apk110New_163.parentElement.insertBefore(apk110New_164, apk110New_163);
+        if (!row.classList.contains('has-prev')) {
+            let name = row.querySelector('.group-ai-speaker-name, .im-group-user-speaker-name');
+            if (!name) {
+                name = document.createElement('div');
+                name.className = user ? 'im-group-user-speaker-name' : 'group-ai-speaker-name';
+                bubble.parentElement.before(name);
+            }
+            name.textContent = identity.name;
+            const title = window.imApp.areGroupTitlesEnabled(group) &&
+                (user ? window.imApp.getGroupOwnerTitle(group) : window.imApp.getGroupMemberTitle(group, identity.memberId));
+            if (title) {
+                const badge = document.createElement('span');
+                badge.className = 'im-group-title-badge';
+                badge.classList.toggle('is-admin', !user && window.imApp.isGroupAdmin(group, identity.memberId));
+                badge.textContent = title;
+                name.prepend(badge);
+            }
+        }
+        if (user && message.deliveryStatus !== 'blocked') {
+            const status = document.createElement('div');
+            status.className = 'group-receipt';
+            const timestamp = Number(row.dataset.timestamp);
+            status.textContent = formatBubbleTime(getChatDisplayTimestamp(group, timestamp)) + ' ';
+            const lastReply = group.messages?.findLast(m => m.role === 'assistant' && m.type !== 'system_notice');
+            status.dataset.read = String(Number(lastReply?.timestamp) > timestamp);
+            row.append(status);
+        }
+    }
+    function layoutGroupText(row, friend, message, text) {
+        const bubble = row.querySelector('.chat-bubble');
+        decorateGroupMessage(row, friend, message);
+        const quote = bubble.querySelector('.msg-reply-quote');
+        if (quote) {
+            const source = findQuotedMessage(friend, message, text);
+            const author = source?.role === 'user' ? getEffectiveUserProfile(friend, source).name :
+                source ? resolveGroupBubbleIdentity(friend, source).name : '';
+            const label = document.createElement('strong');
+            label.textContent = author ? author + '：' : '';
+            const excerpt = document.createElement('span');
+            excerpt.textContent = text;
+            quote.removeAttribute('style');
+            quote.className = 'group-reply';
+            quote.replaceChildren(label, excerpt);
+            bubble.parentElement.after(quote);
+        }
+        const stack = document.createElement('div');
+        stack.className = 'group-text-stack';
+        bubble.classList.add('group-text');
+        bubble.before(stack);
+        stack.append(bubble);
+        const translation = bubble.querySelector('.msg-translation');
+        if (translation) {
+            translation.removeAttribute('style');
+            stack.append(translation);
+        }
     }
     function handleAction_20(row, friend, message = renderMessageContextByFriend.get(friend)) {
         if (!row || friend?.type !== 'group' || message?.role !== 'user') return;
@@ -4011,7 +4042,7 @@ if (msg_10.type === "group_announcement") {
         value_608_2 &&
             (text_619 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (usesOutsideQuote(friend_26)
+                (friend_26?.type === 'group' || usesOutsideQuote(friend_26)
                     ? escapeHtml(String(value_608_2)) : value_608_2) +
                 '</div>');
         text_619 += value_224;
@@ -4041,7 +4072,8 @@ if (msg_10.type === "group_announcement") {
             '\n                    ' +
             '<div class="chat-bubble user-bubble">' + text_619 + '</div>' +
             '\n                </div>\n            </div>\n        ';
-        layoutOutsideQuote(element_618, friend_26, userMessage, value_608_2);
+        if (friend_26?.type === 'group') layoutGroupText(element_618, friend_26, userMessage, value_608_2);
+        else layoutOutsideQuote(element_618, friend_26, userMessage, value_608_2);
         element_606_2.appendChild(element_618);
         decorateMessageRowAvatar(element_618, friend_26, userMessage);
         window.imChat.scrollToBottom(element_606_2, {
@@ -4054,6 +4086,17 @@ if (msg_10.type === "group_announcement") {
     }
     function setChatBubbleTranslation(bubble, expanded, translation, friend) {
         if (!bubble) return;
+        if (friend?.type === 'group' && bubble.parentElement?.classList.contains('group-text-stack')) {
+            const stack = bubble.parentElement;
+            stack.querySelector('.msg-translation')?.remove();
+            if (expanded && translation) {
+                const caption = document.createElement('div');
+                caption.className = 'msg-translation';
+                caption.textContent = translation;
+                stack.append(caption);
+            }
+            return;
+        }
         const line = bubble.closest('.im-single-ai-text-line');
         const style = line ? getChatTranslationStyle(friend) : 'split';
         const inlineTranslation = bubble.querySelector('.msg-translation');
@@ -4164,7 +4207,7 @@ if (msg_10.type === "group_announcement") {
         value_628 &&
             (text_642 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(0,0,0,0.6); background: rgba(0,0,0,0.05); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (usesOutsideQuote(friend_27)
+                (friend_27?.type === 'group' || usesOutsideQuote(friend_27)
                     ? escapeHtml(String(value_628)) : value_628) +
                 '</div>');
         text_642 += value_243;
@@ -4214,7 +4257,8 @@ if (msg_10.type === "group_announcement") {
                 ? '<i class="fas fa-exclamation-circle chat-delivery-failed is-char" aria-label="发送失败"></i>'
                 : '') +
             '\n                </div>\n            </div>\n        ';
-        layoutOutsideQuote(row_12, friend_27, value_262, value_628);
+        if (isGroupMessage_2) layoutGroupText(row_12, friend_27, value_262 || {role:'assistant', speaker:speakerName_5}, value_628);
+        else layoutOutsideQuote(row_12, friend_27, value_262, value_628);
         if (isSingleText && value_626 && value_248)
             setChatBubbleTranslation(row_12.querySelector('.ai-bubble'), true, value_626, friend_27);
         element_245.appendChild(row_12);

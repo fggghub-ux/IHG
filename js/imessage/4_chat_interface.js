@@ -176,10 +176,6 @@
         if (normalized_2 === 'offline' || raw_2 === '离线') return 'offline';
         return raw_2;
     }
-    function formatGroupMemberCount(count_3) {
-        const safeCount = Math.max(0, Number(count_3) || 0);
-        return safeCount + ' member' + (safeCount === 1 ? '' : 's');
-    }
     function handleAction_15(value_66) {
         if (!value_66 || document.activeElement === value_66) return;
         try {
@@ -250,21 +246,6 @@
                 if (friendId_6) renderTogetherListeningPlayer_2(friendId_6);
             });
         }));
-    function getGroupAvatarInitial(friend_4) {
-        return String(friend_4?.nickname || friend_4?.realName || 'G')
-            .charAt(0)
-            .toUpperCase();
-    }
-    function renderGroupHeaderAvatarInnerHtml(friend_5) {
-        const avatarUrl_2 = friend_5?.avatarUrl || '';
-        if (avatarUrl_2)
-            return '<img class="im-group-header-avatar-img" src="' + escapeChatIdentity(avatarUrl_2) + '" alt="">';
-        return (
-            '<div class="im-group-header-avatar-fallback">' +
-            getGroupAvatarInitial(friend_5) +
-            '</div>'
-        );
-    }
     imChat_2.refreshGroupHeaderAvatar = function (groupOrId_2) {
         const groupId_2 =
             groupOrId_2 && typeof groupOrId_2 === 'object' ? groupOrId_2.id : groupOrId_2;
@@ -276,9 +257,9 @@
         if (!latestGroup || latestGroup.type !== 'group') return false;
         const page_4 = document.getElementById('chat-interface-' + latestGroup.id);
         if (!page_4) return false;
-        const inner = page_4.querySelector('.group-header-right-avatar-inner');
+        const inner = page_4.querySelector('.group-avatar-face');
         if (!inner) return false;
-        return ((inner.innerHTML = renderGroupHeaderAvatarInnerHtml(latestGroup)), true);
+        return ((inner.innerHTML = window.imApp.renderGroupAvatar(latestGroup)), true);
     };
     function getLiveGroup(groupOrId) {
         const groupId = groupOrId && typeof groupOrId === 'object' ? groupOrId.id : groupOrId;
@@ -290,17 +271,6 @@
     }
     function isLeftGroup(group) {
         return group && group.type === 'group' && Number(group.leftGroupAt) > 0;
-    }
-    function getGroupMemberCount(group_2) {
-        const memberCount =
-            typeof window.imChat?.getGroupMemberFriends === 'function'
-                ? window.imChat.getGroupMemberFriends(group_2).length
-                : new Set(
-                      (Array.isArray(group_2?.members) ? group_2.members : []).map((memberId_2) =>
-                          String(memberId_2),
-                      ),
-                  ).size;
-        return memberCount + (isLeftGroup(group_2) ? 0 : 1);
     }
     async function rejoinGroupChat(value_88, page_5) {
         const liveGroup = getLiveGroup(value_88);
@@ -840,21 +810,16 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 ? window.u2OfficialAccounts?.avatarUrl || friend_6.avatarUrl
                 : friend_6.avatarUrl;
             isGroupChat
-                ? (value_143_2 = renderGroupHeaderAvatarInnerHtml(friend_6))
+                ? (value_143_2 = window.imApp.renderGroupAvatar(friend_6))
                 : (value_143_2 = avatarUrl
                       ? '<img src="' + escapeChatIdentity(avatarUrl) + '" style="display: block;">'
                       : '<i class="fas fa-user"></i>');
             let text_57 = '';
             if (isGroupChat)
                 text_57 =
-                    `<div class="im-chat-group-title-wrap">
-                        <div class="ins-chat-name">` +
-                    escapeChatIdentity(friend_6.nickname) +
-                    `</div>
-                        <div class="ins-chat-sign">` +
-                    formatGroupMemberCount(getGroupMemberCount(friend_6)) +
-                    `</div>
-                   </div>`;
+                    `<span class="group-avatar-frame"><span class="group-avatar-face">${value_143_2}</span></span>
+                     <span class="group-heading"><span class="ins-chat-name">${escapeChatIdentity(friend_6.nickname)}</span>
+                     <span class="group-online-status">Online one minute ago</span></span>`;
             else
                 text_57 = `<div class="im-chat-avatar-wrap">
                         <div class="ins-chat-avatar">${value_143_2}</div>
@@ -865,11 +830,9 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             let text_146 = '';
             if (isGroupChat)
                 text_146 =
-                    `<button type="button" class="group-header-right-avatar" aria-label="打开群聊详情" title="群聊详情">
-                        <div class="group-header-right-avatar-inner">` +
-                    value_143_2 +
-                    `</div>
-                   </button>`;
+                    `<span class="group-heart" aria-hidden="true"></span>
+                     <button type="button" class="group-call-action" aria-label="发起群通话"></button>
+                     <button type="button" class="group-settings-action" aria-label="Group Settings"></button>`;
             else if (isNpcChat)
                 text_146 = '<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="聊天设置" title="聊天设置"><i class="fas fa-bars" aria-hidden="true"></i></button>';
             else
@@ -960,6 +923,13 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     ? ''
                     : '<div class="im-sticker-suggestion-panel" aria-label="表情包建议" hidden></div>') +
                 `
+                    ` + (isGroupChat ? `<div class="ins-chat-input-wrapper group-composer">
+                        <button type="button" class="plus-btn group-camera" aria-label="添加附件"></button>
+                        <div class="group-input-bar"><input type="text" class="ins-message-input chat-input" placeholder="Message..." enterkeyhint="send" autocomplete="off">
+                        <span class="group-microphone" aria-hidden="true"></span>
+                        <button type="button" class="send-btn group-send" aria-label="发送消息"><i class="far fa-face-smile"></i></button>
+                        <button type="button" class="mic-btn group-generate" aria-label="生成回复"></button></div>
+                    </div>` : `
                     <div class="ins-chat-input-wrapper">
                         ` +
                 (isNpcChat
@@ -974,7 +944,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                             <button type="button" class="send-btn-icon mic-btn" aria-label="生成回复" title="生成回复"><i class="fas fa-arrow-down" aria-hidden="true"></i></button>
                         </div>
                     </div>
-                    ` +
+                    `) +
                 (isGroupChat
                     ? `
                     <div class="im-left-group-bar" style="display:none; align-items:center; justify-content:space-between; gap:10px; margin:0 10px; padding:8px 10px; border-radius:22px; background:#f2f2f7; border:1px solid #e5e5ea;">
@@ -1252,7 +1222,9 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 }
             });
             if (friend_6.type === 'group') {
-                const rightAvatar = page_9.querySelector('.group-header-right-avatar');
+                page_9.querySelector('.group-call-action').addEventListener('click', () =>
+                    window.imApp.openGroupCallInvite(friend_6));
+                const rightAvatar = page_9.querySelector('.group-settings-action');
                 rightAvatar &&
                     rightAvatar.addEventListener('click', () => {
                         window.imApp.openGroupDetails && window.imApp.openGroupDetails(friend_6);

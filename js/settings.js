@@ -2814,53 +2814,9 @@
       });
     });
     scopeValue123 && scopeValue123.addEventListener("click", () => {
-      const scopeValue836 = `/* iMessage Group CSS source
-   Runtime root: .active-chat-interface.im-chat-group
-   :scope represents that group-chat root. Card selectors below match the
-   individual card styles rendered in group chats; height follows content with a cap. */
-
-:scope {
-  --group-chat-bg: #ffffff;
-  --group-chat-input-bg: #ffffff;
-  --group-chat-accent: #007aff;
-  --im-group-header-surface: #ffffff;
-  --im-group-header-shadow: 0 2px 10px rgba(0, 0, 0, .12);
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--group-chat-bg);
-}
-
-:scope .chat-sticky-container.is-group {
-  background: transparent;
-  border-bottom: 0;
-  z-index: 20;
-}
-
-/* 群聊悬浮顶栏：分别修改返回、标题胶囊和右侧头像即可生效。 */
-:scope .im-chat-group-top-bar { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 8px; padding: 0 16px; }
-:scope .im-chat-group-header { display: flex; align-items: center; justify-content: center; min-width: 0; margin: 0; pointer-events: none; }
-:scope .im-chat-group-back-btn,
-:scope .group-header-right-avatar { width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--im-group-header-surface); box-shadow: var(--im-group-header-shadow); color: #1c1c1e; }
-:scope .im-chat-group-back-btn { font-size: 18px; }
-:scope .im-chat-group-title-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; max-width: min(100%, 210px); min-height: 40px; padding: 4px 14px; border-radius: 999px; background: var(--im-group-header-surface); box-shadow: var(--im-group-header-shadow); pointer-events: auto; cursor: pointer; }
-:scope .im-chat-group-title-wrap .ins-chat-name,
-:scope .im-chat-group-title-wrap .ins-chat-sign { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
-:scope .im-chat-group-title-wrap .ins-chat-name { color: #111; font-size: 14px; font-weight: 700; line-height: 1.15; }
-:scope .im-chat-group-title-wrap .ins-chat-sign { margin-top: 0; color: #8e8e93; font-size: 11px; font-weight: 500; line-height: 1.2; }
-:scope .im-chat-group-right { display: flex; justify-content: flex-end; min-width: 0; }
-:scope .group-header-right-avatar-inner { width: 34px; height: 34px; }
-:scope .ins-chat-messages { flex: 1; min-height: 0; background: transparent; }
-:scope .ins-chat-input-container { background: var(--group-chat-input-bg); border-top: 1px solid #e5e5ea; }
-
-:scope .group-ai-bubble-wrap { display: flex; align-items: flex-end; gap: 8px; }
-:scope .group-ai-speaker-name { color: #6d6d72; font-size: 12px; }
-:scope .group-ai-bubble-row { align-items: flex-end; }
-:scope .group-ai-avatar-slot { width: 34px; height: 34px; }
-:scope .group-ai-avatar-placeholder { background: #e5e5ea; color: #6d6d72; }
+      const groupSheet = document.getElementById("group-chat-styles")?.sheet;
+      const groupCss = Array.from(groupSheet?.cssRules || [], rule => rule.cssText).join("\n").replace(/\.im-chat-group(?![\w-])/g, ":scope");
+      const scopeValue836 = `${groupCss}
 
 :scope .group-poll-card { width: min(232px, 64vw); border: 1px solid #e5e5ea; border-radius: 14px; background: #fff; }
 :scope .group-poll-card-head { padding: 11px 12px 9px; border-bottom: 1px solid #f2f2f7; }

@@ -251,6 +251,14 @@
                 return (seenIds.add(memberId_2), true);
             });
     }
+    function renderGroupAvatar(group) {
+        if (group.avatarUrl) return '<img class="group-custom-face" alt="" src="' + escapeGroupHtml(group.avatarUrl) + '">';
+        const members = getResolvedGroupMembers(group).filter(member => member.type === 'char').slice(0, 4);
+        const photos = members.map(member => '<img alt="" src="' +
+            escapeGroupHtml(member.avatarUrl || 'assets/imessage/default-char-avatar.jpg') + '">');
+        return '<span class="group-avatar-grid" data-count="' + members.length + '">' + photos.join('') + '</span>';
+    }
+    window.imApp.renderGroupAvatar = renderGroupAvatar;
     function getCanonicalGroupMemberIds(group_4) {
         return getResolvedGroupMembers(group_4).map((member) => String(member.id));
     }
@@ -262,16 +270,10 @@
         const safeCount = Math.max(0, Number(count_2) || 0);
         return safeCount + ' member' + (safeCount === 1 ? '' : 's');
     }
-    function syncGroupHeaderMemberCount(group_6) {
-        if (!group_6?.id) return;
-        const page = document.getElementById('chat-interface-' + group_6.id),
-            signEl = page ? page.querySelector('.ins-chat-sign') : null;
-        if (signEl) signEl.textContent = formatGroupMemberCount(getGroupMemberCount(group_6));
-    }
     function refreshGroupMembershipUi(group_7) {
         const refreshedGroup = resolveLatestGroup(group_7) || group_7;
         if (!refreshedGroup) return null;
-        syncGroupHeaderMemberCount(refreshedGroup);
+        window.imChat?.refreshGroupHeaderAvatar?.(refreshedGroup);
         if (window.imApp.openGroupDetails) window.imApp.openGroupDetails(refreshedGroup);
         if (window.imApp.renderGroupsList)
             window.imApp.renderGroupsList({
@@ -884,13 +886,7 @@
             groups.forEach((group_10) => {
                 const item_3 = document.createElement('div');
                 item_3.className = 'line-list-item';
-                const value_111 = group_10.avatarUrl
-                    ? '<img src="' +
-                      group_10.avatarUrl +
-                      '" style="width:100%;height:100%;object-fit:cover;">'
-                    : '<div style="width: 100%; height: 100%; background: linear-gradient(135deg, #ff9a9e, #fecfef); color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px;">' +
-                      group_10.nickname.charAt(0).toUpperCase() +
-                      '</div>';
+                const value_111 = renderGroupAvatar(group_10);
                 item_3.innerHTML =
                     `
                 <div class="line-item-avatar">` +
@@ -933,6 +929,7 @@
         groupContextLimitInput && (groupContextLimitInput.value = value_3);
         groupTimeAwareToggle &&
             (groupTimeAwareToggle.checked = currentViewingGroup.timeAware === true);
+        document.getElementById('group-show-receipts').checked = currentViewingGroup.showGroupReceipts === true;
         if (groupThoughtStatusToggle) groupThoughtStatusToggle.checked = currentViewingGroup.thoughtStatusEnabled !== false;
         apk110New_29 &&
             (apk110New_29.checked = window.imApp.areGroupTitlesEnabled(currentViewingGroup));
@@ -1053,7 +1050,7 @@
               (avatarText.style.display = 'none'))
             : ((groupDetailsAvatarImgElement.style.display = 'none'),
               (avatarText.style.display = 'block'),
-              (avatarText.textContent = group_13.nickname.charAt(0).toUpperCase()));
+              (avatarText.innerHTML = renderGroupAvatar(group_13)));
         document.getElementById('group-details-name').textContent = group_13.nickname;
         const count_3 = getGroupMemberCount(group_13);
         document.getElementById('group-details-count').textContent =
@@ -2145,15 +2142,16 @@
                 : ((groupCallStartBtn.style.opacity = '0.5'),
                   (groupCallStartBtn.style.pointerEvents = 'none')));
     }
-    groupCallBtn &&
-        groupCallBtn.addEventListener('click', () => {
-            if (!currentViewingGroup) return;
-            closeView_2(groupMoreSheet);
-            closeView_2(document.getElementById('group-details-sheet'));
-            selectedGroupCallMembers = [...currentViewingGroup.members];
-            renderGroupCallInviteList();
-            if (window.openView) window.openView(groupCallInviteSheet);
-        });
+    window.imApp.openGroupCallInvite = function (group) {
+        currentViewingGroup = resolveLatestGroup(group) || group;
+        if (!currentViewingGroup) return;
+        closeView_2(groupMoreSheet);
+        closeView_2(document.getElementById('group-details-sheet'));
+        selectedGroupCallMembers = [...currentViewingGroup.members];
+        renderGroupCallInviteList();
+        if (window.openView) window.openView(groupCallInviteSheet);
+    };
+    groupCallBtn?.addEventListener('click', () => window.imApp.openGroupCallInvite(currentViewingGroup));
     groupCallStartBtn &&
         groupCallStartBtn.addEventListener('click', (event_298) => {
             event_298.preventDefault();
@@ -2397,6 +2395,7 @@
                     targetGroup_7.thoughtStatusEnabled = groupThoughtStatusToggle ? groupThoughtStatusToggle.checked : targetGroup_7.thoughtStatusEnabled !== false;
                     targetGroup_7.showGroupTitles = apk110New_567;
                     targetGroup_7.autoExpandTranslation = autoExpandTranslation_2;
+                    targetGroup_7.showGroupReceipts = document.getElementById('group-show-receipts').checked;
                     targetGroup_7.showGroupUserAvatar = showGroupUserAvatar_2;
                     targetGroup_7.allowGroupMemberPrivateChats = allowGroupMemberPrivateChats_2;
                     targetGroup_7.allowGroupMemberFriendPrivateChats =
