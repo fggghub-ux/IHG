@@ -18836,7 +18836,7 @@ button.moment-private-chat-bubble.has-translation {
     height: 14px;
     border-radius: 50%;
     background: #e9e9ea;
-    box-shadow: -8px 6px 0 -4px #e9e9ea;
+    box-shadow: -9px 9.5px 0 -4px #e9e9ea;
     z-index: 1;
 }
 .im-chat-char .typing-indicator::after {
@@ -19737,12 +19737,6 @@ button.moment-private-chat-bubble.has-translation {
     --im-chat-input-space: calc(
         72px + env(safe-area-inset-bottom, 0px) + clamp(0px, var(--lhv-input-height, 42px) - 42px, 78px)
     );
-}
-.im-chat-char.im-chat-official .im-chat-title-wrap {
-    padding-inline: 16px;
-}
-.im-chat-char.im-chat-official .im-chat-title-wrap::after {
-    content: none;
 }
 .im-chat-char.im-chat-official textarea.ins-message-input {
     box-sizing: border-box;
