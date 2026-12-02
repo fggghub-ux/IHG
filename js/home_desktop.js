@@ -585,7 +585,7 @@
     const OLD_PHOTO_TITLE_DEFAULTS = new Set(['', 'Photos']);
     const OLD_PHOTO_BODY_DEFAULTS = new Set(['2 x 4', 'Drop your favorite picture here']);
     const DEFAULT_WIDGET_TEXT = {
-            profileTitle: 'i 🤍uuu so..@kendall',
+            profileTitle: 'name @user',
             profilePosts: '19',
             profileFollowers: '7119.1K',
             profileFollowing: '8',
@@ -4040,7 +4040,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
                         <div class="custom-widget-stat-item"><div class="custom-widget-stat-num">8</div><div class="custom-widget-stat-label">Following</div></div>
                     </div>
                 </div>
-                <div class="custom-widget-name">i 🤍uuu so..@kendall</div>
+                <div class="custom-widget-name">name @user</div>
                 <div class="custom-widget-edit-btn">Edit Profile</div>
                 <div class="custom-widget-bottom">
                     <div class="custom-widget-add-icon"><i class="fas fa-plus"></i></div>
