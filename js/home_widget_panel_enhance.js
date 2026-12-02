@@ -30,7 +30,7 @@
             },
         },
         WIDGET_TEXT_DEFAULTS = {
-            profileTitle: 'i 🤍uuu so..@kendall',
+            profileTitle: 'name @user',
             profilePosts: '19',
             profileFollowers: '7119.1K',
             profileFollowing: '8',
