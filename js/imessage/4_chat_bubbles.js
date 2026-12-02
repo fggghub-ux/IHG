@@ -522,15 +522,8 @@
                 bubble.parentElement.before(name);
             }
             name.textContent = identity.name;
-            const title = window.imApp.areGroupTitlesEnabled(group) &&
-                (user ? window.imApp.getGroupOwnerTitle(group) : window.imApp.getGroupMemberTitle(group, identity.memberId));
-            if (title) {
-                const badge = document.createElement('span');
-                badge.className = 'im-group-title-badge';
-                badge.classList.toggle('is-admin', !user && window.imApp.isGroupAdmin(group, identity.memberId));
-                badge.textContent = title;
-                name.prepend(badge);
-            }
+            const badge = window.imApp.createGroupTitleBadge(group, user ? null : identity.memberId);
+            if (badge) name.prepend(badge);
         }
         if (user && message.deliveryStatus !== 'blocked') {
             const status = document.createElement('div');

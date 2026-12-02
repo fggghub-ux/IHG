@@ -282,15 +282,23 @@
         if (window.imChat?.renderChatsList) window.imChat.renderChatsList();
         return refreshedGroup;
     }
-    function apk110New_76(apk110New_175, apk110New_176 = false) {
-        return apk110New_175
-            ? '<span class="im-group-title-badge' +
-                  (apk110New_176 ? ' is-admin' : '') +
-                  '">' +
-                  escapeGroupHtml(apk110New_175) +
-                  '</span>'
-            : '';
+    function createGroupTitleBadge(group, memberId = null) {
+        if (!window.imApp.areGroupTitlesEnabled(group)) return null;
+        const badge = document.createElement('span');
+        badge.className = 'im-group-title-badge';
+        if (memberId === null) {
+            const title = window.imApp.getGroupOwnerTitle(group);
+            badge.dataset.titleKind = 'owner';
+            badge.textContent = title === window.imApp.GROUP_OWNER_TITLE ? '👑 群主' : title;
+        } else {
+            const title = window.imApp.getGroupMemberTitle(group, memberId);
+            badge.dataset.titleKind = window.imApp.isGroupAdmin(group, memberId) ? 'admin' :
+                title ? 'custom' : 'member';
+            badge.textContent = title || '成员';
+        }
+        return badge;
     }
+    window.imApp.createGroupTitleBadge = createGroupTitleBadge;
     function apk110New_77(apk110New_177) {
         const apk110New_178 = resolveLatestGroup(apk110New_177) || apk110New_177;
         if (!apk110New_178) return;
@@ -1060,8 +1068,7 @@
         const userMeta = getGroupUserDisplayMeta(group_13),
             name_133 = userMeta.name,
             myAvatarUrl = userMeta.avatarUrl,
-            apk110New_322 = window.imApp.areGroupTitlesEnabled(group_13),
-            apk110New_323 = window.imApp.getGroupOwnerTitle(group_13);
+            apk110New_322 = window.imApp.areGroupTitlesEnabled(group_13);
         let innerHTML_2 =
             Number(group_13.leftGroupAt) > 0
                 ? ''
@@ -1079,7 +1086,7 @@
                   escapeGroupHtml(name_133) +
                   `</span>
                             ` +
-                  (apk110New_322 ? apk110New_76(apk110New_323) : '') +
+                  (createGroupTitleBadge(group_13)?.outerHTML || '') +
                   `
                             ` +
                   (apk110New_322
@@ -1097,9 +1104,7 @@
                     ? '<img src="' +
                       escapeGroupHtml(value_136.avatarUrl) +
                       '" style="width: 100%; height: 100%; object-fit: cover;">'
-                    : '<i class="fas fa-user" style="color: #fff;"></i>',
-                apk110New_327 = window.imApp.getGroupMemberTitle(group_13, value_136.id),
-                apk110New_328 = window.imApp.isGroupAdmin(group_13, value_136.id);
+                    : '<i class="fas fa-user" style="color: #fff;"></i>';
             innerHTML_2 +=
                 `
                     <div class="group-detail-member-item" data-id="` +
@@ -1115,7 +1120,7 @@
                                 <div class="im-group-member-name-line" style="font-size: 16px; font-weight: 600; color: #000;"><span class="im-group-member-name">` +
                 escapeGroupHtml(value_136.nickname) +
                 '</span>' +
-                (apk110New_322 ? apk110New_76(apk110New_327, apk110New_328) : '') +
+                (createGroupTitleBadge(group_13, value_136.id)?.outerHTML || '') +
                 `</div>
                                 <div style="font-size: 12px; color: #8e8e93;">offline</div>
                             </div>

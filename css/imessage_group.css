@@ -99,7 +99,29 @@
 .im-chat-group .group-ai-bubble-wrap { max-width: 86%; }
 .im-chat-group :is(.group-ai-speaker-name, .im-group-user-speaker-name) { display: flex; align-items: center; gap: 4px; color: #aaa; font-size: 11px; line-height: 1.2; margin: 0 2px 3px; }
 .im-chat-group .im-group-user-speaker-name { justify-content: flex-end; }
-.im-chat-group .im-group-title-badge { margin: 0; font-size: 9px; }
+.im-group-title-badge {
+    display: inline-block;
+    flex: 0 0 auto;
+    max-width: 105px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--title-start), var(--title-end));
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / .22), 0 1px 2px rgb(0 0 0 / .12);
+    color: #fff;
+    text-shadow: 0 1px 1px rgb(0 0 0 / .3);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+.im-group-title-badge[data-title-kind="owner"] { --title-start: #f39c0a; --title-end: #fcbd26; }
+.im-group-title-badge[data-title-kind="admin"] { --title-start: #3a80f7; --title-end: #61a6fb; }
+.im-group-title-badge[data-title-kind="custom"] { --title-start: #f43f5c; --title-end: #fb7486; }
+.im-group-title-badge[data-title-kind="member"] { --title-start: #9fa2aa; --title-end: #d3d4d9; }
+.im-chat-group .im-group-title-badge { max-width: 100px; border-radius: 3.5px; font-size: 9px; }
 .group-text-stack { max-width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .user-row .group-text-stack { max-width: 82%; align-items: flex-end; }
 :is(.im-chat-group, #msg-context-bubble-clone[data-chat-type="group"]) .chat-row .chat-bubble:is(.group-text,.voice-message-bubble) {
