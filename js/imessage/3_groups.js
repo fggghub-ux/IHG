@@ -296,6 +296,10 @@
                 title ? 'custom' : 'member';
             badge.textContent = title || '成员';
         }
+        const level = document.createElement('span');
+        level.className = 'im-group-title-level';
+        level.textContent = 'Lv1';
+        badge.prepend(level, ' ');
         return badge;
     }
     window.imApp.createGroupTitleBadge = createGroupTitleBadge;

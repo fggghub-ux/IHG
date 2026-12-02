@@ -102,7 +102,7 @@
 .im-group-title-badge {
     display: inline-block;
     flex: 0 0 auto;
-    max-width: 105px;
+    max-width: calc(105px + 2em);
     padding: 2px 5px;
     border-radius: 4px;
     background: linear-gradient(90deg, var(--title-start), var(--title-end));
@@ -117,11 +117,12 @@
     white-space: nowrap;
     vertical-align: middle;
 }
+.im-group-title-level { font-family: system-ui, sans-serif; font-style: italic; }
 .im-group-title-badge[data-title-kind="owner"] { --title-start: #f39c0a; --title-end: #fcbd26; }
 .im-group-title-badge[data-title-kind="admin"] { --title-start: #3a80f7; --title-end: #61a6fb; }
 .im-group-title-badge[data-title-kind="custom"] { --title-start: #f43f5c; --title-end: #fb7486; }
 .im-group-title-badge[data-title-kind="member"] { --title-start: #9fa2aa; --title-end: #d3d4d9; }
-.im-chat-group .im-group-title-badge { max-width: 100px; border-radius: 3.5px; font-size: 9px; }
+.im-chat-group .im-group-title-badge { max-width: calc(100px + 2em); border-radius: 3.5px; font-size: 9px; }
 .group-text-stack { max-width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .user-row .group-text-stack { max-width: 82%; align-items: flex-end; }
 :is(.im-chat-group, #msg-context-bubble-clone[data-chat-type="group"]) .chat-row .chat-bubble:is(.group-text,.voice-message-bubble) {
