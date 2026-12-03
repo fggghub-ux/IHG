@@ -1656,6 +1656,8 @@
                     members: Array.from(new Set(tempGroupMembers.map((id_5) => String(id_5)))),
                     leftGroupAt: value_192,
                     groupObserverMode: !includeUser_2,
+                    showGroupReceipts: true,
+                    showGroupUserAvatar: true,
                     messages: [],
                     chatBg: null,
                     customCssEnabled: false,
