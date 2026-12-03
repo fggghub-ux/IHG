@@ -47,6 +47,7 @@
         creationNotice: '',
         wallpaperSaving: false,
         openSequence: 0,
+        messagesOpenSequence: 0,
         wallpaperRevision: 0,
         getFriends() {
                 return (window.imData?.friends || []).filter(
@@ -122,6 +123,13 @@
             this.emptyView = document.getElementById('cphone-view');
             this.smsView = document.getElementById('friend-imessage-view');
             if (!this.phoneView || !this.emptyView || !this.smsView) return;
+            this.phoneView.addEventListener('u2:view-closing', () => {
+                this.messagesOpenSequence += 1;
+            });
+            document.addEventListener('u2:view-opened', ({ target }) => {
+                if (target !== this.phoneView && target !== this.smsView && target.matches('.app-view'))
+                    this.messagesOpenSequence += 1;
+            });
             window.mobileInputCompat?.registerFocusScope?.({
                 selector: '#friend-imessage-view.active',
                 priority: 40,
@@ -879,21 +887,32 @@
                 cphoneSwitcherElement_153.hidden = true;
             },
         async openMessages() {
+            const selectedFriend = this.getSelectedFriend();
+            if (!selectedFriend || !this.phoneView?.classList.contains('active')) return;
+            const request = ++this.messagesOpenSequence;
+            const phoneSession = this.openSequence;
+            const canOpenMessages = () =>
+                request === this.messagesOpenSequence &&
+                phoneSession === this.openSequence &&
+                this.phoneView.classList.contains('active') &&
+                this.getSelectedFriend()?.id === selectedFriend.id;
             await this.migrateLegacyGroups();
-            const selectedFriend_114 = this.getSelectedFriend();
-            if (!selectedFriend_114) return;
-            await this.loadCphoneGroups(selectedFriend_114.id);
-            await window.imApp?.ensureFriendMessagesLoaded?.(selectedFriend_114);
+            if (!canOpenMessages()) return;
+            await this.loadCphoneGroups(selectedFriend.id);
+            if (!canOpenMessages()) return;
+            await window.imApp?.ensureFriendMessagesLoaded?.(selectedFriend);
+            if (!canOpenMessages()) return;
             this.activeThread = null;
             this.tab = 'threads';
-            const cphoneSmsSearchElement = document.getElementById('cphone-sms-search');
-            if (cphoneSmsSearchElement) cphoneSmsSearchElement.value = '';
-            window.openView?.(this.smsView);
-            this.smsView.classList.add('active');
+            const searchInput = document.getElementById('cphone-sms-search');
+            if (searchInput) searchInput.value = '';
+            if (window.openView) window.openView(this.smsView);
+            else this.smsView.classList.add('active');
             this.renderList();
             this.updateCreationStatus();
         },
         closeMessages() {
+            this.messagesOpenSequence += 1;
             if (!this.smsView) return;
             if (this.searchTimer) clearTimeout(this.searchTimer);
             this.searchTimer = null;
