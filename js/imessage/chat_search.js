@@ -235,8 +235,9 @@
     if (!scopeValue73 || !scopeValue74) return;
     const scopeValue75 = scopeValue73.getBoundingClientRect(),
       scopeValue76 = scopeValue74.getBoundingClientRect(),
-      scopeValue77 = scopeValue76.top - scopeValue75.top,
-      scopeValue78 = scopeValue73.scrollTop + scopeValue77 - Math.max(0, (scopeValue73.clientHeight - scopeValue76.height) / 2);
+      scale = scopeValue73.offsetHeight && scopeValue75.height / scopeValue73.offsetHeight || 1,
+      scopeValue77 = (scopeValue76.top - scopeValue75.top) / scale,
+      scopeValue78 = scopeValue73.scrollTop + scopeValue77 - Math.max(0, (scopeValue73.clientHeight - scopeValue76.height / scale) / 2);
     scopeValue73.scrollTop = Math.max(0, scopeValue78);
   }
   function scopeValue14(scopeValue79, scopeValue80 = {}) {
@@ -259,7 +260,6 @@
     const scopeValue85 = Number(scopeValue84._imHistoryState?.visibleStartIndex),
       scopeValue86 = Number(scopeValue84._imHistoryState?.visibleEndIndex),
       scopeValue87 = scopeValue84.scrollTop;
-    scopeValue84.innerHTML = "";
     scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
       startIndex: Math.max(0, scopeValue82 - 4),
       endIndex: Math.min(scopeValue81.messages.length, scopeValue82 + 61),
@@ -267,7 +267,7 @@
     });
     const scopeValue88 = scopeValue81.messages[scopeValue82],
       scopeValue89 = scopeValue12(scopeValue84, scopeValue88, scopeValue80);
-    if (!scopeValue89) return scopeValue84.innerHTML = "", scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
+    if (!scopeValue89) return scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
       startIndex: Number.isFinite(scopeValue85) ? scopeValue85 : undefined,
       endIndex: Number.isFinite(scopeValue86) ? scopeValue86 : undefined,
       scroll: false

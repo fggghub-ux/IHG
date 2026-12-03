@@ -1164,7 +1164,7 @@ postChatSend &&
     }));
 function refreshYtUserCommunityPosts(value_174 = false) {
     const profileMainTabsYtSlidingTabActiveDataTargetCommunityElement = document.querySelector(
-        '#profile-main-tabs .yt-sliding-tab.active[data-target="community"]',
+        '#profile-main-tabs .yt-sliding-tab.active:is([data-target="community"], [data-target="posts"])',
     );
     if (profileMainTabsYtSlidingTabActiveDataTargetCommunityElement)
         profileMainTabsYtSlidingTabActiveDataTargetCommunityElement.click();
@@ -1627,7 +1627,7 @@ userPostPublishBtn &&
         setTimeout(
             () =>
                 document
-                    .querySelector('#profile-main-tabs .yt-sliding-tab[data-target="community"]')
+                    .querySelector('#profile-main-tabs .yt-sliding-tab[data-target="posts"]')
                     ?.click(),
             0,
         );

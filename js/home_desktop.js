@@ -3,7 +3,7 @@
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
     const schemaVersion_3 = 11;
-    const count_5 = 3;
+    const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
     const count_8 = 2 * 1024 * 1024;
@@ -915,7 +915,6 @@
                 REMOVED_WIDGET_TYPES.has(widgets_3[value_185]?.type)) &&
                 (delete widgets_3[value_185], widgetNodeCache['delete'](value_185));
         });
-        while (pages_4.length < fallback.pages.length) pages_4.push([]);
         const items_178 = new Set(
             pages_4
                 .flat()
@@ -935,17 +934,15 @@
         Object.keys(widgets_3).forEach((value_190) => {
             if (!items_178.has(value_190)) delete widgets_3[value_190];
         });
-        while (pages_4.length > count_5 && pages_4[pages_4.length - 1].length === 0) pages_4.pop();
-        return (
-            (pages_4 = pages_4.map((value_191) => handleAction_29(value_191, widgets_3))),
-            {
-                schemaVersion: schemaVersion_3,
-                pages: pages_4,
-                dock: dock_3,
-                widgets: widgets_3,
-                defaultPhotoWidgetAdded: true,
-            }
-        );
+        const { pages } = compactDesktopPages(pages_4);
+        if (pages.length !== pages_4.length) desktopStateNeedsSave = true;
+        return {
+            schemaVersion: schemaVersion_3,
+            pages: pages.map((page) => handleAction_29(page, widgets_3)),
+            dock: dock_3,
+            widgets: widgets_3,
+            defaultPhotoWidgetAdded: true,
+        };
     }
     function migrateHomeAppPositions(pages, dock) {
         const replacements = {
@@ -1432,7 +1429,14 @@
             }));
     }
     function renderHomeDesktop_2() {
-        const currentPageIndex = buildDefaultDesktopState();
+        let currentPageIndex = buildDefaultDesktopState();
+        let pagesChanged = false;
+        if (!drag && !libraryDrag) {
+            const { pages, activeIndex } = compactDesktopPages(desktopState.pages, currentPageIndex);
+            pagesChanged = pages.length !== desktopState.pages.length;
+            desktopState.pages = pages;
+            currentPageIndex = activeIndex;
+        }
         handleAction_44();
         const grids = [...document.querySelectorAll('.main-grid')];
         grids.forEach((appEl_2, pageIndex_3) => {
@@ -1454,6 +1458,7 @@
         refreshDesktopNodeMetadata();
         handleAction_45(currentPageIndex);
         renderWidgetLibrary();
+        if (pagesChanged) handleAction_27({ silent: true });
     }
     function handleAction_44() {
         const max_334 = Math.max(count_5, desktopState?.pages?.length || 0);
@@ -2282,7 +2287,6 @@
             removeItemFromState(value_496),
             delete desktopState.widgets[value_496],
             widgetNodeCache['delete'](value_496),
-            handleAction_85(),
             renderHomeDesktop_2(),
             handleAction_27({
                 silent: true,
@@ -2362,12 +2366,17 @@
     function handleAction_84(value_508) {
         return JSON.parse(JSON.stringify(value_508 || {}));
     }
-    function handleAction_85() {
-        while (
-            desktopState.pages.length > count_5 &&
-            desktopState.pages[desktopState.pages.length - 1].length === 0
-        )
-            desktopState.pages.pop();
+    function compactDesktopPages(pages, activeIndex = 0) {
+        const occupied = pages
+            .map((page, index) => ({ page, index }))
+            .filter(({ page }) => page.length > 0);
+        if (!occupied.length) return { pages: [[]], activeIndex: 0 };
+        const nearest = occupied.reduce((current, next) =>
+            Math.abs(next.index - activeIndex) < Math.abs(current.index - activeIndex)
+                ? next
+                : current,
+        );
+        return { pages: occupied.map(({ page }) => page), activeIndex: occupied.indexOf(nearest) };
     }
     function onWidgetLibraryPointerDown(event_2) {
         return;

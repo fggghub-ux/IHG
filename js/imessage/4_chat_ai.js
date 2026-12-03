@@ -2237,9 +2237,52 @@
     const localValue1321 = localValue9.get(localValue1320);
     if (localValue1321) localValue1321.abort();
     localValue9["delete"](localValue1320), localValue8["delete"](localValue1320);
+    queuedReplyStarts.delete(localValue1320);
     const localValue1322 = document.getElementById("chat-interface-" + localValue1320);
-    return localValue1322?.["querySelectorAll"](".typing-row")["forEach"](localValue1323 => localValue1323.remove()), true;
+    localValue1322?.querySelectorAll(".typing-row").forEach(row => row.remove());
+    syncGenerationControl(localValue1320);
+    return true;
   }
+  const queuedReplyStarts = new Map();
+  function isGenerating(friend) {
+    const id = localValue19(friend);
+    return localValue8.has(id) || queuedReplyStarts.has(id);
+  }
+  function syncGenerationControl(friend) {
+    const id = localValue19(friend);
+    if (localValue5(id)?.type === "official") return;
+    const button = document.getElementById("chat-interface-" + id)?.querySelector(".mic-btn");
+    if (!button) return;
+    const pending = isGenerating(id);
+    button.classList.toggle("is-generating", pending);
+    const label = pending ? "暂停生成" : "生成回复";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.style.removeProperty("opacity");
+  }
+  localValue4.isGenerating = isGenerating;
+  localValue4.syncGenerationControl = syncGenerationControl;
+  localValue4.stopGeneration = friend => {
+    const id = localValue19(friend);
+    if (!isGenerating(id)) return false;
+    localValue73(id);
+    localValue28(id);
+    void localValue70(id, { silent: true }).catch(error => console.warn("[iMessage] stopped reply save failed", error));
+    return true;
+  };
+  localValue4.isFriendAuxiliaryBusy = friend => {
+    const id = localValue19(friend);
+    return [localValue10, localValue12, localValue13, localValue14].some(tasks => tasks.has(id));
+  };
+  localValue4.clearFriendContentCaches = friend => {
+    const id = localValue19(friend);
+    localValue73(id);
+    localValue28(id);
+    for (const key of localValue15.keys()) {
+      if (key.startsWith(id + "::")) localValue15.delete(key);
+    }
+    localValue17.delete(id);
+  };
   function localValue29(localValue1324, localValue1325 = []) {
     const localValue1326 = localValue19(localValue1324),
       localValue1327 = new Set((Array.isArray(localValue1325) ? localValue1325 : [localValue1325]).map(localValue1329 => String(localValue1329 || "").trim()).filter(Boolean));
@@ -5346,8 +5389,22 @@
   }
   async function localValue175(localValue2764, localValue2765, localValue2766, localValue2767 = {}) {
     if (localValue2.KbnYW(localValue2767.source, "auto_reply")) localValue73(localValue2764?.["id"]);
-    if (localValue2767.userPhoneAuto !== true) await localValue54();
-    return localValue176(localValue2764, localValue2765, localValue2766, localValue2767);
+    if (localValue2764?.type === "official") return localValue176(localValue2764, localValue2765, localValue2766, localValue2767);
+    const id = localValue19(localValue2764);
+    if (isGenerating(id) || window.imApp.isFriendContentResetting?.(id)) return;
+    const start = {};
+    queuedReplyStarts.set(id, start);
+    syncGenerationControl(id);
+    try {
+      if (localValue2767.userPhoneAuto !== true) await localValue54();
+      if (queuedReplyStarts.get(id) !== start) return;
+      return await localValue176(localValue2764, localValue2765, localValue2766, localValue2767);
+    } finally {
+      if (queuedReplyStarts.get(id) === start) {
+        queuedReplyStarts.delete(id);
+        syncGenerationControl(id);
+      }
+    }
   }
   async function localValue176(localValue2768, localValue2769, localValue2770, localValue2771 = {}) {
     const localValue2772 = {
@@ -5884,10 +5941,19 @@
       if (!localValue2771.silent && window.showToast) window.showToast("正在生成状态，请稍后再试");
       return;
     }
-    const localValue2775 = localValue2771.apiConfigOverride && localValue2.prDbD(typeof localValue2771.apiConfigOverride, "object") ? {
+    let localValue2775;
+    try {
+      const friend = localValue5(localValue2774) || localValue2768;
+      localValue2775 = localValue2771.apiConfigOverride && typeof localValue2771.apiConfigOverride === "object" ? {
         ...localValue2771.apiConfigOverride
-      } : window.getApiConfig ? window.getApiConfig() : window.apiConfig || {},
-      localValue2776 = window.getUserState ? window.getUserState() : window.userState || {};
+      } : friend.onlineApiEnabled === true
+        ? window.imApp.resolveConversationApiConfig(friend, "online")
+        : window.getApiConfig ? window.getApiConfig() : window.apiConfig || {};
+    } catch (error) {
+      if (!localValue2771.silent) window.showToast?.(error.message);
+      return;
+    }
+    const localValue2776 = window.getUserState ? window.getUserState() : window.userState || {};
     if (!localValue2775.endpoint || !localValue2775.apiKey) {
       console.warn("API config is missing!", localValue2775);
       if (!localValue2771.silent && window.showToast) window.showToast("请先在设置中配置 API");
@@ -5988,7 +6054,6 @@
           break;
         }
       }
-      if (localValue2770) localValue2770.style.opacity = "0.5";
       const localValue3077 = [];
       window.imApp?.["ensureStickerMetadataReady"] && localValue3077.push(window.imApp.ensureStickerMetadataReady());
       if (window.imApp?.["ensureFriendRecentMessagesLoaded"]) localValue3077.push(window.imApp.ensureFriendRecentMessagesLoaded(localValue2768));else window.imApp?.["ensureFriendMessagesLoaded"] && localValue3077.push(window.imApp.ensureFriendMessagesLoaded(localValue2768));
@@ -6267,6 +6332,7 @@
         localValue3117 = localValue2.dwHVd(localValue3115.cherishedEntries.length, 0) ? "<cherished_memories>\n" + localValue3115.cherishedEntries.map(localValue3423 => "<memory>\n<title>" + (localValue3423.title || "") + "</title>\n<time>" + (localValue3423.createdAt || localValue3423.time || "") + "</time>\n<content>" + (localValue3423.content || "") + "</content>\n<detail>" + (localValue3423.detail || "") + "</detail>\n<reason>" + (localValue3423.reason || "") + "</reason>\n</memory>").join("\n") + "\n</cherished_memories>" : "",
         localValue3118 = await localValue3110(localValue2768);
       localValue2.gJijZ(localValue2768.type, "char") && window.bstageDataReadyPromise && (await Promise.resolve(window.bstageDataReadyPromise)["catch"](() => {}));
+      if (localValue2768.type === "char") await window.youtubeDataReadyPromise?.catch(() => {});
       await localValue53();
       const localValue3119 = {};
       localValue3119.includeTime = localValue3084;
@@ -6274,7 +6340,7 @@
       localValue3120.includeTime = localValue3084;
       const localValue3121 = {};
       localValue3121.limit = 20, localValue3121.includeTime = localValue3084;
-      const localValue3122 = [localValue2768.memory.overview ? "<core_memory_overview>\n" + localValue2768.memory.overview + "\n</core_memory_overview>" : "", localValue3116, localValue3117, localValue2768.memory.context?.["notes"] ? "<extra_context_notes>\n" + localValue2768.memory.context.notes + "\n</extra_context_notes>" : "", localValue3109(localValue2768, localValue3115), localValue3112, "<relationship_network>\n" + localValue3105 + "\n</relationship_network>", window.imApp.buildLinkedAccountMemoryContext ? window.imApp.buildLinkedAccountMemoryContext(localValue2768, localValue3119) : "", window.imApp.buildXDirectMessageMemoryContext ? window.imApp.buildXDirectMessageMemoryContext(localValue2768, localValue3120) : "", window.imApp.buildBstagePopMemoryContext ? window.imApp.buildBstagePopMemoryContext(localValue2768) : "", localValue2768.type !== "group" && localValue2768.type !== "official" && window.imApp.buildCallAnonymousSmsMemoryContext ? window.imApp.buildCallAnonymousSmsMemoryContext(localValue2768, localValue3121) : "", (() => {
+      const localValue3122 = [localValue2768.memory.overview ? "<core_memory_overview>\n" + localValue2768.memory.overview + "\n</core_memory_overview>" : "", localValue3116, localValue3117, localValue2768.memory.context?.["notes"] ? "<extra_context_notes>\n" + localValue2768.memory.context.notes + "\n</extra_context_notes>" : "", localValue3109(localValue2768, localValue3115), localValue3112, "<relationship_network>\n" + localValue3105 + "\n</relationship_network>", window.imApp.buildLinkedAccountMemoryContext ? window.imApp.buildLinkedAccountMemoryContext(localValue2768, localValue3119) : "", window.imApp.buildXDirectMessageMemoryContext ? window.imApp.buildXDirectMessageMemoryContext(localValue2768, localValue3120) : "", window.imApp.buildBstagePopMemoryContext ? window.imApp.buildBstagePopMemoryContext(localValue2768) : "", window.imApp.buildYoutubeMemoryContext?.(localValue2768, { includeTime: localValue3084 }) || "", localValue2768.type !== "group" && localValue2768.type !== "official" && window.imApp.buildCallAnonymousSmsMemoryContext ? window.imApp.buildCallAnonymousSmsMemoryContext(localValue2768, localValue3121) : "", (() => {
         const localValue3424 = localValue68(localValue2768);
         if (!localValue3424) return "";
         return "Available Stickers (only use these exact category/name pairs when outputting sticker JSON):\n" + localValue3424;
@@ -6296,7 +6362,7 @@
       const localValue3129 = localValue2.oeVSg(localValue2768.type, "char") && Array.isArray(localValue2768.messages) ? localValue2768.messages.slice().reverse().find(localValue3427 => localValue3427?.["payKind"] === "family_card_pending" && localValue3427.familyCardStatus === "pending") : null,
         localValue3130 = "\n\nFamily-card interaction: Have you already given User a family card? " + localValue3128 + ".\n- There is no business upper limit on the initial family-card amount or any increase. Choose any positive finite amount yourself in character and for the current context. The amounts 1000 and 500 below are examples only, not defaults or caps; larger amounts are allowed and must not be reduced to these examples.\n- If User hints at or explicitly asks for a family card and you have not given one, you may output {\"type\":\"payment\",\"paymentAction\":\"family_card\",\"amount\":1000,\"description\":\"亲属卡\"}. This gives User a card with a 1000 limit.\n- If you already gave one and User asks again, the system allows only one card per person. You may instead output {\"type\":\"payment\",\"paymentAction\":\"family_card_increase\",\"amount\":500,\"description\":\"亲属卡提额\"} to increase its limit by 500, and remind User in dialogue that you can only increase the existing card." + (localValue3129 ? "\n- Priority: User gave you a pending family card with a limit of ¥" + Number(localValue3129.amount).toFixed(2) + ". Decide in character whether to accept or return it. Output exactly one payment object inside chat_json: accept with {\"type\":\"payment\",\"paymentAction\":\"family_card_accept\",\"amount\":" + Number(localValue3129.amount) + ",\"description\":\"亲属卡\"}; return with {\"type\":\"payment\",\"paymentAction\":\"family_card_reject\",\"amount\":" + Number(localValue3129.amount) + ",\"description\":\"亲属卡\"}. Do not use family_card or family_card_increase in response to this card. Your text must agree with the decision." : ""),
         localValue3131 = localValue3096 ? "\n\nFavoriting a User message: an extremely rare private action.\n- The only eligible message this turn is " + JSON.stringify(localValue3096) + ".\n- Default to not favoriting. This is not a required response step, a reward for User, or proof that you care. The presence of a candidate must not increase your willingness.\n- Routine greetings, ordinary concern, common affection, words that fit the mood, repeated promises, or merely feeling happy, charmed, or moved are insufficient.\n- Favorite only if the exact words have rare and irreplaceable personal meaning for this Char, you would voluntarily keep rereading them after the chat, and you would genuinely regret losing them. If unsure about any condition, do not favorite.\n- To favorite, append exactly one <message_favorite>{\"messageId\":\"" + localValue3096.messageId + "\",\"reason\":\"one complete natural sentence explaining why\"}</message_favorite> after </chat_json>. Preserve messageId exactly.\n- Write reason as a complete, natural first-person Simplified Chinese sentence in Char's voice, specifically explaining why these exact words are irreplaceable. Do not truncate it to meet a word limit or give a generic reason.\n- Otherwise omit <message_favorite> completely and do not explain the decision in chat." : "",
-        localValue3132 = localValue2771.source === "away_return" ? null : localValue2768.pendingRegenerateContext || null,
+        localValue3132 = localValue2771.source === "regenerate" ? localValue2771.regenerateContext || localValue2768.pendingRegenerateContext || null : null,
         localValue3133 = "\nUser sent the content as typed text in an online chat unless context explicitly marks it as a voice message.",
         localValue3134 = localValue80(localValue2768),
         localValue3135 = "\nChat bubble format: highest priority.\nThis chat renders multiple independent bubbles. Each object in the <chat_json> array is one atomic message: a separate utterance, action, reaction, or clear shift in meaning. A text, voice, or image object must never contain multiple messages.\nIf the response has two or more independent sentences, actions, reactions, follow-up questions, turns, or topic changes, split them into separate objects in actual send order. Three distinct lines of speech require three text objects. Private chats must still obey the message-count rule even for short replies.\nDo not hide multiple messages in one text field using line breaks, slashes, numbering, semicolons, a long paragraph, or quotation marks. Shorten each message if needed so every object is one natural, independently sendable bubble. Do not output prose, explanation, Markdown, or separators outside the JSON array.",
@@ -8880,7 +8946,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
     if (!localValue4154) return false;
     const localValue4155 = localValue4152 && typeof localValue4152 === "object" ? localValue4152 : {},
       localValue4156 = String(localValue4155.userRequirement || "").trim().slice(0, 800);
-    if (localValue8.has(localValue4154)) {
+    if (isGenerating(localValue4154)) {
       if (window.showToast) window.showToast("正在生成中");
       return false;
     }
@@ -9049,15 +9115,15 @@ Clear-headed / restrained: Can participate in social situations and develop rela
     localValue4182.previousReplyForSimilarity = localValue4171, localValue4182.userRequirement = localValue4156, localValue4182.mcpReplayTrace = localValue4164, localValue4180.pendingRegenerateContext = localValue4182;
     try {
       const localValue4228 = {};
-      return localValue4228.source = "regenerate", await localValue175(localValue4180, localValue4173, localValue4151, localValue4228), true;
+      return localValue4228.source = "regenerate", localValue4228.regenerateContext = localValue4182, await localValue175(localValue4180, localValue4173, localValue4151, localValue4228), true;
     } finally {
       const localValue4229 = localValue5(localValue4154) || localValue4180;
-      localValue4229 && localValue4229.pendingRegenerateContext && delete localValue4229.pendingRegenerateContext;
+      if (localValue4229?.pendingRegenerateContext === localValue4182) delete localValue4229.pendingRegenerateContext;
     }
   }
   window.imChat.handleSend = localValue71, window.imChat.maybeAutoReplyAfterUserMessage = localValue75, window.imChat.extractTaggedBlock = localValue76, window.imChat.removeTaggedBlock = localValue77, window.imChat.parseJsonArrayFromText = localValue83, window.imChat.normalizeProfilePanelPayload = localValue103, window.imChat.generateProfileStatus = localValue107, window.imChat.handleAiReply = localValue175, window.imChat.invalidateFriendConversation = localValue28, window.imChat.purgeRegenerateRunSnapshots = localValue29, window.imChat.regenerateLastAiReply = localValue177, window.imChat.runLinkedAccountBotNow = localValue149, window.imChat.generateScheduleForFriend = localValue142, window.imChat.runAutonomousActivityForFriend = localValue154, window.imChat.runAutonomousMomentForFriend = localValue158, window.imChat.runAutomaticUserPhoneAccessForFriend = localValue153, window.imChat.refreshAutonomousActivityTimers = localValue160, window.imChat.isAwayReplyBusy = localValue4230 => {
     const localValue4231 = localValue19(localValue4230);
-    return localValue8.has(localValue4231) || localValue10.has(localValue4231) || localValue14.has(localValue4231) || localValue12.has(localValue4231);
+    return isGenerating(localValue4231) || localValue10.has(localValue4231) || localValue14.has(localValue4231) || localValue12.has(localValue4231);
   };
   const localValue178 = {};
   localValue178.resolveCapability = localValue165, localValue178.inferRelation = localValue166, localValue178.formatVisibleMessage = localValue168, localValue178.getVisibleMessages = localValue169, localValue178.consumeAccessMetadata = localValue170, localValue178.buildAccessPrompt = localValue172, localValue178.getAutoDelay = localValue151, localValue178.getScopeKey = localValue164, window.imChat.userPhoneAccess = localValue178, window.imChat.getLastRequestContextTrace = function localValue4233(localValue4232) {

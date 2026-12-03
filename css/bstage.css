@@ -2230,3 +2230,46 @@
     outline: 2px solid #fff;
     outline-offset: -2px;
 }
+
+#bstage-global-settings-modal .bstage-presets-sheet { height: 85%; min-height: 0; background: #1c1c1e; color: #fff; }
+.bstage-presets-sheet .sheet-handle { background: #444; margin-bottom: 14px; }
+.bstage-preset-header { position: relative; display: flex; min-height: 36px; align-items: center; justify-content: center; margin-bottom: 18px; }
+.bstage-preset-header .sheet-title { margin: 0; color: #fff; }
+.bstage-preset-close { position: absolute; right: 0; top: 0; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #2c2c2e; color: #aaa; font-size: 14px; cursor: pointer; }
+.bstage-presets-content { padding: 0 4px max(20px, var(--u2-native-safe-bottom, env(safe-area-inset-bottom, 0px))); }
+.bstage-preset-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: #2c2c2e; margin-bottom: 14px; }
+.bstage-preset-tab { flex: 1; min-width: 0; min-height: 36px; border: 0; border-radius: 20px; padding: 8px 6px; background: transparent; color: #aaa; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bstage-preset-tab.active { background: #fff; color: #000; }
+.bstage-preset-toolbar { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.bstage-preset-toolbar button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 8px 14px; border: 0; border-radius: 20px; background: #2c2c2e; color: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+.bstage-preset-section-heading { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px; margin: 18px 0 10px; color: #aaa; font-size: 12px; font-weight: 600; }
+.bstage-preset-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.bstage-preset-row { display: flex; gap: 10px; align-items: center; min-height: 70px; background: #2c2c2e; padding: 14px; border-radius: 20px; }
+.bstage-preset-row-body { min-width: 0; flex: 1; }
+.bstage-preset-row strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 14px; font-weight: 600; }
+.bstage-preset-row pre { margin: 5px 0 0; overflow: hidden; text-overflow: ellipsis; color: #8e8e93; font-size: 11px; font-family: inherit; line-height: 1.4; white-space: nowrap; }
+.bstage-preset-actions { display: flex; flex-shrink: 0; align-items: center; gap: 2px; }
+.bstage-preset-actions button { display: grid; place-items: center; width: 34px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #d1d1d6; font-size: 13px; cursor: pointer; }
+.bstage-preset-actions button.is-destructive { color: #ff453a; }
+.bstage-preset-action-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bstage-preset-help { margin: 0 4px 10px; color: #8e8e93; font-size: 12px; line-height: 1.6; }
+.bstage-preset-list > .bstage-preset-help { padding: 16px 0; margin: 0; text-align: center; }
+.bstage-preset-editor { margin-bottom: 10px; }
+.bstage-preset-editor .bstage-form-item { min-height: 58px; }
+.bstage-preset-editor .bstage-form-item label { color: #8e8e93; font-size: 12px; font-weight: 400; }
+.bstage-preset-editor .bstage-form-item input { padding: 4px 0; }
+.bstage-preset-editor .bstage-form-item textarea { height: 180px; padding: 4px 0; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 16px; font-weight: 400; line-height: 1.55; white-space: pre; overflow: auto; tab-size: 2; }
+.bstage-preset-footer { display: flex; gap: 10px; margin: 16px 0 4px; }
+.bstage-preset-footer button { flex: 1; min-width: 0; min-height: 46px; padding: 12px 14px; border: 0; border-radius: 24px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.bstage-preset-save { background: #007aff; color: #fff; }
+.bstage-preset-save-as { background: #2c2c2e; color: #fff; }
+.bstage-preset-footer button[hidden] { display: none; }
+.bstage-presets-sheet button:active { opacity: .7; }
+.bstage-presets-sheet button:focus-visible { outline: 2px solid #8e8e93; outline-offset: 2px; }
+@media (max-width: 360px) {
+    .bstage-preset-row { padding: 12px; gap: 6px; }
+    .bstage-preset-actions button { width: 30px; }
+    .bstage-preset-toolbar button { padding-inline: 10px; }
+}
+
+#bstage-chat-view, #bstage-fan-chat-view { background-image: var(--bstage-chat-background, none); }

@@ -101,8 +101,11 @@
                 value_64 = () => document.getElementById('offline-result-preview-regenerate'),
                 value_65 = () => document.getElementById('offline-result-preview-confirm'),
                 value_66 = () => document.getElementById('offline-result-preview-cancel'),
+                saveOptionsPanel = () => document.getElementById('offline-result-preview-save-options'),
+                contextCheckbox = () => document.getElementById('offline-result-preview-add-context'),
+                memoryCheckbox = () => document.getElementById('offline-result-preview-add-memory'),
                 value_67_2 = (value_72) => {
-                    [value_66(), value_64(), value_65()].forEach((value_73) => {
+                    [value_66(), value_64(), value_65(), contextCheckbox(), memoryCheckbox()].forEach((value_73) => {
                         if (value_73) value_73.disabled = !!value_72;
                     });
                 },
@@ -156,6 +159,11 @@
                         if (!value_84 || value_84.busy) return;
                         value_69(value_84.onConfirm);
                     });
+                    for (const [checkbox, option] of [[contextCheckbox(), 'addToContext'], [memoryCheckbox(), 'addToMemory']]) {
+                        value_78(checkbox, 'change', () => {
+                            if (value_56?.saveOptions && !value_56.busy) value_56.saveOptions[option] = checkbox.checked;
+                        });
+                    }
                     value_78(value_58(), 'click', (event_85) => {
                         if (event_85.target !== value_58()) return;
                         const value_86 = value_56;
@@ -169,6 +177,7 @@
                     bindControls_2();
                     value_56 = {
                         ...value_22,
+                        saveOptions: value_22.saveOptions ? { ...value_22.saveOptions } : null,
                         token: ++count_57,
                         busy: false,
                     };
@@ -184,6 +193,9 @@
                         ((value_64().hidden = typeof value_56.onRegenerate !== 'function'),
                         (value_64().textContent = value_56.regenerateText || 'Regenerate'));
                     if (value_65()) value_65().textContent = value_56.confirmText || 'Confirm';
+                    if (saveOptionsPanel()) saveOptionsPanel().hidden = !value_56.saveOptions;
+                    if (contextCheckbox()) contextCheckbox().checked = value_56.saveOptions?.addToContext === true;
+                    if (memoryCheckbox()) memoryCheckbox().checked = value_56.saveOptions?.addToMemory === true;
                     return (value_67_2(false), value_68(true), value_56.token);
                 },
                 getState() {
@@ -5111,17 +5123,7 @@ The prompt must describe the same current moment with characters, action, settin
             let currentNativeReasoning = String(options_7.reasoning || '');
             let lastVisibleReasoning = String(options_7.reasoning || '').trim();
             let generationFinished = false;
-            let renderFrameId = null;
-            let renderTimerId = null;
-            let lastRenderAt = 0;
-            const cancelPendingRender = () => {
-                        renderFrameId !== null &&
-                            typeof window.cancelAnimationFrame === 'function' &&
-                            window.cancelAnimationFrame(renderFrameId);
-                        if (renderTimerId !== null) clearTimeout(renderTimerId);
-                        renderFrameId = null;
-                        renderTimerId = null;
-                    };
+            const friendId = String(window.imData.currentActiveFriend?.id);
             const renderStreamingState = () => {
                 const contentArea = document.getElementById('offline-chat-content');
                 const shouldFollowBottom = isOfflineChatNearBottom(contentArea);
@@ -5186,44 +5188,27 @@ The prompt must describe the same current moment with characters, action, settin
                 else value_269(contentArea);
                 return parsed_5;
             };
-            const value_1086 = () => {
-                        if (renderFrameId !== null || renderTimerId !== null) return;
-                        const queueFrame = () => {
-                                renderTimerId = null;
-                                const render_6 = () => {
-                                    renderFrameId = null;
-                                    renderTimerId = null;
-                                    lastRenderAt = Date.now();
-                                    renderStreamingState();
-                                };
-                                typeof window.requestAnimationFrame === 'function'
-                                    ? (renderFrameId = window.requestAnimationFrame(render_6))
-                                    : (renderTimerId = setTimeout(render_6, 0));
-                            },
-                            delay = Math.max(
-                                0,
-                                OFFLINE_STREAM_RENDER_INTERVAL - (Date.now() - lastRenderAt),
-                            );
-                        if (delay > 0) renderTimerId = setTimeout(queueFrame, delay);
-                        else queueFrame();
-                    };
+            const renderScheduler = window.U2ChatRenderScheduler.create(
+                renderStreamingState,
+                () => bubbleDiv_4.isConnected && String(window.imData.currentActiveFriend?.id) === friendId,
+                OFFLINE_STREAM_RENDER_INTERVAL,
+            );
             return {
                 appendContentChunk: (value_1096) => {
                     currentContent += String(value_1096 || '');
-                    value_1086();
+                    renderScheduler.schedule();
                 },
                 appendReasoningChunk: (value_1097) => {
                     currentNativeReasoning += String(value_1097 || '');
-                    value_1086();
+                    renderScheduler.schedule();
                 },
                 appendChunk: (value_1098) => {
                     currentContent += String(value_1098 || '');
-                    value_1086();
+                    renderScheduler.schedule();
                 },
                 finish: () => {
                     generationFinished = true;
-                    cancelPendingRender();
-                    const parsed_6 = renderStreamingState();
+                    const parsed_6 = renderScheduler.flush() ?? normalizeOfflineResponseFields(currentContent, currentNativeReasoning, false, message_22.contentLanguage);
                     return lastVisibleReasoning && !String(parsed_6.reasoning || '').trim()
                         ? {
                               ...parsed_6,
@@ -5255,8 +5240,7 @@ The prompt must describe the same current moment with characters, action, settin
                     currentNativeReasoning = '';
                     lastVisibleReasoning = '';
                     generationFinished = false;
-                    cancelPendingRender();
-                    renderStreamingState();
+                    renderScheduler.flush();
                 },
             };
         };
@@ -6558,7 +6542,7 @@ The Default Language is {{default_language}}. It overrides any conflicting older
                 );
             };
         const value_297 = async (messages_13, streamingBubble = null, options_8 = {}) => {
-                const currentApiConfig_3 = resolveOfflineApiConfig120(window.imData.currentActiveFriend);
+                const currentApiConfig_3 = window.imApp.resolveConversationApiConfig(window.imData.currentActiveFriend, 'offline');
                 if (!currentApiConfig_3.endpoint || !currentApiConfig_3.apiKey)
                     throw new Error('API config missing');
                 const signal_2 = options_8.signal || null,
@@ -7654,6 +7638,7 @@ Char: ` +
                     meetingSummary_2 = parsed_8.meetingSummary;
                 return {
                     kind: 'end',
+                    episodeMode: activeFriend_42.offlineEpisodeMode === true,
                     friendId: String(activeFriend_42.id),
                     settings: settings_4,
                     endedAt: endedAt_5,
@@ -7667,11 +7652,15 @@ Char: ` +
                     parsed: parsed_8,
                 };
             };
-        const value_321 = async (value_1594, parsed_9, element_622 = null) => {
+        const value_321 = async (value_1594, parsed_9, element_622 = null, saveOptions = {}) => {
                 if (!value_1594 || !parsed_9 || parsed_9.kind !== 'end')
                     throw new Error('Invalid offline meeting draft');
                 if (parsed_9.friendId && String(parsed_9.friendId) !== String(value_1594.id))
                     throw new Error('Offline meeting draft belongs to another chat');
+                value_1594 = window.imApp.getFriendById?.(value_1594.id) || value_1594;
+                const episodeMode = parsed_9.episodeMode ?? (value_1594.offlineEpisodeMode === true);
+                const addToContext = !episodeMode || saveOptions?.addToContext === true;
+                const addToMemory = !episodeMode || saveOptions?.addToMemory === true;
                 const value_221_1597 = value_221(value_1594);
                 if (!value_221_1597.length) throw new Error('No offline meeting content');
                 const map_1598 = (Array.isArray(parsed_9.messages) ? parsed_9.messages : []).map(
@@ -7762,7 +7751,7 @@ Char: ` +
                                                     String(sessionId_7))
                                         ),
                                 );
-                                targetFriend_14.messages.push(recordMsg);
+                                if (addToContext) targetFriend_14.messages.push(recordMsg);
                                 if (window.imApp?.reindexFriendMessages)
                                     window.imApp.reindexFriendMessages(targetFriend_14);
                                 if (window.imApp?.syncFriendMessageSummary)
@@ -7777,7 +7766,7 @@ Char: ` +
                                             String(item_20?.id || '') !== String(sessionId_7),
                                     )
                                     .concat(session_12);
-                                window.imApp.applyGeneratedShortTermMemory(
+                                if (addToMemory) window.imApp.applyGeneratedShortTermMemory(
                                     targetFriend_14,
                                     memoryEntry,
                                     {
@@ -7832,10 +7821,12 @@ Char: ` +
                     rerenderOnlineChatForFriend(value_643, {
                         scroll: true,
                     });
-                    if (window.imApp?.renderMemoryView) window.imApp.renderMemoryView();
+                    if (addToMemory && window.imApp?.renderMemoryView) window.imApp.renderMemoryView();
                     if (window.showToast)
                         window.showToast(
-                            parsed_10.usedMemoryFallback
+                            episodeMode
+                                ? '番外已保存至线下历史' + (addToContext ? '，已加入线上上下文' : '') + (addToMemory ? (parsed_10.usedMemoryFallback ? '，已加入基础版短期记忆' : '，已加入短期记忆') : '')
+                                : parsed_10.usedMemoryFallback
                                 ? '见面记录已生成，短期记忆使用基础版本'
                                 : '见面记录与短期记忆已生成',
                         );
@@ -8050,27 +8041,28 @@ Char: ` +
                         value_215_1676 || '正在继续生成...';
                 else offlineChatBubbleTextElement_1660.innerHTML = innerHTML_6;
             };
+            const canRenderContinuation = () => bubble_7?.isConnected && String(window.imData.currentActiveFriend?.id) === String(currentActiveFriend_1655.id);
+            const continuationScheduler = window.U2ChatRenderScheduler.create(() => value_1669(true), canRenderContinuation, OFFLINE_STREAM_RENDER_INTERVAL);
             const streamingBubble_3 = {
                     appendContentChunk: (value_1678) => {
                         content_17 += String(value_1678 || '');
-                        value_1669(true);
+                        continuationScheduler.schedule();
                     },
                     appendChunk: (value_1679) => {
                         content_17 += String(value_1679 || '');
-                        value_1669(true);
+                        continuationScheduler.schedule();
                     },
                     appendReasoningChunk: (value_1680) => {
                         reasoning_2 += String(value_1680 || '');
-                        value_1669(true);
+                        continuationScheduler.schedule();
                     },
                     finish: () => {
-                        return (
-                            value_1669(false),
-                            {
-                                ...normalizeOfflineResponseFields(content_17, reasoning_2, false),
-                                reasoning: reasoning_2,
-                            }
-                        );
+                        continuationScheduler.cancel();
+                        if (canRenderContinuation()) value_1669(false);
+                        return {
+                            ...normalizeOfflineResponseFields(content_17, reasoning_2, false),
+                            reasoning: reasoning_2,
+                        };
                     },
                     getResult: () => ({
                         ...normalizeOfflineResponseFields(content_17, reasoning_2, false),
@@ -8163,6 +8155,7 @@ Char: ` +
                 console.error('Offline continuation failed', value_1690);
                 window.showToast?.('续写失败，请稍后重试');
             } finally {
+                continuationScheduler.dispose();
                 buildOfflineThinkingHtml_2(currentActiveFriend_1655, false);
                 actionButtons.forEach((actionButton_3) => {
                     actionButton_3.disabled = false;
@@ -10697,7 +10690,7 @@ Persona: ` +
                         if (promptPresetSelect) promptPresetSelect.value = '';
                         if (deletePromptPresetBtn) deletePromptPresetBtn.disabled = true;
                     };
-            installOfflineApiPreset120(activeFriend_46, listEl);
+            mountOfflineApiSettings(activeFriend_46, listEl);
             const promptPresetCard = document.createElement('section');
             promptPresetCard.className = 'offline-theme-card offline-prompt-preset-card';
             const promptPresetHeading = document.createElement('div');
@@ -11189,7 +11182,7 @@ Persona: ` +
                             text_14 = value_2157
                                 ? value_2155.meetingSummary.summary
                                 : value_2155.summary;
-                        value_2140 = value_2157 ? value_2155 : null;
+                        value_2140 = value_2157 ? null : value_2155;
                         value_2141 = value_2157 ? value_2155 : null;
                         buildOfflineThinkingHtml_2(rawThinking_2, true);
                         value_324.open({
@@ -11203,6 +11196,9 @@ Persona: ` +
                                   ' 楼',
                             text: text_14,
                             editable: true,
+                            saveOptions: value_2157 && value_2155.episodeMode === true
+                                ? { addToContext: false, addToMemory: false }
+                                : null,
                             confirmText: value_2157 ? '确认结束见面' : '确认保存总结',
                             regenerateText: '重新总结',
                             onCancel: () => {
@@ -11227,8 +11223,10 @@ Persona: ` +
                                               offlineSummarySettingsFromModal,
                                           );
                                     if (!value_324.isCurrent(token_2159)) return;
-                                    if (value_2157) value_2141 = value_2160;
-                                    else value_2140 = value_2160;
+                                    if (value_2157) {
+                                        value_2160.episodeMode = value_2155.episodeMode;
+                                        value_2141 = value_2160;
+                                    } else value_2140 = value_2160;
                                     value_324.update({
                                         text: value_2157
                                             ? value_2160.meetingSummary.summary
@@ -11271,6 +11269,7 @@ Persona: ` +
                                             rawThinking_2,
                                             value_2163,
                                             summaryEndBtn,
+                                            state.saveOptions,
                                         );
                                         value_2164 &&
                                             (value_324.close(), closeOfflineSummarySheet_2());
@@ -11636,7 +11635,7 @@ Persona: ` +
                         const lastCurrentMessage = value_221_2212[value_221_2212.length - 1];
                         if (lastCurrentMessage?.role !== 'user') return;
                     }
-                    try { resolveOfflineApiConfig120(activeFriend_49); } catch (error) { window.showToast?.(error.message); return; }
+                    try { window.imApp.resolveConversationApiConfig(activeFriend_49, 'offline'); } catch (error) { window.showToast?.(error.message); return; }
                     {
                         offlineChatInputElement_2134.value = '';
                         enabled_2137 = true;
@@ -13697,82 +13696,21 @@ Persona: ` +
     window.imChat.openAttachmentSheet = openAttachmentSheet_3;
     window.imChat.showBannerNotification = showBannerNotification_3;
     window.imChat.hideBannerNotification = hideBannerNotification_3;
-function resolveOfflineApiConfig120(apk120Value104) {
-  const apk120Value105 = String(apk120Value104?.offlineApiPresetId || '').trim(),
-    apk120Value106 = typeof window.getApiPresets === "function" ? window.getApiPresets() : [],
-    apk120Value107 = apk120Value105 ? apk120Value106.find(apk120Value110 => String(apk120Value110?.id) === apk120Value105) : null,
-    apk120Value108 = apk120Value107 || (window.getApiConfig ? window.getApiConfig() : window.apiConfig || {}),
-    apk120Value109 = {
-      ...apk120Value108,
-      'provider': apk120Value108.provider || "openai-compatible",
-      'endpoint': String(apk120Value108.endpoint || '').trim(),
-      'apiKey': String(apk120Value108.apiKey || '').trim(),
-      'model': String(apk120Value108.model || '').trim(),
-      'temperature': apk120Value108.temperature ?? apk120Value108.temp ?? 0.7,
-      'frequencyPenalty': apk120Value108.frequencyPenalty ?? 0x0,
-      'streamEnabled': apk120Value108.streamEnabled === !![]
-    };
-  if (!apk120Value109.endpoint || !apk120Value109.apiKey || !apk120Value109.model) throw new Error(apk120Value107 ? "线下 API 预设“" + (apk120Value107.name || "未命名预设") + '”配置不完整，请检查接口地址、密钥和模型' : "请先配置 API 接口地址、密钥和模型，或选择有效的线下 API 预设");
-  return apk120Value109;
-}
 function getOfflineRequestConfig120(apk120Value111) {
   return {
-    'apiConfig': resolveOfflineApiConfig120(apk120Value111),
+    'apiConfig': window.imApp.resolveConversationApiConfig(apk120Value111, "offline"),
     'stream': apk120Value111?.offlineStreamEnabled !== ![]
   };
 }
-function installOfflineApiPreset120(apk120Value2487, apk120Value2486) {
-  const apk120Value2500 = document.createElement("section");
-  apk120Value2500.className = "offline-theme-card offline-api-preset-card", apk120Value2500.innerHTML = "<div class=\"offline-theme-heading\"><div><strong>API 预设</strong><span>OFFLINE API</span></div><p>仅用于当前角色或群聊的线下对话，流式传输由上方独立开关控制。</p></div>";
-  const apk120Value2501 = document.createElement("select");
-  apk120Value2501.id = "offline-chat-api-preset-select", apk120Value2501.className = 'offline-theme-preset-select', apk120Value2501.setAttribute("aria-label", "选择当前线下聊天的 API 预设");
-  const apk120Value2502 = () => {
-    const apk120Value2531 = typeof window.getApiPresets === "function" ? window.getApiPresets() : [];
-    apk120Value2501.replaceChildren();
-    const apk120Value2532 = document.createElement("option");
-    apk120Value2532.value = '', apk120Value2532.textContent = "跟随当前 API", apk120Value2501.appendChild(apk120Value2532), apk120Value2531.forEach(apk120Value2535 => {
-      const apk120Value2536 = document.createElement('option');
-      apk120Value2536.value = String(apk120Value2535.id), apk120Value2536.textContent = String(apk120Value2535.name || apk120Value2535.model || '未命名预设'), apk120Value2501.appendChild(apk120Value2536);
-    });
-    const apk120Value2533 = String(apk120Value2487.offlineApiPresetId || ''),
-      apk120Value2534 = apk120Value2531.some(apk120Value2537 => String(apk120Value2537.id) === apk120Value2533);
-    apk120Value2501.value = apk120Value2534 ? apk120Value2533 : '', apk120Value2533 && !apk120Value2534 && commitSheetFriendChange(apk120Value2487.id, apk120Value2538 => {
-      apk120Value2538.offlineApiPresetId = '';
-    }, {
-      'silent': !![],
-      'metaOnly': !![]
-    });
-  };
-  apk120Value2501.addEventListener("change", async () => {
-    const apk120Value2539 = String(apk120Value2487.offlineApiPresetId || ''),
-      apk120Value2540 = apk120Value2501.value;
-    if (apk120Value2540) try {
-      resolveOfflineApiConfig120({
-        ...apk120Value2487,
-        'offlineApiPresetId': apk120Value2540
-      });
-    } catch (apk120Value2541) {
-      apk120Value2501.value = apk120Value2539, window.showToast?.(apk120Value2541.message);
-      return;
-    }
-    apk120Value2501.disabled = !![];
-    try {
-      const apk120Value2542 = await commitSheetFriendChange(apk120Value2487.id, apk120Value2543 => {
-        apk120Value2543.offlineApiPresetId = apk120Value2540;
-      }, {
-        'silent': !![],
-        'metaOnly': !![]
-      });
-      if (!apk120Value2542) throw new Error('线下\x20API\x20预设保存失败');
-      apk120Value2487.offlineApiPresetId = apk120Value2540;
-    } catch (apk120Value2544) {
-      apk120Value2487.offlineApiPresetId = apk120Value2539, apk120Value2501.value = apk120Value2539, window.showToast?.(apk120Value2544.message);
-    } finally {
-      apk120Value2501.disabled = ![];
-    }
-  });
-  const apk120Value2503 = document.createElement('div');
-  apk120Value2503.className = 'offline-theme-preset-controls', apk120Value2503.appendChild(apk120Value2501), apk120Value2500.appendChild(apk120Value2503), apk120Value2501.addEventListener('u2:refresh-api-presets', apk120Value2502), apk120Value2502(), apk120Value2486.appendChild(apk120Value2500);
+function mountOfflineApiSettings(friend, container) {
+  const section = document.createElement("section");
+  section.className = "offline-theme-card offline-api-preset-card";
+  section.innerHTML = '<div class="offline-theme-heading"><div><strong>API 预设</strong><span>OFFLINE API</span></div><p>仅用于当前角色或群聊的线下对话，流式传输由上方独立开关控制。</p></div>';
+  const controls = document.createElement("div");
+  section.appendChild(controls);
+  window.imApp.mountConversationApiControls(controls, friend, "offline", (target, change) =>
+    commitSheetFriendChange(target.id, change, { silent: true, metaOnly: true })
+  );
+  container.appendChild(section);
 }
-window.addEventListener('u2:api-presets-updated',()=>document.getElementById('offline-chat-api-preset-select')?.dispatchEvent(new Event('u2:refresh-api-presets')));
 });

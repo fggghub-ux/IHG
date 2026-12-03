@@ -908,7 +908,17 @@ Previous rejected call reply:
         async function runCallAiReply(options_5 = {}) {
             const triggerBtn = options_5.regenerate ? newRegenerateBtn : newAiBtn;
             if (!isConnected || !callFriend || !newMessagesArea || enabled_134) return;
-            const { apiConfig: apiConfig_2, userState: userState_2 } = window;
+            const userState_2 = window.userState;
+            const currentFriend = window.imApp.getFriendById?.(callFriend.id) || callFriend;
+            let apiConfig_2;
+            try {
+                apiConfig_2 = currentFriend.onlineApiEnabled === true
+                    ? window.imApp.resolveConversationApiConfig(currentFriend, 'online')
+                    : window.getApiConfig ? window.getApiConfig() : window.apiConfig;
+            } catch (error) {
+                window.showToast?.(error.message);
+                return;
+            }
             if (!apiConfig_2 || !apiConfig_2.endpoint || !apiConfig_2.apiKey) {
                 if (window.showToast) window.showToast('请先配置 API');
                 return;

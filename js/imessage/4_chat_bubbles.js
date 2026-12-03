@@ -2668,10 +2668,11 @@
         if (!textContent_3 || !friend_15 || friend_15.type === 'group' || !container_5) return null;
         const cotKey_2 = String(msg_9.apiRunId || msg_9.id || '').trim();
         if (cotKey_2) {
-            const duplicate = Array.from(container_5.querySelectorAll('.chat-cot-row')).some(
-                (row) => row.dataset.cotKey === cotKey_2,
-            );
+            const duplicate = container_5._imHistoryCotKeys
+                ? container_5._imHistoryCotKeys.has(cotKey_2)
+                : Array.from(container_5.querySelectorAll('.chat-cot-row')).some(row => row.dataset.cotKey === cotKey_2);
             if (duplicate) return null;
+            container_5._imHistoryCotKeys?.add(cotKey_2);
         }
         const row_9 = document.createElement('div');
         row_9.className = 'chat-cot-row';
@@ -2722,12 +2723,9 @@
                     ? messageRow.insertAdjacentElement('afterend', row_9)
                     : container_5.appendChild(row_9);
         };
-        return (
-            typeof queueMicrotask === 'function'
-                ? queueMicrotask(placeBelowAvatar)
-                : Promise.resolve().then(placeBelowAvatar),
-            row_9
-        );
+        if (container_5._imIsRenderingHistory) container_5._imAfterMessageRender = placeBelowAvatar;
+        else queueMicrotask(placeBelowAvatar);
+        return row_9;
     }
     function renderMessageBubble_3(msg_10, friend_16, container_6, timestamp_3 = Date.now()) {
         if (!msg_10 || !container_6) return false;
@@ -3153,7 +3151,7 @@ if (msg_10.type === "group_announcement") {
         if (container_7) container_7._imHistoryState = _imHistoryState_2;
         return _imHistoryState_2;
     }
-    function handleAction_49(value_465, container_8, messages_3, state) {
+    function handleAction_49(value_465, container_8, messages_3, state, destination = container_8) {
         if (!container_8 || !state) return;
         const friendRecentMessageWindow = window.imApp?.getFriendRecentMessageWindow?.(value_465),
             value_469 = friendRecentMessageWindow?.hasMore
@@ -3204,7 +3202,6 @@ if (msg_10.type === "group_announcement") {
                     hiddenMessageCount,
                     HISTORY_LOAD_MORE_USER_ROUNDS,
                 );
-                container_8.innerHTML = '';
                 renderChatHistory_2(value_465, container_8, {
                     startIndex: startIndex_3,
                     endIndex:
@@ -3222,9 +3219,9 @@ if (msg_10.type === "group_announcement") {
             }
         });
         wrapper.appendChild(button_3);
-        container_8.appendChild(wrapper);
+        destination.appendChild(wrapper);
     }
-    function handleAction_50(value_485, container_9, value_487, state_2) {
+    function handleAction_50(value_485, container_9, value_487, state_2, destination = container_9) {
         const value_489 = value_487.length - state_2.visibleEndIndex;
         if (!container_9 || value_489 <= 0) return;
         const element_490 = document.createElement('div');
@@ -3237,7 +3234,6 @@ if (msg_10.type === "group_announcement") {
             const updatedFriend_2 = window.imApp?.getFriendById?.(value_485.id) || value_485,
                 currentState = container_9._imHistoryState || state_2,
                 scrollTop_2 = container_9.scrollTop;
-            container_9.innerHTML = '';
             renderChatHistory_2(updatedFriend_2, container_9, {
                 startIndex: currentState.visibleStartIndex,
                 endIndex: Math.min(
@@ -3255,13 +3251,12 @@ if (msg_10.type === "group_announcement") {
         button_5.textContent = '回到最新消息';
         button_5.addEventListener('click', () => {
             const updatedFriend_3 = window.imApp?.getFriendById?.(value_485.id) || value_485;
-            container_9.innerHTML = '';
             renderChatHistory_2(updatedFriend_3, container_9, {
                 resetWindow: true,
             });
         });
         element_490.append(button_4, button_5);
-        container_9.appendChild(element_490);
+        destination.appendChild(element_490);
     }
     function getChatHistoryRenderKey(friend_18) {
         const rows = Array.isArray(friend_18?.messages) ? friend_18.messages : [];
@@ -3290,13 +3285,18 @@ if (msg_10.type === "group_announcement") {
         ].join('');
     }
     function markChatHistoryRenderCurrent(friend_19, container_10) {
-        if (container_10) container_10._imHistoryRenderKey = getChatHistoryRenderKey(friend_19);
+        if (!container_10) return;
+        container_10._imHistoryRenderKey = getChatHistoryRenderKey(friend_19);
+        container_10._imHistoryRenderSource = friend_19.messages;
+        container_10._imHistoryRenderRevision = window.imApp.getFriendHistoryRevision?.(friend_19);
     }
     function isChatHistoryRenderCurrent_3(friend_20, container_11) {
         return (
             !!container_11 &&
             container_11.childElementCount > 0 &&
-            container_11._imHistoryRenderKey === getChatHistoryRenderKey(friend_20)
+            container_11._imHistoryRenderKey === getChatHistoryRenderKey(friend_20) &&
+            container_11._imHistoryRenderSource === friend_20.messages &&
+            container_11._imHistoryRenderRevision === window.imApp.getFriendHistoryRevision?.(friend_20)
         );
     }
     function handleAction_52(value_222) {
@@ -3692,10 +3692,10 @@ if (msg_10.type === "group_announcement") {
             value_548.scrollTop = message_549.scrollTop;
             return;
         }
-        value_548.scrollTop +=
-            result_551.getBoundingClientRect().top -
-            value_548.getBoundingClientRect().top -
-            message_549.offset;
+        const containerRect = value_548.getBoundingClientRect();
+        const scale = value_548.offsetHeight && containerRect.height / value_548.offsetHeight || 1;
+        const offset = (result_551.getBoundingClientRect().top - containerRect.top - message_549.offset) / scale;
+        if (Math.abs(offset) > 0.5) value_548.scrollTop += offset;
     }
     function appendMessageToContainer_3(friend_22, container_12, msg_13, value_556 = {}) {
         if (!friend_22 || !container_12 || !msg_13) return false;
@@ -3707,6 +3707,10 @@ if (msg_10.type === "group_announcement") {
             return rerenderChatContainer_2(friend_22, container_12, {
                 resetWindow: value_556.scroll !== false,
             });
+        if (_imHistoryState_557 && (
+            container_12._imHistoryRenderSource !== friend_22.messages ||
+            container_12._imHistoryRenderRevision !== window.imApp.getFriendHistoryRevision?.(friend_22)
+        )) return rerenderChatContainer_2(friend_22, container_12);
         if (renderSystemNoticeBubble_2(friend_22, msg_13)) {
             if (_imHistoryState_557?.friendId === String(friend_22.id)) {
                 const apk110New_729 = Array.isArray(friend_22.messages)
@@ -3747,7 +3751,6 @@ if (msg_10.type === "group_announcement") {
     function rerenderChatContainer_2(value_564, friend_23, value_566 = {}) {
         if (!value_564 || !friend_23) return false;
         const value_567 = value_566.resetWindow ? null : handleAction_62(friend_23);
-        friend_23.innerHTML = '';
         window.imChat.renderChatHistory(value_564, friend_23, {
             resetWindow: !!value_566.resetWindow,
             scroll: value_566.resetWindow ? true : false,
@@ -3838,6 +3841,9 @@ if (msg_10.type === "group_announcement") {
         syncGroupUserAvatarState_3(friend_25, container_15);
         const messages_5 = Array.isArray(friend_25.messages) ? friend_25.messages : [];
         const handleAction_48_589 = handleAction_48(friend_25, container_15, messages_5, value_586);
+        const staged = document.createElement('div');
+        staged._imIsRenderingHistory = true;
+        staged._imHistoryCotKeys = new Set();
         let count_590 = 0;
         const recallPresentation_3 = friend_25.memory?.recallPresentation || null;
         const recallApiRunId = String(recallPresentation_3?.apiRunId || '');
@@ -3859,7 +3865,7 @@ if (msg_10.type === "group_announcement") {
                 : null;
         try {
             container_15._imIsRenderingHistory = true;
-            handleAction_49(friend_25, container_15, messages_5, handleAction_48_589);
+            handleAction_49(friend_25, container_15, messages_5, handleAction_48_589, staged);
             messages_5.length > 0 &&
                 messages_5
                     .slice(
@@ -3867,7 +3873,7 @@ if (msg_10.type === "group_announcement") {
                         handleAction_48_589.visibleEndIndex,
                     )
                     .forEach((message_597) => {
-                        if (renderSystemNoticeBubble_2(friend_25, message_597)) return;
+                        if (!message_597 || renderSystemNoticeBubble_2(friend_25, message_597)) return;
                         window.imChat.ensureMessageId(
                             message_597,
                             message_597.type === 'pay_transfer' ? 'pay' : 'msg',
@@ -3890,7 +3896,7 @@ if (msg_10.type === "group_announcement") {
                         ) {
                             window.imChat.renderTimestamp(
                                 timeAnchor?.sourceTimestamp || value_598,
-                                container_15,
+                                staged,
                                 friend_25,
                                 message_597,
                             );
@@ -3900,12 +3906,17 @@ if (msg_10.type === "group_announcement") {
                             window.imChat.renderMemoryRecallPresentation &&
                             window.imChat.renderMemoryRecallPresentation(
                                 friend_25,
-                                container_15,
+                                staged,
                                 recallPresentation_3,
                             );
-                        renderMessageBubble_3(message_597, friend_25, container_15, value_598);
+                        renderMessageBubble_3(message_597, friend_25, staged, value_598);
+                        staged._imAfterMessageRender?.();
+                        staged._imAfterMessageRender = null;
                     });
-            handleAction_50(friend_25, container_15, messages_5, handleAction_48_589);
+            handleAction_50(friend_25, container_15, messages_5, handleAction_48_589, staged);
+            const fragment = document.createDocumentFragment();
+            fragment.append(...staged.childNodes, ...container_15.querySelectorAll(':scope > .typing-row'));
+            container_15.replaceChildren(fragment);
         } finally {
             container_15._imIsRenderingHistory = false;
         }

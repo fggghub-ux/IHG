@@ -2,6 +2,9 @@ const subChannelBackBtn = document.getElementById('sub-channel-back-btn'),
     subChannelContent = document.getElementById('sub-channel-content'),
     subChannelSubscribeBtn = document.getElementById('sub-channel-subscribe-btn');
 let currentSubChannelData = null;
+document.getElementById('sub-channel-dm-btn')?.addEventListener('click', () => {
+    if (currentSubChannelData) window.openYtDirectMessage?.(currentSubChannelData, { origin: 'channel' });
+});
 function escapeYtChannelHtml(value_5) {
     return String(value_5 ?? '').replace(
         /[&<>"']/g,
@@ -290,7 +293,7 @@ initSlidingTabs('profile-main-tabs', (value_23) => {
                     </div>
                 `;
         } else {
-            if (value_23 === 'community') {
+            if (value_23 === 'community' || value_23 === 'posts') {
                 const posts = Array.isArray(channelState.communityPosts)
                     ? channelState.communityPosts
                     : [];
@@ -298,7 +301,7 @@ initSlidingTabs('profile-main-tabs', (value_23) => {
                     ytProfileContentListElement.innerHTML = `
                     <div style="display: flex; flex-direction: column; align-items: center; padding: 40px 20px; color: #8e8e93;">
                         <i class="fas fa-users" style="font-size: 40px; margin-bottom: 10px; color: #d1d1d6;"></i>
-                        <p style="font-size: 14px;">暂无社群动态</p>
+                        <p style="font-size: 14px;">${value_23 === 'posts' ? '暂无贴文' : '暂无社群动态'}</p>
                     </div>
                 `;
                     return;

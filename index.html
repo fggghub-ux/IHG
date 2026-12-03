@@ -100,13 +100,13 @@
         <link rel="stylesheet" href="css/worldbook.css?v=20261007-107-r1&apk-sync=113-selective-20261022" />
         <link rel="stylesheet" href="css/app_guide_modal.css?v=20261007-107-r1&repair=20261101-local-ui-v1" />
         <link rel="stylesheet" href="css/online_prompts.css?v=20260905-v6&repair=20261003&apk-sync=117-selective-20261022&ui-fixes=20261024-v1" />
-        <link rel="stylesheet" href="css/imessage.css?loves-ui=20261024-v1&album-ui=20261024-v2&v=20261013-ipad-home-scroll&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&ipad-home-title=20261023-v1&chats-migration=20261023-v1&chat-ui=20261024-v2&chat-repair=20261024-v4&chats-scroll-toast=20261025-v1&chats-search-scroll=20261025-v2&offline-ui=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&repair=20261101-local-ui-v1&chats-spacing=20261101-v1&location-ui=20261103-v2&voice-ui=20261103-v1&invite-ui=20261103-v1&family-ui=20261103-v1&card-menu=20261122-v1&controls=20261111&translation-style=20261130-3&group-ui=1&group-titles=2" />
-        <link id="group-chat-styles" rel="stylesheet" href="css/imessage_group.css?group-titles=3&group-layout=4" />
+        <link rel="stylesheet" href="css/imessage.css?loves-ui=20261024-v1&album-ui=20261024-v2&v=20261013-ipad-home-scroll&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&ipad-home-title=20261023-v1&chats-migration=20261023-v1&chat-ui=20261024-v2&chat-repair=20261024-v4&chats-scroll-toast=20261025-v1&chats-search-scroll=20261025-v2&offline-ui=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&repair=20261101-local-ui-v1&chats-spacing=20261101-v1&location-ui=20261103-v2&voice-ui=20261103-v1&invite-ui=20261103-v1&family-ui=20261103-v1&card-menu=20261122-v1&controls=20261111&translation-style=20261130-3&group-ui=1&group-titles=2&v-ui=20261203" />
+        <link id="group-chat-styles" rel="stylesheet" href="css/imessage_group.css?group-titles=3&group-layout=4&v-ui=20261203" />
         <link rel="stylesheet" href="css/offline-feed.css?v=20261025-v1">
         <link rel="stylesheet" href="css/pay.css?v=20260923-gallery-layout-v1&repair=20261003" />
         <link
             rel="stylesheet"
-            href="css/bstage.css?v=20261009-restored-repairs&apk120=20261030-v1"
+            href="css/bstage.css?v=20261009-restored-repairs&apk120=20261030-v1&v-ui=20261203"
         />
         <link
             rel="stylesheet"
@@ -116,7 +116,8 @@
             rel="stylesheet"
             href="css/shopping.css?v=20260820-orders-v1&layout=20260923-gallery-v2&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&shop-repair=20261010-v2&apk-patch=20261022-1&apk-sync=117-selective-20261022"
         />
-        <link rel="stylesheet" href="css/x.css?v=20261007-107-r1&apk-sync=119-selective-20261026&ui-fix=20261026-1" />
+        <link rel="stylesheet" href="css/chat_mentions.css" />
+        <link rel="stylesheet" href="css/x.css?v=20261007-107-r1&apk-sync=119-selective-20261026&ui-fix=20261026-1&v-ui=20261203" />
 
         <!-- FontAwesome for Icons -->
         <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css" />
@@ -133,7 +134,7 @@
         />
         <link
             rel="stylesheet"
-            href="css/youtube.css?v=20260717-char-lottery-consistency-v18&no-glass=20260803-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&apk120=20261030-v1"
+            href="css/youtube.css?v=20260717-char-lottery-consistency-v18&no-glass=20260803-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&apk120=20261030-v1&v-ui=20261203"
         />
         <link
             rel="stylesheet"
@@ -476,6 +477,17 @@
                             class="offline-result-preview-readonly"
                             hidden
                         ></div>
+                        <div id="offline-result-preview-save-options" class="offline-result-preview-save-options" role="group" aria-label="番外总结保存选项" aria-describedby="offline-result-preview-save-hint" hidden>
+                            <label for="offline-result-preview-add-context">
+                                <input type="checkbox" id="offline-result-preview-add-context">
+                                <span>加入线上上下文</span>
+                            </label>
+                            <label for="offline-result-preview-add-memory">
+                                <input type="checkbox" id="offline-result-preview-add-memory">
+                                <span>加入短期记忆</span>
+                            </label>
+                            <p id="offline-result-preview-save-hint">无论是否勾选，完整见面记录和总结都会保存在「线下历史」。</p>
+                        </div>
                         <div class="offline-result-preview-actions">
                             <button
                                 type="button"
@@ -4489,6 +4501,7 @@
                             <div class="yt-sliding-tabs" id="profile-main-tabs">
                                 <div class="yt-sliding-tab active" data-target="live">直播</div>
                                 <div class="yt-sliding-tab" data-target="past">往期</div>
+                                <div class="yt-sliding-tab" data-target="posts">贴文</div>
                                 <div class="yt-sliding-tab" data-target="community">社群</div>
                                 <div class="yt-tab-indicator" id="profile-tab-indicator"></div>
                             </div>
@@ -4825,9 +4838,10 @@
                                         <span id="sub-channel-videos">0 视频</span>
                                     </div>
                                 </div>
-                                <div class="yt-channel-subscribe-btn" id="sub-channel-subscribe-btn"
-                                    >订阅</div
-                                >
+                                <div class="yt-channel-actions">
+                                    <button type="button" class="yt-channel-dm-btn" id="sub-channel-dm-btn"><i class="far fa-envelope" aria-hidden="true"></i> 私信</button>
+                                    <div class="yt-channel-subscribe-btn" id="sub-channel-subscribe-btn">订阅</div>
+                                </div>
                             </div>
                         </div>
                         <div class="yt-sliding-tabs-container" style="margin-top:4px;">
@@ -6012,6 +6026,49 @@
                 </div>
 
                 <!-- --- Bubble Chat View (DM & Fan Group) --- -->
+                        <div class="yt-bubble-chat-view" id="yt-direct-message-view" style="z-index:340;">
+                            <div class="yt-bubble-chat-header">
+                                <div id="yt-direct-message-back-btn" style="font-size:20px; cursor:pointer;"><i class="fas fa-chevron-left"></i></div>
+                                <div id="yt-direct-message-title" class="yt-bubble-chat-title">聊天</div>
+                                <div id="yt-direct-message-settings-btn" style="font-size:20px; cursor:pointer;"><i class="fas fa-bars"></i></div>
+                            </div>
+                            <div class="yt-bubble-chat-container" id="yt-direct-message-container"></div>
+                            <div class="ins-chat-input-container">
+                                <div class="ins-chat-input-wrapper" style="background:#f2f2f2; border-radius:22px; display:flex; align-items:center; padding:4px 6px 4px 14px;">
+                                    <input id="yt-direct-message-input" type="text" placeholder="说点什么..." style="flex:1; min-width:0; border:none; background:transparent; padding:8px 0; outline:none; font-size:15px; color:#0f0f0f;">
+                                    <div style="display:flex; align-items:center; gap:4px;">
+                                        <div id="yt-direct-message-send-btn" role="button" tabindex="0" aria-label="发送消息" title="发送消息" style="width:32px; height:32px; border-radius:16px; background:transparent; color:#8e8e93; display:flex; justify-content:center; align-items:center; cursor:pointer;">
+                                            <i class="fas fa-paper-plane" style="font-size:14px;"></i>
+                                        </div>
+                                        <div id="yt-direct-message-api-btn" role="button" tabindex="0" aria-label="调用 API 生成回复" title="调用 API 生成回复" style="width:32px; height:32px; border-radius:16px; background:#0f0f0f; color:#fff; display:flex; justify-content:center; align-items:center; cursor:pointer;">
+                                            <i class="fas fa-arrow-down" style="font-size:14px;"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DM Settings Sheet -->
+                        <div class="bottom-sheet-overlay detail-sheet-overlay" id="yt-private-settings-sheet" style="z-index:342;">
+                            <div class="bottom-sheet" style="max-height:85%;">
+                                <div class="sheet-handle"></div>
+                                <div class="sheet-title">聊天设置</div>
+                                <div class="detail-sheet-content">
+                                    <div class="settings-group fully-rounded" style="margin:0 16px 16px;">
+                                        <div class="settings-item" id="yt-private-go-home-btn" style="border-bottom: none;">
+                                            <div class="settings-icon" style="background-color: #007aff;"><i class="fas fa-home"></i></div>
+                                            <div class="settings-text">前往频道主页</div>
+                                            <i class="fas fa-chevron-right arrow"></i>
+                                        </div>
+                                    </div>
+                                    <div class="settings-group fully-rounded" style="margin:0 16px;">
+                                        <div class="sheet-action" id="yt-private-clear-history-btn" style="margin:0; border-bottom: 1px solid var(--separator-color); border-radius:12px 12px 0 0; color:#ff3b30;">清空聊天记录</div>
+                                        <div class="sheet-action" id="yt-private-delete-friend-btn" style="margin:0; border-radius:0 0 12px 12px; color:#ff3b30;">删除私信</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                 <div class="yt-bubble-chat-view" id="yt-bubble-chat-view" style="z-index:340;">
                     <div class="yt-bubble-chat-header">
                         <div id="yt-bubble-chat-back-btn" style="font-size:20px; cursor:pointer;"
@@ -10422,7 +10479,9 @@
                         <strong>主题美化</strong>
                         <span id="theme-draft-indicator" aria-live="polite">iMessage CSS</span>
                     </div>
-                    <div class="im-theme-header-spacer" aria-hidden="true"></div>
+                    <button id="theme-clear-all-btn" class="im-theme-clear-all-btn" type="button" aria-label="一键清空所有 iMessage 美化" title="清空所有已应用的美化，保留预设">
+                        <svg width="12" height="12" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,48H180V36A28,28,0,0,0,152,8H104A28,28,0,0,0,76,36V48H40a12,12,0,0,0,0,24h4V208a20,20,0,0,0,20,20H192a20,20,0,0,0,20-20V72h4a12,12,0,0,0,0-24ZM100,36a4,4,0,0,1,4-4h48a4,4,0,0,1,4,4V48H100Zm88,168H68V72H188ZM116,104v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Zm48,0v64a12,12,0,0,1-24,0V104a12,12,0,0,1,24,0Z"></path></svg>
+                    </button>
                 </header>
 
                 <div class="im-theme-tabs" role="tablist" aria-label="主题应用范围">
@@ -14261,6 +14320,7 @@
                                     <input type="number" id="chat-auto-reply-delay-seconds" value="3" min="1" max="3600" step="1" inputmode="numeric" enterkeyhint="done" autocomplete="off" style="width:80px; font-size:16px; text-align:right; border:0; background:transparent;">
                                     <span style="color:#8e8e93; margin-left:6px;">秒</span>
                                 </div>
+<div id="chat-online-api-controls" data-conversation-api-controls="online"></div>
 <div class="settings-item" id="chat-location-profile-btn">
                                     <div class="settings-icon" style="background-color: #4a4a4a;"><i class="fas fa-location-dot"></i></div>
                                     <div class="settings-text">定位</div>
@@ -14274,6 +14334,11 @@
                                         <input type="checkbox" id="chat-role-recall-toggle" aria-label="允许 Char 撤回">
                                         <span class="slider"></span>
                                     </label>
+                                </div>
+                                <div class="settings-item" style="justify-content: space-between; cursor: default;">
+                                    <div class="settings-icon" style="background-color: #8e8e93;"><i class="fas fa-eye"></i></div>
+                                    <div class="settings-text">允许 Char 查看 User 撤回内容</div>
+                                    <label class="toggle-switch"><input type="checkbox" id="chat-user-recall-visible-toggle" aria-label="允许 Char 查看 User 撤回内容"><span class="slider"></span></label>
                                 </div>
                                 <div class="settings-item" style="justify-content: space-between; cursor: default;">
                                     <div class="settings-icon" style="background-color: #ff3b30;"><i class="fas fa-user-slash"></i></div>
@@ -14367,6 +14432,7 @@
                                 <div class="sheet-action" id="chat-block-friend-btn" style="margin: 0 0 10px 0; color: #ff3b30;">拉黑好友</div>
                                 <div class="sheet-action" id="clear-history-btn" style="margin: 0 0 10px 0; color: #ff3b30;">清空聊天记录</div>
                                 <button type="button" class="sheet-action" id="clear-thought-status-btn" style="margin: 0 0 10px 0; color: #ff3b30; width:100%; border:0; font-family:inherit; box-sizing:border-box;">清空心声状态栏</button>
+                                <button type="button" class="sheet-action" id="clear-all-chat-content-btn" style="margin: 0 0 10px; color: #ff3b30; width: 100%; border: 0; font-family: inherit;">清除所有内容</button>
                                 <div class="sheet-action" id="delete-friend-btn" style="margin: 0; color: #ff3b30;">删除好友</div>
                             </div>
                         </div>
@@ -20112,12 +20178,12 @@
         <script src="js/ios_backup.js?apk-sync=117-selective-20261022&backup-names=20261202"></script>
         <script src="js/vendor/native_bridge.js?v=20260916-android-save-v1&native-backup=20260917-v1&repair=20261003&apk-sync=119-selective-20261026&ui-fix=20261026-1"></script>
         <script src="js/ios_navigation.js?apk-sync=117-selective-20261022"></script>
-        <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202"></script>
-        <script src="js/storage/imessage_storage.js?v=20260710-storage-v8-idb1&imessage-performance=20260825-v2&offline-tts=20260827-v1&gallery=20260829-v1&history-index=20260907-v1&char-lite=20260923-v2&repair=20261003&v-update=20261123"></script>
+        <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203"></script>
+        <script src="js/storage/imessage_storage.js?v=20260710-storage-v8-idb1&imessage-performance=20260825-v2&offline-tts=20260827-v1&gallery=20260829-v1&history-index=20260907-v1&char-lite=20260923-v2&repair=20261003&v-update=20261123&v-ui=20261203"></script>
         <script src="js/gallery_data.js?v=20260829-char-gallery-avatar-v1&repair=20261003"></script>
         <script src="storage.js?v=20260710-storage-v7-cache1"></script>
         <script src="js/lazy_vendor_loader.js?v=20260803-v1&repair=20261003"></script>
-        <script src="js/app_state_bridge.js?v=20261007-107-r1&apk-sync=119-selective-20261026"></script>
+        <script src="js/app_state_bridge.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-ui=20261203"></script>
         <script src="js/cycle_data.js?v=20261007-107-r1&apk-sync=119-selective-20261026"></script>
         <script src="js/api_console.js?v=20261111"></script>
         <script src="js/api_stream_transport.js?v=120&v-update=20261123"></script>
@@ -20142,7 +20208,11 @@
         <script src="js/imessage/group_titles.js?v=apk110-selective&apk-sync=111-selective&v-update=20261123"></script>
 <script src="js/config_presets.js"></script>
 <script src="js/image_generation_support.js"></script>
-<script src="js/imessage/2_core.js?v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-ui=20261024-v3&chat-defaults=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&moments-nav=20261123-v1&v-update=20261123"></script>
+        <script src="js/chat_mentions.js"></script>
+<script src="js/imessage/2_core.js?v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-ui=20261024-v3&chat-defaults=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&moments-nav=20261123-v1&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/imessage/youtube_memory.js"></script>
+        <script src="js/imessage/reset_content.js"></script>
+        <script src="js/imessage/chat_api_config.js"></script>
         <script src="js/imessage/vector_memory.js?v=20260807-local-vector-memory-v1&memory-recall-promotion=20260813-v1&repair=20261003&apk-sync=111-selective&v-update=20261123"></script>
         <script src="js/imessage/3_contacts.js?v=20260718-friend-profile-import-v1&render-cache=20260801-v1&vendor-lazy=20260803-v1&startup-queue=20260804-v1&official=20260827-v1&contact-card-actions=20260916-v4&repair=20261003&home-avatar-migration=20261023-v1&chats-migration=20261023-v1"></script>
     <script src="js/imessage/home_cover.js?v=20260913-v1&home-images=20261023-v1"></script>
@@ -20152,46 +20222,48 @@
         <script src="js/imessage/4_chat_common.js?v=image-assets-20260803-v1&auto-image=20260807-v1&startup-queue=20260804-v1&auto-face-lock=20260813-v1&prompt-parts=20260819-v1&repair=20261003&apk-sync=111-selective&v-update=20261123"></script>
         <script src="js/imessage/4_chat_status.js?v=20260821-status-memory-request-v1&template-avatar=20260821-v1&template-history-fallback=20260821-v1&paging=20260801-button-only-v1&startup-queue=20260804-v1&status-refresh=20260821-v1&offline-html-template-sanitize=20260822-v1&status-css-snapshot=20260822-v1&imessage-performance=20260825-v1&mcp-chat-settings=20260901-v2&repair=20261003&chat-ui=20261024-v2"></script>
         <script src="js/imessage/4_chat_payment.js?v=20260725-single-chat-cot-v1&startup-queue=20260804-v1&group-identity-css-v1&group-member-resolution=20260812-v1&repair=20261003&apk-sync=117-selective-20261022&chat-ui=20261024-v2&chat-repair=20261024-v3&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all"></script>
-        <script src="js/imessage/voice_message_audio.js?v=20261015-apk111&apk-sync=113-selective-20261022&voice-ui=20261103-v1"></script>
+        <script src="js/imessage/voice_message_audio.js?v=20261015-apk111&apk-sync=113-selective-20261022&voice-ui=20261103-v1&v-ui=20261203"></script>
         <script src="js/treasure_data.js?card-menu=20261122-v1"></script>
 <script src="js/imessage/away_activity.js"></script>
 <script src="js/imessage/chat_generation_preferences.js"></script>
 <script src="js/imessage/group_announcements.js?v-update=20261123"></script>
         <script src="js/imessage/group_management.js?v=20261111"></script>
 <script src="js/imessage/mcp_payments.js"></script>
-<script src="js/imessage/4_chat_bubbles.js?loves-ui=20261024-v1&album-ui=20261024-v2&voice-shell=20261024-v1&v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&apk-patch=20261022-1&ui-fixes=20261024-v1&chat-ui=20261024-v2&chat-repair=20261024-v3&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-local-ui-v1&location-ui=20261103-v2&voice-ui=20261103-v1&invite-ui=20261103-v1&family-ui=20261103-v1&time-interval=3600000&time-scope=all&v-update=20261123&translation-style=20261130&group-ui=1&group-titles=2&group-layout=4"></script>
-        <script src="js/imessage/chat_search.js?v=20260718-chat-history-search-v2&keyboard-guard=20260801-v1&startup-queue=20260804-v1&location-timezone=20260825-v1&location-translation=20260825-v1&history-index=20260907-v1&group-chat-search=20260924-v3&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026"></script>
+        <script src="js/imessage/chat_render_scheduler.js"></script>
+<script src="js/imessage/4_chat_bubbles.js?loves-ui=20261024-v1&album-ui=20261024-v2&voice-shell=20261024-v1&v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&apk-patch=20261022-1&ui-fixes=20261024-v1&chat-ui=20261024-v2&chat-repair=20261024-v3&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-local-ui-v1&location-ui=20261103-v2&voice-ui=20261103-v1&invite-ui=20261103-v1&family-ui=20261103-v1&time-interval=3600000&time-scope=all&v-update=20261123&translation-style=20261130&group-ui=1&group-titles=2&group-layout=4&v-ui=20261203"></script>
+        <script src="js/imessage/chat_search.js?v=20260718-chat-history-search-v2&keyboard-guard=20260801-v1&startup-queue=20260804-v1&location-timezone=20260825-v1&location-translation=20260825-v1&history-index=20260907-v1&group-chat-search=20260924-v3&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-ui=20261203"></script>
         <script src="js/imessage/chat_favorites.js?v=20260723-chat-favorites-v3&startup-queue=20260804-v1&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026"></script>
         <script src="js/imessage/tts.js?v=20261007-107-r1&apk-sync=111-selective&voice-ui=20261103-v1&v-update=20261123"></script>
-        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123"></script>
+        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123&v-ui=20261203"></script>
         <script src="js/imessage/offline_regex.js?v=20260705-offline-regex-v1&html-template=20260822-v3&offline-text-replacement=20260913-v1&repair=20261003"></script>
         <script src="js/imessage/offline_reasoning.js?v=20260718-offline-cot-v1&custom-cot=20260823-v1&repair=20261003"></script>
         <script src="js/imessage/offline_summary_errors.js?v=20260907-detailed-errors-v1&repair=20261003"></script>
         <script src="js/imessage/offline_response.js?v=20261025-v3"></script>
-        <script src="js/imessage/4_chat_sheet.js?v=20261007-107-r1&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&offline-ui=20261025-v4&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&location-ui=20261103-v2&invite-ui=20261103-v1&stickers-ui=20261123-v1&v-update=20261123"></script>
+        <script src="js/imessage/4_chat_sheet.js?v=20261007-107-r1&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&offline-ui=20261025-v4&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&location-ui=20261103-v2&invite-ui=20261103-v1&stickers-ui=20261123-v1&v-update=20261123&v-ui=20261203"></script>
         <script src="js/imessage/4_chat_file.js?v=119&card-menu=20261122-v1&ui=20261122-v2"></script>
         <script src="js/imessage/4_chat_link.js?v=20260726-light-link-theatre-v1&api=20260803-unified-v1&startup-queue=20260804-v1&group-identity-css-v1&picsum-cdn=20260815-v1&api-error-dialog=20260923-v1&repair=20261003&apk-sync=119-selective-20261026&v-update=20261123"></script>
-        <script src="js/imessage/4_chat_list.js?chat-runtime-performance=20260803-v1&startup-queue=20260804-v1&theme-surfaces=20260814-v1&imessage-performance=20260825-v2&mobile-latest=20260825-v1&mobile-performance=20260825-v1&official=20260827-v1&history-index=20260907-v1&chat-observer-lifecycle=20260920-v1&group-chat-search=20260924-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&home-avatar-migration=20261023-v1&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-repair=20261024-v3&chats-return-nav=20261025-v1&group-ui=1"></script>
-        <script src="js/imessage/4_chat_interface.js?v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&chat-ui=20261024-v2&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&repair=20261101-local-ui-v1&voice-ui=20261103-v1&family-ui=20261103-v1&card-menu=20261122-v1&ui=20261122-v2&moments-nav=20261123-v1&v-update=20261123&translation-style=20261125&group-ui=1"></script>
-        <script src="js/imessage/4_chat_voice_call.js?v=20261009-restored-repairs&apk-sync=111-selective&v-update=20261123"></script>
+        <script src="js/imessage/4_chat_list.js?chat-runtime-performance=20260803-v1&startup-queue=20260804-v1&theme-surfaces=20260814-v1&imessage-performance=20260825-v2&mobile-latest=20260825-v1&mobile-performance=20260825-v1&official=20260827-v1&history-index=20260907-v1&chat-observer-lifecycle=20260920-v1&group-chat-search=20260924-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&home-avatar-migration=20261023-v1&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-repair=20261024-v3&chats-return-nav=20261025-v1&group-ui=1&v-ui=20261203"></script>
+        <script src="js/imessage/4_chat_interface.js?v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&chat-ui=20261024-v2&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&repair=20261101-local-ui-v1&voice-ui=20261103-v1&family-ui=20261103-v1&card-menu=20261122-v1&ui=20261122-v2&moments-nav=20261123-v1&v-update=20261123&translation-style=20261125&group-ui=1&v-ui=20261203"></script>
+        <script src="js/imessage/4_chat_voice_call.js?v=20261009-restored-repairs&apk-sync=111-selective&v-update=20261123&v-ui=20261203"></script>
         <script src="js/imessage/video_call.js?v=20261020-ipad-call-keyboard&apk-sync=111-selective&v-update=20261123"></script>
-        <script src="js/imessage/4_chat_main.js?v=20261007-107-r1&apk-sync=119-selective-20261026&voice-ui=20261103-v1&translation-style=20261125"></script>
+        <script src="js/imessage/4_chat_main.js?v=20261007-107-r1&apk-sync=119-selective-20261026&voice-ui=20261103-v1&translation-style=20261125&v-ui=20261203"></script>
         <script src="js/imessage/online_prompt_settings.js?v=20260905-v6&repair=20261003&apk-sync=117-selective-20261022"></script>
-        <script src="js/imessage/5_settings.js?v=20261009-original-layout-clear&apk-sync=118-selective-20261022&ui-fixes=20261024-v1&chat-ui=20261024-v2&chat-defaults=20261025-v1&apk120=20261030-v1&v-update=20261123&translation-style=20261125"></script>
+        <script src="js/imessage/5_settings.js?v=20261009-original-layout-clear&apk-sync=118-selective-20261022&ui-fixes=20261024-v1&chat-ui=20261024-v2&chat-defaults=20261025-v1&apk120=20261030-v1&v-update=20261123&translation-style=20261125&v-ui=20261203"></script>
         <script src="js/imessage/6_moments.js?v=20260718-moments-target-reply-v1&auto-translation=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&group-identity-css-v1&current-account-avatar-v1&moment-visibility=20260811-v1&relationship-engagement=20260811-v1&char-batch=20260825-v1&comment-threads=20260825-v3&private-chat-labels=20260825-v1&moment-private-chats=20260825-v4&interaction-render=20260911-v1&api-error-dialog=20260923-v1&moments-home=20260923-v2&repair=20261003&shop-moments=20261010-v1&apk-sync=113-selective-20261022&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&moments-nav=20261123-v1&v-update=20261123"></script>
 
         <script src="js/imessage/user_phone_access_ui.js?v=20260928-auto-toggle-scroll-v1&ihg=20260929-106-r1&repair=20261003"></script>
 
         <!-- 引入其他应用模块 -->
         <script src="js/pay.js?v=20260710-storage-ready-v1&open-performance=20260801-v1&startup-queue=20260804-v1&pay-transfer-bank=20260812-v1&family-card=20260921-v4&repair=20261003&apk-sync=113-selective-20261022&chat-ui=20261024-v2&chat-repair=20261024-v3&family-ui=20261103-v1"></script>
-        <script src="js/bstage.js?v=20260725-android-keyboard-actions-v2&subscribers=20260730-cap-compact-v1&keyboard-guard=20260801-v1&api=20260803-unified-v1&provider=20260807-v1&image-assets=20260803-v1&startup-queue=20260804-v1&frequency-penalty=20260822-v1&bstage-pop-memory=20260921-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&apk120=20261030-v1&v-update=20261123"></script>
+        <script src="js/bstage_css_presets.js"></script>
+        <script src="js/bstage.js?v=20260725-android-keyboard-actions-v2&subscribers=20260730-cap-compact-v1&keyboard-guard=20260801-v1&api=20260803-unified-v1&provider=20260807-v1&image-assets=20260803-v1&startup-queue=20260804-v1&frequency-penalty=20260822-v1&bstage-pop-memory=20260921-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&apk120=20261030-v1&v-update=20261123&v-ui=20261203"></script>
         <!-- 引入世界书核心模块脚本 -->
         <script src="js/builtin_worldbook.js?v=20260713-disable-override-limit-v2&repair=20261003"></script>
         <script src="js/worldbook.js?v=20261007-107-r1&apk-sync=113-selective-20261022"></script>
         <!-- 引入核心 UI 管理与设置模块脚本 -->
         <script src="js/ui.js?v=20260811-no-glass-v1&toast-full-message=20260822-v1&notification-banner-v3=&repair=20261003&shop-moments=20261010-v1&apk-sync=118-selective-20261022"></script>
         <script src="js/ui_translation.js?v=20260807-global-ui-zh-v1&repair=20261003"></script>
-        <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1"></script>
+        <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203"></script>
         <script src="js/api_console_view.js?v=20261111"></script>
         <script src="js/imessage/official_accounts.js?v=20260828-youtu-preview-stable-v5&api-error-dialog=20260923-v1&official-css-generation=20260928-v1&ihg=20260929-106-r1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&v-update=20261123"></script>
         <script src="js/vendor/mcp_client_sdk.js?v=20260901-mobile-mcp-v3&repair=20261003"></script>
@@ -20207,29 +20279,32 @@
         <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/5_profile.js?v=20260712-tiktok-polish-v1&performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&v-update=20261123"></script>
         <script src="js/tiktok/6_image_generation.js?apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
-        <script src="js/youtube/2_core.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123"></script>
-        <script src="js/youtube/3_channel.js?v=20260717-char-lottery-consistency-v18&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003"></script>
-        <script src="js/youtube/4_settings.js?repair=20261003&apk-sync=113-selective-20261022"></script>
-        <script src="js/youtube/5_player.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123"></script>
-        <script src="js/youtube/6_community.js?v=20260801-dm-generation-fix-v19&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&composer-focus=20260811-v1&api-error-dialog=20260923-v1&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003&v-update=20261123"></script>
+        <script src="js/youtube/2_core.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/youtube/3_channel.js?v=20260717-char-lottery-consistency-v18&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003&v-ui=20261203"></script>
+        <script src="js/youtube/4_settings.js?repair=20261003&apk-sync=113-selective-20261022&v-ui=20261203"></script>
+        <script src="js/youtube/5_player.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/youtube/6_community.js?v=20260801-dm-generation-fix-v19&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&composer-focus=20260811-v1&api-error-dialog=20260923-v1&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/youtube/6_direct_messages.js"></script>
         <script src="js/youtube/7_trending.js?worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&repair=20261003&v-update=20261123"></script>
         <script src="js/youtube/8_user_live.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123"></script>
         <script src="js/netflix_game_core.js?v=20260811-character-relations-v3&repair=20261003"></script>
         <script src="js/netflix.js?v=20260928-story-hub-direct-v3&open-performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123"></script>
         <script src="js/shopping.js?v=20260710-storage-ready-v1&performance=20260801-v2&api=20260803-unified-v1&startup-queue=20260804-v1&shop-fixes=20260820-v2&api-error-dialog=20260923-v1&layout=20260923-gallery-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&apk-sync=113-selective-20261022&apk-patch=20261022-1&gift-update=20261024-v1&v-update=20261123"></script>
-        <script src="js/xapp.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-update=20261123"></script>
+        <script src="js/x_message_tools.js"></script>
+        <script src="js/x_fan_groups.js"></script>
+        <script src="js/xapp.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-update=20261123&v-ui=20261203"></script>
         <script src="js/custom_app_template_source.js?v=20260830-custom-apps-v6-user-profile&repair=20261003"></script>
         <script src="js/custom_app_runtime.js?v=20260830-custom-apps-v13-icon-only-same-origin&repair=20261003&v-update=20261123"></script>
-        <script src="js/appstore.js?v=20260830-app-details-v7-profile-permission&repair=20261003"></script>
-        <script src="js/gallery.js?v=20260829-gallery-ios26-v8&repair=20261003&repair=20261101-local-ui-v1"></script>
+        <script src="js/appstore.js?v=20260830-app-details-v7-profile-permission&repair=20261003&v-ui=20261203"></script>
+        <script src="js/gallery.js?v=20260829-gallery-ios26-v8&repair=20261003&repair=20261101-local-ui-v1&v-ui=20261203"></script>
         <script src="js/cycle_health.js?v=119"></script>
         <script src="js/cycle.js?v=20261007-107-r1&apk-sync=119-selective-20261026"></script>
         <script src="js/call.js?v=20260917-call-history-v8&api-error-dialog=20260923-v1&repair=20261003&v-update=20261123"></script>
         <script src="js/mcp.js?v=20260906-relay-ui-v1&android-input=20260906-v1&storage-persistence=20260907-v1&repair=20261003&presets=20261029-token&storage=20261202"></script>
         <script src="js/diary.js?v=20260913-diary-v6-prompt-toggle-scroll&api-error-dialog=20260923-v1&repair=20261003&home-avatar-migration=20261023-v1&v-update=20261123"></script>
-        <script src="js/ao3.js?v=20260904-ao3-cp-search-v12&persona=20260920-v4&api-error-dialog=20260923-v2&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123"></script>
+        <script src="js/ao3.js?v=20260904-ao3-cp-search-v12&persona=20260920-v4&api-error-dialog=20260923-v2&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123&v-ui=20261203"></script>
         <script src="js/treasure.js?card-menu=20261122-v1"></script>
-<script src="js/home_desktop.js?v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1"></script>
+<script src="js/home_desktop.js?v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&v-ui=20261203"></script>
         <script src="js/home_widget_panel_enhance.js?v=20260830-widget-image-flush-v1&couple-text=20260911-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&widget-opacity=20261027-v1"></script>
         <!-- 引入主逻辑脚本 -->
         <script src="script.js?v=20260725-modal-owner-v1&home-swipe=20260801-scrollend-v2&performance=20260801-v1&splash-notice-handshake=20260813-v1&reader-selection=20260819-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1"></script>

@@ -1,0 +1,23 @@
+(function () {
+  const localValue1 = {
+      chatCss: "/* b.stage 实际组件 CSS；:scope 表示当前聊天室。修改后保存预设，并在聊天室设置中选择。 */\n:scope {\n    background-image: var(--bstage-chat-background, none);\n    background-color: #1c1c1e; /* Lighter deep black */\n    display: flex;\n    flex-direction: column;\n    z-index: 1100; /* Above regular app views such as files/worldbook */\n    width: 100vw;\n    height: 100vh;\n    height: 100dvh;\n    min-height: 100vh;\n    position: fixed;\n    inset: 0;\n    padding-top: 0 !important;\n    overflow: hidden;\n    background-size: cover;\n    background-position: center;\n    background-repeat: no-repeat;\n    box-sizing: border-box;\n}\n\n:scope .bstage-chat-content {\n    flex: 1;\n    overflow-y: auto;\n    padding: 70px 16px 80px; /* Add top/bottom padding for floating headers/inputs */\n    display: flex;\n    flex-direction: column;\n    gap: 15px;\n}\n\n:scope .bstage-chat-header-info {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    background-color: rgba(0, 0, 0, 0.4);\n    \n    \n    padding: 6px 16px;\n    border-radius: 50px; /* Capsule shape - Updated to 50px */\n    border: 1px solid rgba(255, 255, 255, 0.1);\n    pointer-events: auto;\n    z-index: 2001;\n}\n\n:scope .bstage-chat-input-area {\n    padding: 10px 16px;\n    padding-bottom: 10px;\n    background-color: transparent;\n    display: flex;\n    flex-direction: column;\n    align-items: stretch;\n    position: absolute;\n    bottom: 20px; /* Standard bottom spacing */\n    left: 0;\n    right: 0;\n    width: auto;\n    min-width: 0;\n    max-width: 100%;\n    z-index: 20;\n    box-sizing: border-box;\n    gap: 6px;\n}\n\n:scope .bstage-chat-input-wrapper {\n    flex: 1 1 auto;\n    width: 100%;\n    min-width: 0;\n    max-width: 100%;\n    box-sizing: border-box;\n    background-color: rgba(0, 0, 0, 0.6); /* Semi-transparent */\n    \n    \n    border-radius: 25px;\n    padding: 10px 16px;\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    border: 1px solid rgba(255, 255, 255, 0.1);\n    \n}\n\n:scope .bstage-chat-input-wrapper input {\n    flex: 1 1 0;\n    width: 0;\n    min-width: 0;\n    max-width: 100%;\n    box-sizing: border-box;\n    border: none;\n    background: transparent;\n    outline: none;\n    font-size: 15px;\n    color: #fff;\n}\n\n:scope .bstage-chat-input-wrapper input { color: #fff; background-color: transparent; border: none; outline: none; }\n\n:scope .bstage-chat-name {\n    font-size: 14px;\n    font-weight: 600;\n    color: #fff;\n}\n\n:scope .bstage-chat-days {\n    font-size: 10px;\n    color: #ccc;\n}\n\n:scope .bstage-trans-text {\n    font-size: 13px;\n    color: #888; /* Gray text */\n    line-height: 1.4;\n    margin-top: 4px;\n    display: none; /* Hidden by default */\n}",
+      avatarFrameCss: "/* b.stage 实际组件 CSS；:scope 表示当前聊天室。修改后保存预设，并在聊天室设置中选择。 */\n:scope .bstage-chat-avatar {\n    width: 36px;\n    height: 36px;\n    border-radius: 50%;\n    object-fit: cover;\n    background-color: #333;\n    flex-shrink: 0;\n    font-size: 18px;\n}\n\n:scope .bstage-chat-msg > img {\n    width: 36px;\n    height: 36px;\n    border-radius: 50%;\n    object-fit: cover;\n    background-color: #333;\n}\n\n:scope .bstage-emoji-avatar {\n    background: linear-gradient(135deg, #2c2c2e, #3a3a3c);\n    color: #fff;\n}",
+      bubbleCss: "/* b.stage 实际组件 CSS；:scope 表示当前聊天室。修改后保存预设，并在聊天室设置中选择。 */\n:scope .bstage-chat-bubble {\n    padding: 10px 14px;\n    border-radius: 20px; /* Pure rounded corners as requested */\n    font-size: 15px;\n    line-height: 1.4;\n    position: relative;\n    overflow-wrap: anywhere;\n}\n\n:scope .bstage-chat-msg.income .bstage-chat-bubble {\n    background-color: #2c2c2e; /* Dark Gray */\n    color: #fff;\n}\n\n:scope .bstage-chat-msg.outgoing .bstage-chat-bubble {\n    background-color: #e5e5ea; /* Light Gray */\n    color: #000;\n}"
+    },
+    localValue2 = {
+      chatCss: ":scope",
+      avatarFrameCss: ":scope .bstage-chat-avatar, :scope .bstage-chat-msg > img",
+      bubbleCss: ":scope .bstage-chat-bubble"
+    };
+  function localValue3(localValue4, localValue5, localValue6) {
+    const localValue7 = String(localValue4 || "").trim();
+    if (!localValue7) return "";
+    const localValue8 = !localValue7.replace(/\/\*[\s\S]*?\*\//g, "").includes("{");
+    return window.imApp.scopeUserCss(localValue8 ? (localValue2[localValue6] || ":scope") + " {" + localValue7 + "}" : localValue7, localValue5);
+  }
+  window.bstageCssTools = Object.freeze({
+    compile: localValue3,
+    source: localValue9 => localValue1[localValue9] || "",
+    isDeclarations: localValue10 => !String(localValue10).replace(/\/\*[\s\S]*?\*\//g, "").includes("{")
+  });
+})();

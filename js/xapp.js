@@ -128,6 +128,8 @@
         boundWorldBookIds: [],
         xVisitors: [],
         xDirectMessages: [],
+        xFanProfiles: [],
+        xFanGroups: [],
         xPostThreads: {},
         xGeneratedPosts: [],
         xAccounts: [],
@@ -208,7 +210,13 @@
       scopeValue106 = null,
       scopeValue107 = null,
       scopeValue108 = null,
-      scopeValue109 = null,
+      addedValue139 = null,
+      addedValue140 = null,
+      addedValue141 = null,
+      addedValue142 = null;
+    const addedValue143 = new Map(),
+      addedValue144 = new WeakMap();
+    let scopeValue109 = null,
       scopeValue110 = null,
       scopeValue111 = null,
       newScope112 = null,
@@ -330,11 +338,13 @@
         post: scopeValue7,
         topic: scopeValue9,
         profile: scopeValue110,
-        dm: scopeValue106
+        dm: scopeValue106,
+        fan: addedValue142?.page
       }[scopeValue615];
     }
     function scopeValue218(scopeValue616) {
       if (!scopeValue616) return;
+      if (scopeValue616.type === "fan") scopeValue616.fanState = addedValue142?.capture();
       const scopeValue617 = scopeValue217(scopeValue616.type),
         scopeValue618 = scopeValue617?.["querySelector"](".x-dm-profile-page-scroll, .x-detail-scroll, .x-dm-chat-messages, .x-scroll-area");
       scopeValue616.scrollTop = scopeValue618?.["scrollTop"] || 0, scopeValue616.tab = scopeValue617?.["querySelector"](".x-unified-profile-tabs button.active")?.["dataset"]["xProfileTab"] || "posts", scopeValue616.commentLimit = scopeValue160, scopeValue616.chatLimit = scopeValue167, scopeValue616.profileLimit = scopeValue170.get(scopeValue618)?.["rendered"] || scopeValue169, scopeValue616.photoLimit = scopeValue170.get(scopeValue618)?.["photosRendered"] || scopeValue169;
@@ -354,16 +364,16 @@
         type: scopeValue619,
         id: String(scopeValue620),
         payload: scopeValue621
-      }), ["post", "topic", "profile", "dm"].forEach(scopeValue623 => {
+      }), ["post", "topic", "profile", "dm", "fan"].forEach(scopeValue623 => {
         const scopeValue624 = scopeValue217(scopeValue623);
-        scopeValue624?.["classList"]["remove"]("active"), scopeValue624?.["setAttribute"]("aria-hidden", "true");
+        scopeValue624?.classList.remove("active"), scopeValue623 === "fan" && scopeValue624 && (scopeValue624.hidden = true, scopeValue624.setAttribute("inert", "")), scopeValue624?.setAttribute("aria-hidden", "true");
       });
     }
     function scopeValue220(scopeValue625) {
-      if (scopeValue146 || scopeValue145.at(-1)?.["type"] !== scopeValue625) return false;
-      scopeValue471(scopeValue217(scopeValue625)), scopeValue145.pop(), ["post", "topic", "profile", "dm"].forEach(scopeValue627 => {
+      if (scopeValue146 || scopeValue145.at(-1)?.type !== scopeValue625) return false;
+      scopeValue471(scopeValue217(scopeValue625)), scopeValue145.pop(), ["post", "topic", "profile", "dm", "fan"].forEach(scopeValue627 => {
         const scopeValue628 = scopeValue217(scopeValue627);
-        scopeValue628?.["classList"]["remove"]("active"), scopeValue628?.["setAttribute"]("aria-hidden", "true");
+        scopeValue628?.classList.remove("active"), scopeValue627 === "fan" && scopeValue628 && (scopeValue628.hidden = true, scopeValue628.setAttribute("inert", "")), scopeValue628?.setAttribute("aria-hidden", "true");
       }), scopeValue94 = null, scopeValue112 = null, scopeValue127 = null, scopeValue137 = null, scopeValue95 = null, scopeValue173 += 1;
       const scopeValue626 = scopeValue145.at(-1);
       if (!scopeValue626) return scopeValue434(), true;
@@ -383,7 +393,9 @@
             if (scopeValue626.type === "dm") {
               scopeValue524(scopeValue626.id), scopeValue167 = scopeValue626.chatLimit || scopeValue163;
               if (scopeValue108) scopeValue108.value = scopeValue626.draft || "";
-            } else scopeValue356(scopeValue626.id);
+            } else {
+              if (scopeValue626.type === "fan") addedValue142?.restore(scopeValue626.fanState);else scopeValue356(scopeValue626.id);
+            }
           }
         }
       } finally {
@@ -406,9 +418,9 @@
       }), true;
     }
     function scopeValue221() {
-      scopeValue145.length = 0, ["post", "topic", "profile", "dm"].forEach(scopeValue636 => {
+      scopeValue145.length = 0, ["post", "topic", "profile", "dm", "fan"].forEach(scopeValue636 => {
         const scopeValue637 = scopeValue217(scopeValue636);
-        scopeValue637?.["classList"]["remove"]("active"), scopeValue637?.["setAttribute"]("aria-hidden", "true");
+        scopeValue637?.classList.remove("active"), scopeValue636 === "fan" && scopeValue637 && (scopeValue637.hidden = true, scopeValue637.setAttribute("inert", "")), scopeValue637?.setAttribute("aria-hidden", "true");
       });
     }
     function scopeValue222(scopeValue638) {
@@ -565,7 +577,35 @@
       const scopeValue705 = scopeValue87 || {};
       return "HIGHEST-PRIORITY IDENTITY BOUNDARY:\nThe current User (" + scopeValue223(scopeValue705.name, "User") + " " + scopeValue223(scopeValue705.handle, "@user") + ") is controlled exclusively by the human. Treat the User profile, persona, posts, comments, replies, and chat messages as read-only context.\nNever generate or invent any outbound post, comment, reply, quote, private message, or other social action authored by the User. Never use the User's name, handle, avatar, account identity, or authorId \"me\" as the author of generated content.\nGenerate content only for explicitly requested non-User characters or accounts. When replying in private messages, speak only as the named Char or incoming stranger, never as the User. If a task requests reactions to User content, generate only other accounts reacting to it.\n\nINTERNATIONAL X CONTENT RULE:\nX is a global app. Non-User authors may write in the language that naturally fits their identity, location, persona and context; do not force everyone to write in Chinese. In every JSON object containing user-facing text, comment, reply, bio or private-message content, include a sibling \"translation\" field. If the original content is not Simplified Chinese, \"translation\" must be an accurate, natural Simplified Chinese translation. If the original is already Simplified Chinese, set \"translation\" to an empty string. Arrays of private messages must use objects shaped as {\"text\":\"\",\"translation\":\"\"}, not bare strings. Image descriptions may use Simplified Chinese for reliable rendering.";
     }
-    async function scopeValue242(scopeValue706, scopeValue707 = {}) {
+    const addedValue145 = [];
+    let addedValue146 = 0;
+    function scopeValue242(addedValue147, addedValue148 = {}) {
+      const addedValue149 = scopeValue280().activeXPlayerAccountId,
+        addedValue150 = scopeValue212;
+      return new Promise((addedValue151, addedValue152) => {
+        addedValue145.push({
+          messages: addedValue147,
+          options: addedValue148,
+          account: addedValue149,
+          epoch: addedValue150,
+          resolve: addedValue151,
+          reject: addedValue152
+        }), addedValue153();
+      });
+    }
+    function addedValue153() {
+      while (addedValue146 < 2 && addedValue145.length) {
+        const addedValue154 = addedValue145.shift();
+        if (addedValue154.account !== scopeValue280().activeXPlayerAccountId || addedValue154.epoch !== scopeValue212) {
+          addedValue154.reject(new Error("X 账号已切换，本次生成已取消"));
+          continue;
+        }
+        addedValue146++, addedValue155(addedValue154.messages, addedValue154.options).then(addedValue154.resolve, addedValue154.reject).finally(() => {
+          addedValue146--, addedValue153();
+        });
+      }
+    }
+    async function addedValue155(scopeValue706, scopeValue707 = {}) {
       const scopeValue708 = typeof window.getApiConfig === "function" ? window.getApiConfig() : window.apiConfig || {},
         scopeValue709 = scopeValue240(scopeValue708);
       if (!scopeValue709 || !scopeValue708.apiKey) throw new Error("API config missing");
@@ -1087,6 +1127,8 @@
           boundWorldBookIds: Array.isArray(scopeValue929.boundWorldBookIds) ? scopeValue929.boundWorldBookIds.map(String) : [],
           xVisitors: Array.isArray(scopeValue929.xVisitors) ? scopeValue929.xVisitors : [],
           xDirectMessages: Array.isArray(scopeValue929.xDirectMessages) ? scopeValue929.xDirectMessages : [],
+          xFanProfiles: Array.isArray(scopeValue929.xFanProfiles) ? scopeValue929.xFanProfiles : [],
+          xFanGroups: Array.isArray(scopeValue929.xFanGroups) ? scopeValue929.xFanGroups : [],
           xPostThreads: scopeValue929.xPostThreads && typeof scopeValue929.xPostThreads === "object" && !Array.isArray(scopeValue929.xPostThreads) ? scopeValue929.xPostThreads : {},
           xGeneratedPosts: Array.isArray(scopeValue929.xGeneratedPosts) ? scopeValue929.xGeneratedPosts : [],
           xAccounts: scopeValue271(scopeValue929.xAccounts),
@@ -1108,9 +1150,11 @@
     function scopeValue281(scopeValue940) {
       const scopeValue941 = scopeValue176,
         scopeValue942 = scopeValue278(scopeValue279(scopeValue940));
-      return scopeValue283(scopeValue941, scopeValue942), typeof window.setAppState === "function" ? window.setAppState("x", scopeValue942, {
+      scopeValue283(scopeValue941, scopeValue942);
+      if (typeof window.setXAppState === "function") window.setXAppState(scopeValue942);else typeof window.setAppState === "function" ? window.setAppState("x", scopeValue942, {
         returnState: false
-      }) : (window.__xFallbackState = scopeValue942, scopeValue215 += 1), scopeValue176 = scopeValue942, scopeValue177 = typeof window.getAppStateRevision === "function" ? window.getAppStateRevision("x") : scopeValue215, scopeValue942;
+      }) : (window.__xFallbackState = scopeValue942, scopeValue215 += 1);
+      return scopeValue176 = scopeValue942, scopeValue177 = typeof window.getAppStateRevision === "function" ? window.getAppStateRevision("x") : scopeValue215, scopeValue942;
     }
     function scopeValue282(scopeValue943 = [], scopeValue944 = []) {
       return scopeValue943 === scopeValue944 || scopeValue943.length === scopeValue944.length && scopeValue943.every((scopeValue945, scopeValue946) => scopeValue945 === scopeValue944[scopeValue946]);
@@ -1143,6 +1187,7 @@
       if (scopeValue951 || scopeValue952) scopeValue207.profile++;
       if (scopeValue951 || scopeValue952) scopeValue207.feed++;
       if (!scopeValue282(scopeValue947.xDirectMessages, scopeValue948.xDirectMessages)) scopeValue207.messages++;
+      if (!scopeValue282(scopeValue947.xFanGroups, scopeValue948.xFanGroups)) scopeValue207.messages++;
       if (!scopeValue282(scopeValue947.xTrends, scopeValue948.xTrends)) scopeValue207.trends++;
       if (!scopeValue282(scopeValue947.xTopics, scopeValue948.xTopics) || scopeValue952) scopeValue207["super"]++;
     }
@@ -1371,7 +1416,28 @@
       }
       scopeValue295(), scopeValue296(), scopeValue297(), scopeValue298(), scopeValue299(), scopeValue300(), scopeValue301(), scopeValue302(), scopeValue303(), scopeValue304(), scopeValue305(), scopeValue306(), scopeValue307(), scopeValue308(), scopeValue310(), scopeValue309(), scopeValue455(), scopeValue101 = document.getElementById("x-dm-list") || document.querySelector("#x-messages-tab .x-message-list");
       if (scopeValue101) scopeValue101.id = "x-dm-list";
-      scopeValue350();
+      addedValue142 = window.createXFanGroups?.({
+        view: scopeValue2,
+        getState: scopeValue280,
+        updateState: scopeValue286,
+        flush: scopeValue287,
+        request: scopeValue242,
+        parse: scopeValue243,
+        escape: scopeValue224,
+        avatar: scopeValue237,
+        isUser: scopeValue247,
+        getPost: newScope596,
+        openPost: scopeValue601,
+        worldbook: scopeValue246,
+        confirm: scopeValue506,
+        getProfile: scopeValue467,
+        getCandidates: () => [...scopeValue552(), ...scopeValue266(), ...scopeValue280().xAccounts],
+        openProfile: scopeValue469,
+        enterSurface: () => scopeValue219("fan", "fan"),
+        leaveSurface: () => scopeValue220("fan"),
+        canGenerate: addedValue156 => !!addedValue156 && scopeValue450(addedValue156),
+        compressAvatar: addedValue157 => scopeValue609(addedValue157, scopeValue77.avatar)
+      }), scopeValue350();
     }
     function scopeValue295() {
       const scopeValue1038 = document.querySelector(".x-comment-composer");
@@ -1393,7 +1459,31 @@
       scopeValue99 = document.createElement("div"), scopeValue99.className = "bottom-sheet-overlay detail-sheet-overlay x-add-dm-overlay", scopeValue99.id = "x-add-bot-sheet", scopeValue99.style.zIndex = "273", scopeValue99.innerHTML = "\n                <div class=\"bottom-sheet x-add-dm-sheet\">\n                    <div class=\"sheet-handle\"></div>\n                    <div class=\"x-edit-sheet-header\">\n                        <button class=\"x-edit-sheet-text-btn\" id=\"x-add-bot-close-btn\" type=\"button\">关闭</button>\n                        <strong>添加 Bot</strong><span class=\"x-settings-spacer\"></span>\n                    </div>\n                    <div class=\"x-add-dm-body\">\n                        <section class=\"x-add-dm-section\">\n                            <label class=\"x-add-dm-field\"><span>Bot 名字</span><input id=\"x-bot-name\" type=\"text\" maxlength=\"32\" placeholder=\"账号名称\"></label>\n                            <label class=\"x-add-dm-field\"><span>@账号</span><input id=\"x-bot-handle\" type=\"text\" maxlength=\"32\" placeholder=\"@account\"></label>\n                            <label class=\"x-add-dm-field\"><span>简介</span><textarea id=\"x-bot-bio\" maxlength=\"120\" placeholder=\"公开展示的账号简介\"></textarea></label>\n                            <label class=\"x-add-dm-field\"><span>Bot 用处</span><textarea id=\"x-bot-purpose\" maxlength=\"800\" placeholder=\"账号收什么投稿、运营者的说话方式和原则\"></textarea></label>\n                            <button class=\"x-add-dm-submit\" id=\"x-bot-add-btn\" type=\"button\">保存并添加</button>\n                        </section>\n                    </div>\n                </div>", scopeValue2.appendChild(scopeValue99);
     }
     function scopeValue299() {
-      scopeValue106 = document.getElementById("x-dm-chat-view"), !scopeValue106 && (scopeValue106 = document.createElement("div"), scopeValue106.className = "x-dm-chat-view", scopeValue106.id = "x-dm-chat-view", scopeValue106.setAttribute("aria-hidden", "true"), scopeValue106.innerHTML = "\n                    <header class=\"x-dm-chat-header\">\n                        <button class=\"x-dm-chat-back\" id=\"x-dm-chat-back\" type=\"button\" aria-label=\"返回\">\n                            <i class=\"fas fa-chevron-left\"></i>\n                        </button>\n                        <div class=\"x-dm-chat-title\">\n                            <div class=\"x-avatar\" id=\"x-dm-chat-avatar\">X</div>\n                            <div class=\"x-dm-chat-name\">\n                                <strong id=\"x-dm-chat-name\">Char</strong>\n                                <span id=\"x-dm-chat-handle\">@char</span>\n                            </div>\n                        </div>\n                        <button class=\"x-dm-chat-menu\" id=\"x-dm-chat-menu-btn\" type=\"button\" aria-label=\"菜单\">\n                            <i class=\"fas fa-ellipsis-h\"></i>\n                        </button>\n                    </header>\n                    <main class=\"x-dm-chat-messages\" id=\"x-dm-chat-messages\"></main>\n                    <form class=\"x-dm-chat-composer\" id=\"x-dm-chat-composer\" autocomplete=\"off\">\n                        <div class=\"x-dm-chat-input-wrapper\">\n                            <input id=\"x-dm-chat-input\" type=\"text\" maxlength=\"280\" placeholder=\"发送消息...\">\n                            <button class=\"x-dm-chat-api\" id=\"x-dm-chat-api-btn\" type=\"button\" aria-label=\"接收/生成回复\"><i class=\"fas fa-arrow-down\"></i></button>\n                        </div>\n                        <button class=\"x-dm-chat-send\" id=\"x-dm-chat-send-btn\" type=\"submit\" aria-label=\"发送\"><i class=\"fas fa-paper-plane\"></i></button>\n                    </form>\n                ", scopeValue2.appendChild(scopeValue106)), scopeValue107 = document.getElementById("x-dm-chat-messages"), scopeValue108 = document.getElementById("x-dm-chat-input");
+      scopeValue106 = document.getElementById("x-dm-chat-view"), !scopeValue106 && (scopeValue106 = document.createElement("div"), scopeValue106.className = "x-dm-chat-view", scopeValue106.id = "x-dm-chat-view", scopeValue106.setAttribute("aria-hidden", "true"), scopeValue106.innerHTML = "\n                    <header class=\"x-dm-chat-header\">\n                        <button class=\"x-dm-chat-back\" id=\"x-dm-chat-back\" type=\"button\" aria-label=\"返回\">\n                            <i class=\"fas fa-chevron-left\"></i>\n                        </button>\n                        <div class=\"x-dm-chat-title\">\n                            <div class=\"x-avatar\" id=\"x-dm-chat-avatar\">X</div>\n                            <div class=\"x-dm-chat-name\">\n                                <strong id=\"x-dm-chat-name\">Char</strong>\n                                <span id=\"x-dm-chat-handle\">@char</span>\n                            </div>\n                        </div>\n                        <button class=\"x-dm-chat-menu\" id=\"x-dm-chat-menu-btn\" type=\"button\" aria-label=\"菜单\">\n                            <i class=\"fas fa-ellipsis-h\"></i>\n                        </button>\n                    </header>\n                    <main class=\"x-dm-chat-messages\" id=\"x-dm-chat-messages\"></main>\n                    <form class=\"x-dm-chat-composer\" id=\"x-dm-chat-composer\" autocomplete=\"off\">\n                        <div class=\"x-chat-toolbar\"><button class=\"x-dm-chat-api\" id=\"x-dm-chat-api-btn\" type=\"button\" aria-label=\"接收/生成回复\"><i class=\"fas fa-arrow-down\"></i> 接收</button><button id=\"x-dm-reroll-btn\" type=\"button\"><i class=\"fas fa-rotate\"></i> 重回</button></div>\n                        <div class=\"x-dm-chat-input-wrapper\">\n                            <input id=\"x-dm-chat-input\" type=\"text\" maxlength=\"280\" placeholder=\"发送消息...\">\n                        </div>\n                        <button class=\"x-dm-chat-send\" id=\"x-dm-chat-send-btn\" type=\"submit\" aria-label=\"发送\"><i class=\"fas fa-paper-plane\"></i></button>\n                    </form>\n                ", scopeValue2.appendChild(scopeValue106)), scopeValue107 = document.getElementById("x-dm-chat-messages"), scopeValue108 = document.getElementById("x-dm-chat-input"), addedValue141 = window.XMessageReplies.composer(document.getElementById("x-dm-chat-composer"), scopeValue108, () => {
+        addedValue140 = null, addedValue141(null);
+      }), addedValue139 = window.createXMessageTools?.({
+        view: scopeValue2,
+        root: scopeValue107,
+        getMessage: addedValue158 => {
+          const addedValue159 = scopeValue448(scopeValue127),
+            addedValue160 = addedValue159?.messages.find(addedValue161 => addedValue161.id === addedValue158);
+          return addedValue160 ? {
+            ...addedValue160,
+            conversationId: addedValue159.id
+          } : null;
+        },
+        edit: (addedValue162, addedValue163) => addedValue164(addedValue162, addedValue163),
+        remove: addedValue165 => addedValue164(addedValue165, null),
+        reply: addedValue166 => {
+          const addedValue167 = scopeValue448(scopeValue127);
+          if (!addedValue167 || addedValue167.id !== addedValue166.conversationId) return;
+          const addedValue168 = window.XMessageReplies.index(addedValue167.messages).get(addedValue166.id);
+          if (!addedValue168) return;
+          addedValue140 = window.XMessageReplies.capture(addedValue168, addedValue169(addedValue168, addedValue167)), addedValue141(addedValue140), scopeValue108.focus?.({
+            preventScroll: true
+          });
+        }
+      });
     }
     function scopeValue300() {
       scopeValue109 = document.getElementById("x-dm-settings-sheet"), !scopeValue109 && (scopeValue109 = document.createElement("div"), scopeValue109.className = "bottom-sheet-overlay detail-sheet-overlay x-dm-settings-overlay", scopeValue109.id = "x-dm-settings-sheet", scopeValue109.style.zIndex = "274", scopeValue109.innerHTML = "\n                    <div class=\"bottom-sheet x-dm-settings-sheet\">\n                        <div class=\"sheet-handle\"></div>\n                        <div class=\"x-edit-sheet-header\">\n                            <button class=\"x-edit-sheet-text-btn\" id=\"x-dm-settings-close-btn\" type=\"button\">关闭</button>\n                            <strong>私信设置</strong>\n                            <span class=\"x-settings-spacer\"></span>\n                        </div>\n                        <div class=\"x-dm-settings-body\">\n                            <section class=\"x-dm-imessage-context-settings\" id=\"x-dm-imessage-context-settings\" hidden>\n                                <div class=\"x-dm-imessage-context-heading\">\n                                    <div>\n                                        <strong>iMessage 单聊上下文</strong>\n                                        <small id=\"x-dm-imessage-context-source\">生成回复时引用同一 Char 的 iMessage 单聊</small>\n                                    </div>\n                                    <label class=\"x-dm-imessage-context-switch\" aria-label=\"开启 iMessage 单聊上下文\">\n                                        <input id=\"x-dm-imessage-context-enabled\" type=\"checkbox\" checked>\n                                        <span aria-hidden=\"true\"></span>\n                                    </label>\n                                </div>\n                                <label class=\"x-dm-imessage-context-limit-row\" for=\"x-dm-imessage-context-limit\">\n                                    <span>上下文条数</span>\n                                    <span><input id=\"x-dm-imessage-context-limit\" type=\"number\" min=\"1\" max=\"50\" step=\"1\" inputmode=\"numeric\" value=\"20\" aria-label=\"iMessage 单聊上下文条数\"> 条</span>\n                                </label>\n                            </section>\n                            <button class=\"x-dm-settings-action\" id=\"x-dm-clear-chat-btn\" type=\"button\">\n                                <i class=\"fas fa-eraser\"></i>\n                                <span>清空聊天记录</span>\n                            </button>\n                            <button class=\"x-dm-settings-action danger\" id=\"x-dm-delete-chat-btn\" type=\"button\">\n                                <i class=\"far fa-trash-alt\"></i>\n                                <span>删除会话</span>\n                            </button>\n                        </div>\n                    </div>\n                ", scopeValue2.appendChild(scopeValue109));
@@ -1566,6 +1656,7 @@
           }]
         }), scopeValue317(scopeValue1090, scopeValue1092), scopeValue1090.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603);
       }
+      addedValue142?.mountProfile();
     }
     function scopeValue320() {
       scopeValue89 = document.getElementById("x-account-switch-sheet");
@@ -1589,7 +1680,7 @@
       if (typeof window.closeView === "function") window.closeView(scopeValue89);else scopeValue89?.["classList"]["remove"]("active");
     }
     function scopeValue324() {
-      scopeValue481(), newScope113 = null, scopeValue184.clear(), scopeValue187.clear(), scopeValue188.clear(), scopeValue185.clear(), scopeValue194 = null, scopeValue195 = null, scopeValue196 = null, scopeValue198 = null, scopeValue197 = null, scopeValue193++, scopeValue212++, scopeValue211 = null, scopeValue210 = null, scopeValue457(), scopeValue466();
+      addedValue140 = null, addedValue141?.(null), addedValue143.clear(), addedValue139?.reset(), addedValue142?.reset(), scopeValue481(), newScope113 = null, scopeValue184.clear(), scopeValue187.clear(), scopeValue188.clear(), scopeValue185.clear(), scopeValue194 = null, scopeValue195 = null, scopeValue196 = null, scopeValue198 = null, scopeValue197 = null, scopeValue193++, scopeValue212++, scopeValue211 = null, scopeValue210 = null, scopeValue457(), scopeValue466();
       const scopeValue1097 = document.getElementById("x-report-submit");
       scopeValue1097 && (scopeValue1097.disabled = false, scopeValue1097.textContent = "提交举报", scopeValue1097.removeAttribute("aria-busy"));
       scopeValue221();
@@ -2013,7 +2104,7 @@
       const scopeValue1203 = scopeValue2.querySelector(".x-feed-panel[data-feed-panel=\"recommend\"]");
       if (!scopeValue1203) return;
       if (scopeValue1202.resetLimit) scopeValue154 = scopeValue152;
-      const scopeValue1204 = 0,
+      const scopeValue1204 = scopeValue207.feed,
         scopeValue1205 = (scopeValue1201.activeXPlayerAccountId || "default") + ":" + scopeValue1204,
         scopeValue1206 = scopeValue1205 + ":" + scopeValue154;
       if (!scopeValue1202.force && scopeValue156 === scopeValue1206) return;
@@ -3002,8 +3093,41 @@
             if (!scopeValue1590.has(String(scopeValue1592.id))) scopeValue1589.xVisitors.unshift(scopeValue1592);
           });
         }), scopeValue436());
-        if (scopeValue1562 && scopeValue1567?.["privateMessage"] && typeof scopeValue1567.privateMessage === "object") {
-          const scopeValue1593 = (Array.isArray(scopeValue1567.privateMessage.messages) ? scopeValue1567.privateMessage.messages : []).filter(scopeValue1594 => scopeValue223(scopeValue1594?.["text"])).slice(0, 3);
+        if (scopeValue1562 && scopeValue1567?.privateMessage && typeof scopeValue1567.privateMessage === "object") {
+          let addedValue170 = scopeValue1567.privateMessage;
+          if (addedValue142?.relations(scopeValue1562.id).length) {
+            const addedValue171 = scopeValue448(scopeValue1562.id),
+              addedValue172 = addedValue171?.messageRevision || 0,
+              addedValue173 = scopeValue212;
+            try {
+              const addedValue174 = scopeValue243(await scopeValue242([{
+                role: "system",
+                content: "Write only an incoming X private message from the named Character to User. Return strict JSON {\"messages\":[{\"text\":\"\",\"translation\":\"\"}]}. Never write as User. These memories belong only to this Character and are not public comments."
+              }, {
+                role: "user",
+                content: "Character: " + JSON.stringify({
+                  id: scopeValue1563.id,
+                  name: scopeValue1563.name,
+                  handle: scopeValue1563.handle,
+                  bio: scopeValue1563.bio,
+                  persona: scopeValue1563.persona
+                }) + "\nPublic trigger: " + JSON.stringify({
+                  post: scopeValue1557.text,
+                  comment: scopeValue1559.text,
+                  userReply: scopeValue1554.text
+                }) + "\nRecent private chat: " + (addedValue171 ? addedValue175(addedValue171.messages, addedValue171) : "None") + "\nX group continuity for this Character only: " + JSON.stringify(addedValue142.continuity(scopeValue1562.id)) + "\nWorldbook: " + (scopeValue1564 || "None") + "\nWrite 1–3 short incoming messages continuing naturally from this exact public exchange and your own memories. Do not invent User participation. Non-Chinese text requires a Simplified Chinese translation."
+              }], {
+                temperature: 0.85,
+                traceSource: "X › 评论 › 私信",
+                tracePurpose: "带角色群记忆生成私信"
+              }));
+              if (scopeValue1560 !== scopeValue280().activeXPlayerAccountId || addedValue173 !== scopeValue212 || (scopeValue448(scopeValue1562.id)?.messageRevision || 0) !== addedValue172 || !scopeValue450(scopeValue467(scopeValue1562.id, scopeValue1562))) return;
+              addedValue170 = addedValue174;
+            } catch (addedValue176) {
+              addedValue170 = null, window.showToast?.("评论已保留，私信生成失败");
+            }
+          }
+          const scopeValue1593 = (Array.isArray(addedValue170?.messages) ? addedValue170.messages : []).filter(addedValue177 => scopeValue223(addedValue177?.text)).slice(0, 3);
           if (scopeValue1593.length) {
             const scopeValue1595 = scopeValue470(scopeValue1562);
             if (scopeValue1595) scopeValue516(scopeValue1595.id, "char", scopeValue1593);
@@ -3069,7 +3193,8 @@
     }
     function scopeValue414(scopeValue1612) {
       if (!Array.isArray(scopeValue1612)) return [];
-      return scopeValue1612.map(scopeValue1613 => {
+      if (addedValue144.has(scopeValue1612)) return addedValue144.get(scopeValue1612);
+      const addedValue178 = scopeValue1612.map(scopeValue1613 => {
         if (!scopeValue1613 || typeof scopeValue1613 !== "object") return null;
         if (scopeValue179.has(scopeValue1613)) return scopeValue179.get(scopeValue1613);
         const scopeValue1614 = scopeValue1613?.["source"] || scopeValue1613?.["sender"],
@@ -3082,10 +3207,15 @@
             postSnapshot: scopeValue1615 === "post-card" ? scopeValue413(scopeValue1613?.["postSnapshot"] || scopeValue1613?.["post"]) : null,
             translation: scopeValue257(scopeValue1613, scopeValue1613?.["text"] || scopeValue1613?.["content"] || scopeValue1613?.["message"]),
             translationExpanded: scopeValue1613.translationExpanded === true,
-            createdAt: Number(scopeValue1613?.["createdAt"] || scopeValue1613?.["timestamp"] || Date.now())
+            ...window.XMessageReplies.normalize(scopeValue1613),
+            createdAt: Number(scopeValue1613?.createdAt || scopeValue1613?.timestamp || Date.now()),
+            generationBatchId: scopeValue223(scopeValue1613.generationBatchId),
+            trigger: scopeValue1613.trigger || null,
+            editedAt: Number(scopeValue1613.editedAt) || 0
           };
         return scopeValue179.set(scopeValue1613, scopeValue1616), scopeValue179.set(scopeValue1616, scopeValue1616), scopeValue1616;
       }).filter(scopeValue1617 => scopeValue1617 && (scopeValue1617.text || scopeValue1617.type === "post-card"));
+      return addedValue144.set(scopeValue1612, addedValue178), addedValue144.set(addedValue178, addedValue178), addedValue178;
     }
     function scopeValue415(scopeValue1618) {
       const scopeValue1619 = scopeValue1618 && typeof scopeValue1618 === "object" && !Array.isArray(scopeValue1618) ? scopeValue1618 : {},
@@ -3110,7 +3240,9 @@
       const scopeValue1628 = scopeValue1629 => String(scopeValue1629).padStart(2, "0");
       return scopeValue1627.getFullYear() + "-" + scopeValue1628(scopeValue1627.getMonth() + 1) + "-" + scopeValue1628(scopeValue1627.getDate()) + " " + scopeValue1628(scopeValue1627.getHours()) + ":" + scopeValue1628(scopeValue1627.getMinutes());
     }
-    function scopeValue419(scopeValue1630, scopeValue1631, scopeValue1632) {
+    function addedValue179(scopeValue1630, scopeValue1631, scopeValue1632, addedValue180) {
+      if (scopeValue1630?.excludedFromContext === true) return "";
+      if (scopeValue1630?.type === "system_notice" && scopeValue1630.noticeKind === "message_recalled") return window.imApp?.formatSystemNoticeForApiContext?.(scopeValue1630, addedValue180) || "";
       if (!scopeValue1630 || scopeValue1630.role !== "user" && scopeValue1630.role !== "assistant") return "";
       const scopeValue1633 = scopeValue1630.content || scopeValue1630.text || scopeValue1630.message || "",
         scopeValue1634 = String(scopeValue1633).replace(/[<>]/g, scopeValue1637 => scopeValue1637 === "<" ? "‹" : "›").replace(/\s+/g, " ").trim().slice(0, 800);
@@ -3129,7 +3261,7 @@
       if (!scopeValue1641) return "";
       const scopeValue1642 = scopeValue223(scopeValue87?.["name"], "User").replace(/[<>]/g, scopeValue1645 => scopeValue1645 === "<" ? "‹" : "›"),
         scopeValue1643 = scopeValue223(scopeValue1641.nickname || scopeValue1641.realName || scopeValue1638.name, "Char").replace(/[<>]/g, scopeValue1646 => scopeValue1646 === "<" ? "‹" : "›"),
-        scopeValue1644 = (Array.isArray(scopeValue1641.messages) ? scopeValue1641.messages : []).filter(scopeValue1647 => scopeValue1647?.["role"] === "user" || scopeValue1647?.["role"] === "assistant").slice(-scopeValue1639.limit).map(scopeValue1648 => scopeValue419(scopeValue1648, scopeValue1642, scopeValue1643)).filter(Boolean);
+        scopeValue1644 = (Array.isArray(scopeValue1641.messages) ? scopeValue1641.messages : []).filter(addedValue181 => addedValue181?.role === "user" || addedValue181?.role === "assistant" || addedValue181?.type === "system_notice" && addedValue181.noticeKind === "message_recalled").slice(-scopeValue1639.limit).map(addedValue182 => addedValue179(addedValue182, scopeValue1642, scopeValue1643, scopeValue1641)).filter(Boolean);
       if (!scopeValue1644.length) return "";
       return "<mounted_imessage_single_chat_context>\nSource: prior iMessage one-to-one chat with the same Char. This is cross-platform continuity only, not a message in the current X conversation.\nUse it only to maintain continuity with User. Do not say it happened on X, do not repeat it as a new X message, and do not imply anyone else saw it.\nSame iMessage Char: " + scopeValue1643 + "\nRecent iMessage messages:\n" + scopeValue1644.join("\n") + "\n</mounted_imessage_single_chat_context>";
     }
@@ -3274,6 +3406,7 @@
           avatarAssetId: scopeValue223(scopeValue1686.avatarAssetId),
           boundBooks: scopeValue245(scopeValue1686),
           messages: scopeValue414(scopeValue1686.messages),
+          messageRevision: Number(scopeValue1686.messageRevision) || 0,
           botSubmissions: Array.isArray(scopeValue1686.botSubmissions) ? scopeValue1686.botSubmissions.map(scopeValue1699 => ({
             id: String(scopeValue1699.id || scopeValue228("submission")),
             sourceMessageId: scopeValue223(scopeValue1699.sourceMessageId),
@@ -3821,6 +3954,11 @@
       scopeValue465(), scopeValue471(scopeValue209), scopeValue209?.["setAttribute"]("inert", ""), scopeValue209?.["classList"]["remove"]("active"), scopeValue209?.["setAttribute"]("aria-hidden", "true");
     }
     function scopeValue467(scopeValue1870, scopeValue1871 = null) {
+      if (scopeValue1870 === "me") return {
+        ...scopeValue280().xData,
+        id: "me",
+        kind: "me"
+      };
       const scopeValue1872 = scopeValue448(scopeValue1870);
       if (scopeValue1872) return scopeValue1872;
       const scopeValue1873 = scopeValue280(),
@@ -3992,7 +4130,7 @@
         ...scopeValue1930,
         kind: scopeValue1936 ? "char" : scopeValue1937 ? "topic-char" : "account"
       };
-      const scopeValue1948 = "\n                <button class=\"x-profile-follow-btn " + (scopeValue1947 ? "active" : "") + "\" type=\"button\" data-profile-follow-id=\"" + scopeValue224(scopeValue1930.id) + "\">" + (scopeValue1947 ? "已关注" : "关注") + "</button>\n                <button class=\"x-profile-edit\" type=\"button\" data-profile-edit-id=\"" + scopeValue224(scopeValue1930.id) + "\">Edit</button>\n            ",
+      const scopeValue1948 = scopeValue1930.id === "me" ? "" : "\n                <button class=\"x-profile-follow-btn " + (scopeValue1947 ? "active" : "") + "\" type=\"button\" data-profile-follow-id=\"" + scopeValue224(scopeValue1930.id) + "\">" + (scopeValue1947 ? "已关注" : "关注") + "</button>\n                <button class=\"x-profile-edit\" type=\"button\" data-profile-edit-id=\"" + scopeValue224(scopeValue1930.id) + "\">Edit</button>\n            ",
         scopeValue1949 = scopeValue316({
           identity: scopeValue1930,
           posts: scopeValue1938,
@@ -4008,7 +4146,12 @@
             label: "Following"
           }]
         });
-      scopeValue1932.innerHTML = "\n                <div class=\"x-dm-profile-page-scroll\">\n                    <div class=\"x-profile-cover x-dm-profile-cover\" style=\"background-image:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.35))" + scopeValue1946 + "\">\n                        <img class=\"x-dm-profile-cover-image\" src=\"" + scopeValue224(scopeValue1944) + "\" alt=\"\" onerror=\"this.remove()\">\n                        <div class=\"x-profile-cover-actions\">\n                            <button class=\"x-header-button\" id=\"x-dm-profile-back\" type=\"button\" aria-label=\"返回\"><i class=\"fas fa-chevron-left\"></i></button>\n                            <div class=\"x-profile-cover-right-actions\">\n                                <button class=\"x-header-button\" type=\"button\" data-profile-report-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"举报账号\" title=\"举报账号\"><i class=\"far fa-flag\" aria-hidden=\"true\"></i></button>\n                                <button class=\"x-header-button\" type=\"button\" data-profile-message-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"私信 " + scopeValue224(scopeValue1930.name) + "\" title=\"私信 " + scopeValue224(scopeValue1930.name) + "\"><i class=\"far fa-envelope\" aria-hidden=\"true\"></i></button>\n                                " + (scopeValue1936 && scopeValue1931?.["kind"] === "bot" ? "<button class=\"x-header-button x-bot-inbox-trigger\" id=\"x-bot-inbox-btn\" type=\"button\" data-bot-id=\"" + scopeValue224(scopeValue1931.id) + "\" aria-label=\"打开投稿箱\" title=\"投稿箱\"><i class=\"fas fa-inbox\"></i></button>" : "<button class=\"x-header-button\" id=\"x-char-profile-generate-btn\" type=\"button\" aria-label=\"生成主页帖子\"><i class=\"fas fa-search\"></i></button>") + "\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"x-profile-scroll x-dm-profile-scroll\">\n                        " + scopeValue1949 + "\n                    </div>\n                </div>\n            ", scopeValue317(scopeValue1932.querySelector(".x-dm-profile-page-scroll"), scopeValue1938), scopeValue454(), scopeValue1932.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603), scopeValue110.classList.add("active"), scopeValue110.setAttribute("aria-hidden", "false");
+      scopeValue1932.innerHTML = "\n                <div class=\"x-dm-profile-page-scroll\">\n                    <div class=\"x-profile-cover x-dm-profile-cover\" style=\"background-image:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.35))" + scopeValue1946 + "\">\n                        <img class=\"x-dm-profile-cover-image\" src=\"" + scopeValue224(scopeValue1944) + "\" alt=\"\" onerror=\"this.remove()\">\n                        <div class=\"x-profile-cover-actions\">\n                            <button class=\"x-header-button\" id=\"x-dm-profile-back\" type=\"button\" aria-label=\"返回\"><i class=\"fas fa-chevron-left\"></i></button>\n                            <div class=\"x-profile-cover-right-actions\">\n                                <button class=\"x-header-button\" type=\"button\" data-profile-report-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"举报账号\" title=\"举报账号\"><i class=\"far fa-flag\" aria-hidden=\"true\"></i></button>\n                                <button class=\"x-header-button\" type=\"button\" data-profile-message-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"私信 " + scopeValue224(scopeValue1930.name) + "\" title=\"私信 " + scopeValue224(scopeValue1930.name) + "\"><i class=\"far fa-envelope\" aria-hidden=\"true\"></i></button>\n                                " + (scopeValue1936 && scopeValue1931?.kind === "bot" ? "<button class=\"x-header-button x-bot-inbox-trigger\" id=\"x-bot-inbox-btn\" type=\"button\" data-bot-id=\"" + scopeValue224(scopeValue1931.id) + "\" aria-label=\"打开投稿箱\" title=\"投稿箱\"><i class=\"fas fa-inbox\"></i></button>" : "<button class=\"x-header-button\" id=\"x-char-profile-generate-btn\" type=\"button\" aria-label=\"生成主页帖子\"><i class=\"fas fa-search\"></i></button>") + "\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"x-profile-scroll x-dm-profile-scroll\">\n                        " + scopeValue1949 + "\n                    </div>\n                </div>\n            ";
+      if (scopeValue1930.id === "me") scopeValue1932.querySelector(".x-profile-cover-right-actions")?.replaceChildren();
+      addedValue142?.mountCharacterProfile(scopeValue1932, {
+        ...scopeValue1930,
+        kind: scopeValue1931?.kind === "bot" ? "bot" : scopeValue1930.kind
+      }), scopeValue317(scopeValue1932.querySelector(".x-dm-profile-page-scroll"), scopeValue1938), scopeValue454(), scopeValue1932.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603), scopeValue110.classList.add("active"), scopeValue110.setAttribute("aria-hidden", "false");
       if (scopeValue1935) scopeValue222(() => {
         if (scopeValue145.at(-1)?.["id"] !== String(scopeValue1930.id) || scopeValue145.at(-1)?.["type"] !== "profile") return;
         const scopeValue1950 = scopeValue1932.querySelector(".x-dm-profile-page-scroll"),
@@ -4850,7 +4993,9 @@
               ...scopeValue2143,
               messages: [...scopeValue2143.messages]
             }) || scopeValue2143;
-          return scopeValue2144.messages = scopeValue414(scopeValue2144.messages), scopeValue178.set(scopeValue2144, scopeValue2144), scopeValue2140 = scopeValue2144, scopeValue2144;
+          scopeValue2144.messages = scopeValue414(scopeValue2144.messages);
+          if (!scopeValue282(scopeValue2143.messages, scopeValue2144.messages)) scopeValue2144.messageRevision = (scopeValue2143.messageRevision || 0) + 1;else scopeValue2144.messages = scopeValue2143.messages;
+          return scopeValue178.set(scopeValue2144, scopeValue2144), scopeValue2140 = scopeValue2144, scopeValue2144;
         });
       }), scopeValue2140;
     }
@@ -4902,7 +5047,7 @@
         if (scopeValue2170 !== scopeValue81[scopeValue2169]) scopeValue81[scopeValue2169] = scopeValue2170;
       }), scopeValue174.forEach((scopeValue2171, scopeValue2172) => scopeValue174.set(scopeValue2172, scopeValue2152(scopeValue2171)));
     }
-    function scopeValue515(scopeValue2173, scopeValue2174, scopeValue2175, scopeValue2176 = "") {
+    function addedValue183(scopeValue2173, scopeValue2174, scopeValue2175, scopeValue2176 = "", addedValue184 = null) {
       if (scopeValue2174 !== "user" && !scopeValue450(scopeValue467(scopeValue2173))) return null;
       const scopeValue2177 = scopeValue223(scopeValue2175);
       if (!scopeValue2177) return null;
@@ -4913,6 +5058,7 @@
           source: scopeValue2174 === "user" ? "user" : "char",
           text: scopeValue2177,
           translation: scopeValue223(scopeValue2176),
+          ...window.XMessageReplies.fromAi(addedValue184, scopeValue448(scopeValue2173)?.messages || [], addedValue185 => addedValue169(addedValue185, scopeValue448(scopeValue2173))),
           createdAt: Date.now()
         };
       return scopeValue513(scopeValue2173, scopeValue2181 => {
@@ -4928,14 +5074,18 @@
       const scopeValue2185 = scopeValue2183 !== "user",
         scopeValue2186 = scopeValue2185 && String(scopeValue127 || "") === String(scopeValue2182) && scopeValue106?.["classList"]["contains"]("active"),
         scopeValue2187 = Date.now(),
+        addedValue186 = scopeValue228("dm-turn"),
         scopeValue2188 = (Array.isArray(scopeValue2184) ? scopeValue2184 : []).map((scopeValue2189, scopeValue2190) => {
           const scopeValue2191 = scopeValue223(scopeValue2189?.["text"] || scopeValue2189?.["content"] || scopeValue2189?.["message"]);
           if (!scopeValue2191) return null;
           return {
             id: scopeValue228("dm-msg-" + scopeValue2190),
             source: scopeValue2183 === "user" ? "user" : "char",
+            generationBatchId: addedValue186,
+            trigger: scopeValue2189.trigger || null,
             text: scopeValue2191,
             translation: scopeValue257(scopeValue2189, scopeValue2191),
+            ...window.XMessageReplies.fromAi(scopeValue2189, scopeValue448(scopeValue2182)?.messages || [], addedValue187 => addedValue169(addedValue187, scopeValue448(scopeValue2182))),
             createdAt: scopeValue2187 + scopeValue2190
           };
         }).filter(Boolean);
@@ -5035,6 +5185,7 @@
       if (!scopeValue448(scopeValue2226)) return;
       scopeValue219("dm", scopeValue2226);
       const scopeValue2227 = String(scopeValue2226);
+      String(scopeValue127) !== scopeValue2227 && (addedValue140 = null, addedValue141?.(null));
       scopeValue168 !== scopeValue2227 && (scopeValue168 = scopeValue2227, scopeValue167 = scopeValue163);
       scopeValue127 = scopeValue2227;
       const scopeValue2228 = (scopeValue280().xDirectMessages || []).find(scopeValue2235 => String(scopeValue2235.id) === scopeValue2227),
@@ -5046,9 +5197,9 @@
       if (scopeValue2228 && scopeValue2230) scopeValue2230.textContent = scopeValue2228.name;
       if (scopeValue2228 && scopeValue2231) scopeValue2231.textContent = scopeValue2228.handle || "@char";
       const scopeValue2232 = scopeValue2228 ? scopeValue425(scopeValue2228) : 0,
-        scopeValue2233 = scopeValue2232 > Number(scopeValue2228?.["lastReadAt"] || 0);
-      if (scopeValue107) scopeValue107.innerHTML = "";
-      scopeValue106?.["classList"]["add"]("active"), scopeValue106?.["setAttribute"]("aria-hidden", "false");
+        scopeValue2233 = scopeValue2232 > Number(scopeValue2228?.lastReadAt || 0);
+      scopeValue107 && (scopeValue107.innerHTML = "", scopeValue107.xRenderSource = null);
+      scopeValue106?.classList.add("active"), scopeValue106?.setAttribute("aria-hidden", "false");
       const scopeValue2234 = scopeValue127;
       scopeValue222(() => {
         if (scopeValue127 !== scopeValue2234 || !scopeValue106?.["classList"]["contains"]("active")) return;
@@ -5061,19 +5212,33 @@
       });
     }
     function scopeValue525() {
+      addedValue140 = null, addedValue141?.(null), addedValue139?.reset();
       if (scopeValue220("dm")) return;
       const scopeValue2237 = scopeValue127,
         scopeValue2238 = scopeValue2237 ? ".x-dm-row[data-dm-id=\"" + scopeValue397(scopeValue2237) + "\"]" : "";
       scopeValue471(scopeValue106, scopeValue2238), scopeValue127 = null, scopeValue106?.["classList"]["remove"]("active"), scopeValue106?.["setAttribute"]("aria-hidden", "true"), scopeValue434();
     }
-    function scopeValue526(scopeValue2239) {
-      return "<div class=\"x-dm-chat-bubble-row " + (scopeValue2239.source === "user" ? "user" : "char") + " " + (scopeValue2239.type === "post-card" ? "post-card" : "") + "\" data-message-id=\"" + scopeValue224(scopeValue2239.id) + "\">" + (scopeValue2239.type === "post-card" ? scopeValue523(scopeValue2239) : scopeValue2239.translation ? "<button class=\"x-dm-chat-bubble x-dm-translation-bubble\" type=\"button\" data-message-id=\"" + scopeValue224(scopeValue2239.id) + "\" aria-expanded=\"" + !!scopeValue2239.translationExpanded + "\" title=\"点击" + (scopeValue2239.translationExpanded ? "收起" : "展开") + "翻译\"><span class=\"x-dm-original-text\">" + scopeValue224(scopeValue2239.text) + "</span><span class=\"x-dm-expanded-translation\" " + (scopeValue2239.translationExpanded ? "" : "hidden") + ">" + scopeValue224(scopeValue2239.translation) + "</span></button>" : "<div class=\"x-dm-chat-bubble\">" + scopeValue224(scopeValue2239.text) + "</div>") + "</div>";
+    function addedValue169(addedValue188, addedValue189) {
+      return addedValue188.source === "user" ? scopeValue87.name : addedValue189?.name || "Char";
+    }
+    function addedValue175(addedValue190, addedValue191) {
+      return addedValue190.slice(-12).map(addedValue192 => {
+        const addedValue193 = window.XMessageReplies.context(addedValue192, addedValue190, addedValue194 => addedValue169(addedValue194, addedValue191)),
+          addedValue195 = addedValue192.type === "post-card" ? scopeValue522(addedValue192) : addedValue169(addedValue192, addedValue191) + ": " + addedValue192.text;
+        return "[id=" + addedValue192.id + "] " + addedValue195 + (addedValue193.replySnapshot ? "\nQuoted reply: " + JSON.stringify(addedValue193) : "");
+      }).join("\n");
+    }
+    function addedValue196(addedValue197, addedValue198) {
+      const addedValue199 = window.XMessageReplies.html(addedValue197, addedValue198.messages, addedValue200 => addedValue169(addedValue200, addedValue198), scopeValue224);
+      return "<div class=\"x-dm-chat-bubble-row " + (addedValue197.source === "user" ? "user" : "char") + " " + (addedValue197.type === "post-card" ? "post-card" : "") + "\" data-message-id=\"" + scopeValue224(addedValue197.id) + "\">" + (addedValue197.type === "post-card" ? scopeValue523(addedValue197) : addedValue197.translation ? "<button class=\"x-dm-chat-bubble x-dm-translation-bubble\" type=\"button\" data-message-id=\"" + scopeValue224(addedValue197.id) + "\" aria-expanded=\"" + !!addedValue197.translationExpanded + "\" title=\"点击" + (addedValue197.translationExpanded ? "收起" : "展开") + "翻译\">" + addedValue199 + "<span class=\"x-dm-original-text\">" + scopeValue224(addedValue197.text) + "</span><span class=\"x-dm-expanded-translation\" " + (addedValue197.translationExpanded ? "" : "hidden") + ">" + scopeValue224(addedValue197.translation) + "</span></button>" : "<div class=\"x-dm-chat-bubble\">" + addedValue199 + scopeValue224(addedValue197.text) + "</div>") + "</div>";
     }
     function scopeValue527(scopeValue2240 = {}) {
       const scopeValue2241 = scopeValue127 ? scopeValue448(scopeValue127) : null;
       if (!scopeValue2241 || !scopeValue106?.["classList"]["contains"]("active") || !scopeValue107) return;
       const scopeValue2242 = scopeValue2241.messages,
-        scopeValue2243 = scopeValue2242.slice(-scopeValue167),
+        addedValue201 = document.getElementById("x-dm-reroll-btn");
+      if (addedValue201) addedValue201.disabled = !addedValue202(scopeValue2241).length || addedValue143.has(String(scopeValue2241.id)) || !scopeValue450(scopeValue2241);
+      const scopeValue2243 = scopeValue2242.slice(-scopeValue167),
         scopeValue2244 = scopeValue107.scrollTop,
         scopeValue2245 = scopeValue2240.follow || !scopeValue107.querySelector(".x-dm-chat-bubble-row") || scopeValue107.scrollHeight - scopeValue2244 - scopeValue107.clientHeight < 80,
         scopeValue2246 = document.getElementById("x-dm-chat-avatar"),
@@ -5081,7 +5246,17 @@
       scopeValue2246 && scopeValue2246.xAvatarKey !== scopeValue2247 && (scopeValue2246.innerHTML = scopeValue237(scopeValue2241.avatar, scopeValue2241.name), scopeValue2246.xAvatarKey = scopeValue2247);
       document.getElementById("x-dm-chat-name").textContent = scopeValue2241.name, document.getElementById("x-dm-chat-handle").textContent = scopeValue2241.handle || "@char";
       const scopeValue2248 = document.getElementById("x-dm-chat-api-btn");
-      !scopeValue2248?.["classList"]["contains"]("loading") && (scopeValue2248.disabled = !scopeValue450(scopeValue2241), scopeValue2248.title = scopeValue2248.disabled ? "账号封禁期间无法回复" : "接收/生成回复");
+      scopeValue2248 && (scopeValue2248.classList.toggle("loading", addedValue143.has(String(scopeValue2241.id))), scopeValue2248.disabled = addedValue143.has(String(scopeValue2241.id)) || !scopeValue450(scopeValue2241), scopeValue2248.title = scopeValue2248.disabled ? "正在生成或账号暂不可回复" : "接收/生成回复");
+      if (addedValue140) {
+        const addedValue203 = window.XMessageReplies.index(scopeValue2242).get(addedValue140.replyToId);
+        addedValue140 = addedValue203 ? window.XMessageReplies.capture(addedValue203, addedValue169(addedValue203, scopeValue2241)) : null;
+      }
+      addedValue141?.(addedValue140);
+      const addedValue204 = scopeValue2241.id + ":" + scopeValue2241.name + ":" + scopeValue2241.handle + ":" + scopeValue2241.bio + ":" + scopeValue2241.avatar + ":" + scopeValue87.name;
+      if (scopeValue107.xRenderSource === scopeValue2242 && scopeValue107.xRenderLimit === scopeValue167 && scopeValue107.xRenderIdentity === addedValue204) {
+        if (scopeValue2240.follow) scopeValue107.scrollTop = scopeValue107.scrollHeight;
+        return;
+      }
       let scopeValue2249 = scopeValue107.querySelector(".x-dm-render-intro");
       !scopeValue2249 && (scopeValue2249 = document.createElement("div"), scopeValue2249.className = "x-dm-render-intro", scopeValue107.prepend(scopeValue2249));
       const scopeValue2250 = scopeValue2242.length <= scopeValue167 ? scopeValue2241.id + ":" + scopeValue2241.name + ":" + scopeValue2241.handle + ":" + scopeValue2241.bio + ":" + scopeValue2241.avatar : "";
@@ -5096,10 +5271,12 @@
       scopeValue2243.forEach(scopeValue2257 => {
         scopeValue2253.add(scopeValue2257.id);
         let scopeValue2258 = scopeValue2252.get(scopeValue2257.id);
-        const scopeValue2259 = scopeValue2258 && scopeValue183.get(scopeValue2258);
-        if (!scopeValue2258 || scopeValue2259?.["text"] !== scopeValue2257.text || scopeValue2259?.["type"] !== scopeValue2257.type || scopeValue2259?.["translation"] !== scopeValue2257.translation || scopeValue2259?.["source"] !== scopeValue2257.source || scopeValue2259?.["postSnapshot"] !== scopeValue2257.postSnapshot) {
+        const addedValue205 = scopeValue2258 && scopeValue183.get(scopeValue2258),
+          addedValue206 = scopeValue2257.replyToId ? window.XMessageReplies.index(scopeValue2242).get(scopeValue2257.replyToId) : null,
+          addedValue207 = addedValue206 ? addedValue169(addedValue206, scopeValue2241) : "";
+        if (!scopeValue2258 || addedValue205?.text !== scopeValue2257.text || addedValue205?.type !== scopeValue2257.type || addedValue205?.translation !== scopeValue2257.translation || addedValue205?.source !== scopeValue2257.source || addedValue205?.postSnapshot !== scopeValue2257.postSnapshot || addedValue205?.replyToId !== scopeValue2257.replyToId || addedValue205?.replySnapshot !== scopeValue2257.replySnapshot || scopeValue2258.xReplyTarget !== addedValue206 || scopeValue2258.xReplyName !== addedValue207) {
           const scopeValue2261 = document.createElement("div");
-          scopeValue2261.innerHTML = scopeValue526(scopeValue2257);
+          scopeValue2261.innerHTML = addedValue196(scopeValue2257, scopeValue2241);
           const scopeValue2262 = scopeValue2261.firstElementChild;
           if (scopeValue2258) {
             if (scopeValue2254 === scopeValue2258) scopeValue2254 = scopeValue2262;
@@ -5109,7 +5286,7 @@
         }
         const scopeValue2260 = scopeValue2258.querySelector(".x-dm-translation-bubble");
         scopeValue2260 && (scopeValue2260.setAttribute("aria-expanded", String(!!scopeValue2257.translationExpanded)), scopeValue2260.querySelector(".x-dm-expanded-translation").hidden = !scopeValue2257.translationExpanded, scopeValue2260.title = scopeValue2257.translationExpanded ? "点击收起翻译" : "点击展开翻译");
-        scopeValue183.set(scopeValue2258, scopeValue2257);
+        scopeValue183.set(scopeValue2258, scopeValue2257), scopeValue2258.xReplyTarget = addedValue206, scopeValue2258.xReplyName = addedValue207;
         if (scopeValue2258 !== scopeValue2254) scopeValue107.insertBefore(scopeValue2258, scopeValue2254);
         scopeValue2254 = scopeValue2258.nextElementSibling;
       }), scopeValue2252.forEach((scopeValue2263, scopeValue2264) => {
@@ -5118,6 +5295,7 @@
       let scopeValue2255 = scopeValue107.querySelector(".x-dm-chat-empty");
       if (scopeValue2242.length) scopeValue2255?.["remove"]();else !scopeValue2255 && (scopeValue2255 = document.createElement("div"), scopeValue2255.className = "x-dm-chat-empty", scopeValue2255.textContent = "暂无消息", scopeValue107.appendChild(scopeValue2255));
       if (scopeValue2240.preserveScroll) scopeValue107.scrollTop = scopeValue2240.scrollTop + scopeValue107.scrollHeight - scopeValue2240.scrollHeight;else scopeValue107.scrollTop = scopeValue2245 ? scopeValue107.scrollHeight : scopeValue2244;
+      scopeValue107.xRenderSource = scopeValue2242, scopeValue107.xRenderLimit = scopeValue167, scopeValue107.xRenderIdentity = addedValue204;
     }
     function scopeValue528() {
       if (!scopeValue127 || !scopeValue107 || scopeValue107.scrollTop > 120) return;
@@ -5131,7 +5309,7 @@
         scrollHeight: scopeValue2267
       });
     }
-    function scopeValue529() {
+    async function scopeValue529() {
       if (!scopeValue127 || !scopeValue108) return;
       const scopeValue2268 = scopeValue223(scopeValue108.value);
       if (!scopeValue2268) {
@@ -5140,7 +5318,23 @@
       }
       scopeValue108.value = "", scopeValue108.focus({
         preventScroll: true
-      }), scopeValue515(scopeValue127, "user", scopeValue2268);
+      });
+      const addedValue208 = scopeValue127,
+        addedValue209 = scopeValue280().activeXPlayerAccountId,
+        addedValue210 = addedValue140;
+      addedValue140 = null, addedValue141?.(null);
+      const addedValue211 = addedValue183(addedValue208, "user", scopeValue2268, "", addedValue210);
+      if (!(await scopeValue287("x-dm-send")) && addedValue211 && addedValue209 === scopeValue280().activeXPlayerAccountId) {
+        scopeValue513(addedValue208, addedValue212 => ({
+          ...addedValue212,
+          messages: addedValue212.messages.filter(addedValue213 => addedValue213.id !== addedValue211.id)
+        }));
+        if (scopeValue127 === addedValue208 && !scopeValue108.value) {
+          scopeValue108.value = scopeValue2268;
+          if (!addedValue140) addedValue140 = addedValue210;
+        }
+        scopeValue527(), scopeValue434(), window.showToast?.("消息未保存，已保留输入内容");
+      }
     }
     function scopeValue530(scopeValue2269) {
       const scopeValue2270 = scopeValue223(scopeValue2269);
@@ -5167,6 +5361,9 @@
     async function scopeValue536(scopeValue2285) {
       if (!scopeValue450(scopeValue2285, true)) return;
       const scopeValue2286 = String(scopeValue280().activeXPlayerAccountId),
+        addedValue214 = scopeValue2285.messageRevision || 0,
+        addedValue215 = typeof scopeValue212 === "number" ? scopeValue212 : 0,
+        addedValue216 = () => String(scopeValue280().activeXPlayerAccountId) === scopeValue2286 && (typeof scopeValue212 !== "number" || scopeValue212 === addedValue215) && !!scopeValue448(scopeValue2285.id) && (scopeValue448(scopeValue2285.id).messageRevision || 0) === addedValue214,
         scopeValue2287 = scopeValue2286 + ":" + scopeValue2285.id;
       if (scopeValue149.has(scopeValue2287)) return;
       scopeValue149.add(scopeValue2287);
@@ -5187,7 +5384,7 @@
           })),
           scopeValue2291 = [...scopeValue2289, ...scopeValue2290],
           scopeValue2292 = scopeValue246(scopeValue2285.name + " " + scopeValue2285.bio + " " + scopeValue2285.persona, scopeValue245(scopeValue2285)),
-          scopeValue2293 = scopeValue414(scopeValue2285.messages).slice(-12).map(scopeValue2310 => scopeValue2310.type === "post-card" ? scopeValue522(scopeValue2310) : (scopeValue2310.source === "user" ? scopeValue87.name : scopeValue2285.name) + ": " + scopeValue2310.text).join("\n"),
+          addedValue217 = addedValue175(scopeValue2285.messages, scopeValue2285),
           scopeValue2294 = await scopeValue242([{
             role: "system",
             content: "You portray the real human operator behind this X Bot account. This is a human-run submission account, not an automated robot. Return strict JSON only."
@@ -5201,7 +5398,7 @@
             }) + "\nUser: " + JSON.stringify({
               name: scopeValue87.name,
               handle: scopeValue87.handle
-            }) + "\nWorldbook: " + (scopeValue2292 || "None") + "\nRecent User-Bot conversation: " + (scopeValue2293 || "None") + "\nUnreviewed private messages and pending submissions, in sending order: " + JSON.stringify(scopeValue2291) + "\nReturn {\"messages\":[{\"text\":\"\",\"translation\":\"\"}],\"posts\":[{\"sourceIds\":[\"\"],\"text\":\"\"}],\"ordinarySourceIds\":[\"\"]}.\nReply as the human operator in 1 to 4 natural private-message bubbles. Every Char submission must become one post with its single source ID. For User submissions, consecutive private messages can be separate lines of ONE submission: identify all message IDs that belong to the same submission, put them together in one sourceIds array in chronological order, and fill text with the COMPLETE submission content. For example, if the User sends \"投稿：第一句\" followed by \"第二句\" and \"第三句\", output ONE post with all three source IDs and text containing 第一句、第二句、第三句 in the original wording and order. Preserve every submitted sentence verbatim, including line breaks where appropriate; remove only control words such as a standalone \"投稿\". Do not paraphrase, shorten, embellish, or add private chat. Do not post ordinary User conversation. Put the IDs of all ordinary User chat messages that are not in posts into ordinarySourceIds; never put a continuing submission line there. Do not put a number in text; the application adds 【1】, 【2】, etc. Reader comments will be generated in separate calls, so return only the complete post text here. Do not invent submissions, reuse a source ID in two posts, or output text outside JSON. Every private reply must include translation: accurate Simplified Chinese for non-Chinese text, otherwise empty string."
+            }) + "\nWorldbook: " + (scopeValue2292 || "None") + "\nRecent User-Bot conversation: " + (addedValue217 || "None") + "\nUnreviewed private messages and pending submissions, in sending order: " + JSON.stringify(scopeValue2291) + "\nReturn {\"messages\":[{\"text\":\"\",\"translation\":\"\",\"replyToId\":\"\"}],\"posts\":[{\"sourceIds\":[\"\"],\"text\":\"\"}],\"ordinarySourceIds\":[\"\"]}.\nEach private reply may optionally quote one existing message by setting replyToId to its exact [id=...] from this conversation or its quoted context. Use an empty string for a normal message. Never invent an ID or use an ID from another conversation.\nReply as the human operator in 1 to 4 natural private-message bubbles. Every Char submission must become one post with its single source ID. For User submissions, consecutive private messages can be separate lines of ONE submission: identify all message IDs that belong to the same submission, put them together in one sourceIds array in chronological order, and fill text with the COMPLETE submission content. For example, if the User sends \"投稿：第一句\" followed by \"第二句\" and \"第三句\", output ONE post with all three source IDs and text containing 第一句、第二句、第三句 in the original wording and order. Preserve every submitted sentence verbatim, including line breaks where appropriate; remove only control words such as a standalone \"投稿\". Do not paraphrase, shorten, embellish, or add private chat. Do not post ordinary User conversation. Put the IDs of all ordinary User chat messages that are not in posts into ordinarySourceIds; never put a continuing submission line there. Do not put a number in text; the application adds 【1】, 【2】, etc. Reader comments will be generated in separate calls, so return only the complete post text here. Do not invent submissions, reuse a source ID in two posts, or output text outside JSON. Every private reply must include translation: accurate Simplified Chinese for non-Chinese text, otherwise empty string."
           }], {
             temperature: 0.8,
             traceSource: "X › Bot 私信",
@@ -5210,8 +5407,9 @@
           scopeValue2295 = scopeValue243(scopeValue2294),
           scopeValue2296 = Array.isArray(scopeValue2295?.["messages"]) ? scopeValue2295.messages : [],
           scopeValue2297 = scopeValue2296.map(scopeValue2311 => ({
-            text: scopeValue223(scopeValue2311?.["text"]),
-            translation: scopeValue257(scopeValue2311, scopeValue2311?.["text"])
+            text: scopeValue223(scopeValue2311?.text),
+            translation: scopeValue257(scopeValue2311, scopeValue2311?.text),
+            ...window.XMessageReplies.fromAi(scopeValue2311, scopeValue2285.messages, addedValue218 => addedValue169(addedValue218, scopeValue2285))
           })).filter(scopeValue2312 => scopeValue2312.text).slice(0, 4);
         if (!scopeValue2297.length) throw new Error("Bot 回复为空");
         const scopeValue2298 = new Map(scopeValue2291.map(scopeValue2313 => [scopeValue2313.id, scopeValue2313])),
@@ -5269,10 +5467,12 @@
           });
         }
         if (scopeValue2300.some(scopeValue2340 => !scopeValue2340.text || !scopeValue535(scopeValue2340.text, scopeValue2340.sourceItems))) throw new Error("投稿正文有遗漏，未发布帖子");
+        if (!addedValue216()) return;
         await newScope545(scopeValue2285, scopeValue2300, {
           accountId: scopeValue2286,
           userSources: scopeValue2289,
-          replies: scopeValue2297
+          replies: scopeValue2297,
+          isCurrent: addedValue216
         });
       } finally {
         scopeValue149["delete"](scopeValue2287);
@@ -5282,8 +5482,10 @@
     async function newScope545(newScope2472, newScope2473, {
       accountId: newScope2474,
       userSources: newScope2475 = [],
-      replies: newScope2476 = []
+      replies: newScope2476 = [],
+      isCurrent = () => true
     }) {
+      if (!isCurrent()) return;
       for (const scopeValue2341 of newScope2473) {
         for (let scopeValue2342 = 0; scopeValue2342 < 2 && scopeValue532(scopeValue2341.comments) < 10; scopeValue2342 += 1) {
           if (String(scopeValue280().activeXPlayerAccountId) !== newScope2474) return;
@@ -5326,8 +5528,9 @@
       });
       if (String(scopeValue280().activeXPlayerAccountId) !== newScope2474 || !scopeValue448(newScope2472.id)) return;
       if (!scopeValue450(newScope2472)) return;
-      const newScope2478 = scopeValue448(newScope2472.id),
-        newScope2479 = new Set(scopeValue2304.map(({
+      const newScope2478 = scopeValue448(newScope2472.id);
+      if (!isCurrent()) return;
+      const newScope2479 = new Set(scopeValue2304.map(({
           post: newScope2490
         }) => String(newScope2490.id))),
         newScope2480 = new Set();
@@ -5384,18 +5587,22 @@
             createdAt: Date.now()
           });
         });
-        const scopeValue2357 = Date.now();
+        const scopeValue2357 = Date.now(),
+          addedValue219 = scopeValue228("dm-turn");
         newScope2476.length && (scopeValue2352.messages = [...(scopeValue2352.messages || []), ...newScope2476.map((newScope2519, newScope2520) => {
           const newScope2521 = scopeValue228("dm-msg");
           return newScope2480.add(newScope2521), {
+            ...newScope2519,
             id: newScope2521,
             source: "char",
             type: "text",
-            text: newScope2519.text,
-            translation: newScope2519.translation,
+            generationBatchId: addedValue219,
+            trigger: {
+              type: "bot-receive"
+            },
             createdAt: scopeValue2357 + newScope2520
           };
-        })], scopeValue2352.lastReadAt = scopeValue2357 + newScope2476.length), scopeValue2349.xGeneratedPosts = scopeValue551(scopeValue2349.xGeneratedPosts || [], scopeValue2355.map(({
+        })], scopeValue2352.lastReadAt = scopeValue2357 + newScope2476.length, scopeValue2352.messageRevision = (scopeValue2352.messageRevision || 0) + 1), scopeValue2349.xGeneratedPosts = scopeValue551(scopeValue2349.xGeneratedPosts || [], scopeValue2355.map(({
           post: scopeValue2380
         }) => scopeValue2380)), scopeValue2352.profilePosts = scopeValue551(scopeValue2352.profilePosts || [], scopeValue2355.map(({
           post: newScope2523
@@ -5428,44 +5635,105 @@
       if (typeof window.showToast === "function" && scopeValue2305) window.showToast("Bot 已发布 " + scopeValue2305 + " 条投稿");
       return scopeValue2305;
     }
-    async function scopeValue537() {
+    function addedValue202(addedValue220) {
+      const addedValue221 = addedValue220?.messages || [],
+        addedValue222 = addedValue221[addedValue221.length - 1];
+      if (!addedValue222 || addedValue222.source === "user" || addedValue222.type === "post-card") return [];
+      let addedValue223 = addedValue221.length - 1;
+      while (addedValue223 >= 0 && addedValue221[addedValue223].source !== "user" && addedValue221[addedValue223].type !== "post-card" && (!addedValue222.generationBatchId || addedValue221[addedValue223].generationBatchId === addedValue222.generationBatchId)) addedValue223--;
+      return addedValue221.slice(addedValue223 + 1);
+    }
+    async function addedValue164(addedValue224, addedValue225) {
+      const addedValue226 = scopeValue448(addedValue224.conversationId),
+        addedValue227 = addedValue226?.messages.find(addedValue228 => addedValue228.id === addedValue224.id);
+      if (!addedValue227 || addedValue227.text !== addedValue224.text || addedValue227.translation !== addedValue224.translation) return false;
+      const addedValue229 = scopeValue280().activeXPlayerAccountId,
+        addedValue230 = addedValue226.messages.findIndex(addedValue231 => addedValue231.id === addedValue227.id),
+        addedValue232 = addedValue225 ? {
+          ...addedValue227,
+          ...addedValue225
+        } : null;
+      scopeValue513(addedValue226.id, addedValue233 => ({
+        ...addedValue233,
+        messages: addedValue233.messages.flatMap(addedValue234 => addedValue234.id === addedValue227.id ? addedValue232 ? [addedValue232] : [] : [addedValue234])
+      })), scopeValue527(), scopeValue434();
+      if (await scopeValue287("x-dm-message-change")) return true;
+      return addedValue229 === scopeValue280().activeXPlayerAccountId && (scopeValue513(addedValue226.id, addedValue235 => {
+        const addedValue236 = addedValue235.messages.find(addedValue237 => addedValue237.id === addedValue227.id);
+        return (!addedValue232 && !addedValue236 || addedValue232 && addedValue236?.editedAt === addedValue232.editedAt && addedValue236?.text === addedValue232.text) && (addedValue235.messages = addedValue235.messages.filter(addedValue238 => addedValue238.id !== addedValue227.id), addedValue235.messages.splice(Math.min(addedValue230, addedValue235.messages.length), 0, addedValue227)), addedValue235;
+      }), scopeValue527(), scopeValue434()), window.showToast?.("消息修改未保存，请重试"), false;
+    }
+    async function addedValue239(addedValue240 = {}) {
       if (!scopeValue127) return;
       const scopeValue2381 = String(scopeValue127),
         scopeValue2382 = scopeValue448(scopeValue2381);
       if (!scopeValue2382 || !scopeValue450(scopeValue2382, true)) return;
       const scopeValue2383 = document.getElementById("x-dm-chat-api-btn");
-      if (scopeValue2383?.["classList"]["contains"]("loading")) return;
-      const scopeValue2384 = scopeValue280().activeXPlayerAccountId,
+      if (addedValue143.has(scopeValue2381)) return;
+      const addedValue241 = addedValue240.reroll === true,
+        addedValue242 = addedValue241 ? addedValue202(scopeValue2382) : [];
+      if (addedValue241 && !addedValue242.length) return;
+      const addedValue243 = {};
+      addedValue143.set(scopeValue2381, addedValue243);
+      const addedValue244 = scopeValue2382.messageRevision || 0,
+        addedValue245 = scopeValue280().activeXPlayerAccountId,
         scopeValue2385 = scopeValue212;
       scopeValue2383?.["classList"]["add"]("loading"), scopeValue2383?.["setAttribute"]("disabled", "true");
       try {
-        if (scopeValue2382.kind === "bot") {
+        if (scopeValue2382.kind === "bot" && !addedValue241) {
           await scopeValue536(scopeValue2382);
           return;
         }
         const scopeValue2386 = await scopeValue420(scopeValue2382),
-          scopeValue2387 = scopeValue414(scopeValue2382.messages).slice(-12).map(scopeValue2393 => scopeValue2393.type === "post-card" ? scopeValue522(scopeValue2393) : (scopeValue2393.source === "user" ? scopeValue87.name : scopeValue2382.name) + ": " + scopeValue2393.text).join("\n"),
+          addedValue246 = addedValue242.length ? scopeValue2382.messages.slice(0, -addedValue242.length) : scopeValue2382.messages,
+          addedValue247 = addedValue175(addedValue246, scopeValue2382),
           scopeValue2388 = scopeValue246(scopeValue2382.name + " " + scopeValue2382.bio + " " + scopeValue87.persona, scopeValue245(scopeValue2382)),
           scopeValue2389 = await scopeValue242([{
             role: "system",
-            content: "You are generating an incoming direct-message reply in the X app. This is a one-to-one private conversation between the named Char and the human-controlled User account. Reply only as the named X private-message Char, never as the User. Return strict JSON only: {\"messages\":[{\"text\":\"\",\"translation\":\"\"}]}."
+            content: "You are generating an incoming direct-message reply in the X app. This is a one-to-one private conversation between the named Char and the human-controlled User account. Reply only as the named X private-message Char, never as the User. Return strict JSON only: {\"messages\":[{\"text\":\"\",\"translation\":\"\",\"replyToId\":\"\"}]}."
           }, {
             role: "user",
-            content: "Character: " + scopeValue2382.name + " " + (scopeValue2382.handle || "") + "\nPersona: " + (scopeValue2382.persona || "ordinary user") + "\nBio/signature: " + (scopeValue2382.bio || "") + "\nUser profile: " + scopeValue87.name + " " + scopeValue87.handle + "\nUser persona: " + (scopeValue87.persona || scopeValue87.bio || "") + "\nConversation channel: this is a private one-to-one X app direct message between this Character and User.\nWorldbook:\n" + (scopeValue2388 || "None") + "\niMessage single-chat continuity:\n" + (scopeValue2386 || "None") + "\nRecent chat:\n" + (scopeValue2387 || "No previous chat.") + "\nGenerate between 3 and 8 natural incoming private-message bubbles from this Character.\nRules:\n- The messages array MUST contain 3 to 8 objects, inclusive.\n- Every message is authored by the Character. Never generate a message, action, narration or reply authored by the User.\n- Write one coherent conversational burst: each bubble should advance the thought or reaction, without repeating the same sentence.\n- Keep individual bubbles concise and realistic. Splitting a longer thought across multiple bubbles is encouraged.\n- Continue naturally from the most recent chat and respond to concrete details. If the latest context contains a forwarded post, react specifically to that post.\n- Do not prefix messages with a name, handle, role label or quotation marks. Do not include markdown or text outside the JSON object.\n- Each message object must contain text and translation. If text is not Simplified Chinese, translation must be an accurate Simplified Chinese translation; otherwise translation must be an empty string."
+            content: "Character: " + scopeValue2382.name + " " + (scopeValue2382.handle || "") + "\nPersona: " + (scopeValue2382.persona || "ordinary user") + "\nBio/signature: " + (scopeValue2382.bio || "") + "\nUser profile: " + scopeValue87.name + " " + scopeValue87.handle + "\nUser persona: " + (scopeValue87.persona || scopeValue87.bio || "") + "\nConversation channel: this is a private one-to-one X app direct message between this Character and User.\nWorldbook:\n" + (scopeValue2388 || "None") + "\niMessage single-chat continuity:\n" + (scopeValue2386 || "None") + "\nX group continuity for this Character only (including ownership/admin roles; other people do not automatically know this):\n" + JSON.stringify(addedValue142?.continuity(scopeValue2382.id) || {}) + "\nRecent chat:\n" + (addedValue247 || "No previous chat.") + "\n" + (addedValue241 ? "Regenerate the last incoming reply with a different natural approach. Original trigger: " + JSON.stringify(addedValue242[0]?.trigger || null) + ". Do not repeat the discarded reply or perform posting/submission actions." : "") + "\nGenerate between 3 and 8 natural incoming private-message bubbles from this Character.\nRules:\n- The messages array MUST contain 3 to 8 objects, inclusive.\n- Every message is authored by the Character. Never generate a message, action, narration or reply authored by the User.\n- Write one coherent conversational burst: each bubble should advance the thought or reaction, without repeating the same sentence.\n- Keep individual bubbles concise and realistic. Splitting a longer thought across multiple bubbles is encouraged.\n- Continue naturally from the most recent chat and respond to concrete details. If the latest context contains a forwarded post, react specifically to that post.\n- You may optionally quote an existing message using replyToId: its exact [id=...] in Recent chat or a replyToId in its quoted context. Use an empty string for normal messages. Never invent IDs, quote another conversation or quote a discarded reply during regeneration. Understand quoted text as context, not a new message from that speaker.\n- Do not prefix messages with a name, handle, role label or quotation marks. Do not include markdown or text outside the JSON object.\n- Each message object must contain text and translation. If text is not Simplified Chinese, translation must be an accurate Simplified Chinese translation; otherwise translation must be an empty string."
           }], {
             temperature: 0.85,
             traceSource: "X › 私信",
             tracePurpose: "生成私信回复"
           }),
           scopeValue2390 = scopeValue243(scopeValue2389);
-        if (scopeValue2385 !== scopeValue212 || scopeValue2384 !== scopeValue280().activeXPlayerAccountId || !scopeValue450(scopeValue2382)) return;
-        const scopeValue2391 = Array.isArray(scopeValue2390) ? scopeValue2390 : Array.isArray(scopeValue2390?.["messages"]) ? scopeValue2390.messages : Array.isArray(scopeValue2390?.["replies"]) ? scopeValue2390.replies : scopeValue2390?.["text"] ? [scopeValue2390] : [],
+        if (scopeValue2385 !== scopeValue212 || addedValue245 !== scopeValue280().activeXPlayerAccountId || !scopeValue450(scopeValue467(scopeValue2381)) || (scopeValue448(scopeValue2381)?.messageRevision || 0) !== addedValue244 || addedValue143.get(scopeValue2381) !== addedValue243) return;
+        const scopeValue2391 = Array.isArray(scopeValue2390) ? scopeValue2390 : Array.isArray(scopeValue2390?.messages) ? scopeValue2390.messages : Array.isArray(scopeValue2390?.replies) ? scopeValue2390.replies : scopeValue2390?.text ? [scopeValue2390] : [],
           scopeValue2392 = scopeValue2391.map(scopeValue2394 => ({
-            text: scopeValue223(scopeValue2394?.["text"] || scopeValue2394?.["content"] || scopeValue2394?.["message"]),
-            translation: scopeValue257(scopeValue2394, scopeValue2394?.["text"] || scopeValue2394?.["content"] || scopeValue2394?.["message"])
+            text: scopeValue223(scopeValue2394?.text || scopeValue2394?.content || scopeValue2394?.message),
+            translation: scopeValue257(scopeValue2394, scopeValue2394?.text || scopeValue2394?.content || scopeValue2394?.message),
+            ...window.XMessageReplies.fromAi(scopeValue2394, addedValue246, addedValue248 => addedValue169(addedValue248, scopeValue2382))
           })).filter(scopeValue2395 => scopeValue2395.text).slice(0, 8);
         if (scopeValue2392.length < 3) throw new Error("DM reply batch must contain at least 3 messages");
-        scopeValue516(scopeValue2381, "char", scopeValue2392);
+        const addedValue249 = scopeValue228("dm-turn"),
+          addedValue250 = scopeValue2392.map((addedValue251, addedValue252) => ({
+            ...addedValue251,
+            id: scopeValue228("dm-msg"),
+            type: "text",
+            source: "char",
+            generationBatchId: addedValue249,
+            trigger: addedValue242[0]?.trigger || {
+              type: "receive"
+            },
+            createdAt: Date.now() + addedValue252
+          })),
+          addedValue253 = new Set(addedValue242.map(addedValue254 => addedValue254.id)),
+          addedValue255 = scopeValue2382.messages.length - addedValue242.length;
+        scopeValue513(scopeValue2381, addedValue256 => ({
+          ...addedValue256,
+          messages: [...addedValue256.messages.filter(addedValue257 => !addedValue253.has(addedValue257.id)), ...addedValue250],
+          lastReadAt: String(scopeValue127) === scopeValue2381 ? addedValue250.at(-1).createdAt : addedValue256.lastReadAt
+        }));
+        if (!(await scopeValue287(addedValue241 ? "x-dm-reroll" : "x-dm-receive"))) {
+          if (scopeValue2385 === scopeValue212 && addedValue245 === scopeValue280().activeXPlayerAccountId) scopeValue513(scopeValue2381, addedValue258 => {
+            const addedValue259 = new Set(addedValue250.map(addedValue260 => addedValue260.id));
+            return addedValue258.messages = addedValue258.messages.filter(addedValue261 => !addedValue259.has(addedValue261.id)), addedValue258.messages.splice(Math.min(addedValue255, addedValue258.messages.length), 0, ...addedValue242), addedValue258;
+          });
+          throw new Error("回复未保存，已保留原记录");
+        }
       } catch (scopeValue2396) {
         console.error("[X] DM API reply failed", scopeValue2396);
         if (!window.u2Api?.["isRequestError"]?.(scopeValue2396) || !window.u2Api.reportError(scopeValue2396, {
@@ -5474,8 +5742,10 @@
           if (typeof window.showToast === "function") window.showToast("API 调用失败，请稍后重试");
         }
       } finally {
-        scopeValue2383?.["classList"]["remove"]("loading"), scopeValue2383?.["removeAttribute"]("disabled");
-        if (String(scopeValue127) === scopeValue2381 && !scopeValue450(scopeValue2382)) scopeValue2383?.["setAttribute"]("disabled", "true");
+        if (addedValue143.get(scopeValue2381) === addedValue243) addedValue143.delete(scopeValue2381);
+        scopeValue2383?.classList.remove("loading"), scopeValue2383?.removeAttribute("disabled");
+        if (String(scopeValue127) === scopeValue2381 && !scopeValue450(scopeValue2382)) scopeValue2383?.setAttribute("disabled", "true");
+        scopeValue527(), scopeValue434();
       }
     }
     function scopeValue538(scopeValue2397) {
@@ -6174,16 +6444,21 @@
       }
       throw new Error(label + "有效数量不足（" + scopeValue2595.length + '/' + count + '）');
     }
-    function scopeValue574(scopeValue2604 = {}, scopeValue2605 = 0) {
+    function scopeValue574(scopeValue2604 = {}, scopeValue2605 = 0, addedValue262 = {
+      type: "generated"
+    }) {
       const scopeValue2606 = scopeValue223(scopeValue2604.name || scopeValue2604.nickname || scopeValue2604.handle);
       if (!scopeValue2606) return null;
       const scopeValue2607 = Array.isArray(scopeValue2604.messages) ? scopeValue2604.messages : [],
         scopeValue2608 = Date.now() + scopeValue2605 * 10,
+        addedValue263 = scopeValue228("dm-turn"),
         scopeValue2609 = scopeValue2607.map((scopeValue2610, scopeValue2611) => {
           const scopeValue2612 = scopeValue223(typeof scopeValue2610 === "string" ? scopeValue2610 : scopeValue2610?.["text"] || scopeValue2610?.["content"] || scopeValue2610?.["message"]);
           return {
             id: scopeValue228("dm-msg"),
             source: "char",
+            generationBatchId: addedValue263,
+            trigger: addedValue262,
             text: scopeValue2612,
             translation: typeof scopeValue2610 === "object" ? scopeValue257(scopeValue2610, scopeValue2612) : "",
             createdAt: scopeValue2608 + scopeValue2611
@@ -6343,9 +6618,11 @@
         charInteractions: newScope2846
       };
     }
-    function newScope595(newScope2884 = {}) {
-      const newScope2885 = Array.isArray(newScope2884?.["privateMessages"]) ? newScope2884.privateMessages : Array.isArray(newScope2884?.["dmConversations"]) ? newScope2884.dmConversations : Array.isArray(newScope2884?.["dms"]) ? newScope2884.dms : [];
-      return scopeValue252(newScope2885).map((newScope2886, newScope2887) => scopeValue574(newScope2886, newScope2887)).filter(Boolean);
+    function addedValue264(newScope2884 = {}, addedValue265 = {
+      type: "generated"
+    }) {
+      const newScope2885 = Array.isArray(newScope2884?.privateMessages) ? newScope2884.privateMessages : Array.isArray(newScope2884?.dmConversations) ? newScope2884.dmConversations : Array.isArray(newScope2884?.dms) ? newScope2884.dms : [];
+      return scopeValue252(newScope2885).map((addedValue266, addedValue267) => scopeValue574(addedValue266, addedValue267, addedValue265)).filter(Boolean);
     }
     function newScope596(newScope2888, newScope2889 = scopeValue280()) {
       return (newScope2889.xGeneratedPosts || []).find(newScope2890 => String(newScope2890.id) === String(newScope2888)) || scopeValue81[newScope2888] || {};
@@ -6623,7 +6900,11 @@
         comments: newScope2945,
         threadReplies: threadReplies,
         charInteractions: charInteractions,
-        privateMessages: scopeValue2668 ? newScope595(scopeValue2675) : []
+        privateMessages: scopeValue2668 ? addedValue264(scopeValue2675, {
+          type: "post",
+          postId: scopeValue2666,
+          postSnapshot: scopeValue2669.post
+        }) : []
       };
     }
     async function scopeValue586(scopeValue2676, scopeValue2677, newScope2954) {
@@ -6747,6 +7028,7 @@
       } = newScope594(scopeValue2687, newScope2989, newScope2990);
       if (!scopeValue2693) return 0;
       scopeValue393(scopeValue2687, scopeValue2690), scopeValue398(scopeValue2687, scopeValue2690);
+      if (scopeValue280().xFanProfiles.length) addedValue142?.scorePublicComments(scopeValue2690);
       if (String(scopeValue94) === String(scopeValue2687)) {
         scopeValue405(scopeValue2687, scopeValue2690);
         const scopeValue2695 = document.getElementById("x-detail-comments");
@@ -6762,6 +7044,7 @@
       }), scopeValue434(), scopeValue2697.length;
     }
     async function scopeValue589(scopeValue2700, scopeValue2701 = {}) {
+      void addedValue142?.published(scopeValue2700);
       const scopeValue2702 = scopeValue280().activeXPlayerAccountId,
         scopeValue2703 = scopeValue2702 + ":" + (scopeValue2700 || "");
       if (!scopeValue2703 || scopeValue148.has(scopeValue2703)) return;
@@ -7096,8 +7379,8 @@
       scopeValue6.style.transform = "translate3d(" + scopeValue2816 * 100 + "%, 0, 0)";
     }
     function scopeValue598(scopeValue2817 = scopeValue82, scopeValue2818 = scopeValue280(), scopeValue2819 = {}) {
-      scopeValue315(scopeValue2818);
-      const scopeValue2820 = scopeValue4[scopeValue2817]?.["getAttribute"]("data-target");
+      scopeValue315(scopeValue2818), addedValue142?.refresh();
+      const scopeValue2820 = scopeValue4[scopeValue2817]?.getAttribute("data-target");
       if (scopeValue2820 === "x-home-tab") {
         scopeValue353(scopeValue2818, {
           resetLimit: !!scopeValue2819.resetHomeFeed,
@@ -7123,7 +7406,7 @@
     }
     function scopeValue599(scopeValue2824, scopeValue2825 = {}) {
       if (scopeValue2824 < 0 || scopeValue2824 >= scopeValue4.length) return;
-      scopeValue221(), scopeValue94 = null, scopeValue112 = null, scopeValue127 = null, scopeValue137 = null, scopeValue95 = null;
+      addedValue142?.close(), scopeValue221(), scopeValue94 = null, scopeValue112 = null, scopeValue127 = null, scopeValue137 = null, scopeValue95 = null;
       const scopeValue2826 = scopeValue82;
       scopeValue82 = scopeValue2824;
       if (scopeValue4[scopeValue2824]?.getAttribute("data-target") === "x-me-tab") scopeValue598(scopeValue2824, scopeValue2825.state || scopeValue280(), scopeValue2825);
@@ -7281,7 +7564,7 @@
       });
     }
     function scopeValue606() {
-      scopeValue457(), scopeValue466(), scopeValue221(), scopeValue172 += 1, scopeValue83.forEach(scopeValue2875 => scopeValue2875.cancel()), scopeValue83 = [], scopeValue5.forEach(scopeValue2876 => scopeValue2876.classList.remove("is-leaving")), scopeValue357(), scopeValue602(), scopeValue330(), scopeValue323(), scopeValue372(), scopeValue334(), scopeValue345(), scopeValue441(), scopeValue443(), scopeValue525(), scopeValue508(), scopeValue483(), scopeValue556(), scopeValue570(), scopeValue486(), scopeValue496(), scopeValue368(), scopeValue520(), scopeValue540(), scopeValue2.classList.remove("active"), scopeValue287("x-close");
+      addedValue142?.close(), addedValue139?.reset(), scopeValue457(), scopeValue466(), scopeValue221(), scopeValue172 += 1, scopeValue83.forEach(addedValue268 => addedValue268.cancel()), scopeValue83 = [], scopeValue5.forEach(addedValue269 => addedValue269.classList.remove("is-leaving")), scopeValue357(), scopeValue602(), scopeValue330(), scopeValue323(), scopeValue372(), scopeValue334(), scopeValue345(), scopeValue441(), scopeValue443(), scopeValue525(), scopeValue508(), scopeValue483(), scopeValue556(), scopeValue570(), scopeValue486(), scopeValue496(), scopeValue368(), scopeValue520(), scopeValue540(), scopeValue2.classList.remove("active"), scopeValue287("x-close");
     }
     function scopeValue607(scopeValue2877) {
       return new Promise((scopeValue2878, scopeValue2879) => {
@@ -7391,13 +7674,16 @@
           }]
         }, {
           label: "05 / MESSAGES",
-          title: "消息：私信和 Bot",
+          title: "消息：私信、Bot 和粉丝群",
           items: [{
             title: "添加会话",
             text: "消息页右上角的人形加号用于添加 Bot；纸飞机按钮用于添加私信联系人，可选择 iMessage Char 或手动创建。"
           }, {
             title: "聊天",
-            text: "点会话进入私信，输入内容后点发送；输入框旁的向下箭头用于接收或生成对方回复。"
+            text: "点会话进入私信，输入内容后点发送；输入框上方的接收按钮生成对方回复，重回替换最近一轮回复；长按消息可回复、编辑或删除；回复时会显示引用预览，AI 也可以引用消息回复。"
+          }, {
+            title: "粉丝群",
+            text: "切换消息页的粉丝群标签或从个人主页进入。群聊右上角可查看群聊详情，点击成员可进入主页。自己的群可在“管理群”编辑资料、管理成员，并在“入群申请”中招募粉丝、全部通过、全部拒绝或清空申请。角色主页可按人设生成粉丝群，申请后直接加入，U 为普通成员。已有 Char/NPC 可作为成员或管理员，角色记得自己参与的 X 群和与 U 的 X 私信。新建自己的群需先招募并通过申请；有成员后无需先发消息，点击接收即可让大家主动聊，发帖也会触发群内讨论。长按消息可回复，群成员也可以引用消息互相回应。"
           }, {
             title: "会话设置",
             text: "私信页右上角“…”可查看会话设置，包括 iMessage 上下文、清空聊天和删除会话。"
@@ -7463,7 +7749,9 @@
       const scopeValue2908 = scopeValue2929 => {
         if (document.activeElement === scopeValue108 && scopeValue2929.isPrimary !== false && (!scopeValue2929.button || scopeValue2929.button === 0)) scopeValue2929.preventDefault();
       };
-      document.getElementById("x-dm-chat-send-btn")?.["addEventListener"]("pointerdown", scopeValue2908), document.getElementById("x-dm-chat-send-btn")?.["addEventListener"]("mousedown", scopeValue2908), document.getElementById("x-dm-chat-api-btn")?.["addEventListener"]("click", scopeValue537), window.mobileInputCompat?.["register"]({
+      document.getElementById("x-dm-chat-send-btn")?.addEventListener("pointerdown", scopeValue2908), document.getElementById("x-dm-chat-send-btn")?.addEventListener("mousedown", scopeValue2908), document.getElementById("x-dm-chat-api-btn")?.addEventListener("click", addedValue239), document.getElementById("x-dm-reroll-btn")?.addEventListener("click", () => addedValue239({
+        reroll: true
+      })), window.mobileInputCompat?.register({
         input: document.getElementById("x-dm-chat-input"),
         root: scopeValue106,
         scrollContainer: scopeValue107,

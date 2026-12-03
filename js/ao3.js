@@ -956,6 +956,7 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
       params: {}
     };
     scopeValue11 = [];
+    scopeValue66();
     scopeValue96();
     scopeValue8.view.inert = false;
     scopeValue8.view.setAttribute("aria-hidden", "false");
@@ -2522,8 +2523,6 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
     scopeValue56();
     if (!scopeValue8.view) return;
     scopeValue9 = scopeValue41();
-    scopeValue66();
-    scopeValue96();
     scopeValue175();
     scopeValue63();
     void scopeValue65();

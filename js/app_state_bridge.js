@@ -126,6 +126,8 @@
         boundWorldBookIds: [],
         xVisitors: [],
         xDirectMessages: [],
+        xFanProfiles: [],
+        xFanGroups: [],
         xPostThreads: {},
         xGeneratedPosts: [],
         xAccounts: [],
@@ -270,6 +272,8 @@
         boundWorldBookIds: Array.isArray(scopeValue70.boundWorldBookIds) ? scopeValue70.boundWorldBookIds.map(String) : scopeValue68.x.boundWorldBookIds,
         xVisitors: Array.isArray(scopeValue70.xVisitors) ? scopeValue70.xVisitors : scopeValue68.x.xVisitors,
         xDirectMessages: Array.isArray(scopeValue70.xDirectMessages) ? scopeValue70.xDirectMessages : scopeValue68.x.xDirectMessages,
+        xFanProfiles: Array.isArray(scopeValue70.xFanProfiles) ? scopeValue70.xFanProfiles : [],
+        xFanGroups: Array.isArray(scopeValue70.xFanGroups) ? scopeValue70.xFanGroups : [],
         xPostThreads: scopeValue5(scopeValue70.xPostThreads) ? scopeValue70.xPostThreads : scopeValue68.x.xPostThreads,
         xGeneratedPosts: Array.isArray(scopeValue70.xGeneratedPosts) ? scopeValue70.xGeneratedPosts : scopeValue68.x.xGeneratedPosts,
         xAccounts: Array.isArray(scopeValue70.xAccounts) ? scopeValue70.xAccounts : scopeValue68.x.xAccounts,
@@ -342,6 +346,38 @@
   const scopeValue21 = Object.create(null);
   let scopeValue22 = null,
     scopeValue23 = null;
+  let persistedXState = null;
+  let saveQueue = Promise.resolve();
+  const xCollectionFields = {
+    xGeneratedPosts: "id",
+    xPostThreads: null,
+    xDirectMessages: "id",
+    xFanProfiles: "id",
+    xFanGroups: "id"
+  };
+  function buildXDelta(previous, current) {
+    if (!previous || previous.activeXPlayerAccountId !== current.activeXPlayerAccountId) return null;
+    const collections = {};
+    const meta = { ...current };
+    for (const [field, idKey] of Object.entries(xCollectionFields)) {
+      delete meta[field];
+      if (previous[field] === current[field]) continue;
+      const index = value => new Map(idKey
+        ? (value || []).map(row => [String(row[idKey]), row])
+        : Object.entries(value || {}));
+      const before = index(previous[field]);
+      const after = index(current[field]);
+      collections[field] = {
+        upsert: [...after].filter(([id, value]) => before.get(id) !== value).map(([id, value]) => ({ id, value })),
+        remove: [...before.keys()].filter(id => !after.has(id))
+      };
+    }
+    return { accountId: current.activeXPlayerAccountId, meta, collections };
+  }
+  function queueAppStateSave() {
+    saveQueue = saveQueue.catch(() => {}).then(scopeValue26);
+    return saveQueue;
+  }
   function scopeValue24(scopeValue73) {
     const scopeValue74 = String(scopeValue73 || "");
     if (!scopeValue74) return 0;
@@ -356,12 +392,23 @@
     if (!scopeValue18 && scopeValue19.size === 0) return true;
     try {
       await window.appStorage.ready;
-      const scopeValue75 = scopeValue4(scopeValue12(scopeValue20)),
-        scopeValue76 = scopeValue19.size > 0 ? Array.from(scopeValue19) : Object.keys(scopeValue75);
-      return await Promise.all(scopeValue76.filter(newScope76 => newScope76 !== "treasure").map(scopeValue77 => window.appStorage.commitDomain(scopeValue77, scopeValue75[scopeValue77], {
-        critical: true,
-        reason: "app-state:" + scopeValue77
-      }))), scopeValue19.clear(), scopeValue18 = false, scopeValue22 = scopeValue15(scopeValue22 || {}), true;
+      const state = scopeValue20;
+      const domains = scopeValue19.size > 0 ? [...scopeValue19] : Object.keys(state);
+      const revisions = new Map(domains.map(domain => [domain, window.getAppStateRevision(domain)]));
+      await Promise.all(domains.filter(domain => domain !== "treasure").map(async domain => {
+        const value = state[domain];
+        const delta = domain === "x" ? buildXDelta(persistedXState, value) : null;
+        if (delta && window.appStorage.commitXDelta) {
+          await window.appStorage.commitXDelta(delta);
+        } else {
+          await window.appStorage.commitDomain(domain, scopeValue4(value), { critical: true, reason: "app-state:" + domain });
+        }
+        if (domain === "x") persistedXState = value;
+        if (revisions.get(domain) === window.getAppStateRevision(domain)) scopeValue19.delete(domain);
+      }));
+      scopeValue19.delete("treasure");
+      scopeValue18 = scopeValue19.size > 0;
+      return true;
     } catch (scopeValue78) {
       return console.warn("[app_state_bridge] Failed to persist app state:", scopeValue78), false;
     }
@@ -370,7 +417,7 @@
     if (scopeValue23) clearTimeout(scopeValue23);
     const scopeValue79 = () => {
       scopeValue23 = null;
-      scopeValue26();
+      queueAppStateSave();
     };
     scopeValue23 = setTimeout(scopeValue79, scopeValue0);
   }
@@ -387,10 +434,25 @@
   window.setAppState = function scopeValue88(scopeValue85, scopeValue86, scopeValue87 = {}) {
     if (!scopeValue85) return null;
     scopeValue20[scopeValue85] = scopeValue5(scopeValue86) || Array.isArray(scopeValue86) ? scopeValue3(scopeValue86) : scopeValue86, scopeValue20 = scopeValue12(scopeValue20), scopeValue24(scopeValue85), scopeValue25();
-    if (scopeValue87.persisted === true) return scopeValue87.returnState === false ? null : scopeValue3(scopeValue20[scopeValue85]);
+    if (scopeValue87.persisted === true) {
+      if (scopeValue85 === "x") {
+        persistedXState = scopeValue20.x;
+        scopeValue19.delete("x");
+        scopeValue18 = scopeValue19.size > 0;
+      }
+      return scopeValue87.returnState === false ? null : scopeValue3(scopeValue20[scopeValue85]);
+    }
     scopeValue18 = true, scopeValue19.add(String(scopeValue85));
     if (scopeValue87.save !== false) scopeValue27();
     return scopeValue87.returnState === false ? null : scopeValue3(scopeValue20[scopeValue85]);
+  };
+  window.setXAppState = function (state) {
+    scopeValue20 = { ...scopeValue20, x: state };
+    scopeValue24("x");
+    scopeValue25();
+    scopeValue18 = true;
+    scopeValue19.add("x");
+    scopeValue27();
   };
   window.updateAppState = function scopeValue92(scopeValue89, scopeValue90, scopeValue91 = {}) {
     if (!scopeValue89) return null;
@@ -409,7 +471,7 @@
     return scopeValue3(scopeValue20);
   };
   window.saveGlobalData = async function scopeValue99() {
-    return scopeValue23 && (clearTimeout(scopeValue23), scopeValue23 = null), scopeValue14(), scopeValue26();
+    return scopeValue23 && (clearTimeout(scopeValue23), scopeValue23 = null), scopeValue14(), queueAppStateSave();
   };
   window.loadGlobalData = async function scopeValue100() {
     if (window.appStorage && typeof window.appStorage.readDomain === "function") try {
@@ -418,7 +480,7 @@
         scopeValue102 = {};
       return Object.keys(scopeValue101).forEach(scopeValue103 => {
         scopeValue102[scopeValue103] = window.appStorage.readDomain(scopeValue103, scopeValue101[scopeValue103]);
-      }), scopeValue20 = scopeValue12(scopeValue102), scopeValue18 && (scopeValue19.forEach(scopeValue104 => {
+      }), scopeValue20 = scopeValue12(scopeValue102), persistedXState = scopeValue18 && scopeValue19.has("x") ? null : scopeValue20.x, scopeValue18 && (scopeValue19.forEach(scopeValue104 => {
         if (scopeValue104 === "bstage") return;
         scopeValue20[scopeValue104] = scopeValue3(window.__u2AppState?.[scopeValue104] ?? scopeValue20[scopeValue104]);
       }), scopeValue20 = scopeValue10(window.__u2AppState, scopeValue20), scopeValue20 = scopeValue12(scopeValue20)), Object.keys(scopeValue20).forEach(scopeValue24), scopeValue22 = typeof window.appStorage.loadGlobalData === "function" ? await window.appStorage.loadGlobalData({

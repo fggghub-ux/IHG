@@ -883,10 +883,6 @@
     scopeValue26();
     if (!scopeValue1.view) return;
     scopeValue67();
-    scopeValue44("library");
-    scopeValue40();
-    scopeValue33();
-    scopeValue41();
   }
   window.galleryApp = {
     open: scopeValue65,

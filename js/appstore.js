@@ -230,19 +230,24 @@
             ).includes(handleAction_21_83),
         );
     }
+    function isStoreOpen() {
+        return value_2?.view?.classList.contains('active');
+    }
     function handleAction_25() {
+        if (!isStoreOpen()) return;
         const handleAction_23_86 = handleAction_23();
         handleAction_20(value_2?.myApps, handleAction_23_86);
         if (value_2?.myApps) value_2.myApps.hidden = handleAction_23_86.length === 0;
         if (value_2?.myAppsEmpty) value_2.myAppsEmpty.hidden = handleAction_23_86.length !== 0;
     }
     function handleAction_26() {
+        if (!isStoreOpen()) return;
         handleAction_20(value_2?.appList, items);
         handleAction_25();
         handleAction_27();
     }
     function handleAction_27() {
-        if (!value_2) return;
+        if (!isStoreOpen()) return;
         const value_87 = value_2.searchInput?.value || '',
             handleAction_24_88 = handleAction_24(value_87);
         handleAction_20(value_2.searchResults, handleAction_24_88);
@@ -637,13 +642,14 @@ App 本体和它的本地存档都会删除。`,
     }
     function open_2() {
         if (!value_2?.view) return;
-        handleAction_28();
+        if (value_2.searchInput) value_2.searchInput.value = '';
         switchTab_2('today');
         handleAction_53();
         value_2.view.inert = false;
         value_2.view.setAttribute('aria-hidden', 'false');
         if (typeof window.openView === 'function') window.openView(value_2.view);
         else value_2.view.classList.add('active');
+        handleAction_26();
     }
     function close_2() {
         if (!value_2?.view) return;
@@ -757,10 +763,7 @@ App 本体和它的本地存档都会删除。`,
     function handleDOMContentLoaded() {
         handleAction_15();
         if (!value_2.view) return;
-        handleAction_26();
-        handleAction_53();
         handleAction_57();
-        switchTab_2('today');
         void handleAction_29();
         window.customAppRuntime?.ready?.().then(() => {
             handleAction_25();

@@ -5336,6 +5336,14 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const galleryPhotosInput = document.getElementById("chat-char-gallery-photos-toggle");
         if (galleryPhotosRow) galleryPhotosRow.hidden = friend_57.type !== "char";
         if (galleryPhotosInput) galleryPhotosInput.checked = friend_57.allowCharGalleryPhotos !== false;
+        const clearContentButton = document.getElementById('clear-all-chat-content-btn');
+        if (clearContentButton) clearContentButton.hidden = friend_57.type !== 'char';
+        const onlineApiControls = document.getElementById('chat-online-api-controls');
+        if (onlineApiControls) {
+            window.imApp.mountConversationApiControls(onlineApiControls, friend_57, 'online', (friend, change) =>
+                commitNamedFriendChange(friend, change, { silent: true, metaOnly: true }),
+            );
+        }
         isRelationshipPickerVisible = false;
         relationshipPickerType = 'all';
         tempRelationshipDrafts = [];
@@ -5418,6 +5426,8 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         handleAction_39(friend_57);
         chatRoleRecallToggle &&
             (chatRoleRecallToggle.checked = friend_57.allowRoleRecall === true);
+        const userRecallVisibleToggle = document.getElementById('chat-user-recall-visible-toggle');
+        if (userRecallVisibleToggle) userRecallVisibleToggle.checked = friend_57.userRecallVisibleToChar === true;
         chatCharBlockToggleElement_921 &&
             (chatCharBlockToggleElement_921.checked = friend_57.allowCharBlock === true);
         if (chatBlockFriendBtnElement_922) {
@@ -5994,6 +6004,20 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             if (_value27 && !_value26) window.imChat.cancelPendingAutoReply?.(_value24.id);
             syncAutoReplyDelaySettings(window.imData.currentSettingsFriend);
         }));
+    const userRecallVisibleToggle = document.getElementById('chat-user-recall-visible-toggle');
+    userRecallVisibleToggle?.addEventListener('change', async (event) => {
+        const friend = window.imData.currentSettingsFriend;
+        if (!friend) return;
+        const previous = friend.userRecallVisibleToChar === true;
+        const checked = event.target.checked;
+        const saved = await commitSettingsFriendChange((targetFriend) => {
+            targetFriend.userRecallVisibleToChar = checked;
+        }, { silent: true });
+        if (!saved) {
+            event.target.checked = previous;
+            showToast_2('撤回内容可见设置保存失败');
+        }
+    });
     const chatRoleRecallToggleElement = document.getElementById('chat-role-recall-toggle');
     chatRoleRecallToggleElement &&
         chatRoleRecallToggleElement.dataset.bound !== 'true' &&

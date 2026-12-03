@@ -188,6 +188,22 @@
     return localValue95;
   }
   window.imVoiceMessageAudio = Object.freeze({
+    applyTextEdit(message, text) {
+      if (message?.type !== "voice_message") return;
+      message.transcript = message.text = text;
+      message.duration = Math.min(18, Math.max(3, Math.ceil(text.length / 3)));
+      for (const key of ["ttsAudioAssetId", "ttsAudioText", "ttsAudioUrl", "ttsAudioCache", "ttsAudioPromise"]) delete message[key];
+    },
+    invalidate(friend, message, previousAssetId) {
+      localValue2.delete(localValue7(friend, message));
+      window.u2Tts?.stopPlayback?.();
+      if (previousAssetId) void window.appStorage?.deleteAsset?.(previousAssetId).catch(() => undefined);
+    },
+    clearConversationCache(friendId) {
+      for (const key of localValue2.keys()) {
+        if (key.startsWith(friendId + ":")) localValue2.delete(key);
+      }
+    },
     "canManage": localValue6,
     "getOrCreate": localValue14,
     "isReady": (localValue96, localValue97) => !!localValue8(localValue96, localValue97),

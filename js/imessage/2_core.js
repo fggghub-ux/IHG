@@ -972,6 +972,18 @@ window.imApp.normalizeMemoryRecallLimits = function (chatCoreScopeValue289) {
     longTerm: chatCoreScopeValue291(chatCoreScopeValue290.longTerm, 30)
   };
 };
+window.imApp.normalizeYoutubeMemoryMount = function (value) {
+  const saved = value && typeof value === "object" ? value : {};
+  const normalizeLimit = (count, fallback) => Number.isFinite(Number(count)) && Number(count) > 0
+    ? Math.max(1, Math.min(50, Math.floor(Number(count))))
+    : fallback;
+  return {
+    enabled: saved.enabled !== false,
+    limit: normalizeLimit(saved.limit, 10),
+    imessageLimit: normalizeLimit(saved.imessageLimit, 20),
+    channelId: String(saved.channelId || "")
+  };
+};
 window.imApp.normalizeXDirectMessageMount = function (chatCoreScopeValue295) {
   const chatCoreScopeValue296 = window.imApp.createDefaultXDirectMessageMount(),
     chatCoreScopeValue297 = chatCoreScopeValue295 && typeof chatCoreScopeValue295 === "object" && !Array.isArray(chatCoreScopeValue295) ? chatCoreScopeValue295 : {},
@@ -1621,6 +1633,7 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   };
   if (chatCoreScopeValue512.timeAware === false) chatCoreScopeValue512.locationProfile.timeDifferenceEnabled = false;
   chatCoreScopeValue512.allowRoleRecall = chatCoreScopeValue512.type === "char" ? chatCoreScopeValue512.allowRoleRecall === true : chatCoreScopeValue512.allowRoleRecall !== false;
+  chatCoreScopeValue512.userRecallVisibleToChar = chatCoreScopeValue512.userRecallVisibleToChar === true;
   chatCoreScopeValue512.allowCharBlock = !chatCoreScopeValue513 && chatCoreScopeValue512.allowCharBlock === true;
   chatCoreScopeValue512.blockState = chatCoreScopeValue513 ? window.imApp.normalizeChatBlockState(null) : window.imApp.normalizeChatBlockState(chatCoreScopeValue512.blockState);
   chatCoreScopeValue512.pendingLovesUnbindRequest = chatCoreScopeValue513 ? null : window.imApp.normalizePendingLovesUnbindRequest(chatCoreScopeValue512.pendingLovesUnbindRequest);
@@ -1759,6 +1772,11 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   }
   chatCoreScopeValue512.offlineStreamEnabled = chatCoreScopeValue512.offlineStreamEnabled !== false;
   chatCoreScopeValue512.offlineApiPresetId = String(chatCoreScopeValue512.offlineApiPresetId || "").trim();
+  chatCoreScopeValue512.offlineApiEnabled = chatCoreScopeValue512.offlineApiEnabled == null
+    ? Boolean(chatCoreScopeValue512.offlineApiPresetId)
+    : chatCoreScopeValue512.offlineApiEnabled === true;
+  chatCoreScopeValue512.onlineApiEnabled = chatCoreScopeValue512.onlineApiEnabled === true;
+  chatCoreScopeValue512.onlineApiPresetId = String(chatCoreScopeValue512.onlineApiPresetId || "").trim();
   chatCoreScopeValue512.offlineEpisodeMode = chatCoreScopeValue512.offlineEpisodeMode === true;
   chatCoreScopeValue512.offlineAutoImageGeneration = !chatCoreScopeValue513 && chatCoreScopeValue512.offlineAutoImageGeneration === true;
   chatCoreScopeValue512.offlineRequestReasoning = true;
@@ -1901,6 +1919,7 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
     })) : chatCoreScopeValue525.cherishedEntries,
     relationships: Array.isArray(chatCoreScopeValue526.relationships) ? chatCoreScopeValue526.relationships : chatCoreScopeValue525.relationships,
     xDirectMessageMount: window.imApp.normalizeXDirectMessageMount(chatCoreScopeValue526.xDirectMessageMount),
+    youtubeMount: window.imApp.normalizeYoutubeMemoryMount(chatCoreScopeValue526.youtubeMount),
     bstagePopMount: window.imApp.normalizeBstagePopMount(chatCoreScopeValue526.bstagePopMount),
     recallPresentation: chatCoreScopeValue529,
     userOverride: chatCoreScopeValue526.userOverride || null,
@@ -2111,10 +2130,14 @@ window.imApp.createRecalledNoticeMessage = function (chatCoreScopeValue666, chat
       content: chatCoreScopeValue669 === "user" ? "你撤回了一条消息" : (chatCoreScopeValue670 || "对方") + "撤回了一条消息",
       timestamp: chatCoreScopeValue671
     };
-  chatCoreScopeValue669 !== "user" && typeof chatCoreScopeValue667.recalledContent === "string" && chatCoreScopeValue667.recalledContent.trim() && (chatCoreScopeValue672.payload = {
-    recalledContent: chatCoreScopeValue667.recalledContent.trim(),
-    recalledTranslation: typeof chatCoreScopeValue667.recalledTranslation === "string" ? chatCoreScopeValue667.recalledTranslation.trim() : ""
-  });
+  if (chatCoreScopeValue669 === "user") {
+    chatCoreScopeValue672.payload = { recalledMessage: window.imApp.cloneDataSnapshot(chatCoreScopeValue668) };
+  } else if (typeof chatCoreScopeValue667.recalledContent === "string" && chatCoreScopeValue667.recalledContent.trim()) {
+    chatCoreScopeValue672.payload = {
+      recalledContent: chatCoreScopeValue667.recalledContent.trim(),
+      recalledTranslation: typeof chatCoreScopeValue667.recalledTranslation === "string" ? chatCoreScopeValue667.recalledTranslation.trim() : ""
+    };
+  }
   if (chatCoreScopeValue667.apiRunId) chatCoreScopeValue672.apiRunId = chatCoreScopeValue667.apiRunId;
   return chatCoreScopeValue672;
 };
@@ -2148,7 +2171,17 @@ window.imApp.formatSystemNoticeForApiContext = function (chatCoreScopeValue676, 
   if (chatCoreScopeValue679 === "group_private_to_user") return "[系统事件：有群成员向 User 发送了私信。其他群成员默认不知道私信内容。]";
   if (chatCoreScopeValue679 === "group_friend_private_chat") return "[系统事件：有群成员与自己的好友进行了私聊。私聊内容只属于该成员，其他群成员默认不知道。]";
   if (chatCoreScopeValue679 === "message_recalled") {
-    if (chatCoreScopeValue678.actorRole === "user") return "[系统事件：User 撤回了一条消息。你只知道发生了撤回，无法读取被撤回的原文。]";
+    if (chatCoreScopeValue678.actorRole === "user") {
+      const recalledMessage = chatCoreScopeValue678.payload?.recalledMessage;
+      if (chatCoreScopeValue677?.userRecallVisibleToChar === true && recalledMessage?.role === "user" && recalledMessage.type !== "system_notice") {
+        const { content } = window.imApp.formatMessageForApiContext(recalledMessage, chatCoreScopeValue677) || {};
+        const recalledText = Array.isArray(content)
+          ? content.filter((part) => part.type === "text").map((part) => part.text).join("\n")
+          : typeof content === "string" ? content : "";
+        if (recalledText) return `[系统事件：User 撤回了一条消息。你已看到被撤回的原内容：${recalledText}。这是撤回记录，不是 User 新发出的消息。]`;
+      }
+      return "[系统事件：User 撤回了一条消息。你只知道发生了撤回，无法读取被撤回的原文。]";
+    }
     const chatCoreScopeValue683 = String(chatCoreScopeValue678.actorName || "").trim();
     return chatCoreScopeValue683 ? "[系统事件：" + chatCoreScopeValue683 + " 撤回了一条消息。]" : "[系统事件：你撤回了一条消息。]";
   }
@@ -2792,12 +2825,40 @@ window.imApp.loadEarlierFriendMessages = async function (chatCoreScopeValue963, 
     hasMore: chatCoreScopeValue969?.hasMore === true
   };
 };
+const friendMessageAssetStates = new WeakMap();
+const friendMessageAssetFields = [["content", "contentAssetId"], ["stickerUrl", "stickerAssetId"], ["senderAvatarUrl", "senderAvatarAssetId"], ["contactAvatarUrl", "contactAvatarAssetId"]];
+const friendMessageDataRevisions = new Map();
+window.imApp.getFriendMessageRevision = friend => friendMessageDataRevisions.get(String(typeof friend === "object" ? friend?.id : friend)) || 0;
 window.imApp.ensureFriendMessagesLoaded = async function (chatCoreScopeValue977, chatCoreScopeValue978 = {}) {
   const chatCoreScopeValue979 = typeof chatCoreScopeValue977 === "object" && chatCoreScopeValue977 !== null ? chatCoreScopeValue977.id : chatCoreScopeValue977;
   if (chatCoreScopeValue979 == null) return [];
   const chatCoreScopeValue980 = (window.imData.friends || []).find(chatCoreScopeValue981 => String(chatCoreScopeValue981.id) === String(chatCoreScopeValue979));
   if (!chatCoreScopeValue980) return [];
-  if (chatCoreScopeValue980.messagesLoaded && Array.isArray(chatCoreScopeValue980.messages)) return chatCoreScopeValue3["delete"](String(chatCoreScopeValue979)), chatCoreScopeValue980.messages;
+  const hydrateAssets = chatCoreScopeValue978.hydrateAssets !== false;
+  if (chatCoreScopeValue980.messagesLoaded && Array.isArray(chatCoreScopeValue980.messages)) {
+    chatCoreScopeValue3.delete(String(chatCoreScopeValue979));
+    if (hydrateAssets && friendMessageAssetStates.get(chatCoreScopeValue980) === false && window.imStorage?.hydrateMessageAssetsBatch) {
+      const messages = chatCoreScopeValue980.messages;
+      const copies = messages.map(message => ({ ...message }));
+      const hydrated = await window.imStorage.hydrateMessageAssetsBatch(copies.map(message => ({ ...message })));
+      if (messages === chatCoreScopeValue980.messages) {
+        let updated = false;
+        hydrated.forEach((message, index) => {
+          const current = messages[index];
+          if (!current || current.id !== copies[index].id) return;
+          for (const [value, asset] of friendMessageAssetFields) {
+            if (copies[index][asset] && current[asset] === copies[index][asset] && !current[value] && message[value]) {
+              current[value] = message[value];
+              updated = true;
+            }
+          }
+        });
+        friendMessageAssetStates.set(chatCoreScopeValue980, !messages.some(message => friendMessageAssetFields.some(([value, asset]) => message?.[asset] && !message[value])));
+        if (updated) markFriendHistoryChanged(chatCoreScopeValue980);
+      }
+    }
+    return chatCoreScopeValue980.messages;
+  }
   try {
     const chatCoreScopeValue982 = chatCoreScopeValue3.get(String(chatCoreScopeValue979)),
       chatCoreScopeValue983 = Array.isArray(chatCoreScopeValue980.messages) ? chatCoreScopeValue980.messages : [],
@@ -2808,8 +2869,32 @@ window.imApp.ensureFriendMessagesLoaded = async function (chatCoreScopeValue977,
       if (chatCoreScopeValue978.requireComplete === true && chatCoreScopeValue980.messagesLoaded !== true) throw new Error("Complete friend message storage is unavailable");
       return chatCoreScopeValue980.messages = Array.isArray(chatCoreScopeValue980.messages) ? chatCoreScopeValue980.messages : [], chatCoreScopeValue980.messagesLoaded = true, chatCoreScopeValue980.messages;
     }
-    const chatCoreScopeValue987 = await window.imStorage.loadMessagesByFriendId(chatCoreScopeValue979);
-    chatCoreScopeValue980.messages = window.imApp.restoreLoadedMemoryRequests(chatCoreScopeValue980, Array.isArray(chatCoreScopeValue987) ? chatCoreScopeValue987 : []);
+    let loadedMessages;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const revision = window.imApp.getFriendMessageRevision(chatCoreScopeValue979);
+      const snapshot = chatCoreScopeValue978.indexSnapshot;
+      if (!hydrateAssets && snapshot?.revision === revision && Array.isArray(snapshot.messages)) {
+        loadedMessages = snapshot.messages;
+      } else {
+        loadedMessages = await window.imApp.runFriendPersistenceTask(chatCoreScopeValue979, async () => !hydrateAssets && window.imStorage.loadMessageIndexByFriendId
+          ? (await window.imStorage.loadMessageIndexByFriendId(chatCoreScopeValue979)).messages
+          : window.imStorage.loadMessagesByFriendId(chatCoreScopeValue979));
+      }
+      if (revision === window.imApp.getFriendMessageRevision(chatCoreScopeValue979)) break;
+      if (attempt === 2) throw new Error("Conversation changed while reading history; retry");
+    }
+    const displayedMessages = new Map((chatCoreScopeValue980.messages || []).filter(Boolean).map(message => [String(message.id), message]));
+    loadedMessages = (loadedMessages || []).map(message => {
+      const displayed = displayedMessages.get(String(message.id));
+      if (!displayed) return message;
+      const next = { ...message };
+      for (const [value, asset] of friendMessageAssetFields) {
+        if (next[asset] && !next[value] && displayed[asset] === next[asset] && displayed[value]) next[value] = displayed[value];
+      }
+      return Object.assign(displayed, next);
+    });
+    friendMessageAssetStates.set(chatCoreScopeValue980, hydrateAssets);
+    chatCoreScopeValue980.messages = window.imApp.restoreLoadedMemoryRequests(chatCoreScopeValue980, loadedMessages);
     chatCoreScopeValue980.messagesLoaded = true;
     chatCoreScopeValue3["delete"](String(chatCoreScopeValue979));
     window.imApp.repairFriendMessageCount(chatCoreScopeValue980, chatCoreScopeValue980.messages.length);
@@ -2939,12 +3024,19 @@ window.imApp.getFriendMessagePreview = function (chatCoreScopeValue1001, chatCor
   if (chatCoreScopeValue1003.type === "html") return chatCoreScopeValue1003.text || "[卡片消息]";
   return chatCoreScopeValue1003.content || chatCoreScopeValue1003.text || "";
 };
-window.imApp.syncFriendMessageSummary = function (chatCoreScopeValue1024) {
-  if (!chatCoreScopeValue1024) return null;
-  const chatCoreScopeValue1025 = Array.isArray(chatCoreScopeValue1024.messages) ? chatCoreScopeValue1024.messages : [],
-    chatCoreScopeValue1026 = chatCoreScopeValue1025.filter(chatCoreScopeValue1028 => window.imApp.getFriendMessagePreview(chatCoreScopeValue1028, chatCoreScopeValue1024)),
-    chatCoreScopeValue1027 = chatCoreScopeValue1026.length > 0 ? chatCoreScopeValue1026[chatCoreScopeValue1026.length - 1] : null;
-  return chatCoreScopeValue1024.messages = chatCoreScopeValue1025, chatCoreScopeValue1024.messagesLoaded = true, chatCoreScopeValue1024.messageCount = chatCoreScopeValue1025.length, chatCoreScopeValue1024.lastMessageTimestamp = Number(chatCoreScopeValue1027?.timestamp) || 0, chatCoreScopeValue1024.lastMessagePreview = chatCoreScopeValue1027 ? window.imApp.getFriendMessagePreview(chatCoreScopeValue1027, chatCoreScopeValue1024) : "", chatCoreScopeValue1024;
+window.imApp.syncFriendMessageSummary = function (friend) {
+  if (!friend) return null;
+  const messages = Array.isArray(friend.messages) ? friend.messages : [];
+  let preview = "";
+  let timestamp = 0;
+  for (let index = messages.length - 1; index >= 0; index--) {
+    preview = window.imApp.getFriendMessagePreview(messages[index], friend);
+    if (!preview) continue;
+    timestamp = Number(messages[index]?.timestamp) || 0;
+    break;
+  }
+  return Object.assign(friend, { messages, messagesLoaded: true, messageCount: messages.length,
+    lastMessageTimestamp: timestamp, lastMessagePreview: preview || "" });
 };
 window.imApp.getTotalUnreadCount = function () {
   return (Array.isArray(window.imData.friends) ? window.imData.friends : []).reduce((chatCoreScopeValue1029, chatCoreScopeValue1030) => chatCoreScopeValue1029 + Math.max(0, Number(chatCoreScopeValue1030?.unreadCount) || 0), 0);
@@ -2985,8 +3077,16 @@ window.imApp.clearFriendUnread = async function (chatCoreScopeValue1035, chatCor
   }
   return true;
 };
+const friendHistoryRevisions = new WeakMap();
+const committedHistoryAppends = new WeakMap();
+window.imApp.getFriendHistoryRevision = friend => friendHistoryRevisions.get(friend?.messages) || 0;
+function markFriendHistoryChanged(friend) {
+  if (Array.isArray(friend?.messages)) friendHistoryRevisions.set(friend.messages, window.imApp.getFriendHistoryRevision(friend) + 1);
+  if (friend?.id != null) friendMessageDataRevisions.set(String(friend.id), window.imApp.getFriendMessageRevision(friend) + 1);
+}
 window.imApp.reindexFriendMessages = function (chatCoreScopeValue1042) {
   if (!chatCoreScopeValue1042 || !Array.isArray(chatCoreScopeValue1042.messages)) return [];
+  markFriendHistoryChanged(chatCoreScopeValue1042);
   return chatCoreScopeValue1042.messages.forEach((chatCoreScopeValue1043, chatCoreScopeValue1044) => {
     chatCoreScopeValue1043 && typeof chatCoreScopeValue1043 === "object" && (chatCoreScopeValue1043.__messageOrder = chatCoreScopeValue1044);
   }), chatCoreScopeValue1042.messages;
@@ -3248,13 +3348,23 @@ window.imApp.appendFriendMessage = async function (chatCoreScopeValue1106, chatC
     chatCoreScopeValue1114 = Math.max(0, Number(chatCoreScopeValue1110.messageCount) || 0),
     chatCoreScopeValue1115 = Math.max(0, Number(chatCoreScopeValue1110.lastMessageTimestamp) || 0),
     chatCoreScopeValue1116 = String(chatCoreScopeValue1110.lastMessagePreview || ""),
-    chatCoreScopeValue1117 = Math.max(chatCoreScopeValue1110.messages.length, Math.max(0, Number(chatCoreScopeValue1110.messageCount) || 0), chatCoreScopeValue1110.messages.reduce((chatCoreScopeValue1122, chatCoreScopeValue1123) => {
-      const chatCoreScopeValue1124 = Number(chatCoreScopeValue1123?.__messageOrder);
-      return Number.isFinite(chatCoreScopeValue1124) ? Math.max(chatCoreScopeValue1122, chatCoreScopeValue1124 + 1) : chatCoreScopeValue1122;
-    }, 0)),
+    messages = chatCoreScopeValue1110.messages,
+    appendIndex = messages.length,
+    appendRevision = window.imApp.getFriendHistoryRevision(chatCoreScopeValue1110),
+    previousAppend = committedHistoryAppends.get(messages),
+    lastMessage = messages[appendIndex - 1],
+    previousIsValid = previousAppend?.index === appendIndex - 1 && previousAppend.message === lastMessage
+      && previousAppend.revision === appendRevision && previousAppend.order === lastMessage.__messageOrder,
+    chatCoreScopeValue1117 = Math.max(appendIndex, chatCoreScopeValue1114, previousIsValid
+      ? previousAppend.order + 1
+      : messages.reduce((count, message) => {
+        const order = Number(message?.__messageOrder);
+        return Number.isFinite(order) ? Math.max(count, order + 1) : count;
+      }, 0)),
     chatCoreScopeValue1118 = chatCoreScopeValue1117;
   chatCoreScopeValue1111.__messageOrder = chatCoreScopeValue1118;
   chatCoreScopeValue1110.messages.push(chatCoreScopeValue1111);
+  friendMessageDataRevisions.set(chatCoreScopeValue1109, window.imApp.getFriendMessageRevision(chatCoreScopeValue1109) + 1);
   chatCoreScopeValue1110.messagesLoaded === false ? (chatCoreScopeValue1110.messageCount = chatCoreScopeValue1117 + 1, chatCoreScopeValue1110.lastMessageTimestamp = Number(chatCoreScopeValue1111.timestamp) || Date.now(), chatCoreScopeValue1110.lastMessagePreview = window.imApp.getFriendMessagePreview(chatCoreScopeValue1111, chatCoreScopeValue1110) || (chatCoreScopeValue1110.type === "group" && chatCoreScopeValue1110.showGroupTitles === false ? "" : chatCoreScopeValue1110.lastMessagePreview) || "") : window.imApp.syncFriendMessageSummary(chatCoreScopeValue1110);
   const chatCoreScopeValue1119 = chatCoreScopeValue1111.role !== "user" && chatCoreScopeValue1111.noticeKind !== "away_activity",
     chatCoreScopeValue1120 = window.imData.currentActiveFriend && String(window.imData.currentActiveFriend.id) === chatCoreScopeValue1109;
@@ -3277,6 +3387,9 @@ window.imApp.appendFriendMessage = async function (chatCoreScopeValue1106, chatC
       } catch (chatCoreScopeValue1127) {}
     }
     chatCoreScopeValue1111.__messageOrder = chatCoreScopeValue1118;
+    if (chatCoreScopeValue1110.messages === messages && messages.length === appendIndex + 1 && messages[appendIndex] === chatCoreScopeValue1111) {
+      committedHistoryAppends.set(messages, { message: chatCoreScopeValue1111, index: appendIndex, revision: appendRevision, order: chatCoreScopeValue1118 });
+    }
     window.imApp.saveState.lastError = null;
     if (window.imApp.requestChatsListRefresh) window.imApp.requestChatsListRefresh();
     return typeof CustomEvent === "function" && window.dispatchEvent(new CustomEvent("u2:friend-message-appended", {
@@ -3326,6 +3439,7 @@ window.imApp.updateFriendMessage = async function (chatCoreScopeValue1131, chatC
   try {
     typeof chatCoreScopeValue1133 === "function" && (await chatCoreScopeValue1133(chatCoreScopeValue1139, chatCoreScopeValue1136, chatCoreScopeValue1137));
     chatCoreScopeValue1139.__messageOrder = chatCoreScopeValue1137;
+    markFriendHistoryChanged(chatCoreScopeValue1136);
     window.imApp.syncFriendMessageSummary(chatCoreScopeValue1136);
     window.imApp.syncActiveFriendReference(chatCoreScopeValue1136);
     if (window.imApp.ensureDataReady) await window.imApp.ensureDataReady();
@@ -3337,7 +3451,7 @@ window.imApp.updateFriendMessage = async function (chatCoreScopeValue1131, chatC
       Object.prototype.hasOwnProperty.call(chatCoreScopeValue1144, chatCoreScopeValue1145) && (chatCoreScopeValue1139[chatCoreScopeValue1145] = chatCoreScopeValue1144[chatCoreScopeValue1145] || "");
     }), chatCoreScopeValue1139.__messageOrder = chatCoreScopeValue1137, chatCoreScopeValue1140(chatCoreScopeValue1139) !== chatCoreScopeValue1141 && window.imApp.clearFriendRuntimeMessageContext(chatCoreScopeValue1136), window.imApp.syncActiveFriendReference(chatCoreScopeValue1136), window.imApp.syncSettingsFriendReference(chatCoreScopeValue1136), window.imApp.saveState.lastError = null, true;
   } catch (chatCoreScopeValue1146) {
-    return console.error("Failed to update friend message", chatCoreScopeValue1146), chatCoreScopeValue1136.messages[chatCoreScopeValue1137] = chatCoreScopeValue1138, window.imApp.syncFriendMessageSummary(chatCoreScopeValue1136), window.imApp.syncActiveFriendReference(chatCoreScopeValue1136), window.imApp.saveState.lastError = chatCoreScopeValue1146, !chatCoreScopeValue1134.silent && window.showToast && window.showToast("消息保存失败"), false;
+    return console.error("Failed to update friend message", chatCoreScopeValue1146), chatCoreScopeValue1136.messages[chatCoreScopeValue1137] = chatCoreScopeValue1138, markFriendHistoryChanged(chatCoreScopeValue1136), window.imApp.syncFriendMessageSummary(chatCoreScopeValue1136), window.imApp.syncActiveFriendReference(chatCoreScopeValue1136), window.imApp.saveState.lastError = chatCoreScopeValue1146, !chatCoreScopeValue1134.silent && window.showToast && window.showToast("消息保存失败"), false;
   }
 };
 window.imApp.removeFriendMessages = async function (chatCoreScopeValue1147, chatCoreScopeValue1148, chatCoreScopeValue1149 = {}) {
@@ -3765,7 +3879,14 @@ window.imApp.commitFriendChange = async function (chatCoreScopeValue1313, chatCo
   }
   try {
     const chatCoreScopeValue1324 = chatCoreScopeValue1317 > -1 ? chatCoreScopeValue1316[chatCoreScopeValue1317] : null;
-    typeof chatCoreScopeValue1314 === "function" && (await chatCoreScopeValue1314(chatCoreScopeValue1324, chatCoreScopeValue1316, chatCoreScopeValue1317));
+    if (typeof chatCoreScopeValue1314 === "function") {
+      if (chatCoreScopeValue1315.metaOnly !== true) markFriendHistoryChanged(chatCoreScopeValue1324);
+      try {
+        await chatCoreScopeValue1314(chatCoreScopeValue1324, chatCoreScopeValue1316, chatCoreScopeValue1317);
+      } finally {
+        if (chatCoreScopeValue1315.metaOnly !== true) markFriendHistoryChanged(chatCoreScopeValue1324);
+      }
+    }
     if (chatCoreScopeValue1315.metaOnly === true && chatCoreScopeValue1324) {
       const chatCoreScopeValue1326 = String(chatCoreScopeValue1313),
         chatCoreScopeValue1327 = window.imApp.buildFriendMetaPatch(chatCoreScopeValue1319, chatCoreScopeValue1324),
@@ -6720,6 +6841,11 @@ window.addEventListener("pagehide", () => {
         chatCoreScopeValue2317 = Boolean(chatCoreScopeValue2314.teamId && chatCoreScopeValue2314.memberId && !chatCoreScopeValue2316),
         chatCoreScopeValue2318 = chatCoreScopeValue2315.find(chatCoreScopeValue2323 => chatCoreScopeValue2323.sourceFriendId === String(chatCoreScopeValue2291.id)),
         chatCoreScopeValue2319 = chatCoreScopeValue2318 ? [chatCoreScopeValue2318, ...chatCoreScopeValue2315.filter(chatCoreScopeValue2324 => chatCoreScopeValue2324 !== chatCoreScopeValue2318)] : chatCoreScopeValue2315;
+      const youtubeMount = window.imApp.normalizeYoutubeMemoryMount(chatCoreScopeValue2291.memory?.youtubeMount);
+      const youtubeChannel = window.imApp.getMountedYoutubeChannel?.(chatCoreScopeValue2291);
+      const youtubeLabel = youtubeChannel
+        ? chatCoreScopeValue1760(youtubeChannel.name + " · @" + String(youtubeChannel.handle || "").replace(/^@/, ""))
+        : youtubeMount.channelId ? "关联已失效" : "暂无对应频道";
       chatCoreScopeValue1717.innerHTML = `
                 <div class="memory-sheet-title">社交帐号</div>
                 <p class="memory-social-intro">关联同一 Char 的活动，仅在生成回复时参考；两边聊天记录保持独立。</p>
@@ -6733,6 +6859,17 @@ window.addEventListener("pagehide", () => {
                         <div class="memory-social-detail">参考 X 私信、User 帖子和 Char 主页帖子。</div>
                         <label class="memory-social-setting">每类参考条数 <input id="memory-x-dm-limit" type="number" min="1" max="50" step="1" value="` + chatCoreScopeValue2308.limit + `" aria-label="X 社交帐号每类上下文条数"> <span>条/类</span></label>
                         ` + (chatCoreScopeValue2309.length === 0 ? "<div class=\"memory-social-note\">请先在 X 中从 iMessage 导入该 Char 并创建私信。</div>" : "") + `
+                    </section>
+                    <section class="memory-social-card">
+                        <div class="memory-social-row">
+                            <span class="memory-social-mark" style="color:#ff0033;"><i class="fab fa-youtube"></i></span>
+                            <span class="memory-social-main"><strong>YouTube</strong><small>${youtubeLabel}</small></span>
+                            <input id="memory-youtube-enabled" type="checkbox" aria-label="开启 YouTube 记忆互通" ${youtubeMount.enabled ? "checked" : ""} ${youtubeChannel ? "" : "disabled"}>
+                        </div>
+                        <div class="memory-social-detail">双向参考同一 Char 的私信与单聊；单聊可参考双方直播、回放和往期视频。</div>
+                        <label class="memory-social-setting">YouTube 每类参考条数 <input id="memory-youtube-limit" type="number" min="1" max="50" step="1" value="${youtubeMount.limit}" aria-label="YouTube 每类参考条数"> <span>条/类</span></label>
+                        <label class="memory-social-setting">iMessage 参考条数 <input id="memory-youtube-imessage-limit" type="number" min="1" max="50" step="1" value="${youtubeMount.imessageLimit}" aria-label="YouTube 私信参考单聊条数"> <span>条</span></label>
+                        ${youtubeChannel ? "" : '<div class="memory-social-note">请先在 YouTube 中从 iMessage 导入该 Char 并创建频道。</div>'}
                     </section>
                     <section class="memory-social-card">
                         <div class="memory-social-row">
@@ -6782,6 +6919,24 @@ window.addEventListener("pagehide", () => {
           limit: chatCoreScopeValue2331.target.value
         });
       });
+      async function saveYoutubeMount(change) {
+        const saved = await window.imApp.commitScopedFriendChange(chatCoreScopeValue2290, friend => {
+          friend.memory = window.imApp.normalizeFriendData(friend).memory;
+          friend.memory.youtubeMount = window.imApp.normalizeYoutubeMemoryMount({
+            ...friend.memory.youtubeMount,
+            channelId: youtubeChannel?.id || youtubeMount.channelId,
+            ...change
+          });
+        }, { silent: true, syncActive: true, syncSettings: true, metaOnly: true });
+        if (!saved) window.showToast?.("YouTube 记忆互通设置保存失败");
+        else window.dispatchEvent(new CustomEvent("u2:memory-entries-updated", {
+          detail: { friendId: String(chatCoreScopeValue2290.id), action: "youtube-mount" }
+        }));
+        chatCoreScopeValue1783("x-dm");
+      }
+      chatCoreScopeValue1717.querySelector("#memory-youtube-enabled")?.addEventListener("change", event => saveYoutubeMount({ enabled: event.target.checked }));
+      chatCoreScopeValue1717.querySelector("#memory-youtube-limit")?.addEventListener("change", event => saveYoutubeMount({ limit: event.target.value }));
+      chatCoreScopeValue1717.querySelector("#memory-youtube-imessage-limit")?.addEventListener("change", event => saveYoutubeMount({ imessageLimit: event.target.value }));
       const chatCoreScopeValue2321 = async chatCoreScopeValue2332 => {
         const chatCoreScopeValue2333 = await window.imApp.commitScopedFriendChange(chatCoreScopeValue2290, chatCoreScopeValue2334 => {
           chatCoreScopeValue2334.memory = window.imApp.normalizeFriendData(chatCoreScopeValue2334).memory;

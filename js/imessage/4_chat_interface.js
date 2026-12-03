@@ -326,15 +326,14 @@
             insChatInputWrapperElement_16 = page_6.querySelector('.ins-chat-input-wrapper'),
             leftBar = page_6.querySelector('.im-left-group-bar'),
             input = page_6.querySelector('.chat-input'),
-            replyPreviewContainerElement = page_6.querySelector('.reply-preview-container'),
-            atMentionListElement = page_6.querySelector('.at-mention-list');
+            replyPreviewContainerElement = page_6.querySelector('.reply-preview-container');
         if (insChatInputWrapperElement_16)
             insChatInputWrapperElement_16.style.display = disabled_2 ? 'none' : 'flex';
         if (leftBar) leftBar.style.display = disabled_2 ? 'flex' : 'none';
         input && ((input.disabled = disabled_2), (input.value = disabled_2 ? '' : input.value));
         if (disabled_2 && replyPreviewContainerElement)
             replyPreviewContainerElement.style.display = 'none';
-        if (disabled_2 && atMentionListElement) atMentionListElement.style.display = 'none';
+        if (disabled_2) page_6.chatMentions?.reset();
         if (disabled_2) page_6._hideStickerSuggestions?.();
         const rejoinBtn = leftBar ? leftBar.querySelector('.im-left-group-rejoin-btn') : null,
             aiBtn = leftBar ? leftBar.querySelector('.im-left-group-ai-btn') : null,
@@ -426,6 +425,7 @@ This is not a message sent by User in the group. No member may claim to have see
             window.imChat?.disposeOnlineChatBottomFollower?.(
                 shift_115.querySelector('.ins-chat-messages'),
             );
+            shift_115.chatMentions?.destroy();
             shift_115.remove();
             overflow_2 -= 1;
         }
@@ -457,11 +457,12 @@ This is not a message sent by User in the group. No member may claim to have see
         const value_26 = 'chat-interface-' + value_116_2.id,
             cachedPage_2 = document.getElementById(value_26);
         Array.from(element_117.children).forEach((element_122) => {
-            element_122.classList?.contains('active-chat-interface') &&
-                ((element_122.style.display = 'none'),
-                window.imChat?.disposeOnlineChatBottomFollower?.(
-                    element_122.querySelector('.ins-chat-messages'),
-                ));
+            if (!element_122.classList?.contains('active-chat-interface')) return;
+            element_122.style.display = 'none';
+            element_122.chatMentions?.reset();
+            window.imChat?.disposeOnlineChatBottomFollower?.(
+                element_122.querySelector('.ins-chat-messages'),
+            );
         });
         const chatsEmptyStateElement = document.getElementById('chats-empty-state'),
             chatsListContainerElement = document.getElementById('chats-list-container'),
@@ -1409,109 +1410,55 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         !imStickerSuggestionPanelElement_101?.contains(value_100.relatedTarget) &&
                         page_9._hideStickerSuggestions?.();
                 }));
-            let value_65 = null,
-                currentMentionQuery = '',
-                mentionStartIndex = -1;
-            function renderMentionList(query, inputEl) {
-                if (friend_6.type !== 'group' || !friend_6.members) return;
-                const atMentionListElement_208 = page_9.querySelector('.at-mention-list');
-                if (!atMentionListElement_208) return;
-                const members_2 = window.imChat.getGroupMemberFriends(friend_6),
-                    allOptions = [
-                        {
-                            id: 'all',
-                            nickname: '全体成员',
-                            isAll: true,
-                        },
-                        ...members_2,
-                    ],
-                    filtered = allOptions.filter(
-                        (m_2) =>
-                            m_2.isAll ||
-                            (m_2.nickname &&
-                                m_2.nickname.toLowerCase().includes(query.toLowerCase())),
-                    );
-                if (filtered.length === 0) {
-                    atMentionListElement_208.style.display = 'none';
-                    return;
-                }
-                atMentionListElement_208.innerHTML = '';
-                filtered.forEach((value_211) => {
-                    const item_7 = document.createElement('div');
-                    item_7.className = 'at-mention-item';
-                    let text_213 = '';
-                    if (value_211.isAll)
-                        text_213 = '<i class="fas fa-users" style="color: #007aff;"></i>';
-                    else
-                        value_211.avatarUrl
-                            ? (text_213 = '<img src="' + value_211.avatarUrl + '">')
-                            : (text_213 = '<i class="fas fa-user"></i>');
-                    item_7.innerHTML =
-                        `
-                        <div class="at-mention-avatar">` +
-                        text_213 +
-                        `</div>
-                        <div class="at-mention-name">` +
-                        (value_211.isAll ? value_211.nickname : value_211.nickname) +
-                        `</div>
-                    `;
-                    item_7.addEventListener('click', (event_214) => {
-                        event_214.preventDefault();
-                        event_214.stopPropagation();
-                        const text_2 = inputEl.value,
-                            before = text_2.substring(0, mentionStartIndex),
-                            after = text_2.substring(inputEl.selectionStart),
-                            mentionText = value_211.isAll
-                                ? '@全体成员 '
-                                : '@' + value_211.nickname + ' ';
-                        inputEl.value = before + mentionText + after;
-                        const newCursorPos = before.length + mentionText.length;
-                        inputEl.setSelectionRange(newCursorPos, newCursorPos);
-                        handleAction_15(inputEl);
-                        atMentionListElement_208.style.display = 'none';
-                        mentionStartIndex = -1;
-                        currentMentionQuery = '';
-                    });
-                    atMentionListElement_208.appendChild(item_7);
+            let activeMentionPosition = -1;
+            if (isGroupChat) {
+                const getGroup = () => window.imApp.getFriendById(friend_6.id);
+                const everyone = { id: 'all', name: '全体成员', isAll: true };
+                const describeMember = member => ({
+                    id: member.id,
+                    name: member.nickname || member.realName || '群成员',
+                    avatar: member.avatarUrl,
                 });
-                atMentionListElement_208.style.display = 'flex';
+                page_9.chatMentions = window.createChatMentions?.({
+                    input: input_2,
+                    root: page_9,
+                    mount: page_9.querySelector('.ins-chat-input-wrapper').parentNode,
+                    focus: () => handleAction_15(input_2),
+                    delay: 350,
+                    getMembers: () => {
+                        const group = getGroup();
+                        return group?.type === 'group'
+                            ? [everyone, ...window.imChat.getGroupMemberFriends(group).map(describeMember)]
+                            : [];
+                    },
+                    getMemberById: id => {
+                        const group = getGroup();
+                        if (group?.type !== 'group') return null;
+                        if (id === everyone.id) return everyone;
+                        const member = window.imChat.getGroupMemberFriends(group).find(member => String(member.id) === String(id));
+                        return member ? describeMember(member) : null;
+                    },
+                    getMemberSources: () => {
+                        const group = getGroup();
+                        return [group?.members, group?.members?.length, window.imData.friends, window.imData.friends?.length];
+                    },
+                    onStateChange: position => {
+                        if (position >= 0 && activeMentionPosition < 0) _hideStickerSuggestions_2();
+                        activeMentionPosition = position;
+                    },
+                    getAvatar: target => {
+                        if (window.imData.batchSelectMode) return null;
+                        const avatar = target.closest?.('.group-ai-avatar-slot');
+                        return avatar && !avatar.querySelector('.group-ai-avatar-placeholder') ? avatar : null;
+                    },
+                    getAvatarMember: avatar => {
+                        if (window.imData.batchSelectMode) return null;
+                        const row = avatar.closest('.chat-row');
+                        const member = window.imChat.normalizeGroupSpeaker(getGroup(), row?.dataset.speaker, row?.dataset.speakerMemberId);
+                        return member ? describeMember(member) : null;
+                    },
+                });
             }
-            input_2.addEventListener('input', (value_106) => {
-                if (friend_6.type !== 'group') return;
-                const text_3 = input_2.value,
-                    cursorPos = input_2.selectionStart;
-                let foundAt = -1;
-                for (let i = cursorPos - 1; i >= 0; i--) {
-                    if (text_3[i] === '@') {
-                        foundAt = i;
-                        break;
-                    }
-                    if (
-                        text_3[i] === ' ' ||
-                        text_3[i] ===
-                            `
-`
-                    )
-                        break;
-                }
-                if (foundAt !== -1) {
-                    mentionStartIndex = foundAt;
-                    currentMentionQuery = text_3.substring(foundAt + 1, cursorPos);
-                    let listContainer = page_9.querySelector('.at-mention-list');
-                    if (!listContainer) {
-                        listContainer = document.createElement('div');
-                        listContainer.className = 'at-mention-list';
-                        const inputWrapper = page_9.querySelector('.ins-chat-input-wrapper');
-                        inputWrapper.parentNode.insertBefore(listContainer, inputWrapper);
-                    }
-                    renderMentionList(currentMentionQuery, input_2);
-                } else {
-                    mentionStartIndex = -1;
-                    currentMentionQuery = '';
-                    const listContainer_2 = page_9.querySelector('.at-mention-list');
-                    if (listContainer_2) listContainer_2.style.display = 'none';
-                }
-            });
             const atMentionListElement_208_2 = page_9.querySelector('.im-sticker-suggestion-panel');
             let count_19 = 0,
                 value_68 = null,
@@ -1585,7 +1532,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     !toLocaleLowerCase_120 ||
                     enabled ||
                     enabled_69 ||
-                    mentionStartIndex >= 0 ||
+                    activeMentionPosition >= 0 ||
                     !handleAction_75() ||
                     document.activeElement !== input_2
                 ) {
@@ -1859,8 +1806,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                             sendBtn &&
                                 ((sendBtn.disabled = false), sendBtn.classList.remove('is-sending'));
                         });
-                    const atMentionListElement_153 = page_9.querySelector('.at-mention-list');
-                    if (atMentionListElement_153) atMentionListElement_153.style.display = 'none';
+                    page_9.chatMentions?.reset();
                     _hideStickerSuggestions_2();
                 };
                 input_2.addEventListener('keydown', (e_10) => {
@@ -1887,6 +1833,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         event_235.preventDefault();
                     console.log('Mic button clicked!');
                     const currentFriend = window.imData.currentActiveFriend || friend_6;
+                    if (window.imChat?.stopGeneration?.(currentFriend)) return;
                     if (window.imChat && window.imChat.handleAiReply)
                         window.imChat.handleAiReply(currentFriend, msgContainer_3, micBtn);
                     else {
@@ -1895,6 +1842,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     }
                 };
                 micBtn.addEventListener('click', handleClick_4);
+                window.imChat.syncGenerationControl?.(friend_6);
             }
             window.imChat.renderChatHistory(friend_6, msgContainer_3, {
                 resetWindow: true,

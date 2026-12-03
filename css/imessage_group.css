@@ -92,6 +92,10 @@
     -webkit-tap-highlight-color: transparent;
 }
 .group-composer .group-microphone { background-image: var(--group-mic); }
+.group-composer .group-generate.is-generating {
+    background: #111;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='4' width='4' height='16' rx='1.5'/%3E%3Crect x='14' y='4' width='4' height='16' rx='1.5'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
 .group-composer .group-send { font-size: 20.5px; }
 .im-chat-group .im-chat-scroll-latest { width: 37px; height: 37px; font-size: 14px; }
 

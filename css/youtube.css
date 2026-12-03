@@ -3011,3 +3011,38 @@
     outline: 2px solid currentColor;
     outline-offset: -4px;
 }
+
+.youtube-view .yt-channel-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding-inline: 16px;
+}
+
+.youtube-view .yt-channel-actions > :is(.yt-channel-dm-btn, .yt-channel-subscribe-btn) {
+    flex: 0 1 136px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.youtube-view .yt-channel-dm-btn {
+    background: rgba(0, 0, 0, 0.06);
+    color: #0f0f0f;
+    cursor: pointer;
+}
+
+.youtube-view #profile-main-tabs {
+    margin-inline: auto;
+}

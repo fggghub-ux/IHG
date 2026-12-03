@@ -1,0 +1,48 @@
+/* iMessage keeps its original white member list; X follows its own surfaces. */
+.chat-mention-picker {
+    position: absolute;
+    bottom: 100%;
+    left: 16px;
+    right: 16px;
+    z-index: 40;
+    max-height: min(220px, 32vh);
+    margin-bottom: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    color: #000;
+    border: 1px solid #e5e5ea;
+    border-radius: 12px;
+    padding: 8px 0;
+    font-family: inherit;
+}
+.chat-mention-picker[hidden] { display: none; }
+.chat-mention-option {
+    display: flex;
+    width: 100%;
+    min-height: 56px;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    border-radius: 0;
+    padding: 10px 16px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.chat-mention-option:hover, .chat-mention-option[aria-selected="true"] { background: #f2f2f7; }
+.chat-mention-option > span:last-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-mention-option small { display: block; margin-top: 2px; color: #8e8e93; font-size: 12px; font-weight: 400; line-height: 1.4; }
+.chat-mention-avatar { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e5e5ea; color: #8e8e93; font-size: 16px; overflow: hidden; }
+.chat-mention-option:focus-visible { outline: 2px solid #8e8e93; outline-offset: -2px; }
+.x-fan-composer { position: relative; }
+.x-view .chat-mention-picker { left: 12px; right: 12px; border-color: var(--x-line); border-radius: var(--x-radius); background: var(--x-surface); color: var(--x-ink); }
+.x-view .chat-mention-option { font-size: 14px; color: var(--x-ink); }
+.x-view .chat-mention-option:hover, .x-view .chat-mention-option[aria-selected="true"] { background: var(--x-bg); }
+.x-view .chat-mention-avatar { background: var(--x-bg); color: var(--x-muted); }
+.x-view .chat-mention-option small { color: var(--x-muted); }

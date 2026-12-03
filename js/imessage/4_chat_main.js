@@ -403,11 +403,11 @@
                             ? window.imApp.getFriendById(liveFriend_3.id) || liveFriend_3
                             : liveFriend_3,
                         closest_85 = row_5.closest('.ins-chat-messages');
-                    closest_85 &&
-                        window.imChat.rerenderChatContainer &&
-                        window.imChat.rerenderChatContainer(updatedFriend, closest_85, {
-                            scroll: true,
-                        });
+                    if (closest_85) window.imChat.replaceMessageInContainer?.(
+                        updatedFriend, closest_85, recalledNotice,
+                        { id: recalledNotice.id, timestamp: recalledNotice.timestamp },
+                        { scroll: false },
+                    );
                     if (window.showToast) window.showToast('已撤回');
                     window.imChat.closeContextMenu();
                     return;
@@ -788,7 +788,7 @@
                                                     value_137 >= 0
                                                         ? liveFriend_5.messages[value_137]
                                                         : null;
-                                            if (message_138) {
+                                            if (message_138 && message_138.type !== "file") {
                                                 if (window.showCustomModal) {
                                                     const defaultValue_2 =
                                                             typeof message_138.translation ===
@@ -807,7 +807,9 @@
                                                         placeholder: '修改内容...',
                                                         multiline: true,
                                                         textareaLabel: value_142 ? '默认语言' : '',
-                                                        defaultValue: message_138.content || '',
+                                                        defaultValue: message_138.type === 'voice_message'
+                                                            ? message_138.transcript || message_138.text || ''
+                                                            : message_138.content || '',
                                                         secondaryTextarea: value_142
                                                             ? {
                                                                   label: '翻译',
@@ -833,6 +835,7 @@
                                                                                   '',
                                                                           ).trim()
                                                                         : null,
+                                                                    previousAudioAssetId = message_138.type === "voice_message" ? message_138.ttsAudioAssetId : "",
                                                                     saved_4 = window.imApp
                                                                         .updateFriendMessage
                                                                         ? await window.imApp.updateFriendMessage(
@@ -850,8 +853,8 @@
                                                                               (message_149) => {
                                                                                   if (!message_149)
                                                                                       return;
-                                                                                  message_149.content =
-                                                                                      content_2;
+                                                                                  if (message_149.type === "voice_message") window.imVoiceMessageAudio.applyTextEdit(message_149, content_2);
+                                                                                  else message_149.content = content_2;
                                                                                   value_142 &&
                                                                                       ((message_149.translation =
                                                                                           value_146),
@@ -889,8 +892,8 @@
                                                                                       );
                                                                                   if (!result_151)
                                                                                       return;
-                                                                                  result_151.content =
-                                                                                      content_2;
+                                                                                  if (result_151.type === "voice_message") window.imVoiceMessageAudio.applyTextEdit(result_151, content_2);
+                                                                                  else result_151.content = content_2;
                                                                                   value_142 &&
                                                                                       ((result_151.translation =
                                                                                           value_146),
@@ -912,6 +915,9 @@
                                                                         );
                                                                     return;
                                                                 }
+                                                                if (message_138.type === "voice_message") {
+                                                                    window.imVoiceMessageAudio.invalidate(liveFriend_5, message_138, previousAudioAssetId);
+                                                                }
                                                                 const container_2 =
                                                                     currentActiveRow_131.closest(
                                                                         '.ins-chat-messages',
@@ -930,13 +936,12 @@
                                                                                 String(f.id) ===
                                                                                 String(friendId_2),
                                                                         ) || liveFriend_5;
-                                                                    window.imChat.rerenderChatContainer(
-                                                                        updatedFriend_2,
-                                                                        container_2,
-                                                                        {
-                                                                            scroll: true,
-                                                                        },
-                                                                    );
+                                                                    const updated = updatedFriend_2.messages?.find(message => String(message.id) === String(message_138.id || attribute_135));
+                                                                    if (updated) {
+                                                                        window.imChat.replaceMessageInContainer(updatedFriend_2, container_2, updated, { id: updated.id }, { scroll: false });
+                                                                    } else {
+                                                                        window.imChat.rerenderChatContainer(updatedFriend_2, container_2, { scroll: false });
+                                                                    }
                                                                 }
                                                             }
                                                         },

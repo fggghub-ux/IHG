@@ -634,6 +634,10 @@ function ensureYtUserState() {
 function getYtEffectiveUserState() {
   return ensureYtUserState();
 }
+let youtubeMemoryLoaded = false;
+window.getYtSocialMemorySnapshot = () => youtubeMemoryLoaded
+  ? { channelState, subscriptions: mockSubscriptions, userState: ytUserState }
+  : null;
 function loadYoutubeData() {
   try {
     const scopeValue305 = typeof window.getAppState === "function" ? normalizeYoutubeState(window.getAppState("youtube")) : createDefaultYoutubeState();
@@ -642,6 +646,7 @@ function loadYoutubeData() {
     hasSubscriptions = mockSubscriptions.length > 0;
     rebuildYoutubeMockVideos();
     ytUserState = scopeValue305.userState;
+    youtubeMemoryLoaded = true;
   } catch (scopeValue306) {
     console.error("Error loading YouTube data", scopeValue306);
     channelState = createDefaultYtChannelState();
@@ -700,7 +705,7 @@ window.createStableYtChannelId = createStableYtChannelId;
 window.buildYtChannelFromTrendingItem = buildYtChannelFromTrendingItem;
 window.mergeYtChannelIntoSubscriptions = mergeYtChannelIntoSubscriptions;
 window.saveYoutubeData = saveYoutubeData;
-const ytChatKeyboardViewIds = ["yt-video-player-view", "yt-user-live-view", "yt-community-detail-view", "yt-bubble-chat-view"],
+const ytChatKeyboardViewIds = ["yt-video-player-view", "yt-user-live-view", "yt-community-detail-view", "yt-bubble-chat-view", "yt-direct-message-view"],
   isYtIOSWebKit = (() => {
     const scopeValue310 = navigator.userAgent || "",
       scopeValue311 = /iPad|iPhone|iPod/i.test(scopeValue310) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;

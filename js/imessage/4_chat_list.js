@@ -97,10 +97,12 @@
                 if (element.classList.contains('active-chat-interface')) {
                     const value_24 = id_23 != null && element.id === 'chat-interface-' + id_23;
                     element.style.display = value_24 ? 'flex' : 'none';
-                    !value_24 &&
+                    if (!value_24) {
+                        element.chatMentions?.reset();
                         window.imChat?.disposeOnlineChatBottomFollower?.(
                             element.querySelector('.ins-chat-messages'),
                         );
+                    }
                 }
             });
         if (window.imData.currentActiveFriend) {

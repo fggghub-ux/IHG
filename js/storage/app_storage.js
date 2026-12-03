@@ -1,10 +1,10 @@
 (function () {
   const scopeValue0 = "iiso_app_storage";
-  const scopeValue1 = "iiso_app_storage_optimization_shadow_v10";
-  const scopeValue2 = "iiso_app_storage_import_shadow_v10";
-  const scopeValue3 = "iiso_app_storage_import_rollback_v10";
-  const scopeValue4 = 10;
-  const scopeValue5 = 10;
+  const scopeValue1 = "iiso_app_storage_optimization_shadow_v11";
+  const scopeValue2 = "iiso_app_storage_import_shadow_v11";
+  const scopeValue3 = "iiso_app_storage_import_rollback_v11";
+  const scopeValue4 = 11;
+  const scopeValue5 = 11;
   const scopeValue6 = "u2phone";
   const scopeValue7 = 30000;
   const scopeValue8 = 60000;
@@ -31,6 +31,8 @@
     xPosts: "x_posts",
     xThreads: "x_threads",
     xDms: "x_dms",
+    xFanProfiles: "x_fan_profiles",
+    xFanGroups: "x_fan_groups",
     xAccountWorlds: "x_account_worlds",
     vectorMemoryIndex: "vector_memory_index",
     storageCheckpoints: "storage_checkpoints",
@@ -912,6 +914,9 @@
             unique: false
           });
         }
+        for (const name of [scopeValue9.xFanProfiles, scopeValue9.xFanGroups]) {
+          if (!scopeValue525.objectStoreNames.contains(name)) scopeValue525.createObjectStore(name, { keyPath: "id" });
+        }
         if (!scopeValue525.objectStoreNames.contains(scopeValue9.xAccountWorlds)) {
           const scopeValue538 = scopeValue525.createObjectStore(scopeValue9.xAccountWorlds, {
             keyPath: "accountId"
@@ -1168,10 +1173,12 @@
     return scopeValue47(scopeValue26.get(String(scopeValue633)));
   }
   function scopeValue98(scopeValue635 = {}) {
-    const scopeValue636 = scopeValue635 && typeof scopeValue635 === "object" ? scopeValue47(scopeValue635) : {};
+    const scopeValue636 = scopeValue635 && typeof scopeValue635 === "object" ? { ...scopeValue635 } : {};
     delete scopeValue636.xGeneratedPosts;
     delete scopeValue636.xPostThreads;
     delete scopeValue636.xDirectMessages;
+    delete scopeValue636.xFanProfiles;
+    delete scopeValue636.xFanGroups;
     return scopeValue636;
   }
   function scopeValue99(scopeValue637 = {}) {
@@ -1224,6 +1231,13 @@
       ownerId: scopeValue648,
       field: "searchBanner"
     });
+    for (const item of [...(scopeValue647.xFanProfiles || []), ...(scopeValue647.xFanGroups || [])]) {
+      scopeValue650(item, "avatar", "avatarAssetId", scopeValue649("fan_" + item.id + "_avatar"), {
+        ownerType: "x_fan",
+        ownerId: item.id,
+        field: "avatar"
+      });
+    }
     (Array.isArray(scopeValue647.xPlayerAccounts) ? scopeValue647.xPlayerAccounts : []).forEach((scopeValue658, scopeValue659) => {
       const scopeValue660 = String(scopeValue658?.id || `account-${scopeValue659}`).replace(/[^a-z0-9_-]+/gi, "-").slice(0, 80) || `account-${scopeValue659}`;
       scopeValue650(scopeValue658, "avatar", "avatarAssetId", `x_account_${scopeValue660}_switcher_avatar`, {
@@ -1369,6 +1383,9 @@
     await scopeValue700(scopeValue699.xData, "banner", "bannerAssetId");
     await scopeValue700(scopeValue699, "xHomeBannerUrl", "xHomeBannerAssetId");
     await scopeValue700(scopeValue699, "xSearchBannerUrl", "xSearchBannerAssetId");
+    for (const item of [...(scopeValue699.xFanProfiles || []), ...(scopeValue699.xFanGroups || [])]) {
+      await scopeValue700(item, "avatar", "avatarAssetId");
+    }
     for (const scopeValue704 of Array.isArray(scopeValue699.xPlayerAccounts) ? scopeValue699.xPlayerAccounts : []) {
       await scopeValue700(scopeValue704, "avatar", "avatarAssetId");
     }
@@ -1424,12 +1441,17 @@
     scopeValue723.forEach(scopeValue728 => scopeValue720.put(scopeValue49(scopeValue47(scopeValue728))));
   }
   async function scopeValue109(scopeValue729 = {}) {
-    const [scopeValue730, scopeValue731, scopeValue732] = await Promise.all([scopeValue87(scopeValue9.xPosts), scopeValue87(scopeValue9.xThreads), scopeValue87(scopeValue9.xDms)]);
+    const [scopeValue730, scopeValue731, scopeValue732, fanProfiles, fanGroups] = await Promise.all([
+      scopeValue87(scopeValue9.xPosts), scopeValue87(scopeValue9.xThreads), scopeValue87(scopeValue9.xDms),
+      scopeValue87(scopeValue9.xFanProfiles), scopeValue87(scopeValue9.xFanGroups)
+    ]);
     return scopeValue106({
       ...(scopeValue729 && typeof scopeValue729 === "object" ? scopeValue729 : {}),
       xGeneratedPosts: scopeValue730.sort((scopeValue733, scopeValue734) => (Number(scopeValue734.createdAt) || 0) - (Number(scopeValue733.createdAt) || 0)),
       xPostThreads: Object.fromEntries(scopeValue731.map(scopeValue735 => [String(scopeValue735.postId), scopeValue735.value])),
-      xDirectMessages: scopeValue732
+      xDirectMessages: scopeValue732,
+      xFanProfiles: fanProfiles,
+      xFanGroups: fanGroups
     });
   }
   function scopeValue110(scopeValue736 = {}, scopeValue737 = "") {
@@ -1441,7 +1463,9 @@
       state: scopeValue99(scopeValue98(scopeValue736)),
       xGeneratedPosts: scopeValue47(Array.isArray(scopeValue736.xGeneratedPosts) ? scopeValue736.xGeneratedPosts : []),
       xPostThreads: scopeValue47(scopeValue736.xPostThreads && typeof scopeValue736.xPostThreads === "object" ? scopeValue736.xPostThreads : {}),
-      xDirectMessages: scopeValue47(Array.isArray(scopeValue736.xDirectMessages) ? scopeValue736.xDirectMessages : [])
+      xDirectMessages: scopeValue47(Array.isArray(scopeValue736.xDirectMessages) ? scopeValue736.xDirectMessages : []),
+      xFanProfiles: scopeValue47(scopeValue736.xFanProfiles || []),
+      xFanGroups: scopeValue47(scopeValue736.xFanGroups || [])
     };
   }
   function scopeValue111(scopeValue739 = {}, scopeValue740 = {}) {
@@ -1450,6 +1474,8 @@
       xGeneratedPosts: scopeValue47(Array.isArray(scopeValue739.xGeneratedPosts) ? scopeValue739.xGeneratedPosts : []),
       xPostThreads: scopeValue47(scopeValue739.xPostThreads && typeof scopeValue739.xPostThreads === "object" ? scopeValue739.xPostThreads : {}),
       xDirectMessages: scopeValue47(Array.isArray(scopeValue739.xDirectMessages) ? scopeValue739.xDirectMessages : []),
+      xFanProfiles: scopeValue47(scopeValue739.xFanProfiles || []),
+      xFanGroups: scopeValue47(scopeValue739.xFanGroups || []),
       xPlayerAccounts: scopeValue47(Array.isArray(scopeValue740.xPlayerAccounts) ? scopeValue740.xPlayerAccounts : []),
       activeXPlayerAccountId: String(scopeValue740.activeXPlayerAccountId || scopeValue739.accountId || ""),
       xAccountSchemaVersion: Math.max(1, Number(scopeValue740.xAccountSchemaVersion) || 1)
@@ -1464,7 +1490,7 @@
     const scopeValue744 = scopeValue97("x", {});
     const scopeValue745 = String(scopeValue744.activeXPlayerAccountId || "").trim();
     if (scopeValue745 && scopeValue745 === scopeValue743) return scopeValue47(scopeValue744);
-    const scopeValue746 = [scopeValue9.appDomains, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xAccountWorlds, scopeValue9.assets];
+    const scopeValue746 = [scopeValue9.appDomains, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups, scopeValue9.xAccountWorlds, scopeValue9.assets];
     let scopeValue747 = null;
     const scopeValue748 = Date.now();
     await scopeValue113(() => scopeValue83(scopeValue746, "readwrite", async scopeValue750 => {
@@ -1511,6 +1537,8 @@
         updatedAt: Number(scopeValue762?.updatedAt) || scopeValue748
       }));
       await scopeValue108(scopeValue750[scopeValue9.xDms], scopeValue758, "id");
+      await scopeValue108(scopeValue750[scopeValue9.xFanProfiles], scopeValue755.xFanProfiles || [], "id");
+      await scopeValue108(scopeValue750[scopeValue9.xFanGroups], scopeValue755.xFanGroups || [], "id");
       scopeValue750[scopeValue9.xAccountWorlds].delete(scopeValue743);
       scopeValue747 = scopeValue755;
     }));
@@ -1549,7 +1577,7 @@
       });
       if (newScope826.length) scopeValue773.push(scopeValue9.assets);
       if (scopeValue770 === "x") {
-        scopeValue773.push(scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.assets);
+        scopeValue773.push(scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups, scopeValue9.assets);
       } else if (scopeValue770 === "desktop") {
         scopeValue773.push(scopeValue9.assets);
       }
@@ -1566,8 +1594,11 @@
         const scopeValue784 = Math.max(0, Number(scopeValue783?.revision) || 0) + 1;
         const scopeValue785 = new Set();
         if (scopeValue770 === "x") {
-          const [scopeValue789, scopeValue790] = await Promise.all([scopeValue77(scopeValue782[scopeValue9.xPosts].getAll()), scopeValue77(scopeValue782[scopeValue9.xDms].getAll())]);
-          scopeValue156([scopeValue783?.value, scopeValue789, scopeValue790], scopeValue785);
+          const previousCollections = await Promise.all(
+            [scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups]
+              .map(name => scopeValue77(scopeValue782[name].getAll()))
+          );
+          scopeValue156([scopeValue783?.value, ...previousCollections], scopeValue785);
         }
         const scopeValue786 = scopeValue770 === "x" ? scopeValue49(scopeValue102(scopeValue778, scopeValue782[scopeValue9.assets])) : scopeValue770 === "desktop" ? scopeValue49(scopeValue105(scopeValue778, scopeValue782[scopeValue9.assets])) : scopeValue49(scopeValue778);
         const scopeValue787 = scopeValue770 === "x" ? scopeValue98(scopeValue786) : scopeValue786;
@@ -1598,6 +1629,8 @@
             updatedAt: Number(scopeValue796?.updatedAt) || scopeValue779
           }));
           await scopeValue108(scopeValue782[scopeValue9.xDms], scopeValue792, "id");
+          await scopeValue108(scopeValue782[scopeValue9.xFanProfiles], scopeValue786.xFanProfiles || [], "id");
+          await scopeValue108(scopeValue782[scopeValue9.xFanGroups], scopeValue786.xFanGroups || [], "id");
           const scopeValue793 = scopeValue156(scopeValue786);
           scopeValue781 = Array.from(scopeValue785).filter(scopeValue798 => !scopeValue793.has(scopeValue798));
         }
@@ -1641,6 +1674,88 @@
       return await scopeValue772;
     } finally {
       if (scopeValue27.get(scopeValue770) === scopeValue772) scopeValue27.delete(scopeValue770);
+    }
+  }
+  async function commitXDelta(delta) {
+    if (scopeValue33) throw new Error("Storage replacement is in progress.");
+    if (scopeValue32) await scopeValue32;
+    const previousWrite = scopeValue27.get("x") || Promise.resolve();
+    const write = previousWrite.catch(() => {}).then(async () => {
+      const current = scopeValue26.get("x") || {};
+      if (String(current.activeXPlayerAccountId || "") !== String(delta.accountId || "")) {
+        throw new Error("X account changed before save");
+      }
+      const fields = {
+        xGeneratedPosts: scopeValue9.xPosts,
+        xPostThreads: scopeValue9.xThreads,
+        xDirectMessages: scopeValue9.xDms,
+        xFanProfiles: scopeValue9.xFanProfiles,
+        xFanGroups: scopeValue9.xFanGroups
+      };
+      const partial = { ...delta.meta };
+      const collections = Object.entries(delta.collections);
+      for (const [field, changes] of collections) {
+        if (!Object.hasOwn(fields, field)) throw new Error("Unknown X collection");
+        partial[field] = field === "xPostThreads"
+          ? Object.fromEntries(changes.upsert.map(row => [row.id, row.value]))
+          : changes.upsert.map(row => row.value);
+      }
+      const names = [scopeValue9.appDomains, scopeValue9.assets, ...collections.map(([field]) => fields[field])];
+      const now = Date.now();
+      const previousAssets = await scopeValue113(() => scopeValue83(names, "readwrite", async stores => {
+        const prepared = scopeValue102(partial, stores[scopeValue9.assets]);
+        const record = await scopeValue77(stores[scopeValue9.appDomains].get("x"));
+        const candidates = new Set();
+        for (const [field, changes] of collections) {
+          const store = stores[fields[field]];
+          const changedIds = new Set([...changes.remove, ...changes.upsert.map(row => row.id)]);
+          const previousRows = await Promise.all([...changedIds].map(id => scopeValue77(store.get(id))));
+          scopeValue156(previousRows, candidates);
+          changes.remove.forEach(id => store.delete(id));
+          const entries = field === "xPostThreads"
+            ? Object.entries(prepared[field] || {}).map(([postId, value]) => ({ postId, value }))
+            : prepared[field] || [];
+          for (const row of entries) store.put(scopeValue49(row));
+        }
+        stores[scopeValue9.appDomains].put({
+          name: "x",
+          schemaVersion: scopeValue5,
+          revision: (Number(record?.revision) || 0) + 1,
+          updatedAt: now,
+          value: scopeValue49(scopeValue98(prepared))
+        });
+        for (const id of scopeValue156(prepared)) candidates.delete(id);
+        return candidates;
+      }));
+      const next = { ...current, ...delta.meta };
+      for (const [field, changes] of collections) {
+        const rows = new Map(field === "xPostThreads"
+          ? Object.entries(current[field] || {})
+          : (current[field] || []).map(row => [String(row.id), row]));
+        changes.remove.forEach(id => rows.delete(id));
+        changes.upsert.forEach(row => rows.set(row.id, scopeValue47(row.value)));
+        next[field] = field === "xPostThreads" ? Object.fromEntries(rows) : [...rows.values()];
+      }
+      if (previousAssets.size) {
+        try {
+          await scopeValue161(previousAssets);
+        } catch (error) {
+          console.warn("[appStorage] Failed to release removed X assets:", error);
+        }
+      }
+      scopeValue26.set("x", next);
+      scopeValue30.status = "saved";
+      scopeValue30.lastCommitAt = now;
+      scopeValue30.lastError = null;
+      scopeValue95({ ...scopeValue30, reason: "x-record-patch" });
+      return { durable: true, domain: "x", updatedAt: now };
+    });
+    scopeValue27.set("x", write);
+    scopeValue96(write);
+    try {
+      return await write;
+    } finally {
+      if (scopeValue27.get("x") === write) scopeValue27.delete("x");
     }
   }
   async function scopeValue115(scopeValue801 = [], scopeValue802 = {}) {
@@ -2397,10 +2512,11 @@
         legacySettingsCopiesRemoved: scopeValue1047
       };
     });
-    scopeValue1042.normalizedDomains.forEach(scopeValue1056 => {
-      const scopeValue1057 = scopeValue1056.name === "netflix" ? scopeValue70(scopeValue1056.value) : scopeValue1056.value;
-      scopeValue26.set(scopeValue1056.name, scopeValue47(scopeValue1057));
-    });
+    for (const record of scopeValue1042.normalizedDomains) {
+      const value = record.name === "x" ? await scopeValue109(record.value)
+        : record.name === "netflix" ? scopeValue70(record.value) : record.value;
+      scopeValue26.set(record.name, scopeValue47(value));
+    }
     return {
       recordsRewritten: scopeValue1042.recordsRewritten,
       legacySettingsCopiesRemoved: scopeValue1042.legacySettingsCopiesRemoved
@@ -2985,6 +3101,14 @@
   }
   function scopeValue177(scopeValue1165, scopeValue1166, scopeValue1167) {
     return `${scopeValue1165}_${String(scopeValue1166)}_${String(scopeValue1167)}`;
+  }
+  async function hydrateMessageAssetsBatch(messages) {
+    const source = Array.isArray(messages) ? messages : [];
+    const result = [];
+    for (let offset = 0; offset < source.length; offset += 12) {
+      result.push(...await Promise.all(source.slice(offset, offset + 12).map(scopeValue176)));
+    }
+    return result;
   }
   const scopeValue178 = [["avatarUrl", "avatarAssetId"], ["chatBg", "chatBgAssetId"], ["momentsCover", "momentsCoverAssetId"], ["imageFaceReferenceUrl", "imageFaceReferenceAssetId"]];
   async function scopeValue179(scopeValue1168) {
@@ -3606,6 +3730,41 @@
     return scopeValue199(scopeValue1308, {
       skipMessages: true
     });
+  }
+  async function clearFriendContent(friend) {
+    if (!friend || friend.id == null) return false;
+    const friendId = String(friend.id);
+    const previous = await scopeValue183(friendId);
+    const prepared = await scopeValue179(scopeValue190(friend));
+    const meta = { ...prepared, id: friendId, updatedAt: Date.now() };
+    for (const key of ["messages", "lastMessagePreview", "lastMessageTimestamp", "messageCount", "unreadCount"]) {
+      delete meta[key];
+    }
+    const record = scopeValue49(meta);
+    const removed = await scopeValue83(
+      [scopeValue9.imFriends, scopeValue9.imMessages, scopeValue9.imChatSummaries],
+      "readwrite",
+      async (stores, transaction) => {
+        try {
+          const messages = stores[scopeValue9.imMessages];
+          const previousMessages = await scopeValue77(messages.index("friendId").getAll(IDBKeyRange.only(friendId)));
+          for (const message of previousMessages) messages.delete(message.id);
+          stores[scopeValue9.imFriends].put(record);
+          stores[scopeValue9.imChatSummaries].put(scopeValue188(friendId));
+          return previousMessages;
+        } catch (error) {
+          try { transaction.abort(); } catch {}
+          throw error;
+        }
+      }
+    );
+    try {
+      await scopeValue162(removed);
+      await scopeValue185(previous, prepared, new Set(scopeValue182(prepared)));
+    } catch (error) {
+      console.warn("[appStorage] Cleared chat asset cleanup failed:", error);
+    }
+    return true;
   }
   async function scopeValue201(scopeValue1309, scopeValue1310 = {}) {
     if (scopeValue1309 == null) return false;
@@ -5495,6 +5654,8 @@
     [scopeValue9.xPosts]: "id",
     [scopeValue9.xThreads]: "postId",
     [scopeValue9.xDms]: "id",
+    [scopeValue9.xFanProfiles]: "id",
+    [scopeValue9.xFanGroups]: "id",
     [scopeValue9.xAccountWorlds]: "accountId",
     [scopeValue9.vectorMemoryIndex]: "id",
     [scopeValue9.storageCheckpoints]: "id"
@@ -6302,7 +6463,7 @@
     id: "x",
     name: "X",
     domains: ["x"],
-    stores: [scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xAccountWorlds]
+    stores: [scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups, scopeValue9.xAccountWorlds]
   }, {
     id: "shop",
     name: "Shop",
@@ -6919,6 +7080,8 @@
     xPosts: "X",
     xThreads: "X",
     xDms: "X",
+    xFanProfiles: "X",
+    xFanGroups: "X",
     xAccountWorlds: "X",
     assets: "本地资源",
     libraryBooks: "书库",
@@ -7226,7 +7389,9 @@
       ...scopeValue2228,
       xGeneratedPosts: Array.isArray(scopeValue2229.xGeneratedPosts) ? scopeValue2229.xGeneratedPosts : [],
       xPostThreads: scopeValue2229.xPostThreads && typeof scopeValue2229.xPostThreads === "object" ? scopeValue2229.xPostThreads : {},
-      xDirectMessages: Array.isArray(scopeValue2229.xDirectMessages) ? scopeValue2229.xDirectMessages : []
+      xDirectMessages: Array.isArray(scopeValue2229.xDirectMessages) ? scopeValue2229.xDirectMessages : [],
+      xFanProfiles: Array.isArray(scopeValue2229.xFanProfiles) ? scopeValue2229.xFanProfiles : [],
+      xFanGroups: Array.isArray(scopeValue2229.xFanGroups) ? scopeValue2229.xFanGroups : []
     };
     const scopeValue2231 = [];
     const scopeValue2232 = [...scopeValue2197, ...scopeValue2218];
@@ -7245,7 +7410,7 @@
       }));
     }
     const scopeValue2233 = Date.now();
-    await scopeValue83([scopeValue9.appDomains, scopeValue9.imFriends, scopeValue9.imChatSummaries, scopeValue9.imMessages, scopeValue9.imMoments, scopeValue9.imMomentMessages, scopeValue9.imStickers, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.assets, scopeValue9.meta], "readwrite", scopeValue2292 => {
+    await scopeValue83([scopeValue9.appDomains, scopeValue9.imFriends, scopeValue9.imChatSummaries, scopeValue9.imMessages, scopeValue9.imMoments, scopeValue9.imMomentMessages, scopeValue9.imStickers, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups, scopeValue9.assets, scopeValue9.meta], "readwrite", async scopeValue2292 => {
       scopeValue2216.forEach(({
         name: scopeValue2294,
         value: scopeValue2295
@@ -7308,6 +7473,12 @@
           updatedAt: Number(scopeValue2307?.updatedAt) || scopeValue2233
         });
       });
+      for (const [field, name] of [["xFanProfiles", scopeValue9.xFanProfiles], ["xFanGroups", scopeValue9.xFanGroups]]) {
+        const existingIds = new Set(await scopeValue77(scopeValue2292[name].getAllKeys()));
+        for (const row of scopeValue2293[field] || []) {
+          if (!existingIds.has(row.id)) scopeValue2292[name].put(scopeValue49(row));
+        }
+      }
     });
     if (scopeValue2225) {
       scopeValue26.set("imessage", {
@@ -7736,7 +7907,7 @@
         legacy: {}
       };
       const scopeValue2392 = Date.now();
-      await scopeValue83([scopeValue9.appDomains, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.assets, scopeValue9.meta], "readwrite", async scopeValue2396 => {
+      await scopeValue83([scopeValue9.appDomains, scopeValue9.xPosts, scopeValue9.xThreads, scopeValue9.xDms, scopeValue9.xFanProfiles, scopeValue9.xFanGroups, scopeValue9.assets, scopeValue9.meta], "readwrite", async scopeValue2396 => {
         for (const [scopeValue2397, scopeValue2398] of Object.entries(scopeValue2391)) {
           const scopeValue2399 = scopeValue71(scopeValue2397, scopeValue2398);
           const scopeValue2400 = scopeValue2397 === "x" ? scopeValue102(scopeValue2399, scopeValue2396[scopeValue9.assets]) : scopeValue2397 === "desktop" ? scopeValue49(scopeValue105(scopeValue2399, scopeValue2396[scopeValue9.assets])) : scopeValue49(scopeValue2399);
@@ -7761,6 +7932,8 @@
               updatedAt: Number(scopeValue2406?.updatedAt) || scopeValue2392
             }));
             await scopeValue108(scopeValue2396[scopeValue9.xDms], scopeValue2403, "id");
+            await scopeValue108(scopeValue2396[scopeValue9.xFanProfiles], scopeValue2400.xFanProfiles || [], "id");
+            await scopeValue108(scopeValue2396[scopeValue9.xFanGroups], scopeValue2400.xFanGroups || [], "id");
           }
         }
         scopeValue2396[scopeValue9.meta].put({
@@ -8060,6 +8233,7 @@
     saveFriends: scopeValue207,
     saveFriend: scopeValue199,
     saveFriendMetaOnly: scopeValue200,
+    clearFriendContent,
     saveFriendMeta: scopeValue191,
     patchFriendMeta: scopeValue201,
     deleteFriend: scopeValue202,
@@ -8079,6 +8253,7 @@
     replaceFriendMessages: scopeValue198,
     loadMessagesByFriendId: scopeValue203,
     loadGalleryImageMessages: scopeValue205,
+    hydrateMessageAssetsBatch,
     loadMessageIndexByFriendId: scopeValue204,
     loadRecentMessagesByFriendId: scopeValue206,
     saveMoments: scopeValue217,
@@ -8109,6 +8284,7 @@
   Object.assign(window.appStorage, {
     readDomain: scopeValue97,
     commitDomain: scopeValue114,
+    commitXDelta,
     commitRecords: scopeValue115,
     flushPendingWrites: scopeValue116,
     getStorageHealth: scopeValue289,

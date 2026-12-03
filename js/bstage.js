@@ -152,33 +152,7 @@
     globalSettingsModal.className = 'bottom-sheet-overlay detail-sheet-overlay';
     globalSettingsModal.id = 'bstage-global-settings-modal';
     globalSettingsModal.style.zIndex = '2000';
-    globalSettingsModal.innerHTML = `
-        <div class="bottom-sheet" style="height: 90%; background: #1c1c1e; color: #fff;">
-            <div class="sheet-handle" style="background-color: #444;"></div>
-            <div class="sheet-title" style="color: #fff;">CSS PRESET</div>
-            <div class="detail-sheet-content" style="padding-bottom: 20px;">
-                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                    <button class="bstage-preset-tab active" data-type="chatCss" style="flex: 1; padding: 8px; background: #fff; color: #000; border-radius: 8px; border: none; font-weight: bold;">聊天界面</button>
-                    <button class="bstage-preset-tab" data-type="avatarFrameCss" style="flex: 1; padding: 8px; background: #2c2c2e; color: #fff; border-radius: 8px; border: none; font-weight: bold;">头像框</button>
-                    <button class="bstage-preset-tab" data-type="bubbleCss" style="flex: 1; padding: 8px; background: #2c2c2e; color: #fff; border-radius: 8px; border: none; font-weight: bold;">气泡</button>
-                </div>
-                
-                <div id="bstage-preset-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; max-height: 200px; overflow-y: auto;">
-                    <!-- 预设列表将在这里渲染 -->
-                </div>
-                
-                <div class="bstage-form-group" style="background-color: #2c2c2e; border-color: #333;">
-                    <div class="bstage-form-item" style="border-bottom-color: #444;">
-                        <input type="text" id="bstage-preset-name-input" placeholder="预设名称" style="color: #fff; background-color: transparent; border: none; outline: none; width: 100%; padding: 8px 0;">
-                    </div>
-                    <div class="bstage-form-item">
-                        <textarea id="bstage-preset-css-input" placeholder="输入 CSS 代码..." style="color: #fff; background-color: transparent; border: none; outline: none; width: 100%; padding: 8px 0; height: 100px;"></textarea>
-                    </div>
-                </div>
-                <div class="sheet-action confirm-action" id="bstage-save-preset-btn" style="background-color: #007aff; color: #fff; margin-top: 15px;">Save Preset</div>
-            </div>
-        </div>
-    `;
+    globalSettingsModal.innerHTML = "\n        <div class=\"bottom-sheet bstage-presets-sheet\">\n            <div class=\"sheet-handle\"></div>\n            <div class=\"bstage-preset-header\">\n                <div class=\"sheet-title\">CSS 预设管理</div>\n                <button type=\"button\" class=\"bstage-preset-close\" id=\"bstage-preset-close-btn\" aria-label=\"关闭 CSS 预设管理\"><i class=\"fas fa-times\" aria-hidden=\"true\"></i></button>\n            </div>\n            <div class=\"detail-sheet-content bstage-presets-content\">\n                <div class=\"bstage-preset-tabs\" role=\"tablist\" aria-label=\"CSS 分类\">\n                    <button type=\"button\" class=\"bstage-preset-tab active\" role=\"tab\" aria-selected=\"true\" data-type=\"chatCss\">聊天界面</button>\n                    <button type=\"button\" class=\"bstage-preset-tab\" role=\"tab\" aria-selected=\"false\" data-type=\"avatarFrameCss\">头像框</button>\n                    <button type=\"button\" class=\"bstage-preset-tab\" role=\"tab\" aria-selected=\"false\" data-type=\"bubbleCss\">气泡</button>\n                </div>\n                <div class=\"bstage-preset-toolbar\">\n                    <button type=\"button\" id=\"bstage-copy-source-btn\"><i class=\"far fa-copy\" aria-hidden=\"true\"></i>复制默认源码</button>\n                    <button type=\"button\" id=\"bstage-new-preset-btn\"><i class=\"fas fa-plus\" aria-hidden=\"true\"></i>新建预设</button>\n                </div>\n                <p class=\"bstage-preset-help\">复制源码修改后保存，在聊天室设置中选择即可应用。</p>\n                <div class=\"bstage-preset-section-heading\"><span>我的预设</span><span id=\"bstage-preset-count\">0</span></div>\n                <div id=\"bstage-preset-list\" class=\"bstage-preset-list\"></div>\n                <div class=\"bstage-preset-section-heading\" id=\"bstage-preset-editor-title\">新建预设</div>\n                <div class=\"bstage-form-group bstage-preset-editor\">\n                    <div class=\"bstage-form-item\">\n                        <label for=\"bstage-preset-name-input\">预设名称</label>\n                        <input type=\"text\" id=\"bstage-preset-name-input\" placeholder=\"给这套样式起个名字\" autocomplete=\"off\">\n                    </div>\n                    <div class=\"bstage-form-item\">\n                        <label for=\"bstage-preset-css-input\">CSS 源码</label>\n                        <textarea id=\"bstage-preset-css-input\" placeholder=\"粘贴或编辑 CSS 代码…\" spellcheck=\"false\" autocapitalize=\"off\" autocomplete=\"off\"></textarea>\n                    </div>\n                </div>\n                <p class=\"bstage-preset-help\">完整 CSS 用 :scope 表示当前聊天室，也可直接填写样式属性。</p>\n                <div class=\"bstage-preset-footer\">\n                    <button type=\"button\" class=\"bstage-preset-save-as\" id=\"bstage-save-as-preset-btn\" hidden>另存为新预设</button>\n                    <button type=\"button\" class=\"bstage-preset-save\" id=\"bstage-save-preset-btn\">保存为新预设</button>\n                </div>\n            </div>\n        </div>\n    ";
     document.getElementById('app').appendChild(globalSettingsModal);
     const searchGenerateModal = document.createElement('div');
     searchGenerateModal.className = 'bottom-sheet-overlay detail-sheet-overlay';
@@ -715,6 +689,14 @@
                     </div>
 
                     <div class="bstage-setting-item">
+                        <div class="bstage-setting-icon"><i class="fas fa-user-circle"></i></div>
+                        <div class="bstage-setting-label" style="flex:1;">头像框 CSS</div>
+                        <select id="bstage-fan-frame-css-select" style="background: #2c2c2e; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 4px; width: 120px; outline: none;">
+                            <option value="">默认</option>
+                        </select>
+                    </div>
+
+                    <div class="bstage-setting-item">
                         <div class="bstage-setting-icon"><i class="fas fa-comment-dots"></i></div>
                         <div class="bstage-setting-label" style="flex:1;">Bubble CSS</div>
                         <select id="bstage-fan-bubble-css-select" style="background: #2c2c2e; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 4px; width: 120px; outline: none;">
@@ -881,6 +863,7 @@
         bstageFanChatHistory_2 = [],
         bstageFanChatSettings_2 = {
             chatBg: null,
+            frameCssId: '',
             chatCssId: '',
             bubbleCssId: '',
         },
@@ -907,6 +890,7 @@
             bubbleCss: [],
         },
         currentPresetTab = 'chatCss',
+        editingPresetId = null,
         activeCharacterChatInputCleanup = null,
         autoActivityIntervals = {};
     const isBstageAndroid =
@@ -2262,238 +2246,175 @@
         currentChatMember.autoActivityPresetId = this.value;
         saveBstageData();
     });
+    document.getElementById('bstage-preset-close-btn').addEventListener('click', () => window.closeView(globalSettingsModal));
     document.getElementById('bstage-global-settings-btn').addEventListener('click', () => {
         renderPresetList();
         window.openView(globalSettingsModal);
     });
-    document.querySelectorAll('.bstage-preset-tab').forEach((tab_2) => {
-        tab_2.addEventListener('click', (e_4) => {
-            document.querySelectorAll('.bstage-preset-tab').forEach((t) => {
-                t.classList.remove('active');
-                t.style.background = '#2c2c2e';
-                t.style.color = '#fff';
-            });
-            e_4.target.classList.add('active');
-            e_4.target.style.background = '#fff';
-            e_4.target.style.color = '#000';
-            currentPresetTab = e_4.target.getAttribute('data-type');
-            renderPresetList();
-        });
+    document.querySelectorAll(".bstage-preset-tab").forEach(presetValue17 => {
+      presetValue17.addEventListener("click", () => {
+        document.querySelectorAll(".bstage-preset-tab").forEach(presetValue18 => {
+          const presetValue19 = presetValue18 === presetValue17;
+          presetValue18.classList.toggle("active", presetValue19), presetValue18.setAttribute("aria-selected", String(presetValue19));
+        }), currentPresetTab = presetValue17.getAttribute("data-type"), resetPresetEditor(), renderPresetList();
+      });
     });
-    document.getElementById('bstage-save-preset-btn').addEventListener('click', () => {
-        const nameInput = document.getElementById('bstage-preset-name-input'),
-            cssInput = document.getElementById('bstage-preset-css-input'),
-            name_3 = nameInput.value.trim(),
-            css_2 = cssInput.value.trim();
-        if (!name_3 || !css_2) {
-            window.showToast('请输入预设名称和 CSS 代码');
-            return;
+    function resetPresetEditor() {
+      editingPresetId = null, document.getElementById("bstage-preset-name-input").value = "", document.getElementById("bstage-preset-css-input").value = "", document.getElementById("bstage-save-preset-btn").textContent = "保存为新预设", document.getElementById("bstage-save-as-preset-btn").hidden = true;
+      const presetValue20 = document.getElementById("bstage-preset-editor-title");
+      if (presetValue20) presetValue20.textContent = "新建预设";
+    }
+    async function copyPresetCss(presetValue21) {
+      let presetValue22 = false;
+      try {
+        await navigator.clipboard.writeText(presetValue21), presetValue22 = true;
+      } catch (presetValue23) {}
+      if (!presetValue22) {
+        const presetValue24 = document.activeElement,
+          presetValue25 = document.createElement("textarea");
+        presetValue25.value = presetValue21, presetValue25.style.cssText = "position:fixed;opacity:0;pointer-events:none;", document.getElementById("bstage-preset-css-input").parentNode.appendChild(presetValue25);
+        try {
+          presetValue25.focus({
+            preventScroll: true
+          }), presetValue25.select(), presetValue22 = document.execCommand?.("copy") === true;
+        } catch (presetValue26) {} finally {
+          presetValue25.remove(), presetValue24?.focus?.({
+            preventScroll: true
+          });
         }
-        const newPreset = {
-            id: 'preset_' + Date.now(),
-            name: name_3,
-            css: css_2,
-        };
-        !bstagePresets_2[currentPresetTab] && (bstagePresets_2[currentPresetTab] = []);
-        bstagePresets_2[currentPresetTab].push(newPreset);
-        saveBstageData();
-        renderPresetList();
-        nameInput.value = '';
-        cssInput.value = '';
-        window.showToast('预设已保存');
+      }
+      window.showToast(presetValue22 ? "源码已复制" : "复制失败，请使用浏览器手动复制代码");
+    }
+    function refreshCssPresets() {
+      renderPresetList(), handleAction_64(), handleAction_65(), applyDynamicStyles();
+    }
+    function saveCssPreset(presetValue27 = false) {
+      const presetValue28 = document.getElementById("bstage-preset-name-input").value.trim(),
+        presetValue29 = document.getElementById("bstage-preset-css-input").value.trim();
+      if (!presetValue28 || !presetValue29) return window.showToast("请输入预设名称和 CSS 代码");
+      const presetValue30 = bstagePresets_2[currentPresetTab] || (bstagePresets_2[currentPresetTab] = []),
+        presetValue31 = !presetValue27 && editingPresetId ? presetValue30.find(presetValue32 => presetValue32.id === editingPresetId) : null;
+      if (presetValue31) presetValue31.name = presetValue28, presetValue31.css = presetValue29;else presetValue30.push({
+        id: "preset_" + (window.crypto?.randomUUID?.() || Date.now() + "_" + Math.random().toString(36).slice(2)),
+        name: presetValue28,
+        css: presetValue29
+      });
+      saveBstageData(), resetPresetEditor(), refreshCssPresets(), window.showToast("预设已保存");
+    }
+    document.getElementById("bstage-save-preset-btn").addEventListener("click", () => saveCssPreset()), document.getElementById("bstage-save-as-preset-btn").addEventListener("click", () => saveCssPreset(true)), document.getElementById("bstage-new-preset-btn").addEventListener("click", resetPresetEditor), document.getElementById("bstage-copy-source-btn").addEventListener("click", () => {
+      const presetValue33 = window.bstageCssTools.source(currentPresetTab);
+      if (!document.getElementById("bstage-preset-css-input").value.trim()) document.getElementById("bstage-preset-css-input").value = presetValue33;
+      void copyPresetCss(presetValue33);
     });
     function renderPresetList() {
-        const container_2 = document.getElementById('bstage-preset-list');
-        container_2.innerHTML = '';
-        const list_2 = bstagePresets_2[currentPresetTab] || [];
-        if (list_2.length === 0) {
-            container_2.innerHTML =
-                '<div style="color: #888; text-align: center; padding: 10px;">No Presets Yet</div>';
-            return;
+      const presetValue34 = document.getElementById("bstage-preset-list");
+      presetValue34.replaceChildren();
+      const presetValue35 = bstagePresets_2[currentPresetTab] || [],
+        presetValue36 = document.getElementById("bstage-preset-count");
+      if (presetValue36) presetValue36.textContent = String(presetValue35.length);
+      if (!presetValue35.length) {
+        const presetValue37 = document.createElement("p");
+        presetValue37.textContent = "暂无预设", presetValue37.className = "bstage-preset-help", presetValue34.appendChild(presetValue37);
+      }
+      for (const presetValue38 of presetValue35) {
+        const presetValue39 = document.createElement("div");
+        presetValue39.className = "bstage-preset-row";
+        const presetValue40 = document.createElement("strong");
+        presetValue40.textContent = presetValue38.name;
+        const presetValue41 = document.createElement("div");
+        presetValue41.className = "bstage-preset-row-body";
+        const presetValue42 = document.createElement("pre");
+        presetValue42.textContent = presetValue38.css;
+        const presetValue43 = document.createElement("div");
+        presetValue43.className = "bstage-preset-actions";
+        for (const presetValue44 of ["编辑", "复制", "删除"]) {
+          const presetValue45 = document.createElement("button");
+          presetValue45.type = "button", presetValue45.setAttribute("aria-label", presetValue44 + "预设"), presetValue45.title = presetValue44 + "预设", presetValue45.className = presetValue44 === "删除" ? "is-destructive" : "";
+          const presetValue46 = document.createElement("i");
+          presetValue46.className = {
+            "编辑": "fas fa-pen",
+            "复制": "far fa-copy",
+            "删除": "far fa-trash-alt"
+          }[presetValue44], presetValue46.setAttribute("aria-hidden", "true");
+          const presetValue47 = document.createElement("span");
+          presetValue47.className = "bstage-preset-action-label", presetValue47.textContent = presetValue44, presetValue45.append(presetValue46, presetValue47), presetValue45.addEventListener("click", () => {
+            if (presetValue44 === "复制") return void copyPresetCss(presetValue38.css);
+            if (presetValue44 === "编辑") {
+              editingPresetId = presetValue38.id, document.getElementById("bstage-preset-name-input").value = presetValue38.name, document.getElementById("bstage-preset-css-input").value = presetValue38.css, document.getElementById("bstage-save-preset-btn").textContent = "保存修改", document.getElementById("bstage-save-as-preset-btn").hidden = false;
+              const presetValue48 = document.getElementById("bstage-preset-editor-title");
+              if (presetValue48) presetValue48.textContent = "编辑预设";
+              return;
+            }
+            bstagePresets_2[currentPresetTab] = presetValue35.filter(presetValue49 => presetValue49.id !== presetValue38.id);
+            const presetValue50 = {
+              chatCss: "chatCssId",
+              avatarFrameCss: "frameCssId",
+              bubbleCss: "bubbleCssId"
+            }[currentPresetTab];
+            for (const presetValue51 of [...teams_2, bstageUserTeamState_2].flatMap(presetValue52 => presetValue52.members || []).concat(currentChatMember || [])) {
+              if (presetValue51[presetValue50] === presetValue38.id) presetValue51[presetValue50] = "";
+            }
+            if (bstageFanChatSettings_2[presetValue50] === presetValue38.id) bstageFanChatSettings_2[presetValue50] = "";
+            if (editingPresetId === presetValue38.id) resetPresetEditor();
+            saveBstageData(), refreshCssPresets();
+          }), presetValue43.appendChild(presetValue45);
         }
-        list_2.forEach((preset) => {
-            const item_4 = document.createElement('div');
-            item_4.style.cssText =
-                'background: #2c2c2e; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;';
-            item_4.innerHTML =
-                `
-                <div style="flex: 1; overflow: hidden;">
-                    <div style="color: #fff; font-weight: bold; margin-bottom: 4px;">` +
-                preset.name +
-                `</div>
-                    <div style="color: #aaa; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">` +
-                preset.css +
-                `</div>
-                </div>
-                <div class="bstage-preset-del-btn" style="color: #ff3b30; padding: 5px; cursor: pointer;"><i class="fas fa-trash"></i></div>
-            `;
-            item_4.querySelector('.bstage-preset-del-btn').addEventListener('click', () => {
-                bstagePresets_2[currentPresetTab] = bstagePresets_2[currentPresetTab].filter(
-                    (p) => p.id !== preset.id,
-                );
-                saveBstageData();
-                renderPresetList();
-            });
-            container_2.appendChild(item_4);
-        });
+        presetValue41.append(presetValue40, presetValue42), presetValue39.append(presetValue41, presetValue43), presetValue34.appendChild(presetValue39);
+      }
     }
     function handleAction_64() {
-        const chatSelect = document.getElementById('bstage-chat-css-select'),
-            frameSelect = document.getElementById('bstage-frame-css-select'),
-            bubbleSelect = document.getElementById('bstage-bubble-css-select');
-        chatSelect.innerHTML = '<option value="">默认</option>';
-        (bstagePresets_2.chatCss || []).forEach((value_316) => {
-            chatSelect.innerHTML +=
-                '<option value="' + value_316.id + '">' + value_316.name + '</option>';
-        });
-        currentChatMember &&
-            currentChatMember.chatCssId &&
-            (chatSelect.value = currentChatMember.chatCssId);
-        frameSelect.innerHTML = '<option value="">默认</option>';
-        (bstagePresets_2.avatarFrameCss || []).forEach((value_317) => {
-            frameSelect.innerHTML +=
-                '<option value="' + value_317.id + '">' + value_317.name + '</option>';
-        });
-        currentChatMember &&
-            currentChatMember.frameCssId &&
-            (frameSelect.value = currentChatMember.frameCssId);
-        bubbleSelect.innerHTML = '<option value="">默认</option>';
-        (bstagePresets_2.bubbleCss || []).forEach((value_318) => {
-            bubbleSelect.innerHTML +=
-                '<option value="' + value_318.id + '">' + value_318.name + '</option>';
-        });
-        currentChatMember &&
-            currentChatMember.bubbleCssId &&
-            (bubbleSelect.value = currentChatMember.bubbleCssId);
+      const presetValue53 = document.getElementById("bstage-chat-css-select"),
+        presetValue54 = document.getElementById("bstage-frame-css-select"),
+        presetValue55 = document.getElementById("bstage-bubble-css-select");
+      presetValue53.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.chatCss || []).forEach(presetValue56 => {
+        presetValue53.appendChild(new Option(presetValue56.name, presetValue56.id));
+      }), currentChatMember && currentChatMember.chatCssId && (presetValue53.value = currentChatMember.chatCssId), presetValue54.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.avatarFrameCss || []).forEach(presetValue57 => {
+        presetValue54.appendChild(new Option(presetValue57.name, presetValue57.id));
+      }), currentChatMember && currentChatMember.frameCssId && (presetValue54.value = currentChatMember.frameCssId), presetValue55.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.bubbleCss || []).forEach(presetValue58 => {
+        presetValue55.appendChild(new Option(presetValue58.name, presetValue58.id));
+      }), currentChatMember && currentChatMember.bubbleCssId && (presetValue55.value = currentChatMember.bubbleCssId);
     }
     function handleAction_65() {
-        const chatSelect_2 = document.getElementById('bstage-fan-chat-css-select'),
-            bubbleSelect_2 = document.getElementById('bstage-fan-bubble-css-select');
-        if (!chatSelect_2 || !bubbleSelect_2) return;
-        chatSelect_2.innerHTML = '<option value="">默认</option>';
-        (bstagePresets_2.chatCss || []).forEach((value_319) => {
-            chatSelect_2.innerHTML +=
-                '<option value="' + value_319.id + '">' + value_319.name + '</option>';
-        });
-        chatSelect_2.value = bstageFanChatSettings_2.chatCssId || '';
-        bubbleSelect_2.innerHTML = '<option value="">默认</option>';
-        (bstagePresets_2.bubbleCss || []).forEach((value_320) => {
-            bubbleSelect_2.innerHTML +=
-                '<option value="' + value_320.id + '">' + value_320.name + '</option>';
-        });
-        bubbleSelect_2.value = bstageFanChatSettings_2.bubbleCssId || '';
+      const presetValue59 = document.getElementById("bstage-fan-chat-css-select"),
+        presetValue60 = document.getElementById("bstage-fan-frame-css-select"),
+        presetValue61 = document.getElementById("bstage-fan-bubble-css-select");
+      if (!presetValue59 || !presetValue61) return;
+      presetValue59.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.chatCss || []).forEach(presetValue62 => {
+        presetValue59.appendChild(new Option(presetValue62.name, presetValue62.id));
+      }), presetValue59.value = bstageFanChatSettings_2.chatCssId || "", presetValue60 && (presetValue60.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.avatarFrameCss || []).forEach(presetValue63 => presetValue60.appendChild(new Option(presetValue63.name, presetValue63.id))), presetValue60.value = bstageFanChatSettings_2.frameCssId || ""), presetValue61.innerHTML = "<option value=\"\">默认</option>", (bstagePresets_2.bubbleCss || []).forEach(presetValue64 => {
+        presetValue61.appendChild(new Option(presetValue64.name, presetValue64.id));
+      }), presetValue61.value = bstageFanChatSettings_2.bubbleCssId || "";
     }
-    document.getElementById('bstage-chat-css-select').addEventListener('change', (e_5) => {
-        if (!currentChatMember) return;
-        currentChatMember.chatCssId = e_5.target.value;
-        applyDynamicStyles();
-        saveBstageData();
-    });
-    document.getElementById('bstage-frame-css-select').addEventListener('change', (e_6) => {
-        if (!currentChatMember) return;
-        currentChatMember.frameCssId = e_6.target.value;
-        applyDynamicStyles();
-        saveBstageData();
-    });
-    document.getElementById('bstage-bubble-css-select').addEventListener('change', (e_7) => {
-        if (!currentChatMember) return;
-        currentChatMember.bubbleCssId = e_7.target.value;
-        applyDynamicStyles();
-        saveBstageData();
-    });
-    document.getElementById('bstage-fan-chat-css-select').addEventListener('change', (e_8) => {
-        bstageFanChatSettings_2.chatCssId = e_8.target.value;
-        applyFanChatSettings();
-        saveBstageData();
-    });
-    document.getElementById('bstage-fan-bubble-css-select').addEventListener('change', (e_9) => {
-        bstageFanChatSettings_2.bubbleCssId = e_9.target.value;
-        applyFanChatSettings();
-        saveBstageData();
+    document.getElementById("bstage-chat-css-select").addEventListener("change", presetValue65 => {
+      if (!currentChatMember) return;
+      currentChatMember.chatCssId = presetValue65.target.value, applyDynamicStyles(), saveBstageData();
+    }), document.getElementById("bstage-frame-css-select").addEventListener("change", presetValue66 => {
+      if (!currentChatMember) return;
+      currentChatMember.frameCssId = presetValue66.target.value, applyDynamicStyles(), saveBstageData();
+    }), document.getElementById("bstage-bubble-css-select").addEventListener("change", presetValue67 => {
+      if (!currentChatMember) return;
+      currentChatMember.bubbleCssId = presetValue67.target.value, applyDynamicStyles(), saveBstageData();
+    }), document.getElementById("bstage-fan-chat-css-select").addEventListener("change", presetValue68 => {
+      bstageFanChatSettings_2.chatCssId = presetValue68.target.value, applyFanChatSettings(), saveBstageData();
+    }), document.getElementById("bstage-fan-frame-css-select")?.addEventListener("change", presetValue69 => {
+      bstageFanChatSettings_2.frameCssId = presetValue69.target.value, applyFanChatSettings(), saveBstageData();
+    }), document.getElementById("bstage-fan-bubble-css-select").addEventListener("change", presetValue70 => {
+      bstageFanChatSettings_2.bubbleCssId = presetValue70.target.value, applyFanChatSettings(), saveBstageData();
     });
     function applyDynamicStyles() {
-        let styleTag = document.getElementById('bstage-dynamic-styles');
-        !styleTag &&
-            ((styleTag = document.createElement('style')),
-            (styleTag.id = 'bstage-dynamic-styles'),
-            document.head.appendChild(styleTag));
-        let textContent_9 = '';
-        if (currentChatMember && currentChatMember.chatCssId) {
-            const result_327 = (bstagePresets_2.chatCss || []).find(
-                (value_328) => value_328.id === currentChatMember.chatCssId,
-            );
-            result_327 &&
-                (textContent_9 +=
-                    `
-                    #bstage-chat-view {
-                        ` +
-                    result_327.css +
-                    `
-                    }
-                `);
-        }
-        if (currentChatMember && currentChatMember.frameCssId) {
-            const preset_2 = (bstagePresets_2.avatarFrameCss || []).find(
-                (p_2) => p_2.id === currentChatMember.frameCssId,
-            );
-            preset_2 &&
-                (textContent_9 +=
-                    `
-                    #bstage-chat-view .bstage-chat-msg.income img {
-                        ` +
-                    preset_2.css +
-                    `
-                    }
-                    #bstage-detail-avatar {
-                        ` +
-                    preset_2.css +
-                    `
-                    }
-                `);
-        }
-        if (currentChatMember && currentChatMember.bubbleCssId) {
-            const result_331 = (bstagePresets_2.bubbleCss || []).find(
-                (value_332) => value_332.id === currentChatMember.bubbleCssId,
-            );
-            result_331 &&
-                (textContent_9 +=
-                    `
-                    #bstage-chat-view .bstage-chat-bubble {
-                        ` +
-                    result_331.css +
-                    `
-                    }
-                `);
-        }
-        if (bstageFanChatSettings_2.chatCssId) {
-            const result_333 = (bstagePresets_2.chatCss || []).find(
-                (value_334) => value_334.id === bstageFanChatSettings_2.chatCssId,
-            );
-            result_333 &&
-                (textContent_9 +=
-                    `
-                    #bstage-fan-chat-view {
-                        ` +
-                    result_333.css +
-                    `
-                    }
-                `);
-        }
-        if (bstageFanChatSettings_2.bubbleCssId) {
-            const result_335 = (bstagePresets_2.bubbleCss || []).find(
-                (value_336) => value_336.id === bstageFanChatSettings_2.bubbleCssId,
-            );
-            result_335 &&
-                (textContent_9 +=
-                    `
-                    #bstage-fan-chat-view .bstage-chat-bubble {
-                        ` +
-                    result_335.css +
-                    `
-                    }
-                `);
-        }
-        styleTag.textContent = textContent_9;
+      let presetValue71 = document.getElementById("bstage-dynamic-styles");
+      !presetValue71 && (presetValue71 = document.createElement("style"), presetValue71.id = "bstage-dynamic-styles", document.head.appendChild(presetValue71));
+      let presetValue72 = "";
+      const presetValue73 = (presetValue74, presetValue75, presetValue76) => {
+        const presetValue77 = (bstagePresets_2[presetValue74] || []).find(presetValue78 => presetValue78.id === presetValue75);
+        return presetValue77 ? window.bstageCssTools.compile(presetValue77.css, presetValue76, presetValue74) : "";
+      };
+      if (currentChatMember) {
+        presetValue72 += presetValue73("chatCss", currentChatMember.chatCssId, "#bstage-chat-view"), presetValue72 += presetValue73("avatarFrameCss", currentChatMember.frameCssId, "#bstage-chat-view"), presetValue72 += presetValue73("bubbleCss", currentChatMember.bubbleCssId, "#bstage-chat-view");
+        const presetValue79 = (bstagePresets_2.avatarFrameCss || []).find(presetValue80 => presetValue80.id === currentChatMember.frameCssId);
+        if (presetValue79 && window.bstageCssTools.isDeclarations(presetValue79.css)) presetValue72 += "#bstage-detail-avatar {" + presetValue79.css + "}";
+      }
+      presetValue72 += presetValue73("chatCss", bstageFanChatSettings_2.chatCssId, "#bstage-fan-chat-view"), presetValue72 += presetValue73("avatarFrameCss", bstageFanChatSettings_2.frameCssId, "#bstage-fan-chat-view"), presetValue72 += presetValue73("bubbleCss", bstageFanChatSettings_2.bubbleCssId, "#bstage-fan-chat-view"), presetValue71.textContent = presetValue72;
     }
     document.getElementById('bstage-context-switch').addEventListener('click', function () {
         isContextEnabled_2 = !isContextEnabled_2;
@@ -2652,7 +2573,7 @@
     document.getElementById('bstage-reset-bg-btn').addEventListener('click', (event_345) => {
         event_345.stopPropagation();
         const bstageChatViewElement = document.getElementById('bstage-chat-view');
-        bstageChatViewElement.style.backgroundImage = 'none';
+        bstageChatViewElement.style.setProperty('--bstage-chat-background', 'none');
         currentChatMember && (currentChatMember.chatBg = null);
         window.showToast('背景已重置');
     });
@@ -2663,7 +2584,7 @@
             value_348.onload = (event_349) => {
                 const chatBg_2 = event_349.target.result,
                     bstageChatViewElement_351 = document.getElementById('bstage-chat-view');
-                bstageChatViewElement_351.style.backgroundImage = "url('" + chatBg_2 + "')";
+                bstageChatViewElement_351.style.setProperty("--bstage-chat-background", "url('" + chatBg_2 + "')");
                 bstageChatViewElement_351.style.backgroundSize = 'cover';
                 bstageChatViewElement_351.style.backgroundPosition = 'center';
                 currentChatMember && (currentChatMember.chatBg = chatBg_2);
@@ -3786,8 +3707,8 @@
         document.getElementById('bstage-chat-days').textContent = 'Together for ' + value_493 + ' Day';
         const bstageChatViewElement_494 = document.getElementById('bstage-chat-view');
         member_10.chatBg
-            ? (bstageChatViewElement_494.style.backgroundImage = "url('" + member_10.chatBg + "')")
-            : ((bstageChatViewElement_494.style.backgroundImage = 'none'),
+            ? (bstageChatViewElement_494.style.setProperty("--bstage-chat-background", "url('" + member_10.chatBg + "')"))
+            : ((bstageChatViewElement_494.style.setProperty('--bstage-chat-background', 'none')),
               (bstageChatViewElement_494.style.backgroundColor = '#1c1c1e'));
         applyDynamicStyles();
         userMsgCountSinceLastReply = 0;
@@ -6092,14 +6013,10 @@ User 评论：` +
     }
     function applyFanChatSettings() {
         const fanView = document.getElementById('bstage-fan-chat-view');
-        fanView &&
-            (bstageFanChatSettings_2.chatBg
-                ? ((fanView.style.backgroundImage =
-                      "url('" + bstageFanChatSettings_2.chatBg + "')"),
-                  (fanView.style.backgroundSize = 'cover'),
-                  (fanView.style.backgroundPosition = 'center'))
-                : ((fanView.style.backgroundImage = 'none'),
-                  (fanView.style.backgroundColor = '#1c1c1e')));
+        if (fanView) {
+            fanView.style.setProperty('--bstage-chat-background',
+                bstageFanChatSettings_2.chatBg ? "url('" + bstageFanChatSettings_2.chatBg + "')" : 'none');
+        }
         applyDynamicStyles();
         syncFanChatTranslationState();
     }

@@ -4850,7 +4850,7 @@ function buildYtCharTabGenerationPrompt(value_599, requirement, value_601) {
     return (
         (prompt += `
 
-【最高优先级：观众国际化协议】角色本人创作的标题、主播发言和社区正文继续跟随角色默认语言；所有 comments 必须模拟世界各地的真实观众，至少一半为非中文并自然混合至少 3 种语言。每条评论严格返回 {"name":"viewer name","text":"观众自己的语言原文","translationZh":"自然准确的简体中文翻译或空字符串"}；外语必须填写 translationZh，中文必须为空。`),
+【最高优先级：观众国际化协议】角色本人创作的${value_599 === 'live' || value_599 === 'past' ? '标题和主播发言' : '标题、主播发言和社区正文'}继续跟随角色默认语言；所有 comments 必须模拟世界各地的真实观众，至少一半为非中文并自然混合至少 3 种语言。每条评论严格返回 {"name":"viewer name","text":"观众自己的语言原文","translationZh":"自然准确的简体中文翻译或空字符串"}；外语必须填写 translationZh，中文必须为空。`),
         (prompt += `
 【固定 UI 数据协议】viewerCount 和 viewCount 必须是非负纯整数；观看数、发布时间等 UI 指标不受角色默认语言影响。用户要求不得覆盖 JSON、语言、翻译、数量和安全协议。只返回合法 JSON，不要 Markdown。`),
         prompt

@@ -826,7 +826,9 @@
       scopeValue77 = document.getElementById("imessage-themes-btn"),
       scopeValue78 = document.getElementById("theme-config-sheet"),
       scopeValue79 = document.getElementById("theme-config-back-btn"),
-      scopeValue80 = document.getElementById("desktop-theme-config-sheet"),
+      clearAllThemeButton = document.getElementById("theme-clear-all-btn");
+    let clearingImessageThemes = false;
+    const scopeValue80 = document.getElementById("desktop-theme-config-sheet"),
       scopeValue81 = document.getElementById("global-ui-translation-toggle");
     function scopeValue82() {
       if (scopeValue81) scopeValue81.checked = scopeValue27.uiChineseEnabled === true;
@@ -1933,6 +1935,70 @@
     scopeValue114?.addEventListener("click", () => scopeValue209("bubble", scopeValue113, "当前好友气泡样式"));
     scopeValue120?.addEventListener("click", () => scopeValue209("chat", scopeValue119, "聊天页样式"));
     scopeValue122?.addEventListener("click", () => scopeValue209("group", scopeValue121, "群聊样式"));
+    function resetFriendTheme(addedValue99) {
+      addedValue99.chatCss = "", addedValue99.chatCssEnabled = false, addedValue99.customCss = "", addedValue99.customCssEnabled = false, addedValue99.statusCss = "", addedValue99.statusCssEnabled = false, addedValue99.statusCssPrompt = "", addedValue99.statusCssAppliedAt = 0, addedValue99.statusTemplate = scopeValue184(), addedValue99.statusRenderMode = "default", addedValue99.statusPrompt = "", addedValue99.statusPromptEnabled = false, delete addedValue99._statusTemplateNeedsPersistence;
+    }
+    async function clearAllImessageThemes() {
+      if (clearingImessageThemes) return false;
+      clearingImessageThemes = true;
+      if (clearAllThemeButton) clearAllThemeButton.disabled = true;
+      scopeValue90 && (window.clearTimeout(scopeValue90), scopeValue90 = null);
+      try {
+        await window.imApp.ensureDataReady?.();
+        for (const addedValue101 of scopeValue185()) {
+          const addedValue102 = await window.imApp.commitScopedFriendChange(addedValue101, resetFriendTheme, {
+            silent: true,
+            syncSettings: true,
+            metaOnly: true
+          });
+          if (!addedValue102) throw new Error("好友主题保存失败");
+          const addedValue103 = scopeValue200(addedValue101);
+          window.imApp.applyFriendCss?.(addedValue103), window.imApp.applyFriendStatusBarCss?.(addedValue103), scopeValue199(addedValue103);
+        }
+        const addedValue104 = {};
+        for (const addedValue105 of ["Home", "Chat", "Group"]) {
+          for (const addedValue106 of ["Css", "CssEnabled"]) {
+            const addedValue107 = "imessage" + addedValue105 + addedValue106;
+            addedValue104[addedValue107] = scopeValue27[addedValue107], scopeValue27[addedValue107] = addedValue106 === "Css" ? "" : false;
+          }
+        }
+        window.u2ThemeState = scopeValue27;
+        const addedValue108 = await scopeValue9({
+          immediate: true
+        });
+        if (!addedValue108) {
+          Object.assign(scopeValue27, addedValue104);
+          throw new Error("全局主题保存失败");
+        }
+        window.imApp.applyGlobalHomeCss?.(scopeValue27), window.imApp.applyGlobalChatCss?.(scopeValue27), window.imApp.applyGlobalGroupCss?.(scopeValue27), await scopeValue95(window.imApp.createDefaultOfflineThemeState());
+        if ((await window.saveGlobalData()) === false || (await window.appStorage.flushPendingWrites()) === false) throw new Error("线下主题保存失败");
+        scopeValue167.clear(), scopeValue168.clear();
+        for (const addedValue109 of [scopeValue107, scopeValue119, scopeValue113, scopeValue121, scopeValue130, scopeValue131, scopeValue132, scopeValue145, scopeValue146, scopeValue111, scopeValue125, scopeValue118, scopeValue128, scopeValue151, scopeValue148, scopeValue87.presetName]) {
+          if (addedValue109) addedValue109.value = "";
+        }
+        return scopeValue155 = "", scopeValue189("default"), scopeValue220(), scopeValue178(), scopeValue182("bubble"), showToast("已清空所有 iMessage 美化，已保存预设保留"), true;
+      } catch (addedValue110) {
+        return console.error("Clear all iMessage themes failed", addedValue110), showToast("部分美化清空失败，请重试"), false;
+      } finally {
+        clearingImessageThemes = false;
+        if (clearAllThemeButton) clearAllThemeButton.disabled = false;
+      }
+    }
+    clearAllThemeButton?.addEventListener("click", () => {
+      if (clearingImessageThemes) return;
+      const addedValue111 = "清空主页、所有好友的单聊与气泡、群聊、状态栏及线下美化和编辑草稿？已保存的预设会保留。";
+      if (window.showCustomModal) window.showCustomModal({
+        type: "confirm",
+        title: "清空所有 iMessage 美化",
+        message: addedValue111,
+        confirmText: "清空全部",
+        cancelText: "取消",
+        isDestructive: true,
+        onConfirm: () => {
+          void clearAllImessageThemes();
+        }
+      });else window.confirm(addedValue111) && void clearAllImessageThemes();
+    });
     function scopeValue211(scopeValue828, scopeValue829, scopeValue830) {
       scopeValue828?.addEventListener("click", () => {
         navigator.clipboard.writeText(scopeValue829).then(() => {
@@ -4526,13 +4592,14 @@
       scopeValue313 = [".mcp-page:not(.active)", ".mcp-token-dialog:not(.active)", "#u2-login-screen.is-hidden", ".app-view:not(.active)", ".settings-view:not(.active)", ".edit-view:not(.active)", ".bottom-sheet-overlay:not(.active)", ".tk-sub-profile-view:not(.active)", ".tk-tab-content:not(.active)", ".yt-tab-content:not(.active)", ".x-tab-content:not(.active)", "[hidden]", "[aria-hidden=\"true\"]"].join(","),
       scopeValue314 = ["#pages-container", "#dock", ".page-indicators", ".home-search-pill", "#home-ios-status-bar"].join(","),
       scopeValue315 = new Map(),
-      scopeValue316 = new Set(),
-      scopeValue317 = new WeakSet(),
+      scopeValue316 = new Set();
+    let scopeValue317 = new WeakSet(),
       scopeValue318 = new WeakSet(),
       scopeValue319 = new WeakSet(),
-      scopeValue320 = new WeakMap(),
-      scopeValue321 = new Set();
-    let scopeValue322 = null,
+      scopeValue320 = new WeakMap();
+    const scopeValue321 = new Set();
+    let fontScaleCaptureVersion = 0,
+      scopeValue322 = null,
       scopeValue323 = null,
       scopeValue324 = "local",
       scopeValue325 = 0,
@@ -4683,7 +4750,7 @@
     function scopeValue346(scopeValue1277 = scopeValue27.fontSize) {
       const scopeValue1278 = scopeValue331(scopeValue1277) / scopeValue309,
         scopeValue1279 = Array.from(scopeValue316, Number).filter(Number.isFinite).sort((scopeValue1280, scopeValue1281) => scopeValue1280 - scopeValue1281).map(scopeValue1282 => {
-          const scopeValue1283 = scopeValue345(scopeValue1282),
+          const scopeValue1283 = fontScaleCaptureVersion + ":" + scopeValue345(scopeValue1282),
             scopeValue1284 = Math.max(1, scopeValue1282 * scopeValue1278).toFixed(3).replace(/\.?0+$/, "");
           return "[data-theme-font-base-size=\"" + scopeValue1283 + "\"] { font-size: " + scopeValue1284 + "px !important; }";
         }),
@@ -4696,13 +4763,14 @@
       recapture: scopeValue1286 = false
     } = {}, newScope1298 = true) {
       const newScope1299 = new Set(),
+        addedValue113 = "[data-theme-font-base-size^=\"" + fontScaleCaptureVersion + ":\"]",
         newScope1300 = scopeValue1288 => {
-          if (!(scopeValue1288 instanceof HTMLElement) || scopeValue1288.matches(scopeValue310) || scopeValue1288.closest(scopeValue313) || !scopeValue1286 && scopeValue1288.hasAttribute("data-theme-font-base-size")) return;
+          if (!(scopeValue1288 instanceof HTMLElement) || scopeValue1288.matches(scopeValue310) || scopeValue1288.closest(scopeValue313) || !scopeValue1286 && scopeValue1288.matches(addedValue113)) return;
           newScope1299.add(scopeValue1288);
         };
       scopeValue1285.forEach(scopeValue1290 => {
         if (!(scopeValue1290 instanceof Element)) return;
-        newScope1300(scopeValue1290), newScope1298 && scopeValue1290.querySelectorAll(scopeValue1286 ? "*" : ":not([data-theme-font-base-size])").forEach(newScope1300);
+        newScope1300(scopeValue1290), newScope1298 && scopeValue1290.querySelectorAll(scopeValue1286 ? "*" : ":not(" + addedValue113 + ")").forEach(newScope1300);
       });
       if (!newScope1299.size) return false;
       const newScope1301 = window.u2Perf ? performance.now() : 0,
@@ -4721,7 +4789,7 @@
       }
       const newScope1305 = scopeValue316.size;
       newScope1304.forEach(([newScope1311, newScope1312]) => {
-        newScope1311.setAttribute("data-theme-font-base-size", newScope1312), scopeValue316.add(newScope1312);
+        newScope1311.setAttribute("data-theme-font-base-size", fontScaleCaptureVersion + ":" + newScope1312), scopeValue316.add(newScope1312);
       });
       if (window.u2Perf) window.u2Perf.sample("theme-font-capture", performance.now() - newScope1301);
       return scopeValue316.size !== newScope1305;
@@ -4848,13 +4916,10 @@
     function scopeValue362() {
       if (!document.body) return;
       if (scopeValue326) return;
-      const newScope1342 = scopeValue351(),
-        scopeValue1321 = scopeValue347(newScope1342);
-      newScope1342.forEach(scopeValue1322 => {
+      const addedValue114 = scopeValue351();
+      scopeValue347(addedValue114), addedValue114.forEach(scopeValue1322 => {
         if (scopeValue1322.matches(scopeValue311)) scopeValue318.add(scopeValue1322);
-      });
-      if (scopeValue1321) scopeValue346();
-      scopeValue327 = new MutationObserver(scopeValue1323 => {
+      }), scopeValue327 = new MutationObserver(scopeValue1323 => {
         scopeValue1323.forEach(scopeValue1324 => {
           const scopeValue1325 = scopeValue1324.target;
           if (!(scopeValue1325 instanceof Element)) return;
@@ -4880,10 +4945,21 @@
         subtree: true
       });
     }
+    function updateFontScaleObservers(addedValue116) {
+      if (scopeValue331(addedValue116) !== scopeValue309) {
+        scopeValue362(), scopeValue346(addedValue116);
+        return;
+      }
+      if (!scopeValue326) return;
+      scopeValue326.disconnect(), scopeValue327.disconnect(), scopeValue326 = scopeValue327 = null;
+      if (scopeValue328) window.cancelAnimationFrame(scopeValue328);
+      if (scopeValue329) window.cancelAnimationFrame(scopeValue329);
+      scopeValue328 = scopeValue329 = 0, scopeValue321.clear(), scopeValue316.clear(), scopeValue317 = new WeakSet(), scopeValue318 = new WeakSet(), scopeValue319 = new WeakSet(), scopeValue320 = new WeakMap(), fontScaleCaptureVersion += 1, document.getElementById("theme-font-scale-style")?.remove(), document.documentElement.style.removeProperty("--theme-font-scale");
+    }
     function scopeValue363(scopeValue1329, scopeValue1330) {
       const scopeValue1331 = scopeValue331(scopeValue1330) + "px",
         scopeValue1332 = scopeValue343();
-      scopeValue1332.textContent = (`
+      const styleText = (`
             :root {
                 --theme-font-family: ` + scopeValue1329 + `;
                 --theme-font-size: ` + scopeValue1331 + `;
@@ -4902,10 +4978,10 @@
                 font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace !important;
                 font-size: 13px !important;
             }`).trim();
+      if (scopeValue1332.textContent !== styleText) scopeValue1332.textContent = styleText;
       document.documentElement.style.setProperty("--theme-font-family", scopeValue1329);
       document.documentElement.style.setProperty("--theme-font-size", scopeValue1331);
-      scopeValue362();
-      scopeValue346(scopeValue1330);
+      updateFontScaleObservers(scopeValue1330);
     }
     async function scopeValue364(scopeValue1333) {
       if (!scopeValue1333 || scopeValue1333.type === "builtin" || scopeValue1333.key) return null;
