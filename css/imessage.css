@@ -20426,20 +20426,10 @@ button.moment-private-chat-bubble.has-translation {
     line-height: 1.5;
 }
 
-.im-theme-clear-all-btn {
+#theme-clear-all-btn {
     justify-self: end;
-    width: 24px;
-    height: 24px;
-    border: 0;
-    padding: 0;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: #222226;
-    color: #fff;
-    box-shadow: 0 3px 10px #0000002e;
 }
 
-.im-theme-clear-all-btn:disabled {
+#theme-clear-all-btn:disabled {
     opacity: 0.5;
 }

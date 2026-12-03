@@ -705,7 +705,7 @@ window.createStableYtChannelId = createStableYtChannelId;
 window.buildYtChannelFromTrendingItem = buildYtChannelFromTrendingItem;
 window.mergeYtChannelIntoSubscriptions = mergeYtChannelIntoSubscriptions;
 window.saveYoutubeData = saveYoutubeData;
-const ytChatKeyboardViewIds = ["yt-video-player-view", "yt-user-live-view", "yt-community-detail-view", "yt-bubble-chat-view", "yt-direct-message-view"],
+const ytChatKeyboardViewIds = ["yt-video-player-view", "yt-user-live-view", "yt-community-detail-view", "yt-bubble-chat-view", "yt-group-chat-view"],
   isYtIOSWebKit = (() => {
     const scopeValue310 = navigator.userAgent || "",
       scopeValue311 = /iPad|iPhone|iPod/i.test(scopeValue310) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
@@ -1166,7 +1166,17 @@ function renderMessagesList() {
             const scopeValue387 = Math.max(0, Math.round(Number(scopeValue379.unreadDmCount) || 0)),
               scopeValue388 = scopeValue379.isBusiness ? "<span style=\"font-size:10px; background:#e8f5e9; color:#388e3c; padding:2px 4px; border-radius:4px; margin-left:4px;\">商务</span>" : "";
             scopeValue381.innerHTML = "\n                        <div style=\"width: 50px; height: 50px; border-radius: 50%; overflow: hidden; flex-shrink: 0; \">\n                            <img src=\"" + scopeValue382 + "\" style=\"width: 100%; height: 100%; object-fit: cover;\">\n                        </div>\n                        <div style=\"flex: 1; overflow: hidden;\">\n                            <div style=\"display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px;\">\n                                <div style=\"font-size: 16px; font-weight: 600; color: #0f0f0f; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;\">" + scopeValue379.name + " " + scopeValue388 + "</div>\n                                <div style=\"display:flex;align-items:center;gap:7px;flex-shrink:0;\">\n                                    <div style=\"font-size: 12px; color: #8e8e93;\">" + scopeValue386 + "</div>\n                                    " + (scopeValue387 > 0 ? "<span class=\"yt-message-thread-unread\" aria-label=\"未读消息\"></span>" : "") + "\n                                </div>\n                            </div>\n                            <div style=\"font-size: 13px; color: #606060; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;\">" + scopeValue385 + "</div>\n                        </div>\n                    ", scopeValue381.addEventListener("click", () => {
-              currentSubChannelData = scopeValue379, scopeValue387 > 0 && (scopeValue379.unreadDmCount = 0, saveYoutubeData(), updateYtMessageUnreadIndicators(), scopeValue381.querySelector(".yt-message-thread-unread")?.["remove"]()), openDMChat(currentSubChannelData);
+              if (scopeValue379.isBusiness) {
+                if (scopeValue387 > 0) {
+                  scopeValue379.unreadDmCount = 0;
+                  saveYoutubeData();
+                  updateYtMessageUnreadIndicators();
+                  scopeValue381.querySelector(".yt-message-thread-unread")?.remove();
+                }
+                openYtBusinessChat(scopeValue379);
+                return;
+              }
+              window.openYtDirectMessage?.(scopeValue379, { origin: "messages" });
             }), scopeValue378.appendChild(scopeValue381);
           }), scopeValue377.appendChild(scopeValue378), scopeValue377;
         };

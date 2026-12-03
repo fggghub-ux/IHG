@@ -1633,14 +1633,14 @@ userPostPublishBtn &&
         );
         generateYtUserPostComments(post_15);
     });
-const groupChatView = document.getElementById('yt-bubble-chat-view'),
-    groupChatBackBtn = document.getElementById('yt-bubble-chat-back-btn'),
-    groupChatTitle = document.getElementById('yt-bubble-chat-title'),
-    groupChatContainer = document.getElementById('yt-bubble-chat-container'),
-    groupChatInput = document.getElementById('yt-bubble-chat-input'),
-    groupChatApiBtn = document.getElementById('yt-bubble-chat-api-btn'),
-    groupChatSendBtn = document.getElementById('yt-bubble-chat-send-btn'),
-    groupChatSettingsBtn = document.getElementById('yt-bubble-chat-settings-btn'),
+const groupChatView = document.getElementById('yt-group-chat-view'),
+    groupChatBackBtn = document.getElementById('yt-group-chat-back-btn'),
+    groupChatTitle = document.getElementById('yt-group-chat-title'),
+    groupChatContainer = document.getElementById('yt-group-chat-container'),
+    groupChatInput = document.getElementById('yt-group-chat-input'),
+    groupChatApiBtn = document.getElementById('yt-group-chat-api-btn'),
+    groupChatSendBtn = document.getElementById('yt-group-chat-send-btn'),
+    groupChatSettingsBtn = document.getElementById('yt-group-chat-settings-btn'),
     groupSettingsSheet = document.getElementById('yt-group-settings-sheet'),
     groupNameInput = document.getElementById('yt-group-name-input'),
     groupOwnerInfo = document.getElementById('yt-group-owner-info'),
@@ -2187,10 +2187,10 @@ groupOwnerInfo &&
             },
         });
     });
-const dmSettingsSheet = document.getElementById('yt-dm-settings-sheet'),
-    dmGoHomeBtn = document.getElementById('yt-dm-go-home-btn'),
-    dmClearHistoryBtn = document.getElementById('yt-dm-clear-history-btn'),
-    dmDeleteFriendBtn = document.getElementById('yt-dm-delete-friend-btn');
+const dmSettingsSheet = document.getElementById('yt-business-dm-settings-sheet'),
+    dmGoHomeBtn = document.getElementById('yt-business-dm-go-home-btn'),
+    dmClearHistoryBtn = document.getElementById('yt-business-dm-clear-history-btn'),
+    dmDeleteFriendBtn = document.getElementById('yt-business-dm-delete-friend-btn');
 groupChatSettingsBtn &&
     groupChatSettingsBtn.addEventListener('click', () => {
         if (!currentSubChannelData) return;
@@ -2324,8 +2324,9 @@ function openFanGroupChat(groupData) {
         if (groupChatContainer) groupChatContainer.scrollTop = groupChatContainer.scrollHeight;
     }, 100);
 }
-function openDMChat(value_303) {
-    if (!groupChatView || !currentSubChannelData) return;
+function openYtBusinessChat(value_303) {
+    if (!groupChatView || !value_303?.isBusiness) return;
+    currentSubChannelData = value_303;
     if (typeof window.releaseYtChatKeyboardLock === 'function')
         window.releaseYtChatKeyboardLock(groupChatView);
     groupChatTitle && (groupChatTitle.textContent = '' + value_303.name);

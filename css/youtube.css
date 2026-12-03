@@ -2292,7 +2292,7 @@
 #yt-video-player-view,
 #yt-user-live-view,
 #yt-community-detail-view,
-#yt-bubble-chat-view {
+:is(#yt-bubble-chat-view, #yt-group-chat-view) {
     inset: 0;
     height: 100%;
     width: 100%;
@@ -2304,7 +2304,7 @@
 #yt-video-player-view .yt-player-chat-shell,
 #yt-user-live-view .yt-user-live-chat-shell,
 #yt-community-detail-view,
-#yt-bubble-chat-view {
+:is(#yt-bubble-chat-view, #yt-group-chat-view) {
     min-height: 0;
     overflow: hidden;
 }
@@ -2312,7 +2312,7 @@
 #yt-video-player-view #yt-player-chat-container,
 #yt-user-live-view #yt-user-live-chat-container,
 #yt-community-detail-view .yt-community-detail-content,
-#yt-bubble-chat-view .yt-bubble-chat-container {
+:is(#yt-bubble-chat-view, #yt-group-chat-view) .yt-bubble-chat-container {
     min-height: 0;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
@@ -2321,7 +2321,7 @@
 #yt-video-player-view .ins-chat-input-container,
 #yt-user-live-view .ins-chat-input-container,
 #yt-community-detail-view .ins-chat-input-container,
-#yt-bubble-chat-view .ins-chat-input-container {
+:is(#yt-bubble-chat-view, #yt-group-chat-view) .ins-chat-input-container {
     flex: 0 0 auto;
     padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px));
     background: #ffffff;
@@ -2331,11 +2331,11 @@
 #yt-video-player-view.keyboard-open .ins-chat-input-container,
 #yt-user-live-view.keyboard-open .ins-chat-input-container,
 #yt-community-detail-view.keyboard-open .ins-chat-input-container,
-#yt-bubble-chat-view.keyboard-open .ins-chat-input-container,
+:is(#yt-bubble-chat-view, #yt-group-chat-view).keyboard-open .ins-chat-input-container,
 #yt-video-player-view.yt-chat-keyboard-lock .ins-chat-input-container,
 #yt-user-live-view.yt-chat-keyboard-lock .ins-chat-input-container,
 #yt-community-detail-view.yt-chat-keyboard-lock .ins-chat-input-container,
-#yt-bubble-chat-view.yt-chat-keyboard-lock .ins-chat-input-container {
+:is(#yt-bubble-chat-view, #yt-group-chat-view).yt-chat-keyboard-lock .ins-chat-input-container {
     padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px));
     transform: none !important;
 }
@@ -2382,7 +2382,7 @@
 
         #sub-channel-view,
         #yt-community-detail-view,
-        #yt-bubble-chat-view {
+        :is(#yt-bubble-chat-view, #yt-group-chat-view) {
             -webkit-transform: none !important;
             transform: none !important;
             -webkit-transition: none !important;
@@ -2393,7 +2393,7 @@
 
         #sub-channel-view.active,
         #yt-community-detail-view.active,
-        #yt-bubble-chat-view.active {
+        :is(#yt-bubble-chat-view, #yt-group-chat-view).active {
             visibility: visible;
             pointer-events: auto;
         }

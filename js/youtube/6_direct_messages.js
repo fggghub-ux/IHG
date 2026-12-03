@@ -1,15 +1,14 @@
 (() => {
-  const openLegacyDirectMessage = window.openDMChat;
   const resolveChannel = id => mockSubscriptions.find(channel => String(channel.id) === String(id));
   const getYtCurrentUser = () => window.getYtEffectiveUserState?.() || {};
-  const dmView = document.getElementById("yt-direct-message-view"),
-    dmBackBtn = document.getElementById("yt-direct-message-back-btn"),
-    dmTitle = document.getElementById("yt-direct-message-title"),
-    dmContainer = document.getElementById("yt-direct-message-container"),
-    dmInput = document.getElementById("yt-direct-message-input"),
-    dmApiBtn = document.getElementById("yt-direct-message-api-btn"),
-    dmSendBtn = document.getElementById("yt-direct-message-send-btn"),
-    dmSettingsBtn = document.getElementById("yt-direct-message-settings-btn");
+  const dmView = document.getElementById("yt-bubble-chat-view"),
+    dmBackBtn = document.getElementById("yt-bubble-chat-back-btn"),
+    dmTitle = document.getElementById("yt-bubble-chat-title"),
+    dmContainer = document.getElementById("yt-bubble-chat-container"),
+    dmInput = document.getElementById("yt-bubble-chat-input"),
+    dmApiBtn = document.getElementById("yt-bubble-chat-api-btn"),
+    dmSendBtn = document.getElementById("yt-bubble-chat-send-btn"),
+    dmSettingsBtn = document.getElementById("yt-bubble-chat-settings-btn");
   let ytActiveDm = null;
   const ytDmRequests = new Set();
   function getCurrentYtDmChannel() {
@@ -97,7 +96,6 @@
     return renderMessagesList(), true;
   }
   window.openYtDirectMessage = openYtDirectMessage;
-  window.openDMChat = channel => channel?.isBusiness ? openLegacyDirectMessage(channel) : openYtDirectMessage(channel);
   dmBackBtn?.addEventListener("click", closeYtDirectMessage), dmSettingsBtn?.addEventListener("click", () => {
     if (getCurrentYtDmChannel()) dmSettingsSheet?.classList.add("active");
   }), dmSendBtn?.addEventListener("click", () => sendYtDirectMessage(dmInput?.value.trim())), dmApiBtn?.addEventListener("click", () => triggerYtDmAPI(dmInput?.value.trim() || "")), window.mobileInputCompat?.register({
@@ -274,10 +272,10 @@
     }
     window.resetYtViewportOffset?.();
   }));
-  const dmSettingsSheet = document.getElementById("yt-private-settings-sheet"),
-    dmGoHomeBtn = document.getElementById("yt-private-go-home-btn"),
-    dmClearHistoryBtn = document.getElementById("yt-private-clear-history-btn"),
-    dmDeleteFriendBtn = document.getElementById("yt-private-delete-friend-btn");
+  const dmSettingsSheet = document.getElementById("yt-dm-settings-sheet"),
+    dmGoHomeBtn = document.getElementById("yt-dm-go-home-btn"),
+    dmClearHistoryBtn = document.getElementById("yt-dm-clear-history-btn"),
+    dmDeleteFriendBtn = document.getElementById("yt-dm-delete-friend-btn");
   dmSettingsSheet && dmSettingsSheet.addEventListener("mousedown", localValue64 => {
     if (localValue64.target === dmSettingsSheet) dmSettingsSheet.classList.remove("active");
   });
