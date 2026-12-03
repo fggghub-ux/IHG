@@ -283,7 +283,7 @@
         const s = stateOf(f, m);
         bubble.dataset.voiceKey = s.key;
         const isGroup = f.type === 'group';
-        const width = isGroup ? '178px' : '200px';
+        const width = isGroup ? '178.5px' : '200px';
         for (const [name, value] of Object.entries({
             display: 'inline-flex',
             'flex-direction': 'column',
@@ -291,7 +291,7 @@
             'max-width': width,
             'min-width': '0',
             height: 'auto',
-            'min-height': isGroup ? '41px' : '43px',
+            'min-height': isGroup ? '41.5px' : '43px',
             'max-height': 'none',
             'aspect-ratio': 'auto',
             flex: '0 0 auto',
