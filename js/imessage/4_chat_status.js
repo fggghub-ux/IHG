@@ -128,9 +128,10 @@
                     target.statusStoryBackgroundUrl = backgroundUrl;
                 }, { silent: true, syncSettings: true });
                 if (!saved) throw new Error('Background save failed');
-                const activeBackground = document.getElementById('chat-interface-' + friendId)
-                    ?.querySelector('.chat-profile-panel-overlay.active .im-status-story-background');
-                applyBackground(activeBackground || background);
+                const visibleBackgrounds = document.getElementById('chat-interface-' + friendId)
+                    ?.querySelectorAll('.chat-profile-panel-overlay.active .im-status-story-background');
+                if (visibleBackgrounds?.length) visibleBackgrounds.forEach(applyBackground);
+                else applyBackground();
                 if (!file) window.showToast?.('Background reset');
             } catch (error) {
                 console.error('Failed to save status story background', error);
@@ -502,66 +503,74 @@
                 <div class="gmp-inner-voice chat-profile-panel-thought">` +
             field(snapshot_5.thought) +
             `</div>
-                <div class="chat-profile-status-counter"><span>` +
-            (index_4 + 1) +
-            '</span> / ' +
-            history_3.length +
-            `</div>
             </div>
         `
         );
     }
-    function handleAction_19(value_116, panelEl_2, value_118 = null) {
-        if (!value_116 || !panelEl_2) return;
-        const panel_9 = value_118 || window.imChat.getProfilePanelData(value_116),
-            statusSelection_2 = getSelectedProfileStatus_2(value_116, panel_9);
-        handleAction_8(value_116, panelEl_2, statusSelection_2.snapshot);
-        const handleAction_15_121 = handleAction_15(value_116, statusSelection_2),
-            value_122 =
-                handleAction_15_121.applied ||
-                !!panelEl_2.querySelector('.chat-profile-panel-card.is-status-template-card');
-        if (value_122) {
-            window.imChat.renderProfilePanel(value_116, panelEl_2);
-            return;
+    function bindStatusPaging(friend, panel, swiper) {
+        const older = swiper.querySelector(':scope > [data-direction="older"]');
+        const newer = swiper.querySelector(':scope > [data-direction="newer"]');
+        if (!older && !newer) return;
+
+        const initialPage = older ? 1 : 0;
+        const resetScroll = () => swiper.scrollTo({ left: initialPage * swiper.clientWidth, behavior: 'instant' });
+        if (swiper.clientWidth) resetScroll();
+        else requestAnimationFrame(resetScroll);
+
+        const finishScroll = () => {
+            if (!swiper.isConnected || !panel.classList.contains('active') || !swiper.clientWidth) return;
+            const direction = Math.round(swiper.scrollLeft / swiper.clientWidth) - initialPage;
+            if (!direction) return;
+
+            const latestFriend = window.imApp.getFriendById(friend) || friend;
+            const profile = window.imChat.getProfilePanelData(latestFriend);
+            const { history, index } = getSelectedProfileStatus_2(latestFriend, profile);
+            const selectedHistoryIndex = index - direction;
+            if (selectedHistoryIndex < 0 || selectedHistoryIndex >= history.length) {
+                resetScroll();
+                return;
+            }
+
+            const restoreFocus = document.activeElement === swiper;
+            window.imChat.getProfilePanelUiState(latestFriend).selectedHistoryIndex = selectedHistoryIndex;
+            window.imChat.renderProfilePanel(latestFriend, panel);
+            if (restoreFocus) panel.querySelector('.chat-profile-status-swiper').focus({ preventScroll: true });
+        };
+
+        if ('onscrollend' in swiper) {
+            swiper.addEventListener('scrollend', finishScroll);
+        } else {
+            let settleTimer;
+            let touching = false;
+            const waitForSnap = () => {
+                clearTimeout(settleTimer);
+                if (!touching) settleTimer = setTimeout(finishScroll, 140);
+            };
+            swiper.addEventListener('scroll', waitForSnap, { passive: true });
+            swiper.addEventListener('touchstart', () => {
+                touching = true;
+                waitForSnap();
+            }, { passive: true });
+            for (const event of ['touchend', 'touchcancel']) {
+                swiper.addEventListener(event, (touchEvent) => {
+                    touching = touchEvent.touches.length > 0;
+                    waitForSnap();
+                }, { passive: true });
+            }
         }
-        const snapshot_123 = statusSelection_2.snapshot,
-            contentEl = panelEl_2.querySelector('.chat-profile-panel-content');
-        contentEl &&
-            (contentEl.innerHTML = buildProfilePanelBody_2(value_116, {
-                panel: panel_9,
-                statusSelection: statusSelection_2,
-            }));
-        const affection_2 =
-                typeof snapshot_123?.affection === 'number'
-                    ? snapshot_123.affection
-                    : typeof panel_9.affection === 'number'
-                      ? panel_9.affection
-                      : 0,
-            affectionChange_2 =
-                typeof snapshot_123?.affectionChange === 'number'
-                    ? snapshot_123.affectionChange
-                    : typeof panel_9.affectionChange === 'number'
-                      ? panel_9.affectionChange
-                      : 0,
-            affectionEl = panelEl_2.querySelector('.chat-profile-status-affection span'),
-            affectionChangeEl = panelEl_2.querySelector('.chat-profile-status-affection-change');
-        if (affectionEl) affectionEl.textContent = String(affection_2);
-        affectionChangeEl &&
-            ((affectionChangeEl.textContent =
-                affectionChange_2 >= 0 ? '+' + affectionChange_2 : String(affectionChange_2)),
-            (affectionChangeEl.style.display = affectionChange_2 === 0 ? 'none' : ''));
-        panelEl_2.querySelectorAll('[data-action="page-status"]').forEach((button) => {
-            const isNewer = button.getAttribute('data-direction') === 'newer';
-            button.disabled = isNewer
-                ? statusSelection_2.index <= 0
-                : statusSelection_2.index >= statusSelection_2.history.length - 1;
+
+        swiper.tabIndex = 0;
+        swiper.setAttribute('aria-label', '左右翻阅状态');
+        swiper.addEventListener('keydown', (event) => {
+            if (event.target !== swiper || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+            event.preventDefault();
+            const direction = event.key === 'ArrowLeft' ? -1 : 1;
+            swiper.scrollTo({ left: (initialPage + direction) * swiper.clientWidth, behavior: 'smooth' });
         });
-        panelEl_2.querySelector('[data-action="treasure-status"]')?._treasureSync?.();
     }
     function renderProfilePanel_2(friend_8, panelEl) {
         if (!friend_8 || !panelEl) return;
         const panel_7 = window.imChat.getProfilePanelData(friend_8),
-            profilePanelUiState_128 = window.imChat.getProfilePanelUiState(friend_8),
             avatarUrl_2 = friend_8.avatarUrl || 'https://picsum.photos/seed/char/100/100';
         let isSleeping_2 = false;
         if (typeof window.imApp.isCharacterSleeping === 'function')
@@ -593,27 +602,19 @@
             statusSelection_3 = getSelectedProfileStatus_2(friend_8, panel_7),
             snapshot_135 = statusSelection_3.snapshot;
         handleAction_8(friend_8, panelEl, snapshot_135);
-        const canPageNewer = statusSelection_3.index > 0,
-            canPageOlder = statusSelection_3.index < statusSelection_3.history.length - 1,
-            value_138 =
-                typeof snapshot_135?.affection === 'number'
-                    ? snapshot_135.affection
-                    : typeof panel_7.affection === 'number'
-                      ? panel_7.affection
-                      : 0,
-            value_139 =
-                typeof snapshot_135?.affectionChange === 'number'
-                    ? snapshot_135.affectionChange
-                    : typeof panel_7.affectionChange === 'number'
-                      ? panel_7.affectionChange
-                      : 0,
-            value_140 = value_139 >= 0 ? '+' + value_139 : '' + value_139,
-            templateResult_2 = handleAction_15(friend_8, statusSelection_3),
-            value_142 = templateResult_2.applied
-                ? '<div class="chat-profile-panel-template-content">' +
-                  templateResult_2.html +
-                  '</div>'
-                : `
+        const buildCardContent = (selection, templateResult) => {
+            if (templateResult.applied) {
+                return '<div class="chat-profile-panel-template-content">' + templateResult.html + '</div>';
+            }
+            const snapshot = selection.snapshot;
+            const affection = typeof snapshot?.affection === 'number'
+                ? snapshot.affection
+                : typeof panel_7.affection === 'number' ? panel_7.affection : 0;
+            const affectionChange = typeof snapshot?.affectionChange === 'number'
+                ? snapshot.affectionChange
+                : typeof panel_7.affectionChange === 'number' ? panel_7.affectionChange : 0;
+            const affectionChangeText = affectionChange >= 0 ? '+' + affectionChange : String(affectionChange);
+            return `
                 <div class="gmp-header chat-profile-panel-header" style="position: relative;">
                     <div class="gmp-avatar-wrapper">
                         <div class="gmp-avatar"><img src="` +
@@ -635,13 +636,13 @@
                         <div style="display: flex; flex-direction: column; align-items: flex-end;">
                             <div class="chat-profile-status-affection" style="background: #f2f2f7; color: #8e8e93; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px;">
                                 <i class="fas fa-heart"></i> <span>` +
-                  value_138 +
+                  affection +
                   `</span>
                             </div>
                             <div class="chat-profile-status-affection-change" style="font-size: 10px; color: #8e8e93; margin-top: 4px; font-weight: 600; ` +
-                  (value_139 === 0 ? 'display:none;' : '') +
+                  (affectionChange === 0 ? 'display:none;' : '') +
                   '">' +
-                  value_140 +
+                  affectionChangeText +
                   `</div>
                         </div>
                     </div>
@@ -652,23 +653,32 @@
                         ` +
                   window.imChat.buildProfilePanelBody(friend_8, {
                       panel: panel_7,
-                      statusSelection: statusSelection_3,
-                      templateResult: templateResult_2,
+                      statusSelection: selection,
+                      templateResult,
                   }) +
                   `
                     </div>
                 </div>
             `;
-        panelEl.classList.toggle('is-status-story-overlay', templateResult_2.isStory === true);
-        panelEl.innerHTML =
-            `
-            <div class="chat-profile-panel-layout">
-                <div class="chat-profile-panel-card ` +
-            (templateResult_2.applied ? 'is-status-template-card' : '') +
-            `" style="width: 100%;">
-                    ` +
-            value_142 +
-            `
+        };
+        const buildCard = (selection, templateResult, editor = '') => `
+            <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${templateResult.isStory ? ' is-status-story-card' : ''}" style="width: var(--chat-profile-status-card-width, 100%);">
+                ${buildCardContent(selection, templateResult)}
+                ${editor}
+            </div>
+        `;
+        const buildPreview = (index, direction) => {
+            const snapshot = statusSelection_3.history[index];
+            if (!snapshot) return '';
+            const selection = { history: statusSelection_3.history, index, snapshot };
+            return `
+                <div class="chat-profile-status-slide" data-direction="${direction}" inert aria-hidden="true">
+                    ${buildCard(selection, handleAction_15(friend_8, selection))}
+                </div>
+            `;
+        };
+        const templateResult_2 = handleAction_15(friend_8, statusSelection_3);
+        const editor = `
                     <div class="chat-profile-status-edit-overlay" style="display:none;">
                         <form class="chat-profile-status-edit-card">
                             <div class="chat-profile-status-edit-title">编辑状态</div>
@@ -680,30 +690,34 @@
                             </div>
                         </form>
                     </div>
+        `;
+        panelEl.classList.toggle('is-status-story-overlay', templateResult_2.isStory === true);
+        panelEl.innerHTML = `
+            <div class="chat-profile-panel-layout">
+                <div class="chat-profile-status-swiper">
+                    <div class="chat-profile-status-slide">
+                        ${buildCard(statusSelection_3, templateResult_2, editor)}
+                    </div>
+                    ${buildPreview(statusSelection_3.index + 1, 'older')}
+                    ${buildPreview(statusSelection_3.index - 1, 'newer')}
                 </div>
-                
-                ${templateResult_2.isStory ? `<div class="chat-profile-status-counter"><span>${statusSelection_3.index + 1}</span> / ${statusSelection_3.history.length}</div>` : ''}
-                <div class="chat-profile-panel-floating-tabs" style="display: flex; flex-direction: row; justify-content: center; gap: 8px; margin-top: 18px; z-index: 100;">
-                    ` +
-            `
-                    <button type="button" class="chat-profile-panel-action-btn is-page" data-action="page-status" data-direction="newer" aria-label="上一条状态" ` +
-            (canPageNewer ? '' : 'disabled') +
-            `><i class="fas fa-chevron-left"></i></button>
+                <div class="chat-profile-panel-floating-tabs" style="display: flex; flex-direction: row; justify-content: center; gap: 8px; z-index: 100;">
                     <button type="button" class="chat-profile-panel-action-btn" data-action="edit-status" aria-label="编辑状态"><i class="fas fa-pen"></i></button>
-                    ` +
-            (friend_8.type === 'group'
-                ? ''
-                : '<button type="button" class="chat-profile-panel-action-btn" data-action="treasure-status" aria-label="收藏到 Treasure"><i class="far fa-bookmark"></i></button>') +
-            `
+                    ${friend_8.type === 'group' ? '' : '<button type="button" class="chat-profile-panel-action-btn" data-action="treasure-status" aria-label="收藏到 Treasure"><i class="far fa-bookmark"></i></button>'}
                     <button type="button" class="chat-profile-panel-action-btn is-danger" data-action="delete-status" aria-label="删除状态"><i class="fas fa-trash-alt"></i></button>
-                    <button type="button" class="chat-profile-panel-action-btn is-page" data-action="page-status" data-direction="older" aria-label="下一条状态" ` +
-            (canPageOlder ? '' : 'disabled') +
-            `><i class="fas fa-chevron-right"></i></button>
                 </div>
             </div>
+            ${snapshot_135 ? `<div class="chat-profile-panel-page-indicator" role="status">${statusSelection_3.index + 1} / ${statusSelection_3.history.length}</div>` : ''}
         `;
+        const swiper = panelEl.querySelector('.chat-profile-status-swiper');
         const story = templateResult_2.isStory && panelEl.querySelector('.im-status-story');
         if (story) bindStatusStory(friend_8, story);
+        if (friend_8.statusStoryBackgroundUrl) {
+            swiper.querySelectorAll(':scope > [data-direction] .im-status-story-background').forEach(image => {
+                image.src = friend_8.statusStoryBackgroundUrl;
+            });
+        }
+        bindStatusPaging(friend_8, panelEl, swiper);
         const treasureButton = panelEl.querySelector('[data-action="treasure-status"]');
         if (treasureButton && friend_8.type !== 'group') {
             const sync = () => {
@@ -738,27 +752,6 @@
                 e.stopPropagation();
                 window.imChat.hideProfilePanel(friend_8, panelEl);
             });
-        panelEl.querySelectorAll('[data-action="page-status"]').forEach((button_2) => {
-            button_2.addEventListener('click', (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                if (button_2.disabled) return;
-                const latestFriend_2 = window.imApp.getFriendById(friend_8) || friend_8,
-                    panel_8 = window.imChat.getProfilePanelData(latestFriend_2),
-                    { history: history_4, index: index_5 } = getSelectedProfileStatus_2(
-                        latestFriend_2,
-                        panel_8,
-                    ),
-                    direction = button_2.getAttribute('data-direction') === 'newer' ? -1 : 1,
-                    selectedHistoryIndex_2 = index_5 + direction;
-                if (selectedHistoryIndex_2 < 0 || selectedHistoryIndex_2 >= history_4.length)
-                    return;
-                const profilePanelUiState_155 =
-                    window.imChat.getProfilePanelUiState(latestFriend_2);
-                profilePanelUiState_155.selectedHistoryIndex = selectedHistoryIndex_2;
-                handleAction_19(latestFriend_2, panelEl, panel_8);
-            });
-        });
         const editOverlay = panelEl.querySelector('.chat-profile-status-edit-overlay'),
             editForm = panelEl.querySelector('.chat-profile-status-edit-card'),
             closeStatusEditor = () => {

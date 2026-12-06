@@ -1181,7 +1181,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 (profilePanelOverlay.style.display = 'none'),
                 page_9.appendChild(profilePanelOverlay),
                 profilePanelOverlay.addEventListener('click', (e_4) => {
-                    if (e_4.target === profilePanelOverlay) {
+                    if (e_4.target === profilePanelOverlay ||
+                        e_4.target.matches('.chat-profile-panel-layout, .chat-profile-status-swiper, .chat-profile-status-slide')) {
                         const latestFriend_3 = window.imApp.getFriendById(friend_6) || friend_6;
                         window.imChat.hideProfilePanel(latestFriend_3, profilePanelOverlay);
                     }
@@ -2193,7 +2194,6 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             overlay.style.left = '0';
             overlay.style.width = '100%';
             overlay.style.height = '100%';
-            overlay.style.backgroundColor = 'rgba(0,0,0,0.4)';
             overlay.style.zIndex = '9999';
             overlay.style.display = 'none';
             overlay.style.opacity = '0';
