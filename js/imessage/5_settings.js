@@ -2922,20 +2922,6 @@
                     },
                 });
         });
-    document.getElementById("clear-thought-status-btn")?.addEventListener("click", () => {
-      const friendId = window.imData.currentSettingsFriend?.id;
-      if (friendId == null) return;
-      showCustomModal_2({
-        title: "清空心声状态栏",
-        message: "确定清空当前角色的最新心声及全部历史状态吗？聊天记录、好感度、模板和样式会保留，此操作不可恢复。",
-        isDestructive: true,
-        confirmText: "清空",
-        onConfirm: async () => {
-          const saved = await window.imApp.clearFriendProfileStatus(friendId);
-          showToast_2(saved ? "已清空心声状态栏" : "清空心声状态栏失败");
-        }
-      });
-    });
     deleteFriendBtn &&
         deleteFriendBtn.addEventListener('click', () => {
             window.imData.currentSettingsFriend &&

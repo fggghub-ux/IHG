@@ -440,29 +440,20 @@
             },
         );
     }
-    async function deleteProfileStatusSnapshot_2(value_97, value_98) {
-        const friendById_99 = window.imApp.getFriendById(value_97);
-        if (!friendById_99 || !value_98) return false;
-        return commitStatusFriendChange(
-            friendById_99,
-            (friend_6) => {
-                const panel_5 = ensureProfilePanelData(friend_6),
-                    statusHistory_2 = Array.isArray(panel_5.statusHistory)
-                        ? panel_5.statusHistory
-                        : [],
-                    index_3 = statusHistory_2.findIndex(
-                        (value_104) => String(value_104.id) === String(value_98),
-                    );
-                if (index_3 < 0) return;
-                statusHistory_2.splice(index_3, 1);
-                panel_5.statusHistory = statusHistory_2;
-                if (index_3 === 0)
-                    applySnapshotAsCurrent(panel_5, friend_6, statusHistory_2[0] || null);
-            },
-            {
-                silent: true,
-            },
-        );
+    function deleteProfileStatusSnapshots(friend, selectedIds) {
+        return commitStatusFriendChange(friend, (target) => {
+            const panel = ensureProfilePanelData(target);
+            const history = panel.statusHistory;
+            panel.statusHistory = history.filter(snapshot => !selectedIds.has(String(snapshot.id)));
+            if (history.length && selectedIds.has(String(history[0].id))) {
+                applySnapshotAsCurrent(panel, target, panel.statusHistory[0] || null);
+            }
+        }, { silent: true });
+    }
+    async function deleteProfileStatusSnapshot_2(friendOrId, snapshotId) {
+        const friend = window.imApp.getFriendById(friendOrId);
+        if (!friend || !snapshotId) return false;
+        return deleteProfileStatusSnapshots(friend, new Set([String(snapshotId)]));
     }
     function buildProfilePanelBody_2(friend_7, renderContext = {}) {
         const panel_6 = renderContext.panel || window.imChat.getProfilePanelData(friend_7),
@@ -568,6 +559,114 @@
             swiper.scrollTo({ left: (initialPage + direction) * swiper.clientWidth, behavior: 'smooth' });
         });
     }
+    function bindStatusDeleteSelection(friend, panelEl, swiper, uiState) {
+        const selectedIds = uiState.statusDeleteSelection;
+        const bar = panelEl.querySelector(':scope > .chat-profile-status-delete-bar');
+        const count = bar.querySelector('[role="status"]');
+        const selectAll = bar.querySelector('[data-action="select-all-status"]');
+        const remove = bar.querySelector('[data-action="confirm-status-deletion"]');
+        const cancel = bar.querySelector('[data-action="cancel-status-deletion"]');
+        const checks = swiper.querySelectorAll(':scope > .chat-profile-status-slide > .chat-profile-status-selection-card > .chat-profile-status-check');
+        const getFriend = () => window.imApp.getFriendById(friend.id) || friend;
+        const updateSelection = () => {
+            const history = getProfileStatusHistory_2(getFriend());
+            const statusIds = new Set(history.map(snapshot => String(snapshot.id)));
+            for (const id of selectedIds) {
+                if (!statusIds.has(id)) selectedIds.delete(id);
+            }
+            count.textContent = `已选 ${selectedIds.size} 项`;
+            selectAll.disabled = uiState.statusDeleteSaving || !history.length || selectedIds.size === history.length;
+            remove.disabled = uiState.statusDeleteSaving || !selectedIds.size;
+            cancel.disabled = Boolean(uiState.statusDeleteSaving);
+            for (const check of checks) {
+                const selected = selectedIds.has(check.dataset.statusId);
+                check.setAttribute('aria-pressed', String(selected));
+                check.setAttribute('aria-label', selected ? '取消选择这条心声' : '选择这条心声');
+                check.firstElementChild.className = selected ? 'fas fa-check-circle' : 'far fa-circle';
+                check.disabled = Boolean(uiState.statusDeleteSaving);
+            }
+            return history;
+        };
+
+        swiper.addEventListener('click', (event) => {
+            if (event.target.closest('.chat-profile-status-selection-card')) event.stopPropagation();
+        });
+        bar.addEventListener('click', (event) => event.stopPropagation());
+        for (const check of checks) {
+            check.addEventListener('click', () => {
+                const id = check.dataset.statusId;
+                if (selectedIds.has(id)) selectedIds.delete(id);
+                else selectedIds.add(id);
+                updateSelection();
+            });
+        }
+        selectAll.addEventListener('click', () => {
+            for (const snapshot of getProfileStatusHistory_2(getFriend())) selectedIds.add(String(snapshot.id));
+            updateSelection();
+        });
+        cancel.addEventListener('click', () => {
+            delete uiState.statusDeleteSelection;
+            window.imChat.renderProfilePanel(getFriend(), panelEl);
+            panelEl.querySelector('.chat-profile-status-action-toggle')?.focus({ preventScroll: true });
+        });
+        remove.addEventListener('click', () => {
+            const history = updateSelection();
+            if (remove.disabled) return;
+            const ids = new Set(selectedIds);
+            const clearAll = ids.size === history.length;
+            const includesLatest = ids.has(String(history[0].id));
+            const viewingSelected = ids.has(String(history[uiState.selectedHistoryIndex]?.id));
+            const message = clearAll
+                ? '确定清空当前角色的最新心声及全部历史状态吗？聊天记录、好感度、模板和样式会保留，此操作不可恢复。'
+                : ids.size === 1
+                    ? includesLatest
+                        ? '删除最新状态后，上一条状态会自动接替为当前状态。'
+                        : viewingSelected
+                            ? '确定删除当前查看的这条历史状态吗？'
+                            : '确定删除选中的这条历史状态吗？'
+                    : includesLatest
+                        ? `确定删除选中的 ${ids.size} 条状态吗？最近一条保留的状态会接替为当前状态。`
+                        : `确定删除选中的 ${ids.size} 条历史状态吗？`;
+            window.showCustomModal?.({
+                title: clearAll ? '清空心声状态栏' : '删除状态',
+                message,
+                confirmText: clearAll ? '清空' : '删除',
+                cancelText: '取消',
+                isDestructive: true,
+                onConfirm: async () => {
+                    if (uiState.statusDeleteSaving) return;
+                    const target = getFriend();
+                    const { history: currentHistory, index } = getSelectedProfileStatus_2(target);
+                    const nextIndex = currentHistory.slice(0, index).filter(snapshot => !ids.has(String(snapshot.id))).length;
+                    uiState.statusDeleteSaving = true;
+                    updateSelection();
+                    let saved;
+                    try {
+                        saved = clearAll
+                            ? await window.imApp.clearFriendProfileStatus(target.id)
+                            : await deleteProfileStatusSnapshots(target, ids);
+                    } catch (error) {
+                        console.error('Failed to delete status history', error);
+                    } finally {
+                        delete uiState.statusDeleteSaving;
+                    }
+                    if (!saved) {
+                        if (bar.isConnected) updateSelection();
+                        else if (uiState.statusDeleteSelection === selectedIds) window.imChat.refreshProfilePanel(target.id);
+                        window.showToast?.(clearAll ? '清空心声状态栏失败' : '状态删除失败');
+                        return;
+                    }
+                    if (!clearAll) {
+                        delete uiState.statusDeleteSelection;
+                        uiState.selectedHistoryIndex = nextIndex;
+                        window.imChat.refreshProfilePanel(target.id);
+                    }
+                    window.showToast?.(clearAll ? '已清空心声状态栏' : '状态已删除');
+                },
+            });
+        });
+        updateSelection();
+    }
     function renderProfilePanel_2(friend_8, panelEl) {
         if (!friend_8 || !panelEl) return;
         const panel_7 = window.imChat.getProfilePanelData(friend_8),
@@ -661,12 +760,24 @@
                 </div>
             `;
         };
-        const buildCard = (selection, templateResult, editor = '') => `
-            <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${templateResult.isStory ? ' is-status-story-card' : ''}" style="width: var(--chat-profile-status-card-width, 100%);">
-                ${buildCardContent(selection, templateResult)}
-                ${editor}
-            </div>
-        `;
+        const uiState = window.imChat.getProfilePanelUiState(friend_8);
+        const selectingForDeletion = Boolean(uiState.statusDeleteSelection && snapshot_135);
+        const buildCard = (selection, templateResult, editor = '') => {
+            const storyClass = templateResult.isStory ? ' is-status-story-card' : '';
+            const card = `
+                <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${storyClass}" style="width: ${selectingForDeletion ? '100%' : 'var(--chat-profile-status-card-width, 100%)'};"${selectingForDeletion ? ' inert' : ''}>
+                    ${buildCardContent(selection, templateResult)}
+                    ${editor}
+                </div>
+            `;
+            if (!selectingForDeletion) return card;
+            return `
+                <div class="chat-profile-status-selection-card${storyClass}">
+                    ${card}
+                    <button type="button" class="chat-profile-status-check" data-status-id="${escapeProfilePanelHtml(selection.snapshot.id)}"><i aria-hidden="true"></i></button>
+                </div>
+            `;
+        };
         const buildPreview = (index, direction) => {
             const snapshot = statusSelection_3.history[index];
             if (!snapshot) return '';
@@ -702,6 +813,16 @@
                     ${buildPreview(statusSelection_3.index - 1, 'newer')}
                 </div>
             </div>
+            ${selectingForDeletion ? `
+            <div class="chat-profile-status-delete-bar" role="group" aria-label="删除心声">
+                <button type="button" data-action="cancel-status-deletion">取消</button>
+                <span role="status">已选 0 项</span>
+                <div class="chat-profile-status-delete-actions">
+                    <button type="button" data-action="select-all-status">全选</button>
+                    <button type="button" data-action="confirm-status-deletion">删除</button>
+                </div>
+            </div>
+            ` : `
             <div class="chat-profile-status-actions">
                 <div class="chat-profile-status-action-items" role="group" aria-label="状态操作" inert>
                     <button type="button" class="chat-profile-panel-action-btn" data-action="edit-status" aria-label="编辑状态"><i class="fas fa-pen"></i></button>
@@ -711,6 +832,7 @@
                 <button type="button" class="chat-profile-status-action-toggle" aria-label="展开状态操作" aria-expanded="false"></button>
             </div>
             ${snapshot_135 ? `<div class="chat-profile-panel-page-indicator" role="status">${statusSelection_3.index + 1} / ${statusSelection_3.history.length}</div>` : ''}
+            `}
         `;
         const swiper = panelEl.querySelector('.chat-profile-status-swiper');
         const story = templateResult_2.isStory && panelEl.querySelector('.im-status-story');
@@ -721,6 +843,10 @@
             });
         }
         bindStatusPaging(friend_8, panelEl, swiper);
+        if (selectingForDeletion) {
+            bindStatusDeleteSelection(friend_8, panelEl, swiper, uiState);
+            return;
+        }
         const statusActions = panelEl.querySelector(':scope > .chat-profile-status-actions');
         const actionsToggle = statusActions.querySelector('.chat-profile-status-action-toggle');
         const actionItems = statusActions.querySelector('.chat-profile-status-action-items');
@@ -841,47 +967,15 @@
         });
         panelEl
             .querySelector('[data-action="delete-status"]')
-            ?.addEventListener('click', (event_167) => {
-                event_167.stopPropagation();
-                const latestFriend = window.imApp.getFriendById(friend_8) || friend_8,
-                    {
-                        history: history_5,
-                        index: index_6,
-                        snapshot: snapshot_7,
-                    } = getSelectedProfileStatus_2(latestFriend);
-                if (!snapshot_7) {
-                    if (window.showToast) window.showToast('暂无可删除的状态');
+            ?.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const friend = window.imApp.getFriendById(friend_8.id) || friend_8;
+                if (!getProfileStatusHistory_2(friend).length) {
+                    window.showToast?.('暂无可删除的状态');
                     return;
                 }
-                const onConfirm_2 = async () => {
-                    const saved = await deleteProfileStatusSnapshot_2(latestFriend, snapshot_7.id);
-                    if (!saved) {
-                        if (window.showToast) window.showToast('状态删除失败');
-                        return;
-                    }
-                    const uiState = window.imChat.getProfilePanelUiState(latestFriend);
-                    uiState.selectedHistoryIndex = Math.max(
-                        0,
-                        Math.min(index_6, history_5.length - 2),
-                    );
-                    const refreshedFriend =
-                        window.imApp.getFriendById(latestFriend) || latestFriend;
-                    window.imChat.renderProfilePanel(refreshedFriend, panelEl);
-                    if (window.showToast) window.showToast('状态已删除');
-                };
-                window.showCustomModal
-                    ? window.showCustomModal({
-                          title: '删除状态',
-                          message:
-                              index_6 === 0
-                                  ? '删除最新状态后，上一条状态会自动接替为当前状态。'
-                                  : '确定删除当前查看的这条历史状态吗？',
-                          confirmText: '删除',
-                          cancelText: '取消',
-                          isDestructive: true,
-                          onConfirm: onConfirm_2,
-                      })
-                    : onConfirm_2();
+                uiState.statusDeleteSelection = new Set();
+                window.imChat.renderProfilePanel(friend, panelEl);
             });
     }
     function showProfilePanel_2(friend_9, element_173) {
@@ -904,6 +998,7 @@
                 },
             );
         const uiState_3 = window.imChat.getProfilePanelUiState(friend_9);
+        delete uiState_3.statusDeleteSelection;
         uiState_3.open = true;
         uiState_3.selectedHistoryIndex = 0;
         window.imChat.renderProfilePanel(friend_9, element_173);
@@ -914,6 +1009,7 @@
     }
     function hideProfilePanel_2(value_176, element_177) {
         const profilePanelUiState_178 = window.imChat.getProfilePanelUiState(value_176);
+        delete profilePanelUiState_178.statusDeleteSelection;
         profilePanelUiState_178.open = false;
         if (!element_177) return;
         element_177.classList.remove('active');
