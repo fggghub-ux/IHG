@@ -80,6 +80,13 @@
         return mode === 'template' ? friend.statusTemplate : null;
     }
     const storyCommentFields = ['firstComment', 'secondComment', 'comment', 'reply', 'fifthComment', 'sixthComment'];
+    window.imApp.hasStatusStoryCommentTranslations = (groups) => storyCommentFields.every((field) => {
+        const original = groups[field]?.trim() || '';
+        const translation = groups[field + 'Translation'] || '';
+        const hasChinese = /\p{Script=Han}/u;
+        const isChinese = hasChinese.test(original) && !/[^\p{Script=Han}\p{P}\p{S}\p{N}\s]/u.test(original);
+        return Boolean(original) && (isChinese || hasChinese.test(translation));
+    });
     const storyBackgroundOperations = new Set();
     let nextStoryId = 0;
     function getStoryTemplateValues(groups, contact) {
@@ -89,9 +96,11 @@
             storyId: 'im-status-story-' + ++nextStoryId,
         };
         for (const field of storyCommentFields) {
-            const [original, translation] = String(groups[field] || '').split('｜译文｜', 2);
-            values[field] = original.trim();
-            values[field + 'Translation'] = translation?.trim() ? ' (' + translation.trim() + ')' : '';
+            const text = String(groups[field] || '').trim();
+            const legacy = text.match(/^(.+?)\s*[|｜]\s*(?:译文\s*[|｜]\s*)?([^|｜]*\p{Script=Han}[^|｜]*?)\s*[|｜]?$/u);
+            const translation = groups[field + 'Translation']?.trim() || legacy?.[2].trim();
+            values[field] = legacy ? legacy[1].trim() : text;
+            values[field + 'Translation'] = translation ? '「' + translation + '」' : '';
         }
         return values;
     }
@@ -304,11 +313,15 @@
                 html: '',
                 error: handleAction_11_68.error || '',
             };
+        const template = handleAction_11_68.template;
+        const isStory = /<div class="im-status-story"(?:\s|>)/.test(template.html);
         let value_69;
         try {
-            value_69 = String(value_67.thought || '').match(
-                new RegExp(handleAction_11_68.template.regex, 'u'),
-            );
+            const thought = String(value_67.thought || '');
+            value_69 = thought.match(new RegExp(template.regex, 'u'));
+            if (!value_69 && isStory && template.regex === window.imApp.statusStoryTemplate.regex) {
+                value_69 = thought.match(new RegExp(window.imApp.legacyStatusStoryRegex, 'u'));
+            }
         } catch (value_73) {
             return {
                 applied: false,
@@ -322,7 +335,6 @@
                 html: '',
                 error: '当前状态未匹配解析正则',
             };
-        const isStory = /<div class="im-status-story"(?:\s|>)/.test(handleAction_11_68.template.html);
         const options_70 = {
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),

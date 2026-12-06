@@ -20436,8 +20436,6 @@ button.moment-private-chat-bubble.has-translation {
 
 .chat-profile-panel-overlay.is-status-story-overlay {
     padding: 5.492dvh 0 0;
-    background: rgba(0, 0, 0, 0.88);
-    backdrop-filter: blur(3px);
 }
 
 .chat-profile-panel-layout {
@@ -20481,6 +20479,24 @@ button.moment-private-chat-bubble.has-translation {
     color: #fff;
     font: inherit;
     cursor: pointer;
+}
+
+.im-status-story button[data-story-action="close"] {
+    translate: 0 -0.578035cqw;
+}
+
+.im-status-story :has(> .ig-comment-toggle) > svg,
+.im-status-story :has(> .ig-comment-toggle) > label > svg {
+    scale: 1.08;
+}
+
+.im-status-story .ig-question::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 0.289017cqw solid rgba(255, 255, 255, 0.4);
+    border-radius: inherit;
+    pointer-events: none;
 }
 
 .im-status-story img {
