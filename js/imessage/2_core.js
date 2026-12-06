@@ -330,11 +330,11 @@ const statusStoryRegex = statusStoryFields + String.raw`\]$`;
 window.imApp.statusStoryHistoryRegex = statusStoryFields + String.raw`,\s*评一译=(?<firstCommentTranslation>.*?),\s*评二译=(?<secondCommentTranslation>.*?),\s*互动译=(?<commentTranslation>.*?),\s*角色回复译=(?<replyTranslation>.*?),\s*评五译=(?<fifthCommentTranslation>.*?),\s*评六译=(?<sixthCommentTranslation>.*?)\]$`;
 window.imApp.statusStoryTemplate = Object.freeze({
     enabled: true,
-    prompt: `Write one IG Q&A story as the thought string in <profile_panel>. Use this exact single-line format and field order:
+    prompt: `生成语言使用English
+Write one IG Q&A story as the thought string in <profile_panel>. Use this exact single-line format and field order:
 [IG: 问=..., 答=..., 笔=..., 心=..., 问译=..., 答译=..., 笔译=..., 心译=..., 评一=..., 评二=..., 互动网友=..., 互动内容=..., 角色回复=..., 评五=..., 评六=...]
-Generate in English.
 Generate an anonymous question for Char from a fictional online commenter, based on the preceding story or relevant background. Answer it briefly as Char in first person. Write a story caption and an inner monologue about the current moment, both in first person. Write natural Simplified Chinese translations for non-Chinese text in the four translation fields. Leave each translation field empty if its original is already Chinese.
-Write five comments in varied styles from online commenters, and have Char respond in the first person with a long comment of their own. Put the username of the commenter Char responds to in 互动网友. For each non-Chinese comment and Char reply, append its natural Simplified Chinese translation in 「」 in the same field. Chinese originals need no translation. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add other brackets, extra fields, markup, line breaks or commentary.`,
+Write five comments in varied styles from online commenters, and have Char respond in the first person with a long comment of their own. Put the username of the commenter Char responds to in 互动网友. For each non-Chinese comment and Char reply, append 「译文」 and its natural Simplified Chinese translation in that same field. Chinese originals need no separator or translation. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add other brackets, extra fields, markup, line breaks or commentary.`,
     regex: statusStoryRegex,
     html: `
     <div class="im-status-story" style="position: relative; width: 100%; aspect-ratio: 346 / 680; margin: 0 auto; border-radius: 4.62428cqw; overflow: clip; background-color: #000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-shadow: 0 1.15607cqw 5.78035cqw rgba(0,0,0,0.15);">
