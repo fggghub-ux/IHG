@@ -325,14 +325,157 @@ window.imApp.commitCharRelationship = async function (chatCoreScopeValue73, chat
   };
 };
 window.imApp.DEFAULT_STATUS_PROMPT = "Write exactly three genuine, unspoken thoughts the character has right now in Simplified Chinese. Each line should contain about 10 Chinese characters. Use exactly three lines, one thought per line, with no numbering, quotation marks, title, prefix, or explanation.";
-window.imApp.DEFAULT_STATUS_TEMPLATE_REGEX = "(?<thought>[\\s\\S]+)";
-window.imApp.DEFAULT_STATUS_TEMPLATE_HTML = "<div class=\"chat-profile-status-page\" data-selected-index=\"{{index}}\">\n    <div class=\"chat-profile-status-time\">{{time}}</div>\n    <div class=\"gmp-inner-voice chat-profile-panel-thought\">{{thought}}</div>\n    <div class=\"chat-profile-status-counter\"><span>{{index}}</span> / {{total}}</div>\n</div>";
-window.imApp.createDefaultStatusTemplate = function (chatCoreScopeValue103 = {}) {
+window.imApp.statusStoryTemplate = Object.freeze({
+    enabled: true,
+    prompt: `Write one IG Q&A story as the thought string in <profile_panel>. Use this exact single-line format and field order:
+[IG: 问=..., 答=..., 笔=..., 心=..., 问译=..., 答译=..., 笔译=..., 心译=..., 评一=..., 评二=..., 互动网友=..., 互动内容=..., 角色回复=..., 评五=..., 评六=...]
+Base the anonymous question on the current conversation or shared background. Answer it briefly as Char in first person. Write a short caption about the moment and a separate private thought, both in first person. Write natural Simplified Chinese translations for non-Chinese text in the four translation fields. Leave each translation field empty if its original is already Chinese.
+Write five varied fan comments, with the longer third comment and a first-person answer from Char. Put its author's username in 互动网友. For each non-Chinese comment and Char reply, append ｜译文｜ and its natural Simplified Chinese translation in that same field. Chinese originals need no separator or translation. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add brackets, extra fields, markup, line breaks or commentary.`,
+    regex: String.raw`^\[IG:\s*问=(?<question>.+?),\s*答=(?<answer>.+?),\s*笔=(?<caption>.+?),\s*心=(?<thought>.+?),\s*问译=(?<questionTranslation>.*?),\s*答译=(?<answerTranslation>.*?),\s*笔译=(?<captionTranslation>.*?),\s*心译=(?<thoughtTranslation>.*?),\s*评一=(?<firstComment>.+?),\s*评二=(?<secondComment>.+?),\s*互动网友=(?<commenter>.+?),\s*互动内容=(?<comment>.+?),\s*角色回复=(?<reply>.+?),\s*评五=(?<fifthComment>.+?),\s*评六=(?<sixthComment>.+?)\]$`,
+    html: `
+    <div class="im-status-story" style="position: relative; width: 100%; aspect-ratio: 346 / 680; margin: 0 auto; border-radius: 4.62428cqw; overflow: clip; background-color: #000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-shadow: 0 1.15607cqw 5.78035cqw rgba(0,0,0,0.15);">
+        <label for="{{storyId}}-comments" class="ig-comment-layer"></label>
+        <img class="im-status-story-background" src="assets/imessage/status-story-background.jpg" alt="" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;">
+        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 37.5723cqw; background: linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 100%); z-index: 2;"></div>
+        <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 46.2428cqw; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%); z-index: 2;"></div>
+        <div style="position: absolute; top: 3.46821cqw; left: 3.46821cqw; right: 3.46821cqw; z-index: 3;">
+            <div style="display: flex; gap: 1.15607cqw; margin-bottom: 2.89017cqw;">
+                <div style="flex: 1; height: 0.578035cqw; background: rgba(255,255,255,0.3); border-radius: 0.578035cqw; overflow: hidden;"><div class="ig-pb-inner ig-pb-1"></div></div>
+                <div style="flex: 1; height: 0.578035cqw; background: rgba(255,255,255,0.3); border-radius: 0.578035cqw; overflow: hidden;"><div class="ig-pb-inner ig-pb-2"></div></div>
+                <div style="flex: 1; height: 0.578035cqw; background: rgba(255,255,255,0.3); border-radius: 0.578035cqw; overflow: hidden;"><div class="ig-pb-inner ig-pb-3"></div></div>
+                <div style="flex: 1; height: 0.578035cqw; background: rgba(255,255,255,0.3); border-radius: 0.578035cqw; overflow: hidden;"><div class="ig-pb-inner ig-pb-4"></div></div>
+            </div>
+            <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+                <div class="im-status-story-author" style="display: flex; gap: 2.31214cqw;">
+                    <img src="{{avatar}}" style="width: 9.24855cqw; height: 9.24855cqw; border-radius: 50%; object-fit: cover; border: 0.289017cqw solid rgba(255,255,255,0.2);">
+                    <div style="display: flex; flex-direction: column; justify-content: center;">
+                        <div style="display: flex; align-items: center; gap: 1.7341cqw; line-height: 1.2;">
+                            <span style="color: white; font-weight: 600; font-size: 4.04624cqw; text-shadow: 0 0.289017cqw 0.867052cqw rgba(0,0,0,0.6);" class="im-status-story-remark">{{remark}}</span>
+                            <span style="color: rgba(255,255,255,0.7); font-size: 3.75723cqw;">4h</span>
+                        </div>
+                        <label style="display: flex; align-items: center; gap: 1.15607cqw; margin-top: 0.578035cqw; padding: 0.578035cqw 0; cursor: pointer;">
+                            <input type="checkbox" class="ig-trans-ck" aria-label="See translation" style="display: none;">
+                            <svg viewBox="0 0 24 24" width="10" height="10" fill="white" style="opacity: 0.9;">
+                                <path d="M12 2C6.48 2 2 5.58 2 10c0 2.8 1.84 5.25 4.67 6.64-.37.96-1.05 2.05-1.85 2.8a.63.63 0 0 0 .47 1.05c3.78-.1 6.84-1.92 8.4-3.02C14.28 17.65 15.02 17.7 15.8 17.7c6.1 0 10.2-3.8 10.2-7.7S21.32 2 12 2z"></path>
+                            </svg>
+                            <span style="color: white; font-size: 3.46821cqw; font-weight: 600; text-shadow: 0 0.289017cqw 0.578035cqw rgba(0,0,0,0.5);">See translation ></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="im-status-story-actions" style="display: flex; align-items: center; gap: 3.46821cqw;">
+                    <button type="button" data-story-action="reset" style="border: 0.433526cqw solid rgba(255,255,255,0.8); border-radius: 1.7341cqw; padding: 0.867052cqw 2.89017cqw; color: white; font-weight: 600; font-size: 3.46821cqw;">Follow</button>
+                    <div style="display: flex; align-items: center; gap: 1.7341cqw; color: white;">
+                        <button type="button" data-story-action="background" aria-label="更换背景" style="font-weight: bold; font-size: 4.62428cqw; letter-spacing: 0.289017cqw;">•••</button>
+                        <button type="button" class="chat-profile-panel-close" data-story-action="close" aria-label="关闭状态栏" style="font-weight: 300; font-size: 6.35838cqw; line-height: 1;">✕</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ig-question" style="position: absolute; top: 18%; left: 50%; transform: translateX(-50%); width: 67.9191cqw; background: white; border-radius: 3.46821cqw; overflow: hidden; box-shadow: 0 2.31214cqw 6.93642cqw rgba(0,0,0,0.12); z-index: 3;">
+            <div style="background: #111; color: #fff; text-align: center; padding: 3.46821cqw; font-weight: 500; font-size: 4.33526cqw; line-height: 4.91329cqw;">ask me anything !</div>
+            <div style="padding: 5.78035cqw 4.33526cqw; text-align: center; font-size: 4.33526cqw; font-weight: 500; color: #222; line-height: 1.5;">
+                {{question}} <div class="ig-trans-target" style="display: none; margin-top: 1.7341cqw; font-size: 3.75723cqw; font-weight: 500; color: #666;">{{questionTranslation}}</div>
+            </div>
+        </div>
+        <div class="ig-answer" style="position: absolute; top: 52%; left: 8%; box-sizing: content-box; max-width: 63.5838cqw; background: #111; color: #fff; padding: 3.46821cqw 4.62428cqw; border-radius: 2.89017cqw; font-size: 4.33526cqw; font-weight: 500; box-shadow: 0.578035cqw 1.44509cqw 4.33526cqw rgba(0,0,0,0.2); z-index: 3; line-height: 1.4;">
+            {{answer}} <div class="ig-trans-target" style="display: none; margin-top: 1.15607cqw; font-size: 3.46821cqw; font-weight: 500; color: #bbb;">{{answerTranslation}}</div>
+        </div>
+        <div style="position: absolute; top: 42%; right: 8%; max-width: 63.5838cqw; color: #fff; text-shadow: 0.289017cqw 0.289017cqw 1.15607cqw rgba(0,0,0,0.9); text-align: right; z-index: 3; line-height: 1.3;">
+            <div style="font-size: 4.04624cqw; font-weight: 500;">{{caption}}</div>
+            <div class="ig-trans-target" style="display: none; margin-top: 1.15607cqw; font-size: 3.46821cqw; color: rgba(255,255,255,0.8);">{{captionTranslation}}</div>
+        </div>
+        <div style="position: absolute; bottom: 21.6763cqw; left: 4.33526cqw; display: flex; align-items: flex-end; gap: 2.31214cqw; z-index: 4; max-width: 85%;">
+            <img src="{{avatar}}" style="width: 8.09249cqw; height: 8.09249cqw; border-radius: 50%; object-fit: cover; border: 0.289017cqw solid rgba(255,255,255,0.8); background: #333; flex-shrink: 0;">
+            <div style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(1.44509cqw); color: #111; padding: 2.31214cqw 4.04624cqw; border-radius: 5.78035cqw; border-bottom-left-radius: 1.15607cqw; font-size: 3.75723cqw; font-weight: 500; line-height: 1.4;">
+                {{thought}} <span class="ig-trans-target-inline" style="display: none; margin-left: 1.7341cqw; padding-left: 1.7341cqw; border-left: 0.289017cqw solid rgba(0,0,0,0.2); font-size: 3.46821cqw; color: #666;">{{thoughtTranslation}}</span>
+            </div>
+        </div>
+        <div style="position: absolute; bottom: 4.33526cqw; left: 4.33526cqw; right: 4.33526cqw; display: flex; align-items: center; justify-content: space-between; z-index: 4;">
+            <div style="flex: 1; border: 0.289017cqw solid rgba(255,255,255,0.7); border-radius: 8.67052cqw; padding: 2.89017cqw 5.20231cqw; margin-right: 4.33526cqw; display: flex; align-items: center; background: rgba(0,0,0,0.1);">
+                <span style="color: white; font-size: 4.04624cqw; font-weight: 500;">Send message...</span>
+            </div>
+            <div style="display: flex; gap: 4.04624cqw; align-items: center;">
+                <label style="margin: 0; padding: 0; display: flex;">
+                    <input type="checkbox" class="ig-heart-ck" aria-label="Like" style="display: none;">
+                    <svg class="ig-heart-ic" viewBox="0 0 24 24" width="26" height="26" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                </label>
+                <label style="margin: 0; display: flex; cursor: pointer;" for="{{storyId}}-comments">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                    </svg>
+                </label>
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="cursor: pointer;">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <input type="checkbox" class="ig-comment-toggle" id="{{storyId}}-comments">
+            </div>
+        </div>
+        <div class="ig-comment-panel">
+            <div style="display: flex; justify-content: center; padding: 3.46821cqw 0 4.33526cqw 0;">
+                <div style="width: 11.5607cqw; height: 1.15607cqw; background: rgba(255,255,255,0.2); border-radius: 0.578035cqw;"></div>
+            </div>
+            <div class="ig-comment-scroll" style="flex: 1; overflow-y: auto; padding-bottom: 26.0116cqw; scrollbar-width: none;">
+                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">fan_011 <svg width="12" viewBox="0 0 24 24" fill="#0095f6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="cm-text">{{firstComment}}<span class="ig-trans-target-inline">{{firstCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">random_acc2</div><div class="cm-text">{{secondComment}}<span class="ig-trans-target-inline">{{secondCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row">
+                    <img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg">
+                    <div class="cm-body">
+                        <div class="cm-name">{{commenter}}</div>
+                        <div class="cm-text">{{comment}}<span class="ig-trans-target-inline">{{commentTranslation}}</span></div>
+                        <div class="cm-actions"><span>Reply</span></div>
+                        <div class="char-reply-block">
+                            <div style="position: relative; width: 9.82659cqw; height: 9.82659cqw; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg viewBox="0 0 100 100" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
+                                    <defs>
+                                        <linearGradient id="{{storyId}}-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#f09433"/>
+                                            <stop offset="25%" stop-color="#e6683c"/>
+                                            <stop offset="50%" stop-color="#dc2743"/>
+                                            <stop offset="75%" stop-color="#cc2366"/>
+                                            <stop offset="100%" stop-color="#bc1888"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="50" cy="50" r="47" fill="none" stroke="url(#{{storyId}}-gradient)" stroke-width="6"></circle>
+                                </svg>
+                                <img src="{{avatar}}" style="width: 6.93642cqw; height: 6.93642cqw; border-radius: 50%; object-fit: cover;">
+                            </div>
+                            <div class="char-reply-body">
+                                <div class="cm-name" style="font-size: 3.46821cqw;">{{remark}} <span style="font-weight: 400; color: #a9a9a9;">· Author</span></div>
+                                <div class="cm-text" style="font-size: 4.04624cqw;">{{reply}}<span class="ig-trans-target-inline">{{replyTranslation}}</span></div>
+                                <div class="cm-actions"><span>Reply</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">starlight_sky</div><div class="cm-text">{{fifthComment}}<span class="ig-trans-target-inline">{{fifthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">echoes99_</div><div class="cm-text">{{sixthComment}}<span class="ig-trans-target-inline">{{sixthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+            </div>
+            <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 4.33526cqw; background: rgba(0,0,0,0.15); backdrop-filter: blur(5.78035cqw); -webkit-backdrop-filter: blur(5.78035cqw); border-top: 0.289017cqw solid rgba(255,255,255,0.08); box-sizing: border-box;">
+                <div style="display: flex; align-items: center; gap: 2.89017cqw;">
+                    <img src="{{accountAvatar}}" style="width: 10.4046cqw; height: 10.4046cqw; border-radius: 50%; border: 0.289017cqw solid rgba(255,255,255,0.3); object-fit: cover; flex-shrink: 0;">
+                    <div style="flex: 1; border-radius: 5.78035cqw; background: rgba(255,255,255,0.15); color: #ccc; font-size: 4.04624cqw; padding: 2.89017cqw 4.33526cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Add a comment or @mention friends...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    `.trim(),
+});
+window.imApp.createDefaultStatusTemplate = function (template = {}) {
+  const defaults = window.imApp.statusStoryTemplate;
+  const isPreviousDefault = template.prompt === window.imApp.DEFAULT_STATUS_PROMPT &&
+    template.regex === "(?<thought>[\\s\\S]+)" &&
+    /^<div class="chat-profile-status-page" data-selected-index="{{index}}">\s*<div class="chat-profile-status-time">{{time}}<\/div>\s*<div class="gmp-inner-voice chat-profile-panel-thought">{{thought}}<\/div>\s*<div class="chat-profile-status-counter"><span>{{index}}<\/span> \/ {{total}}<\/div>\s*<\/div>$/.test(String(template.html || "").trim());
+  const enabled = template.enabled === true;
+  if (isPreviousDefault) return { ...defaults, enabled };
+  const read = key => typeof template[key] === "string" ? template[key].trim() : "";
   return {
-    enabled: chatCoreScopeValue103.enabled === true,
-    prompt: typeof chatCoreScopeValue103.prompt === "string" && chatCoreScopeValue103.prompt.trim() ? chatCoreScopeValue103.prompt.trim() : window.imApp.DEFAULT_STATUS_PROMPT,
-    regex: typeof chatCoreScopeValue103.regex === "string" && chatCoreScopeValue103.regex.trim() ? chatCoreScopeValue103.regex.trim() : window.imApp.DEFAULT_STATUS_TEMPLATE_REGEX,
-    html: typeof chatCoreScopeValue103.html === "string" && chatCoreScopeValue103.html.trim() ? chatCoreScopeValue103.html.trim() : window.imApp.DEFAULT_STATUS_TEMPLATE_HTML
+    enabled,
+    prompt: read("prompt") || defaults.prompt,
+    regex: read("regex") || defaults.regex,
+    html: read("html") || defaults.html
   };
 };
 window.imApp.DEFAULT_SINGLE_CHAT_COT_PROMPT = "请按以下顺序完整分析：\n1. 当前具体日期、时间与时间段，以及这对本轮场景和聊天承接意味着什么。\n2. 结合自己的核心人设、性格、当前情绪和与 User 的关系，分析自己现在最真实的想法与适合的回应方式。\n3. 结合 User 人设、当前消息的内容与语气，分析 User 此刻的需求、感受和适合被怎样回应。";
@@ -1762,7 +1905,9 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
       chatCoreScopeValue512._statusTemplateNeedsPersistence = chatCoreScopeValue512._statusTemplateNeedsPersistence === true;
     } else chatCoreScopeValue512.statusPromptEnabled && chatCoreScopeValue512.statusPrompt.trim() ? (chatCoreScopeValue512.statusTemplate = window.imApp.createDefaultStatusTemplate({
       enabled: true,
-      prompt: chatCoreScopeValue512.statusPrompt
+      prompt: chatCoreScopeValue512.statusPrompt,
+      regex: "(?<thought>[\\s\\S]+)",
+      html: '<div class="chat-profile-panel-thought">{{thought}}</div>'
     }), chatCoreScopeValue512._statusTemplateNeedsPersistence = true) : (chatCoreScopeValue512.statusTemplate = window.imApp.createDefaultStatusTemplate(), delete chatCoreScopeValue512._statusTemplateNeedsPersistence);
   }
   if (chatCoreScopeValue513) chatCoreScopeValue512.statusRenderMode = "default";else {

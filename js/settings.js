@@ -1524,12 +1524,7 @@
       scopeValue197(newScope733), scopeValue181("bubble");
     }
     function scopeValue184() {
-      return window.imApp?.createDefaultStatusTemplate ? window.imApp.createDefaultStatusTemplate() : {
-        enabled: false,
-        prompt: window.imApp?.DEFAULT_STATUS_PROMPT || "",
-        regex: "(?<thought>[\\s\\S]+)",
-        html: "<div class=\"gmp-inner-voice chat-profile-panel-thought\">{{thought}}</div>"
-      };
+      return window.imApp.createDefaultStatusTemplate();
     }
     function scopeValue185() {
       return (window.imData?.friends || []).filter(scopeValue735 => scopeValue735 && scopeValue735.id != null && scopeValue735.type === "char");
@@ -1659,7 +1654,9 @@
       return window.imApp.commitScopedFriendChange(scopeValue771, scopeValue772 => {
         (!scopeValue772.statusTemplate || typeof scopeValue772.statusTemplate !== "object") && (scopeValue772.statusTemplate = window.imApp?.createDefaultStatusTemplate ? window.imApp.createDefaultStatusTemplate({
           enabled: scopeValue772.statusPromptEnabled === true,
-          prompt: scopeValue772.statusPrompt
+          prompt: scopeValue772.statusPrompt,
+          regex: "(?<thought>[\\s\\S]+)",
+          html: '<div class="chat-profile-panel-thought">{{thought}}</div>'
         }) : scopeValue184());
         !["template", "css", "default"].includes(scopeValue772.statusRenderMode) && (scopeValue772.statusRenderMode = scopeValue772.statusTemplate.enabled ? "template" : "default");
         delete scopeValue772._statusTemplateNeedsPersistence;
@@ -1774,6 +1771,19 @@
       scopeValue179(scopeValue796);
       scopeValue182("bubble");
     });
+    const statusBuiltInSelect = document.getElementById("theme-status-built-in-select");
+    if (statusBuiltInSelect) {
+      statusBuiltInSelect.selectedIndex = -1;
+      statusBuiltInSelect.addEventListener("change", () => {
+        if (statusBuiltInSelect.value !== "ig-qa") return;
+        scopeValue196(window.imApp.statusStoryTemplate);
+        statusBuiltInSelect.selectedIndex = -1;
+        if (scopeValue152) {
+          scopeValue152.value = "";
+          scopeValue215();
+        }
+      });
+    }
     scopeValue143?.addEventListener("change", () => {
       scopeValue189(scopeValue143.value);
       scopeValue177("status");
@@ -1784,9 +1794,9 @@
         showToast("请先在上方选择一个单聊好友");
         return;
       }
-      const scopeValue798 = String(scopeValue143?.value || "template");
-      if (!["template", "css"].includes(scopeValue798)) {
-        showToast("请先选择 HTML 模板或纯 CSS 并保存，再生成最新状态");
+      const story = window.imApp.statusStoryTemplate;
+      if (scopeValue143?.value === "template" && scopeValue175("status") && scopeValue132?.value.trim() === story.html) {
+        showToast("请先保存并应用状态栏模板");
         return;
       }
       if (!window.imChat?.generateProfileStatus) {

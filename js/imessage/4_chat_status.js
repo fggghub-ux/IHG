@@ -73,6 +73,86 @@
         if (value_36.statusCssEnabled && String(value_36.statusCss || '').trim()) return 'css';
         return 'default';
     }
+    function getActiveStatusTemplate(friend) {
+        if (!friend || friend.type === 'group') return null;
+        const mode = getStatusRenderMode_2(friend);
+        if (mode === 'default' && friend.type === 'char') return window.imApp.statusStoryTemplate;
+        return mode === 'template' ? friend.statusTemplate : null;
+    }
+    const storyCommentFields = ['firstComment', 'secondComment', 'comment', 'reply', 'fifthComment', 'sixthComment'];
+    const storyBackgroundOperations = new Set();
+    let nextStoryId = 0;
+    function getStoryTemplateValues(groups, contact) {
+        const values = {
+            remark: contact.remark || '',
+            accountAvatar: window.userState?.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL,
+            storyId: 'im-status-story-' + ++nextStoryId,
+        };
+        for (const field of storyCommentFields) {
+            const [original, translation] = String(groups[field] || '').split('｜译文｜', 2);
+            values[field] = original.trim();
+            values[field + 'Translation'] = translation?.trim() ? ' (' + translation.trim() + ')' : '';
+        }
+        return values;
+    }
+    function bindStatusStory(friend, story) {
+        const background = story.querySelector('.im-status-story-background');
+        const reset = story.querySelector('[data-story-action="reset"]');
+        const choose = story.querySelector('[data-story-action="background"]');
+        if (!background || !reset || !choose) return;
+        const defaultBackground = background.getAttribute('src');
+        const friendId = String(friend.id);
+        const applyBackground = (image = background) => {
+            const savedBackground = window.imApp.getFriendById(friendId)?.statusStoryBackgroundUrl;
+            image.src = savedBackground || defaultBackground;
+        };
+        const updateBackground = async (file) => {
+            if (storyBackgroundOperations.has(friendId)) return;
+            storyBackgroundOperations.add(friendId);
+            reset.disabled = choose.disabled = true;
+            try {
+                const backgroundUrl = file ? await window.imApp.compressImageFile(file, {
+                    maxWidth: 1200,
+                    maxHeight: 2160,
+                    quality: 0.82,
+                    mimeType: 'image/jpeg',
+                }) : '';
+                if (file && !backgroundUrl) throw new Error('Empty background image');
+                const saved = await commitStatusFriendChange(friendId, (target) => {
+                    target.statusStoryBackgroundUrl = backgroundUrl;
+                }, { silent: true, syncSettings: true });
+                if (!saved) throw new Error('Background save failed');
+                const activeBackground = document.getElementById('chat-interface-' + friendId)
+                    ?.querySelector('.chat-profile-panel-overlay.active .im-status-story-background');
+                applyBackground(activeBackground || background);
+                if (!file) window.showToast?.('Background reset');
+            } catch (error) {
+                console.error('Failed to save status story background', error);
+                window.showToast?.('背景保存失败，请重试');
+            } finally {
+                storyBackgroundOperations.delete(friendId);
+                reset.disabled = choose.disabled = false;
+            }
+        };
+        reset.addEventListener('click', () => void updateBackground());
+        choose.addEventListener('click', () => {
+            if (storyBackgroundOperations.has(friendId)) return;
+            const input = document.createElement('input');
+            choose.parentElement.querySelector('input[type=file]')?.remove();
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.hidden = true;
+            choose.after(input);
+            input.addEventListener('cancel', () => input.remove(), { once: true });
+            input.addEventListener('change', () => {
+                const file = input.files?.[0];
+                if (file) void updateBackground(file).finally(() => input.remove());
+                else input.remove();
+            }, { once: true });
+            input.click();
+        });
+        applyBackground();
+    }
     function handleAction_7(value_38, value_39) {
         const trim_40 = String(value_38?.statusCss || '').trim();
         if (
@@ -242,8 +322,10 @@
                 html: '',
                 error: '当前状态未匹配解析正则',
             };
+        const isStory = /<div class="im-status-story"(?:\s|>)/.test(handleAction_11_68.template.html);
         const options_70 = {
                 ...value_69.groups,
+                ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
                 raw: String(value_67.thought || ''),
                 time: String(contact.time || ''),
                 index: String(contact.index || ''),
@@ -266,6 +348,7 @@
             };
         return {
             applied: true,
+            isStory,
             html: html_3,
             error: '',
             captureNames: handleAction_11_68.captureNames,
@@ -294,11 +377,8 @@
     }
     function handleAction_15(value_81, value_82) {
         const snapshot_2 = value_82?.snapshot;
-        if (
-            !snapshot_2 ||
-            value_81?.type === 'group' ||
-            getStatusRenderMode_2(value_81) !== 'template'
-        )
+        const template = getActiveStatusTemplate(value_81);
+        if (!snapshot_2 || !template)
             return {
                 applied: false,
                 html: '',
@@ -308,7 +388,8 @@
                 createdAt_2 && !Number.isNaN(createdAt_2.getTime())
                     ? window.imDataUtils.formatUsDateTime(createdAt_2)
                     : '时间未记录';
-        return renderStatusTemplate_2(value_81.statusTemplate, snapshot_2, {
+        return renderStatusTemplate_2(template, snapshot_2, {
+            remark: value_81.nickname,
             time: time_2,
             index: value_82.index + 1,
             total: value_82.history.length,
@@ -569,9 +650,10 @@
                     </div>
                 </div>
             `;
+        panelEl.classList.toggle('is-status-story-overlay', templateResult_2.isStory === true);
         panelEl.innerHTML =
             `
-            <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 320px; margin: 0 auto;">
+            <div class="chat-profile-panel-layout">
                 <div class="chat-profile-panel-card ` +
             (templateResult_2.applied ? 'is-status-template-card' : '') +
             `" style="width: 100%;">
@@ -591,6 +673,7 @@
                     </div>
                 </div>
                 
+                ${templateResult_2.isStory ? `<div class="chat-profile-status-counter"><span>${statusSelection_3.index + 1}</span> / ${statusSelection_3.history.length}</div>` : ''}
                 <div class="chat-profile-panel-floating-tabs" style="display: flex; flex-direction: row; justify-content: center; gap: 8px; margin-top: 18px; z-index: 100;">
                     ` +
             `
@@ -610,6 +693,8 @@
                 </div>
             </div>
         `;
+        const story = templateResult_2.isStory && panelEl.querySelector('.im-status-story');
+        if (story) bindStatusStory(friend_8, story);
         const treasureButton = panelEl.querySelector('[data-action="treasure-status"]');
         if (treasureButton && friend_8.type !== 'group') {
             const sync = () => {
@@ -886,6 +971,7 @@
     window.imApp.validateStatusTemplate = validateStatusTemplate_2;
     window.imApp.renderStatusTemplate = renderStatusTemplate_2;
     window.imApp.getStatusRenderMode = getStatusRenderMode_2;
+    window.imApp.getActiveStatusTemplate = getActiveStatusTemplate;
     window.imChat.applyFriendStatusBarCss = applyFriendStatusBarCss_2;
     window.imApp.applyFriendStatusBarCss = applyFriendStatusBarCss_2;
 });

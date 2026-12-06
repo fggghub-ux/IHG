@@ -3535,7 +3535,7 @@
     const localValue1877 = window.imChat?.["getProfilePanelData"] ? window.imChat.getProfilePanelData(localValue1876) : localValue1876.profilePanel || {},
       localValue1878 = localValue2.SOVnO(typeof localValue1877.affection, "number") ? localValue1877.affection : 0,
       localValue1879 = localValue2.mAhrJ(typeof window.imApp?.["getStatusRenderMode"], "function") ? window.imApp.getStatusRenderMode(localValue1876) : localValue1876.statusTemplate?.["enabled"] === true ? "template" : "default",
-      localValue1880 = localValue1879 === "template" && localValue1876.statusTemplate && localValue2.exIkf(typeof localValue1876.statusTemplate, "object") ? localValue1876.statusTemplate : null,
+      localValue1880 = window.imApp.getActiveStatusTemplate(localValue1876),
       localValue1881 = localValue1880 ? window.imApp?.["validateStatusTemplate"]?.(localValue1880) : null;
     if (localValue1880 && !localValue1881?.["valid"]) throw new Error(localValue1881?.["error"] || "状态栏模板校验失败");
     const localValue1882 = localValue1879 === "css" ? String(localValue1876?.["statusCssPrompt"] || "").trim() : "",
@@ -3546,9 +3546,9 @@
     return "Generate only one iMessage status for " + localValue1885 + "; do not send a chat message.\nCharacter persona: " + (String(localValue1876.persona || localValue1876.signature || "Not set").trim() || "Not set") + "\nRelationship with User: " + (String(localValue1876.relationship || "Not set").trim() || "Not set") + "\nCurrent online state: " + (localValue1886 ? "offline" : "online") + "\nCurrent affection: " + localValue1878 + "\nRecent chat context:\n" + localValue1884 + "\n\n" + localValue1883 + "\n\nOutput rules:\n- Output exactly one <profile_panel>...</profile_panel> pair. Do not output <chat_json>, chat bubbles, Markdown, or explanations.\n- Inside the tag, output valid JSON with only the fields thought, affectionChange, and memoryRequest.\n- thought must be a nonempty, newly generated status. Do not repeat an earlier status.\n- affectionChange must be an integer from -5 to 5; memoryRequest must be null.";
   }
   function localValue106(localValue1889, localValue1890) {
-    const localValue1891 = typeof window.imApp?.["getStatusRenderMode"] === "function" ? window.imApp.getStatusRenderMode(localValue1889) : localValue2.glmUA(localValue1889?.["statusTemplate"]?.["enabled"], true) ? "template" : "default";
-    if (localValue1891 !== "template") return "";
-    const localValue1892 = window.imApp?.["validateStatusTemplate"]?.(localValue1889?.["statusTemplate"]);
+    const template = window.imApp.getActiveStatusTemplate(localValue1889);
+    if (!template) return "";
+    const localValue1892 = window.imApp.validateStatusTemplate(template);
     if (!localValue1892?.["valid"]) return "template_invalid";
     try {
       const localValue1893 = new RegExp(localValue1892.template.regex, "u");
@@ -3562,6 +3562,9 @@
     if (!localValue1897 || localValue2.Ttobw(localValue1897.type, "group")) {
       const localValue1903 = {};
       return localValue1903.success = false, localValue1903.reason = "请先选择一个单聊好友", localValue1903;
+    }
+    if (localValue1897.thoughtStatusEnabled === false) {
+      return { success: false, reason: "当前单聊已关闭状态栏心声" };
     }
     const localValue1898 = localValue19(localValue1897);
     if (localValue10.has(localValue1898) || localValue8.has(localValue1898)) {
@@ -3617,6 +3620,9 @@
       if (localValue1910 === "template_mismatch") {
         const localValue1918 = {};
         return localValue1918.success = false, localValue1918.reason = "模型状态未匹配当前模板正则，未保存本次状态", localValue1918;
+      }
+      if ((localValue5(localValue1897.id) || localValue1897).thoughtStatusEnabled === false) {
+        return { success: false, reason: "当前单聊已关闭状态栏心声" };
       }
       const localValue1911 = await localValue104(localValue1897, localValue1909, {
           expectedRevision,
@@ -6369,7 +6375,7 @@
         localValue3136 = localValue2.Ukhhq(localValue2768.type, "group") ? "\nAvoid Repetition Based on the Provided Chat Context:\n- Before responding, read all chat history visible in this turn. In particular, check the conclusions, emotions, promises, explanations, follow-up questions, plans, and ongoing topics that each current group member has already expressed.\n- Do not repeat the core meaning, information, opinion, emotional conclusion, promise, question, or phrasing of a member's previous messages. Changing only a few words, the word order, or an emoji still counts as repetition.\n- Prioritize new information from User and move the conversation forward in at least one way: add a new concrete detail, answer an unanswered question, express a genuinely new reaction, let the topic develop naturally, or share a new current state when nobody has said anything new. Do not restate something that has already been said.\n- If User explicitly asks for a repetition, quote, or explanation of something said earlier, answer that request briefly. Unless User explicitly requests the exact wording, do not copy an entire previous message.\n- Each bubble in the same <chat_json> turn must serve a different purpose. Do not send several consecutive bubbles that say the same thing.\n- In a group chat, each member must stay consistent with what they have said without repeating it. Different members may respond to the same event, but each must offer a distinct perspective, piece of information, or reaction. Do not have several members repeat the same sentence under different names." : "\nAvoid repetition based on the supplied chat context:\n- Read all chat history visible in this turn. Check conclusions, emotions, promises, explanations, follow-up questions, plans, and active topics that Char already expressed.\n- Do not repeat the meaning, information, opinion, emotional conclusion, promise, question, or phrasing of an earlier Char message. Small word, order, or emoji changes still count as repetition.\n- Respond to new information from User first and move forward by adding a concrete detail, answering an open question, expressing a new genuine reaction, developing the topic, or sharing a new present state when nobody has spoken. Do not restate an already completed thought.\n- If User asks to repeat, quote, or explain earlier content, answer briefly. Do not copy the whole earlier message unless User asks for exact wording.\n- Different bubbles in the same <chat_json> turn must serve different purposes; do not repeat one idea across consecutive bubbles.",
         localValue3137 = "\nStrict output order: highest priority for chat bubbles.\n1. The first non-whitespace character of the response must be the \"<\" of <chat_json>. Do not put status, explanation, thinking, Markdown, or another tag before it.\n2. Fully output and close <chat_json>...</chat_json> before any additional tag.\n3. In private chat, " + (localValue2781 ? "<cot_summary>, " : "") + "<profile_panel>, <memory_request>, <gallery_avatar_update>, <loves_moment>, <loves_schedule>, <message_favorite>, <away_activity>, <char_unblock_request>, <block_user>, <unblock_decision>, <loves_unbind_decision>, <contact_card_decision>, and <user_remark_update>; and in group chat, <group_poll_votes>, <group_private_messages>, and <group_friend_private_chats>, must all appear only after </chat_json>. " + (localValue2781 ? "In private chat, <cot_summary> must immediately follow </chat_json> and precede all other additional tags." : "") + "\n4. Inside <chat_json> must be a complete JSON array directly parseable by JSON.parse. No code fences, comments, single quotes, trailing commas, unescaped double quotes, missing brackets, or text outside JSON.\n5. Before output, internally check paired opening and closing tags, closed [ ] and { }, double-quoted keys and strings, commas between objects, and no comma after the final object.\n" + (localValue2768.type === "group" ? "6. When any member is unmuted, <chat_json> must contain at least one visible main chat bubble (a muted member's release request also counts); when all are muted, requests/actions alone or an empty array are valid; call, recall, music_control, or extra tags alone do not count.\n7. If content is complex or space is limited, shorten the reply, reduce bubbles, and omit optional extras. Never omit, truncate, or break <chat_json>.\n" : "") + "\n8. Valid skeleton: <chat_json>[{\"type\":\"text\",...}]</chat_json>. Do not put tags inside JSON strings or rename the tags.",
         localValue3138 = localValue2768.type !== "group" && typeof window.imApp?.["getStatusRenderMode"] === "function" ? window.imApp.getStatusRenderMode(localValue2768) : localValue2768?.["statusTemplate"]?.["enabled"] === true ? "template" : "default",
-        localValue3139 = localValue2.krJhj(localValue2768.type, "group") && localValue3138 === "template" && localValue2768.statusTemplate && localValue2.DvPyO(typeof localValue2768.statusTemplate, "object") ? localValue2768.statusTemplate : null,
+        localValue3139 = window.imApp.getActiveStatusTemplate(localValue2768),
         localValue3140 = localValue2768.type !== "group" && localValue3138 === "css" ? String(localValue2768?.["statusCssPrompt"] || "").trim() : "",
         localValue3141 = localValue2.IMbgD(typeof localValue3139?.["prompt"], "string") ? localValue3139.prompt.trim() : "",
         localValue3142 = localValue2.mevmP(typeof localValue3139?.["regex"], "string") ? localValue3139.regex.trim() : "";

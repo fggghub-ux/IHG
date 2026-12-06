@@ -20433,3 +20433,269 @@ button.moment-private-chat-bubble.has-translation {
 #theme-clear-all-btn:disabled {
     opacity: 0.5;
 }
+
+.chat-profile-panel-overlay.is-status-story-overlay {
+    padding: 5.492dvh 0 0;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(3px);
+}
+
+.chat-profile-panel-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+}
+
+.is-status-story-overlay .chat-profile-panel-layout {
+    width: min(86.07%, 380px, 39.62dvh, calc((100dvh - 114px) * 346 / 680));
+    max-width: none;
+}
+
+.is-status-story-overlay .chat-profile-status-edit-overlay {
+    z-index: 110;
+}
+
+.is-status-story-overlay .chat-profile-status-counter {
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+}
+
+.chat-profile-panel-template-content:has(> .im-status-story),
+.treasure-status-surface .chat-profile-panel-card:has(.im-status-story) {
+    container-type: inline-size;
+}
+
+.im-status-story button[data-story-action] {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.im-status-story img {
+    box-sizing: content-box;
+}
+
+.im-status-story .im-status-story-author,
+.im-status-story .im-status-story-author > div {
+    min-width: 0;
+}
+
+.im-status-story :is(.im-status-story-author > img, .im-status-story-actions) {
+    flex-shrink: 0;
+}
+
+.im-status-story .im-status-story-remark {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.im-status-story .ig-trans-target-inline {
+    display: none;
+}
+
+.im-status-story .ig-comment-scroll {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.im-theme-status-built-in {
+    position: relative;
+}
+
+.im-theme-status-built-in span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.im-theme-status-built-in select {
+    width: 100%;
+    margin: 0;
+}
+.im-status-story .ig-heart-ck:checked + .ig-heart-ic {
+    color: #ff3040;
+    fill: #ff3040;
+    transform: scale(1.15);
+    transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.im-status-story .ig-heart-ic {
+    transition: transform 0.2s;
+    cursor: pointer;
+    color: white;
+    fill: none;
+}
+
+.im-status-story .ig-heart-ic:active {
+    transform: scale(0.9);
+}
+
+.im-status-story:has(.ig-trans-ck:checked) .ig-trans-target {
+    display: block !important;
+    animation: im-status-story-fadeIn 0.3s ease;
+}
+
+.im-status-story:has(.ig-trans-ck:checked) .ig-trans-target-inline {
+    display: inline !important;
+    animation: im-status-story-fadeIn 0.3s ease;
+}
+
+@keyframes im-status-story-fadeIn { from { opacity: 0; transform: translateY(-1.15607cqw); } to { opacity: 1; transform: translateY(0); } }
+
+.im-status-story .ig-pb-inner {
+    height: 100%;
+    background: #fff;
+    border-radius: 0.578035cqw;
+    width: 0%;
+}
+
+@keyframes im-status-story-fillBar1 { 0% { width: 0%; } 25%, 99.9% { width: 100%; } 100% { width: 0%; } }
+
+@keyframes im-status-story-fillBar2 { 0%, 25% { width: 0%; } 50%, 99.9% { width: 100%; } 100% { width: 0%; } }
+
+@keyframes im-status-story-fillBar3 { 0%, 50% { width: 0%; } 75%, 99.9% { width: 100%; } 100% { width: 0%; } }
+
+@keyframes im-status-story-fillBar4 { 0%, 75% { width: 0%; } 99.9% { width: 100%; } 100% { width: 0%; } }
+
+.im-status-story .ig-pb-1 {
+    animation: im-status-story-fillBar1 16s linear infinite;
+}
+
+.im-status-story .ig-pb-2 {
+    animation: im-status-story-fillBar2 16s linear infinite;
+}
+
+.im-status-story .ig-pb-3 {
+    animation: im-status-story-fillBar3 16s linear infinite;
+}
+
+.im-status-story .ig-pb-4 {
+    animation: im-status-story-fillBar4 16s linear infinite;
+}
+
+.im-status-story .ig-comment-toggle {
+    display: none;
+}
+
+.im-status-story .ig-comment-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+.im-status-story .ig-comment-panel {
+    position: absolute;
+    bottom: -100%;
+    left: 0;
+    width: 100%;
+    height: 85%;
+    background: linear-gradient(to bottom, #4a3e47 0%, #2f2a32 100%);
+    border-top-left-radius: 6.93642cqw;
+    border-top-right-radius: 6.93642cqw;
+    z-index: 100;
+    transition: bottom 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -1.44509cqw 7.22543cqw rgba(0,0,0,0.3);
+}
+
+.im-status-story:has(.ig-comment-toggle:checked) .ig-comment-layer {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.im-status-story:has(.ig-comment-toggle:checked) .ig-comment-panel {
+    bottom: 0;
+}
+
+.im-status-story .cm-row {
+    display: flex;
+    gap: 3.46821cqw;
+    margin-bottom: 5.20231cqw;
+    padding: 0 4.33526cqw;
+}
+
+.im-status-story .cm-avi {
+    width: 9.82659cqw;
+    height: 9.82659cqw;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.im-status-story .cm-body {
+    flex: 1;
+}
+
+.im-status-story .cm-name {
+    color: #fff;
+    font-size: 3.75723cqw;
+    font-weight: 600;
+    line-height: 4.62428cqw;
+    margin-bottom: 0.578035cqw;
+    display: flex;
+    align-items: center;
+    gap: 1.15607cqw;
+}
+
+.im-status-story .cm-text {
+    color: #f5f5f5;
+    font-size: 4.04624cqw;
+    font-weight: 400;
+    line-height: 1.3;
+}
+
+.im-status-story .cm-actions {
+    margin-top: 1.7341cqw;
+    font-size: 3.46821cqw;
+    font-weight: 600;
+    line-height: 4.62428cqw;
+    color: #a9a9a9;
+    display: flex;
+    gap: 4.33526cqw;
+}
+
+.im-status-story .char-reply-block {
+    margin-top: 2.89017cqw;
+    display: flex;
+    gap: 2.89017cqw;
+}
+
+.im-status-story .char-reply-body .cm-actions {
+    line-height: 4.04624cqw;
+}
+
+.im-status-story .char-reply-body {
+    border-left: 0.578035cqw solid rgba(255,255,255,0.2);
+    padding-left: 2.89017cqw;
+}
+
+.im-status-story:has(.ig-trans-ck:checked) :is(.ig-trans-target, .ig-trans-target-inline):empty {
+    display: none !important;
+}
