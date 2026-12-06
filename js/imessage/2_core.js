@@ -333,7 +333,6 @@ window.imApp.statusStoryTemplate = Object.freeze({
     prompt: `Write one IG Q&A story as the thought string in <profile_panel>. Use this exact single-line format and field order:
 [IG: 问=..., 答=..., 笔=..., 心=..., 问译=..., 答译=..., 笔译=..., 心译=..., 评一=..., 评二=..., 互动网友=..., 互动内容=..., 角色回复=..., 评五=..., 评六=...]
 Generate in English. Also provide Chinese translations.
-The anonymous question and all five comments come from fictional online commenters, and the chat user is not among them.
 Generate an anonymous question for Char from a fictional online commenter, based on the preceding story or relevant background. Answer it briefly as Char in first person. Write a story caption and an inner monologue about the current moment, both in first person. Write natural Simplified Chinese translations for non-Chinese text in the four translation fields. Leave each translation field empty if its original is already Chinese.
 Write five comments in varied styles from online commenters, and have Char respond in the first person with a long comment of their own. Put the username of the commenter Char responds to in 互动网友. For each non-Chinese comment and Char reply, append its natural Simplified Chinese translation in 「」 in the same field. Chinese originals need no translation. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add other brackets, extra fields, markup, line breaks or commentary.`,
     regex: statusStoryRegex,
