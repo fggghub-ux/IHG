@@ -701,11 +701,14 @@
                     ${buildPreview(statusSelection_3.index + 1, 'older')}
                     ${buildPreview(statusSelection_3.index - 1, 'newer')}
                 </div>
-                <div class="chat-profile-panel-floating-tabs" style="display: flex; flex-direction: row; justify-content: center; gap: 8px; z-index: 100;">
+            </div>
+            <div class="chat-profile-status-actions">
+                <div class="chat-profile-status-action-items" role="group" aria-label="状态操作" inert>
                     <button type="button" class="chat-profile-panel-action-btn" data-action="edit-status" aria-label="编辑状态"><i class="fas fa-pen"></i></button>
                     ${friend_8.type === 'group' ? '' : '<button type="button" class="chat-profile-panel-action-btn" data-action="treasure-status" aria-label="收藏到 Treasure"><i class="far fa-bookmark"></i></button>'}
                     <button type="button" class="chat-profile-panel-action-btn is-danger" data-action="delete-status" aria-label="删除状态"><i class="fas fa-trash-alt"></i></button>
                 </div>
+                <button type="button" class="chat-profile-status-action-toggle" aria-label="展开状态操作" aria-expanded="false"></button>
             </div>
             ${snapshot_135 ? `<div class="chat-profile-panel-page-indicator" role="status">${statusSelection_3.index + 1} / ${statusSelection_3.history.length}</div>` : ''}
         `;
@@ -718,6 +721,24 @@
             });
         }
         bindStatusPaging(friend_8, panelEl, swiper);
+        const statusActions = panelEl.querySelector(':scope > .chat-profile-status-actions');
+        const actionsToggle = statusActions.querySelector('.chat-profile-status-action-toggle');
+        const actionItems = statusActions.querySelector('.chat-profile-status-action-items');
+        const setActionsExpanded = (expanded) => {
+            if (!expanded && actionItems.contains(document.activeElement)) {
+                actionsToggle.focus({ preventScroll: true });
+            }
+            actionsToggle.setAttribute('aria-expanded', String(expanded));
+            actionsToggle.setAttribute('aria-label', expanded ? '收起状态操作' : '展开状态操作');
+            actionItems.inert = !expanded;
+        };
+        actionsToggle.addEventListener('click', (event) => {
+            event.stopPropagation();
+            setActionsExpanded(actionsToggle.getAttribute('aria-expanded') !== 'true');
+        });
+        actionItems.addEventListener('click', (event) => {
+            if (event.target.closest('.chat-profile-panel-action-btn')) setActionsExpanded(false);
+        }, { capture: true });
         const treasureButton = panelEl.querySelector('[data-action="treasure-status"]');
         if (treasureButton && friend_8.type !== 'group') {
             const sync = () => {

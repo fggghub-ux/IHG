@@ -8162,25 +8162,34 @@ input:checked + .slider:before {
     pointer-events: auto;
 }
 
-.chat-profile-panel-floating-tabs {
-    position: relative;
-    margin-top: 18px;
-    z-index: 2;
-    pointer-events: auto;
+.chat-profile-status-actions {
+    position: absolute;
+    right: max(7.14%, env(safe-area-inset-right, 0px));
+    bottom: max(56px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+    z-index: 102;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    pointer-events: none;
 }
 
-.chat-profile-panel-tab-btn {
-    pointer-events: auto;
-    touch-action: manipulation;
+.chat-profile-status-action-items {
+    display: flex;
+    gap: 5px;
+    visibility: hidden;
+    transition: visibility 0s 240ms;
 }
 
+.chat-profile-status-action-toggle,
 .chat-profile-panel-action-btn {
-    width: 42px;
-    height: 42px;
-    flex: 0 0 42px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    padding: 0;
     border: none;
     border-radius: 50%;
-    background: #fff;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: none;
     color: #111;
     display: flex;
     align-items: center;
@@ -8188,24 +8197,87 @@ input:checked + .slider:before {
     font-size: 15px;
     cursor: pointer;
     touch-action: manipulation;
-    transition:
-        transform 0.18s ease,
-        background 0.18s ease;
 }
 
-.chat-profile-panel-action-btn:disabled {
+.chat-profile-status-action-toggle {
+    transition: background-color 220ms ease, color 220ms ease;
+}
+
+.chat-profile-panel-overlay.active .chat-profile-status-action-toggle {
+    pointer-events: auto;
+}
+
+.chat-profile-status-action-toggle::before {
+    content: "";
+    width: 16px;
+    height: 3px;
+    border-radius: 999px;
+    background: currentColor;
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.chat-profile-status-action-toggle[aria-expanded="true"] {
+    color: #fff;
+    background: #111;
+}
+
+.chat-profile-status-action-toggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+}
+
+.chat-profile-status-action-items:not([inert]) {
+    visibility: visible;
+    transition-delay: 0s;
+}
+
+.chat-profile-panel-action-btn {
+    opacity: 0;
+    transform: translateX(16px) scale(.96);
+    transition: transform 180ms cubic-bezier(.2, .8, .2, 1), opacity 150ms ease;
+}
+
+.chat-profile-status-action-items[inert] > .chat-profile-panel-action-btn:nth-child(2) {
+    transition-delay: 30ms;
+}
+
+.chat-profile-status-action-items[inert] > .chat-profile-panel-action-btn:nth-child(3) {
+    transition-delay: 60ms;
+}
+
+.chat-profile-status-action-items:not([inert]) > .chat-profile-panel-action-btn {
+    opacity: 1;
+    transform: none;
+    transition-duration: 220ms;
+}
+
+.chat-profile-status-action-items:not([inert]) > .chat-profile-panel-action-btn:nth-last-child(2) {
+    transition-delay: 30ms;
+}
+
+.chat-profile-status-action-items:not([inert]) > .chat-profile-panel-action-btn:nth-last-child(3) {
+    transition-delay: 60ms;
+}
+
+.chat-profile-panel-overlay.active .chat-profile-status-action-items:not([inert]) > .chat-profile-panel-action-btn {
+    pointer-events: auto;
+}
+
+.chat-profile-status-action-items:not([inert]) > .chat-profile-panel-action-btn:disabled {
     opacity: 0.34;
     cursor: default;
-    transform: none;
 }
 
 .chat-profile-panel-action-btn.is-danger {
     color: #ff3b30;
 }
 
-.chat-profile-panel-action-btn:active {
-    transform: scale(0.94);
-    background: #f2f2f7;
+@media (prefers-reduced-motion: reduce) {
+    .chat-profile-status-action-toggle,
+    .chat-profile-status-action-toggle::before,
+    .chat-profile-status-action-items,
+    .chat-profile-status-action-items > .chat-profile-panel-action-btn {
+        transition: none !important;
+    }
 }
 
 .chat-profile-panel-card {
