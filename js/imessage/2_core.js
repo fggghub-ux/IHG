@@ -326,15 +326,16 @@ window.imApp.commitCharRelationship = async function (chatCoreScopeValue73, chat
 };
 window.imApp.DEFAULT_STATUS_PROMPT = "Write exactly three genuine, unspoken thoughts the character has right now in Simplified Chinese. Each line should contain about 10 Chinese characters. Use exactly three lines, one thought per line, with no numbering, quotation marks, title, prefix, or explanation.";
 const statusStoryFields = String.raw`^\[IG:\s*问=(?<question>.+?),\s*答=(?<answer>.+?),\s*笔=(?<caption>.+?),\s*心=(?<thought>.+?),\s*问译=(?<questionTranslation>.*?),\s*答译=(?<answerTranslation>.*?),\s*笔译=(?<captionTranslation>.*?),\s*心译=(?<thoughtTranslation>.*?),\s*评一=(?<firstComment>.+?),\s*评二=(?<secondComment>.+?),\s*互动网友=(?<commenter>.+?),\s*互动内容=(?<comment>.+?),\s*角色回复=(?<reply>.+?),\s*评五=(?<fifthComment>.+?),\s*评六=(?<sixthComment>.+?)`;
-window.imApp.legacyStatusStoryRegex = statusStoryFields + String.raw`\]$`;
+const statusStoryRegex = statusStoryFields + String.raw`\]$`;
+window.imApp.statusStoryHistoryRegex = statusStoryFields + String.raw`,\s*评一译=(?<firstCommentTranslation>.*?),\s*评二译=(?<secondCommentTranslation>.*?),\s*互动译=(?<commentTranslation>.*?),\s*角色回复译=(?<replyTranslation>.*?),\s*评五译=(?<fifthCommentTranslation>.*?),\s*评六译=(?<sixthCommentTranslation>.*?)\]$`;
 window.imApp.statusStoryTemplate = Object.freeze({
     enabled: true,
     prompt: `Write one IG Q&A story as the thought string in <profile_panel>. Use this exact single-line format and field order:
-[IG: 问=..., 答=..., 笔=..., 心=..., 问译=..., 答译=..., 笔译=..., 心译=..., 评一=..., 评二=..., 互动网友=..., 互动内容=..., 角色回复=..., 评五=..., 评六=..., 评一译=..., 评二译=..., 互动译=..., 角色回复译=..., 评五译=..., 评六译=...]
+[IG: 问=..., 答=..., 笔=..., 心=..., 问译=..., 答译=..., 笔译=..., 心译=..., 评一=..., 评二=..., 互动网友=..., 互动内容=..., 角色回复=..., 评五=..., 评六=...]
 Generate in English.
 Generate an anonymous question for Char from a fictional online commenter, based on the preceding story or relevant background. Answer it briefly as Char in first person. Write a story caption and an inner monologue about the current moment, both in first person. Write natural Simplified Chinese translations for non-Chinese text in the four translation fields. Leave each translation field empty if its original is already Chinese.
-Write five comments in varied styles from online commenters, and have Char respond in the first person with a long comment of their own. Put the username of the commenter Char responds to in 互动网友. For each non-Chinese comment and Char reply, put only the original in its text field and its natural Simplified Chinese translation in the matching translation field. Leave the translation field empty if the original is already Chinese. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add brackets, extra fields, markup, line breaks or commentary.`,
-    regex: statusStoryFields + String.raw`,\s*评一译=(?<firstCommentTranslation>.*?),\s*评二译=(?<secondCommentTranslation>.*?),\s*互动译=(?<commentTranslation>.*?),\s*角色回复译=(?<replyTranslation>.*?),\s*评五译=(?<fifthCommentTranslation>.*?),\s*评六译=(?<sixthCommentTranslation>.*?)\]$`,
+Write five comments in varied styles from online commenters, and have Char respond in the first person with a long comment of their own. Put the username of the commenter Char responds to in 互动网友. For each non-Chinese comment and Char reply, append its natural Simplified Chinese translation in 「」 in the same field. Chinese originals need no translation. Keep every field label and delimiter, including for empty translations. Keep text short enough for a photo story. Do not add other brackets, extra fields, markup, line breaks or commentary.`,
+    regex: statusStoryRegex,
     html: `
     <div class="im-status-story" style="position: relative; width: 100%; aspect-ratio: 346 / 680; margin: 0 auto; border-radius: 4.62428cqw; overflow: clip; background-color: #000; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; box-shadow: 0 1.15607cqw 5.78035cqw rgba(0,0,0,0.15);">
         <label for="{{storyId}}-comments" class="ig-comment-layer"></label>
@@ -467,14 +468,18 @@ Write five comments in varied styles from online commenters, and have Char respo
     `.trim(),
 });
 function isPreviousStoryTemplate(template) {
-  if (template.regex !== window.imApp.legacyStatusStoryRegex ||
-      template.html !== window.imApp.statusStoryTemplate.html ||
-      typeof template.prompt !== "string" || template.prompt.length !== 1120) return false;
+  if (template.html !== window.imApp.statusStoryTemplate.html || typeof template.prompt !== "string") return false;
+  const previousPrompt = template.regex === statusStoryRegex && template.prompt.length === 1120
+    ? 1114041585
+    : template.regex === window.imApp.statusStoryHistoryRegex && template.prompt.length === 1371
+      ? 1509118379
+      : null;
+  if (previousPrompt === null) return false;
   let signature = 0;
   for (let i = 0; i < template.prompt.length; i++) {
     signature = (Math.imul(signature, 31) + template.prompt.charCodeAt(i)) | 0;
   }
-  return signature === 1114041585;
+  return signature === previousPrompt;
 }
 window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const defaults = window.imApp.statusStoryTemplate;

@@ -80,13 +80,6 @@
         return mode === 'template' ? friend.statusTemplate : null;
     }
     const storyCommentFields = ['firstComment', 'secondComment', 'comment', 'reply', 'fifthComment', 'sixthComment'];
-    window.imApp.hasStatusStoryCommentTranslations = (groups) => storyCommentFields.every((field) => {
-        const original = groups[field]?.trim() || '';
-        const translation = groups[field + 'Translation'] || '';
-        const hasChinese = /\p{Script=Han}/u;
-        const isChinese = hasChinese.test(original) && !/[^\p{Script=Han}\p{P}\p{S}\p{N}\s]/u.test(original);
-        return Boolean(original) && (isChinese || hasChinese.test(translation));
-    });
     const storyBackgroundOperations = new Set();
     let nextStoryId = 0;
     function getStoryTemplateValues(groups, contact) {
@@ -97,9 +90,13 @@
         };
         for (const field of storyCommentFields) {
             const text = String(groups[field] || '').trim();
-            const legacy = text.match(/^(.+?)\s*[|｜]\s*(?:译文\s*[|｜]\s*)?([^|｜]*\p{Script=Han}[^|｜]*?)\s*[|｜]?$/u);
-            const translation = groups[field + 'Translation']?.trim() || legacy?.[2].trim();
-            values[field] = legacy ? legacy[1].trim() : text;
+            const parts = text.match(/^(.+?)\s*(?:「([^」]+)」|[（(]([^）)]+)[）)]|[|｜]\s*(?:译文\s*[|｜]\s*)?([^|｜]+)\s*[|｜]?)$/u);
+            const inlineTranslation = parts?.slice(2).find(Boolean)?.trim();
+            const hasInlineTranslation = /\p{Script=Han}/u.test(inlineTranslation || '') &&
+                /(?=\p{L})\P{Script=Han}/u.test(parts[1]);
+            const translation = groups[field + 'Translation']?.trim() ||
+                (hasInlineTranslation ? inlineTranslation : '');
+            values[field] = hasInlineTranslation ? parts[1].trim() : text;
             values[field + 'Translation'] = translation ? '「' + translation + '」' : '';
         }
         return values;
@@ -318,10 +315,10 @@
         let value_69;
         try {
             const thought = String(value_67.thought || '');
-            value_69 = thought.match(new RegExp(template.regex, 'u'));
-            if (!value_69 && isStory && template.regex === window.imApp.statusStoryTemplate.regex) {
-                value_69 = thought.match(new RegExp(window.imApp.legacyStatusStoryRegex, 'u'));
+            if (isStory && template.regex === window.imApp.statusStoryTemplate.regex) {
+                value_69 = thought.match(new RegExp(window.imApp.statusStoryHistoryRegex, 'u'));
             }
+            value_69 ||= thought.match(new RegExp(template.regex, 'u'));
         } catch (value_73) {
             return {
                 applied: false,

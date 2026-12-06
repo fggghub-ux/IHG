@@ -3551,12 +3551,8 @@
     const localValue1892 = window.imApp.validateStatusTemplate(template);
     if (!localValue1892?.["valid"]) return "template_invalid";
     try {
-      const regex = localValue1892.template.regex;
-      const match = String(localValue1890 || "").match(new RegExp(regex, "u"));
-      const story = window.imApp.statusStoryTemplate;
-      const isBuiltInStory = regex === story.regex && template.prompt === story.prompt;
-      if (!match || (isBuiltInStory && !window.imApp.hasStatusStoryCommentTranslations(match.groups))) return "template_mismatch";
-      return "";
+      const regex = new RegExp(localValue1892.template.regex, "u");
+      return regex.test(String(localValue1890 || "")) ? "" : "template_mismatch";
     } catch (localValue1894) {
       return "template_invalid";
     }

@@ -20490,15 +20490,6 @@ button.moment-private-chat-bubble.has-translation {
     scale: 1.08;
 }
 
-.im-status-story .ig-question::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 0.289017cqw solid rgba(255, 255, 255, 0.4);
-    border-radius: inherit;
-    pointer-events: none;
-}
-
 .im-status-story img {
     box-sizing: content-box;
 }
