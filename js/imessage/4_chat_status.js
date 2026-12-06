@@ -57,18 +57,8 @@
             min-height: 46px;
             padding: 6px 14px max(10px, env(safe-area-inset-bottom, 0px));
             color: #111;
-            background: #feffff;
             font-size: 16px;
             font-weight: 600;
-        }
-
-        .chat-profile-status-delete-bar::before {
-            content: "";
-            position: absolute;
-            inset: auto 0 100%;
-            height: 34px;
-            background: linear-gradient(to top, #feffff, rgba(254, 255, 255, 0));
-            pointer-events: none;
         }
 
         .chat-profile-status-delete-actions {
