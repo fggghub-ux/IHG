@@ -20555,7 +20555,7 @@ button.moment-private-chat-bubble.has-translation {
     order: -1;
 }
 
-.chat-profile-status-slide[data-direction] > :is(.chat-profile-panel-card, .chat-profile-status-selection-card) {
+.chat-profile-status-slide[data-direction] > .chat-profile-panel-card {
     position: absolute;
     top: 0;
     content-visibility: auto;
@@ -20565,103 +20565,8 @@ button.moment-private-chat-bubble.has-translation {
     animation-play-state: paused;
 }
 
-.chat-profile-status-slide > .is-status-story-card {
+.chat-profile-status-slide > .chat-profile-panel-card.is-status-story-card {
     --chat-profile-status-card-width: min(86.07%, 380px, 39.62dvh, calc((94.508dvh - 121px) * 346 / 680));
-}
-
-.chat-profile-status-selection-card {
-    position: relative;
-    width: var(--chat-profile-status-card-width, 100%);
-}
-
-.chat-profile-status-check {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    z-index: 2;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: #c7c7cc;
-    font-size: 22px;
-    cursor: pointer;
-    touch-action: manipulation;
-}
-
-.chat-profile-status-check[aria-pressed="true"] {
-    color: #111;
-}
-
-.chat-profile-status-check[aria-pressed="true"]::before {
-    content: "";
-    grid-area: 1 / 1;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: #fff;
-}
-
-.chat-profile-status-check > i {
-    grid-area: 1 / 1;
-    z-index: 1;
-}
-
-.chat-profile-status-delete-bar {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 102;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 46px;
-    padding: 6px 14px max(10px, env(safe-area-inset-bottom, 0px));
-    color: #111;
-    background: #feffff;
-    font-size: 16px;
-    font-weight: 600;
-}
-
-.chat-profile-status-delete-bar::before {
-    content: "";
-    position: absolute;
-    inset: auto 0 100%;
-    height: 34px;
-    background: linear-gradient(to top, #feffff, rgba(254, 255, 255, 0));
-    pointer-events: none;
-}
-
-.chat-profile-status-delete-actions {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-.chat-profile-status-delete-bar button {
-    padding: 5px;
-    border: 0;
-    color: inherit;
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.chat-profile-status-delete-bar [data-action="cancel-status-deletion"] {
-    font-weight: 500;
-}
-
-.chat-profile-status-delete-bar [data-action="confirm-status-deletion"] {
-    color: #ff3b30;
-}
-
-.chat-profile-status-delete-bar button:disabled {
-    opacity: 0.4;
-    cursor: default;
 }
 
 .is-status-story-overlay .chat-profile-status-edit-overlay {
