@@ -134,11 +134,23 @@
         }
         if (placeholder) placeholder.style.display = url ? 'none' : 'grid';
     }
-    function bindStatusInstagram(friend, panel, card) {
+    function bindStatusInstagram(friend, panel, card, empty = false) {
         const friendId = String(friend.id);
         const coverButton = card.querySelector('[data-instagram-action="cover"]');
         const resetButton = card.querySelector('[data-instagram-action="reset"]');
         const translate = card.querySelector('[data-instagram-action="translate"]');
+        card.querySelector('[data-instagram-action="close"]')?.addEventListener('click', event => {
+            event.stopPropagation();
+            window.imChat.hideProfilePanel(friendId, panel);
+        });
+        if (empty) {
+            if (coverButton) coverButton.disabled = true;
+            if (resetButton) resetButton.disabled = true;
+            if (translate) translate.parentElement.style.display = 'none';
+            const emptyDate = card.querySelector('.im-status-instagram-text > :empty');
+            if (emptyDate) emptyDate.style.display = 'none';
+            return;
+        }
         const setLanguage = (language) => {
             card.querySelectorAll('[data-instagram-language]').forEach(text => {
                 text.hidden = text.dataset.instagramLanguage !== language;
@@ -151,10 +163,6 @@
         setLanguage('en');
         translate?.addEventListener('click', () => {
             setLanguage(translate.getAttribute('aria-pressed') === 'true' ? 'en' : 'zh');
-        });
-        card.querySelector('[data-instagram-action="close"]')?.addEventListener('click', event => {
-            event.stopPropagation();
-            window.imChat.hideProfilePanel(friendId, panel);
         });
         const updateCover = async file => {
             if (instagramCoverOperations.has(friendId)) return;
@@ -527,6 +535,12 @@
             captureNames: captureNames_2,
         };
     }
+    function renderStatusTemplateHtml(html, fields) {
+        return sanitizeHtmlTemplate_2(html.replace(
+            /\{\{\s*([$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*)\s*\}\}/gu,
+            (_, key) => Object.hasOwn(fields, key) ? escapeProfilePanelHtml(fields[key]) : '',
+        ));
+    }
     function renderStatusTemplate_2(value_66, value_67, contact = {}) {
         const handleAction_11_68 = validateStatusTemplate_2(value_66);
         if (!handleAction_11_68.valid || value_66?.enabled !== true || !value_67)
@@ -579,14 +593,7 @@
                 total: String(contact.total || ''),
                 avatar: String(contact.avatar || ''),
             },
-            replace_71 = handleAction_11_68.template.html.replace(
-                /\{\{\s*([$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*)\s*\}\}/gu,
-                (value_74, value_75) => {
-                    if (!Object.prototype.hasOwnProperty.call(options_70, value_75)) return '';
-                    return escapeProfilePanelHtml(options_70[value_75]);
-                },
-            ),
-            html_3 = sanitizeHtmlTemplate_2(replace_71);
+            html_3 = renderStatusTemplateHtml(template.html, options_70);
         if (!html_3.trim())
             return {
                 applied: false,
@@ -1029,7 +1036,19 @@
                 </div>
             `;
         };
-        const templateResult_2 = handleAction_15(friend_8, statusSelection_3);
+        const emptyInstagram = friend_8.type === 'char' && statusSelection_3.history.length === 0;
+        const templateResult_2 = emptyInstagram
+            ? {
+                applied: true,
+                isInstagram: true,
+                html: renderStatusTemplateHtml(window.imApp.statusInstagramTemplate.html, {
+                    avatar: friend_8.avatarUrl || 'assets/imessage/default-char-avatar.jpg',
+                    remark: friend_8.nickname || friend_8.realName || 'Unknown',
+                    ig_status: '暂无动态',
+                    inner_voice: '生成新的聊天回复后，这里会保存完整状态记录。',
+                }),
+            }
+            : handleAction_15(friend_8, statusSelection_3);
         const editor = `
                     <div class="chat-profile-status-edit-overlay" style="display:none;">
                         <form class="chat-profile-status-edit-card">
@@ -1083,7 +1102,7 @@
             updateInstagramCover(card, friend_8.statusInstagramCoverUrl);
         });
         const instagram = templateResult_2.isInstagram && swiper.querySelector('.im-status-instagram');
-        if (instagram) bindStatusInstagram(friend_8, panelEl, instagram);
+        if (instagram) bindStatusInstagram(friend_8, panelEl, instagram, emptyInstagram);
         if (friend_8.statusStoryBackgroundUrl) {
             swiper.querySelectorAll(':scope > [data-direction] .im-status-story-background').forEach(image => {
                 image.src = friend_8.statusStoryBackgroundUrl;
