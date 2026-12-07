@@ -1634,10 +1634,15 @@
       if (!scopeValue766 || typeof scopeValue766 !== "object" || Array.isArray(scopeValue766) || scopeValue766.format !== scopeValue191 || scopeValue766.version !== scopeValue192 || !scopeValue766.template || typeof scopeValue766.template !== "object" || Array.isArray(scopeValue766.template)) throw new Error("不是可识别的状态栏模板文件");
       return scopeValue193(scopeValue766.template);
     }
+    function updateStatusBuiltInLabel(html) {
+      const label = document.getElementById("theme-status-built-in-label");
+      if (label) label.textContent = /class="im-status-instagram"/.test(html) ? "Instagram" : "ig Q&A";
+    }
     function scopeValue196(scopeValue768) {
       if (scopeValue130) scopeValue130.value = scopeValue768.prompt;
       if (scopeValue131) scopeValue131.value = scopeValue768.regex;
       if (scopeValue132) scopeValue132.value = scopeValue768.html;
+      updateStatusBuiltInLabel(scopeValue768.html);
       scopeValue177("status");
     }
     function scopeValue197(scopeValue769 = scopeValue186()) {
@@ -1645,6 +1650,7 @@
       if (scopeValue130) scopeValue130.value = scopeValue770.prompt || scopeValue184().prompt;
       if (scopeValue131) scopeValue131.value = scopeValue770.regex || scopeValue184().regex;
       if (scopeValue132) scopeValue132.value = scopeValue770.html || scopeValue184().html;
+      updateStatusBuiltInLabel(scopeValue770.html);
       if (scopeValue145) scopeValue145.value = scopeValue769?.statusCssPrompt || "";
       if (scopeValue146) scopeValue146.value = scopeValue769?.statusCss || "";
       scopeValue189(scopeValue188(scopeValue769));
@@ -1684,6 +1690,7 @@
       const scopeValue778 = window.imApp?.validateStatusTemplate?.(scopeValue190(true));
       if (!scopeValue778?.valid) return showToast(scopeValue778?.error || "状态栏模板校验失败"), false;
       const scopeValue779 = await window.imApp.commitScopedFriendChange(scopeValue777, scopeValue781 => {
+        window.imApp.preserveLegacyStatusPresentation(scopeValue781);
         scopeValue781.statusTemplate = scopeValue778.template;
         scopeValue781.statusRenderMode = "template";
         delete scopeValue781._statusTemplateNeedsPersistence;
@@ -1702,6 +1709,7 @@
         scopeValue784 = String(scopeValue145?.value || "").trim(),
         scopeValue785 = scopeValue783.trim() ? Date.now() : 0,
         scopeValue786 = await window.imApp.commitScopedFriendChange(scopeValue782, scopeValue788 => {
+          window.imApp.preserveLegacyStatusPresentation(scopeValue788);
           scopeValue788.statusCss = scopeValue783;
           scopeValue788.statusCssEnabled = !!scopeValue783.trim();
           scopeValue788.statusCssPrompt = scopeValue784;
@@ -1719,6 +1727,7 @@
       const scopeValue789 = scopeValue186();
       if (!scopeValue789) return scopeValue189("default"), showToast("先选择单聊好友后即可应用系统默认状态栏"), false;
       const scopeValue790 = await window.imApp.commitScopedFriendChange(scopeValue789, scopeValue792 => {
+        window.imApp.preserveLegacyStatusPresentation(scopeValue792);
         scopeValue792.statusRenderMode = "default";
         scopeValue792.statusCssAppliedAt = 0;
       }, {
@@ -1775,8 +1784,8 @@
     if (statusBuiltInSelect) {
       statusBuiltInSelect.selectedIndex = -1;
       statusBuiltInSelect.addEventListener("change", () => {
-        if (statusBuiltInSelect.value !== "ig-qa") return;
-        scopeValue196(window.imApp.statusStoryTemplate);
+        const preset = statusBuiltInSelect.value === "instagram" ? window.imApp.statusInstagramTemplate : window.imApp.statusStoryTemplate;
+        scopeValue196(preset);
         statusBuiltInSelect.selectedIndex = -1;
         if (scopeValue152) {
           scopeValue152.value = "";
@@ -1794,8 +1803,7 @@
         showToast("请先在上方选择一个单聊好友");
         return;
       }
-      const story = window.imApp.statusStoryTemplate;
-      if (scopeValue143?.value === "template" && scopeValue175("status") && scopeValue132?.value.trim() === story.html) {
+      if (scopeValue143?.value === "template" && scopeValue175("status") && /class="im-status-(?:story|instagram)"/.test(scopeValue132?.value)) {
         showToast("请先保存并应用状态栏模板");
         return;
       }

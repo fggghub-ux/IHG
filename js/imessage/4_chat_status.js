@@ -106,6 +106,127 @@
         }
     `;
     document.head.appendChild(statusDeleteStyles);
+    const statusInstagramStyles = document.createElement('style');
+    statusInstagramStyles.textContent = `
+        .chat-profile-panel-overlay.is-status-instagram-overlay {
+            padding: 7.88dvh 0 0;
+        }
+        .is-status-instagram-overlay .chat-profile-status-slide[data-direction] {
+            contain: paint;
+        }
+        .chat-profile-status-slide > .is-status-instagram-card {
+            --chat-profile-status-card-width: min(79.5%, 320px);
+        }
+        .chat-profile-panel-card.is-status-instagram-card {
+            container-type: inline-size;
+        }
+    `;
+    document.head.appendChild(statusInstagramStyles);
+    const instagramCoverOperations = new Set();
+    const instagramDateFormat = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric' });
+    function updateInstagramCover(card, url) {
+        const image = card.querySelector('[data-instagram-cover]');
+        const placeholder = card.querySelector('[data-instagram-placeholder]');
+        if (image) {
+            if (url) image.src = url;
+            else image.removeAttribute('src');
+            image.style.display = url ? 'block' : 'none';
+        }
+        if (placeholder) placeholder.style.display = url ? 'none' : 'grid';
+    }
+    function bindStatusInstagram(friend, panel, card) {
+        const friendId = String(friend.id);
+        const coverButton = card.querySelector('[data-instagram-action="cover"]');
+        const resetButton = card.querySelector('[data-instagram-action="reset"]');
+        const translate = card.querySelector('[data-instagram-action="translate"]');
+        const setLanguage = (language) => {
+            card.querySelectorAll('[data-instagram-language]').forEach(text => {
+                text.hidden = text.dataset.instagramLanguage !== language;
+            });
+            if (translate) {
+                translate.textContent = language === 'zh' ? 'See original' : 'See translation';
+                translate.setAttribute('aria-pressed', String(language === 'zh'));
+            }
+        };
+        setLanguage('en');
+        translate?.addEventListener('click', () => {
+            setLanguage(translate.getAttribute('aria-pressed') === 'true' ? 'en' : 'zh');
+        });
+        card.querySelector('[data-instagram-action="close"]')?.addEventListener('click', event => {
+            event.stopPropagation();
+            window.imChat.hideProfilePanel(friendId, panel);
+        });
+        const updateCover = async file => {
+            if (instagramCoverOperations.has(friendId)) return;
+            instagramCoverOperations.add(friendId);
+            try {
+                const url = file ? await window.imApp.compressImageFile(file, {
+                    maxWidth: 1200,
+                    maxHeight: 2160,
+                    quality: 0.82,
+                    mimeType: 'image/jpeg',
+                }) : '';
+                if (file && !url) throw new Error('Empty cover image');
+                const saved = await commitStatusFriendChange(friendId, target => {
+                    target.statusInstagramCoverUrl = url;
+                }, { silent: true, syncSettings: true });
+                if (!saved) throw new Error('Cover save failed');
+                panel.querySelectorAll('.im-status-instagram').forEach(rendered => updateInstagramCover(rendered, url));
+                if (!file) window.showToast?.('Background reset');
+            } catch (error) {
+                console.error('Failed to save status cover', error);
+                window.showToast?.('背景保存失败，请重试');
+            } finally {
+                instagramCoverOperations.delete(friendId);
+            }
+        };
+        coverButton?.addEventListener('click', () => {
+            if (instagramCoverOperations.has(friendId)) return;
+            coverButton.parentElement.querySelector('input[type=file]')?.remove();
+            const picker = document.createElement('input');
+            picker.type = 'file';
+            picker.accept = 'image/*';
+            picker.hidden = true;
+            coverButton.after(picker);
+            picker.addEventListener('cancel', () => picker.remove(), { once: true });
+            picker.addEventListener('change', () => {
+                const file = picker.files?.[0];
+                picker.remove();
+                if (file) void updateCover(file);
+            }, { once: true });
+            picker.click();
+        });
+        resetButton?.addEventListener('click', () => void updateCover());
+    }
+    function captureStatusPresentation(template) {
+        if (!template?.enabled) return null;
+        const story = window.imApp.statusStoryTemplate;
+        const instagram = window.imApp.statusInstagramTemplate;
+        if (template.html === story.html && template.regex === story.regex) return 'ig-qa';
+        if (template.html === instagram.html && template.regex === instagram.regex) return 'instagram';
+        return { enabled: true, prompt: template.prompt, regex: template.regex, html: template.html };
+    }
+    function getStatusSnapshotTemplate(friend, snapshot) {
+        const story = window.imApp.statusStoryTemplate;
+        const instagram = window.imApp.statusInstagramTemplate;
+        const presentation = snapshot.statusPresentation;
+        if (presentation === 'ig-qa') return story;
+        if (presentation === 'instagram') return instagram;
+        if (presentation !== undefined) return presentation;
+        const active = getActiveStatusTemplate(friend);
+        if (/^\[IG:/i.test(snapshot.thought)) {
+            return active?.html?.includes('class="im-status-story"') ? active : story;
+        }
+        return active;
+    }
+    function preserveLegacyStatusPresentation(friend) {
+        const history = getProfileStatusHistory_2(friend);
+        for (const snapshot of history) {
+            if (!Object.hasOwn(snapshot, 'statusPresentation')) {
+                snapshot.statusPresentation = captureStatusPresentation(getStatusSnapshotTemplate(friend, snapshot));
+            }
+        }
+    }
     function formatProfileStatusLabel(value_2, isSleeping = false) {
         if (isSleeping) return 'offline';
         const raw_2 = String(value_2 || 'online').trim(),
@@ -416,6 +537,7 @@
             };
         const template = handleAction_11_68.template;
         const isStory = /<div class="im-status-story"(?:\s|>)/.test(template.html);
+        const isInstagram = /<div class="im-status-instagram"(?:\s|>)/.test(template.html);
         let value_69;
         try {
             const thought = String(value_67.thought || '');
@@ -439,6 +561,10 @@
         const options_70 = {
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
+                ...(isInstagram ? {
+                    remark: String(contact.remark || ''),
+                    date: contact.date ? instagramDateFormat.format(contact.date) : '',
+                } : {}),
                 raw: String(value_67.thought || ''),
                 time: String(contact.time || ''),
                 index: String(contact.index || ''),
@@ -462,6 +588,7 @@
         return {
             applied: true,
             isStory,
+            isInstagram,
             html: html_3,
             error: '',
             captureNames: handleAction_11_68.captureNames,
@@ -490,7 +617,7 @@
     }
     function handleAction_15(value_81, value_82) {
         const snapshot_2 = value_82?.snapshot;
-        const template = getActiveStatusTemplate(value_81);
+        const template = snapshot_2 && getStatusSnapshotTemplate(value_81, snapshot_2);
         if (!snapshot_2 || !template)
             return {
                 applied: false,
@@ -503,6 +630,7 @@
                     : '时间未记录';
         return renderStatusTemplate_2(template, snapshot_2, {
             remark: value_81.nickname,
+            date: createdAt_2 && !Number.isNaN(createdAt_2.getTime()) ? createdAt_2 : null,
             time: time_2,
             index: value_82.index + 1,
             total: value_82.history.length,
@@ -866,16 +994,18 @@
         const uiState = window.imChat.getProfilePanelUiState(friend_8);
         const selectingForDeletion = Boolean(uiState.statusDeleteSelection && snapshot_135);
         const buildCard = (selection, templateResult, editor = '') => {
-            const storyClass = templateResult.isStory ? ' is-status-story-card' : '';
+            const presentationClass = templateResult.isStory
+                ? ' is-status-story-card'
+                : templateResult.isInstagram ? ' is-status-instagram-card' : '';
             const card = `
-                <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${storyClass}" style="width: ${selectingForDeletion ? '100%' : 'var(--chat-profile-status-card-width, 100%)'};"${selectingForDeletion ? ' inert' : ''}>
+                <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${presentationClass}" style="width: ${selectingForDeletion ? '100%' : 'var(--chat-profile-status-card-width, 100%)'};"${selectingForDeletion ? ' inert' : ''}>
                     ${buildCardContent(selection, templateResult)}
                     ${editor}
                 </div>
             `;
             if (!selectingForDeletion) return card;
             return `
-                <div class="chat-profile-status-selection-card${storyClass}">
+                <div class="chat-profile-status-selection-card${presentationClass}">
                     ${card}
                     <button type="button" class="chat-profile-status-check" data-status-id="${escapeProfilePanelHtml(selection.snapshot.id)}"><i aria-hidden="true"></i></button>
                 </div>
@@ -906,6 +1036,7 @@
                     </div>
         `;
         panelEl.classList.toggle('is-status-story-overlay', templateResult_2.isStory === true);
+        panelEl.classList.toggle('is-status-instagram-overlay', templateResult_2.isInstagram === true);
         panelEl.innerHTML = `
             <div class="chat-profile-panel-layout">
                 <div class="chat-profile-status-swiper">
@@ -940,6 +1071,11 @@
         const swiper = panelEl.querySelector('.chat-profile-status-swiper');
         const story = templateResult_2.isStory && panelEl.querySelector('.im-status-story');
         if (story) bindStatusStory(friend_8, story);
+        swiper.querySelectorAll('.im-status-instagram').forEach(card => {
+            updateInstagramCover(card, friend_8.statusInstagramCoverUrl);
+        });
+        const instagram = templateResult_2.isInstagram && swiper.querySelector('.im-status-instagram');
+        if (instagram) bindStatusInstagram(friend_8, panelEl, instagram);
         if (friend_8.statusStoryBackgroundUrl) {
             swiper.querySelectorAll(':scope > [data-direction] .im-status-story-background').forEach(image => {
                 image.src = friend_8.statusStoryBackgroundUrl;
@@ -1194,6 +1330,8 @@
     window.imApp.renderStatusTemplate = renderStatusTemplate_2;
     window.imApp.getStatusRenderMode = getStatusRenderMode_2;
     window.imApp.getActiveStatusTemplate = getActiveStatusTemplate;
+    window.imApp.captureStatusPresentation = captureStatusPresentation;
+    window.imApp.preserveLegacyStatusPresentation = preserveLegacyStatusPresentation;
     window.imChat.applyFriendStatusBarCss = applyFriendStatusBarCss_2;
     window.imApp.applyFriendStatusBarCss = applyFriendStatusBarCss_2;
 });

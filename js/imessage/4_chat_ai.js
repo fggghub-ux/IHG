@@ -3511,7 +3511,8 @@
         "affection": localValue1865,
         "affectionChange": localValue1864,
         "createdAt": Date.now(),
-        "legacy": false
+        "legacy": false,
+        "statusPresentation": window.imApp.captureStatusPresentation(localValue1857.statusTemplate)
       };
     localValue1866.unshift(localValue1867);
     const localValue1868 = {
@@ -3531,22 +3532,20 @@
     const localValue1873 = {};
     return localValue1873.saved = !!localValue1871, localValue1873.friend = localValue1872, localValue1873.snapshot = localValue1867, localValue1873;
   }
-  function localValue105(localValue1876) {
+  function localValue105(localValue1876, statusTemplate) {
     const localValue1877 = window.imChat?.["getProfilePanelData"] ? window.imChat.getProfilePanelData(localValue1876) : localValue1876.profilePanel || {},
       localValue1878 = localValue2.SOVnO(typeof localValue1877.affection, "number") ? localValue1877.affection : 0,
       localValue1879 = localValue2.mAhrJ(typeof window.imApp?.["getStatusRenderMode"], "function") ? window.imApp.getStatusRenderMode(localValue1876) : localValue1876.statusTemplate?.["enabled"] === true ? "template" : "default",
-      localValue1880 = window.imApp.getActiveStatusTemplate(localValue1876),
-      localValue1881 = localValue1880 ? window.imApp?.["validateStatusTemplate"]?.(localValue1880) : null;
-    if (localValue1880 && !localValue1881?.["valid"]) throw new Error(localValue1881?.["error"] || "状态栏模板校验失败");
+      localValue1881 = statusTemplate ? window.imApp?.["validateStatusTemplate"]?.(statusTemplate) : null;
+    if (statusTemplate && !localValue1881?.["valid"]) throw new Error(localValue1881?.["error"] || "状态栏模板校验失败");
     const localValue1882 = localValue1879 === "css" ? String(localValue1876?.["statusCssPrompt"] || "").trim() : "",
-      localValue1883 = localValue1880 ? "The status content must strictly follow this status template prompt and parsing regex:\n<status_template_prompt>\n" + localValue1881.template.prompt + "\n</status_template_prompt>\n<status_template_regex>\n" + localValue1881.template.regex + "\n</status_template_regex>" : "Status content requirements: " + (localValue1882 || window.imApp?.["DEFAULT_STATUS_PROMPT"] || "Write the character’s genuine current inner state in Simplified Chinese."),
+      localValue1883 = statusTemplate ? "The status content must strictly follow this status template prompt and parsing regex:\n<status_template_prompt>\n" + localValue1881.template.prompt + "\n</status_template_prompt>\n<status_template_regex>\n" + localValue1881.template.regex + "\n</status_template_regex>" : "Status content requirements: " + (localValue1882 || window.imApp?.["DEFAULT_STATUS_PROMPT"] || "Write the character’s genuine current inner state in Simplified Chinese."),
       localValue1884 = (Array.isArray(localValue1876.messages) ? localValue1876.messages : []).filter(localValue1887 => localValue1887?.["excludedFromContext"] !== true).slice(-8).map(localValue1888 => (localValue1888.role === "user" ? "User" : "Char") + ": " + String(localValue1888.content || localValue1888.text || "").trim()).filter(Boolean).join("\n") || "No chat history.",
       localValue1885 = localValue1876.nickname || localValue1876.realName || "Char",
       localValue1886 = !!window.imApp?.["isCharacterSleeping"]?.(localValue1876);
     return "Generate only one iMessage status for " + localValue1885 + "; do not send a chat message.\nCharacter persona: " + (String(localValue1876.persona || localValue1876.signature || "Not set").trim() || "Not set") + "\nRelationship with User: " + (String(localValue1876.relationship || "Not set").trim() || "Not set") + "\nCurrent online state: " + (localValue1886 ? "offline" : "online") + "\nCurrent affection: " + localValue1878 + "\nRecent chat context:\n" + localValue1884 + "\n\n" + localValue1883 + "\n\nOutput rules:\n- Output exactly one <profile_panel>...</profile_panel> pair. Do not output <chat_json>, chat bubbles, Markdown, or explanations.\n- Inside the tag, output valid JSON with only the fields thought, affectionChange, and memoryRequest.\n- thought must be a nonempty, newly generated status. Do not repeat an earlier status.\n- affectionChange must be an integer from -5 to 5; memoryRequest must be null.";
   }
-  function localValue106(localValue1889, localValue1890) {
-    const template = window.imApp.getActiveStatusTemplate(localValue1889);
+  function localValue106(template, localValue1890) {
     if (!template) return "";
     const localValue1892 = window.imApp.validateStatusTemplate(template);
     if (!localValue1892?.["valid"]) return "template_invalid";
@@ -3585,12 +3584,13 @@
     localValue10.add(localValue1898);
     try {
       window.imApp?.["ensureFriendMessagesLoaded"] && (await window.imApp.ensureFriendMessagesLoaded(localValue1897), localValue1897 = localValue5(localValue1897.id) || localValue1897);
+      const statusTemplate = window.imApp.getActiveStatusTemplate(localValue1897);
       const localValue1906 = await localValue121(localValue1900, localValue1899, [{
           "role": "system",
           "content": "You are a strict profile status generator. Follow the requested XML and JSON format exactly."
         }, {
           "role": "user",
-          "content": localValue105(localValue1897)
+          "content": localValue105(localValue1897, statusTemplate)
         }], localValue1902, {
           apiTrace: {
             source: "iMessage › 角色状态",
@@ -3612,7 +3612,7 @@
         const localValue1916 = {};
         return localValue1916.success = false, localValue1916.reason = "模型返回的 thought 状态内容为空", localValue1916;
       }
-      const localValue1910 = localValue106(localValue1897, localValue1909.thought);
+      const localValue1910 = localValue106(statusTemplate, localValue1909.thought);
       if (localValue1910 === "template_invalid") {
         const localValue1917 = {};
         return localValue1917.success = false, localValue1917.reason = "当前状态栏模板无效，请检查提示词、正则和 HTML", localValue1917;
@@ -3626,6 +3626,7 @@
       }
       const localValue1911 = await localValue104(localValue1897, localValue1909, {
           expectedRevision,
+          statusTemplate,
           "reveal": localValue2.AQwrK(localValue1896.reveal, true)
         }),
         localValue1912 = {};
@@ -7357,7 +7358,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         localValue3247 = localValue2.dBbPt(localValue2768.type, "group") && localValue3147 && localValue2.VpHMK((localValue5(localValue2768.id) || localValue2768).thoughtStatusEnabled, false),
         localValue3248 = localValue3247 && window.imChat.normalizeProfilePanelPayload ? window.imChat.normalizeProfilePanelPayload(localValue3246) : null;
       let localValue3249 = localValue3247 ? !localValue3246 ? "missing" : !localValue3248 ? "invalid" : !localValue99(localValue3248.thought) ? "empty" : "" : "";
-      !localValue3249 && localValue3248 && (localValue3249 = localValue106(localValue2768, localValue3248.thought));
+      !localValue3249 && localValue3248 && (localValue3249 = localValue106(localValue3139, localValue3248.thought));
       if (localValue3249) {
         const localValue3743 = {};
         localValue3743.reason = localValue3249, console.warn("[iMessage] Profile status was not available for this reply", localValue3743);
@@ -7455,6 +7456,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         const localValue3757 = {};
         localValue3757.isSleeping = localValue3113;
         localValue3757.expectedRevision = profileStatusRevision;
+        localValue3757.statusTemplate = localValue3139;
         const localValue3758 = await localValue104(localValue2768, localValue3248, localValue3757);
         localValue3255 = localValue3758.saved;
       }
