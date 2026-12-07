@@ -546,7 +546,8 @@
             }
             value_69 ||= thought.match(new RegExp(template.regex, 'u'));
             if (!value_69 && isInstagram && template.regex === window.imApp.statusInstagramTemplate.regex) {
-                value_69 = thought.match(new RegExp(window.imApp.statusInstagramHistoryRegex, 'u'));
+                value_69 = thought.match(new RegExp(window.imApp.statusInstagramHistoryRegex, 'u')) ||
+                    thought.match(new RegExp(window.imApp.statusInstagramChineseHistoryRegex, 'u'));
             }
         } catch (value_73) {
             return {
@@ -565,10 +566,10 @@
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
                 ...(isInstagram ? {
-                    'ig动态': value_69.groups['ig动态'] ?? value_69.groups.random_jottings,
-                    '心声': value_69.groups['心声'] ?? value_69.groups.heartfelt_voice,
-                    'ig动态译': value_69.groups['ig动态译'] ?? value_69.groups.random_jottings_zh,
-                    '心声译': value_69.groups['心声译'] ?? value_69.groups.heartfelt_voice_zh,
+                    ig_status: value_69.groups.ig_status ?? value_69.groups.random_jottings ?? value_69.groups['ig动态'],
+                    inner_voice: value_69.groups.inner_voice ?? value_69.groups.heartfelt_voice ?? value_69.groups['心声'],
+                    ig_status_zh: value_69.groups.ig_status_zh ?? value_69.groups.random_jottings_zh ?? value_69.groups['ig动态译'],
+                    inner_voice_zh: value_69.groups.inner_voice_zh ?? value_69.groups.heartfelt_voice_zh ?? value_69.groups['心声译'],
                     remark: String(contact.remark || ''),
                     date: contact.date ? instagramDateFormat.format(contact.date) : '',
                 } : {}),
