@@ -20508,7 +20508,8 @@ button.moment-private-chat-bubble.has-translation {
     opacity: 0.5;
 }
 
-.chat-profile-panel-overlay.is-status-story-overlay {
+.chat-profile-panel-overlay.is-status-story-overlay,
+.chat-profile-panel-overlay.is-status-instagram-overlay {
     padding: 5.492dvh 0 0;
 }
 

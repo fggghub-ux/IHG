@@ -478,34 +478,36 @@ random_jottings_zh: ...
 heartfelt_voice_zh: ...`,
   regex: String.raw`^random_jottings:[ \t]*(?<random_jottings>\S[^\r\n]*)\r?\nheartfelt_voice:[ \t]*(?<heartfelt_voice>\S[^\r\n]*)\r?\nrandom_jottings_zh:[ \t]*(?<random_jottings_zh>\S[^\r\n]*)\r?\nheartfelt_voice_zh:[ \t]*(?<heartfelt_voice_zh>\S[^\r\n]*)$`,
   html: `
-    <div class="im-status-instagram" style="background:#fff;color:#000;max-height:min(650px,calc(92.12dvh - 104px));overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;border-radius:12px;border:1px solid #efefef;box-shadow:0 4px 15px rgba(0,0,0,.06);font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
-        <div style="height:53px;box-sizing:border-box;display:flex;align-items:flex-start;gap:9px;padding:10.3px 12px 0 10px">
-            <div style="flex:0 0 32px;width:32px;height:32px;margin-top:.7px;border-radius:50%;overflow:hidden;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);padding:2px;box-sizing:border-box">
+    <div class="im-status-instagram" style="background:#fff;color:#000;display:flex;flex-direction:column;max-height:calc(94.508dvh - 104px);overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
+        <div style="flex:none;height:17.1cqw;box-sizing:border-box;display:flex;align-items:flex-start;gap:2.4cqw;padding:6.2cqw 3.3cqw 0 2.1cqw">
+            <div style="flex:none;width:8.3cqw;height:8.3cqw;margin-top:.1cqw;border-radius:50%;overflow:hidden;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);padding:2px;box-sizing:border-box">
                 <img src="{{avatar}}" alt="" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;border:1px solid white;box-sizing:border-box">
             </div>
             <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2.5px">
-                <b style="font-size:13px;line-height:16px;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{remark}}</b>
-                <div style="display:flex;align-items:center;gap:6px;font-size:11px;line-height:14px;overflow:hidden;white-space:nowrap"><svg viewBox="0 0 11 12" width="10" height="11" fill="currentColor" stroke="none"><path d="M3.6 1.05L9.9 0v1.55L3.6 2.6z"/><rect x="3.5" y="1.1" width="1.35" height="8.2"/><rect x="9.25" y="0.15" width="1.3" height="8"/><ellipse cx="2.55" cy="10.15" rx="2.15" ry="1.65"/><ellipse cx="8.85" cy="9.2" rx="2.05" ry="1.6"/></svg><span style="overflow:hidden;text-overflow:ellipsis">Drake, 21 Savage · B’s On The Table</span></div>
+                <b style="font-size:3.5cqw;line-height:4.2cqw;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{remark}}</b>
+                <div style="display:flex;align-items:center;gap:1.5cqw;font-size:3.1cqw;line-height:3.8cqw;overflow:hidden;white-space:nowrap"><svg viewBox="0 0 11 12" width="10" height="11" fill="currentColor" stroke="none"><path d="M3.6 1.05L9.9 0v1.55L3.6 2.6z"/><rect x="3.5" y="1.1" width="1.35" height="8.2"/><rect x="9.25" y="0.15" width="1.3" height="8"/><ellipse cx="2.55" cy="10.15" rx="2.15" ry="1.65"/><ellipse cx="8.85" cy="9.2" rx="2.05" ry="1.6"/></svg><span style="overflow:hidden;text-overflow:ellipsis">Drake, 21 Savage · B’s On The Table</span></div>
             </div>
-            <button type="button" data-instagram-action="close" aria-label="关闭状态栏" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;place-items:center;margin-top:7px"><svg fill="#262626" height="20" viewBox="0 0 24 24" width="20"><circle cx="12" cy="12" r="1.5"></circle><circle cx="6" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle></svg></button>
+            <button type="button" data-instagram-action="close" aria-label="关闭状态栏" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;place-items:center;margin-top:2cqw"><svg fill="#262626" height="20" viewBox="0 0 24 24" width="20"><circle cx="12" cy="12" r="1.5"></circle><circle cx="6" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle></svg></button>
         </div>
-        <button type="button" data-instagram-action="cover" aria-label="更换封面图片" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block;width:100%;position:relative;overflow:hidden;background:#fff">
+        <button type="button" data-instagram-action="cover" aria-label="更换封面图片" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block;flex:none;width:100%;position:relative;overflow:hidden;background:#fff;border-radius:0">
             <img data-instagram-cover alt="" style="display:none;width:100%;height:auto">
-            <span data-instagram-placeholder style="display:grid;place-items:center;aspect-ratio:16/11;margin:8px 15px;background:#f2f2f2;border-radius:12px"><svg viewBox="0 0 28 25" width="28" height="25" fill="none" aria-hidden="true"><rect width="28" height="25" rx="4" fill="#c8c7cc"/><circle cx="6" cy="6.3" r="2.6" fill="#f2f2f2"/><path d="M4 19.3l4.6-5a1.3 1.3 0 0 1 2 0l1.6 1.9L15.7 10a1.4 1.4 0 0 1 2.5 0l6 9.2c.6.9 0 2.1-1 2.1H5c-1.1 0-1.8-1.2-1-2z" fill="#f2f2f2"/></svg></span>
+            <span data-instagram-placeholder style="display:grid;place-items:center;aspect-ratio:966/934;background:#f2f2f2"><svg viewBox="0 0 28 25" width="28" height="25" fill="none" aria-hidden="true"><rect width="28" height="25" rx="4" fill="#c8c7cc"/><circle cx="6" cy="6.3" r="2.6" fill="#f2f2f2"/><path d="M4 19.3l4.6-5a1.3 1.3 0 0 1 2 0l1.6 1.9L15.7 10a1.4 1.4 0 0 1 2.5 0l6 9.2c.6.9 0 2.1-1 2.1H5c-1.1 0-1.8-1.2-1-2z" fill="#f2f2f2"/></svg></span>
             <span aria-hidden="true" style="position:absolute;right:15px;bottom:15px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 4.2 6.6 8.2H3.4v7.6h3.2l4.6 4z" fill="currentColor" stroke="currentColor" stroke-width="1.2"/><path d="M15.2 9.6a3.7 3.7 0 0 1 .1 4.9"/><path d="M3.6 3.9l16.8 16.2"/></svg></span>
         </button>
-        <div aria-hidden="true" style="height:20px;margin-top:4.5px;display:flex;align-items:center;justify-content:center;gap:3.7px;padding-left:20px"><i style="width:6.3px;height:6.3px;border-radius:50%;background:#5863F3;display:block"></i><i style="width:6.3px;height:6.3px;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:6.3px;height:6.3px;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:6.3px;height:6.3px;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:6.3px;height:6.3px;border-radius:50%;background:#DCE1E7;display:block"></i></div>
-        <div style="height:36px;display:flex;align-items:center;gap:clamp(3px,calc(25cqw - 56.25px),12.7px);padding:0 12px 0 10.5px">
-            <span style="display:flex;align-items:center;gap:4px;flex-shrink:0"><svg viewBox="0 0 24 24" width="27.4" height="27.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6C5.9 16.6 2.6 13.3 2.6 9.7c0-2.9 2.2-5 5-5 1.8 0 3.4 1 4.5 2.5 1.1-1.5 2.6-2.5 4.4-2.5 2.8 0 5 2.1 5 5 0 3.6-3.3 6.9-9.5 10.9z"/></svg><b style="font-size:11.5px;font-weight:700;letter-spacing:-.1px">1,540</b></span>
-            <span style="display:flex;align-items:center;gap:4px;flex-shrink:0"><svg aria-label="评论" fill="#262626" height="32.2" preserveAspectRatio="none" viewBox="0 0 24 24" width="28.6"><path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z" fill="none" stroke="#262626" stroke-linejoin="round" stroke-width="2"></path></svg><b style="font-size:11.5px;font-weight:700;letter-spacing:-.1px">5</b></span>
-            <span style="display:flex;align-items:center;gap:4px;flex-shrink:0"><svg viewBox="0 0 24 24" width="24.4" height="24.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 14.4V7.6a2.8 2.8 0 0 1 2.8-2.8h11.2"/><path d="M15.6 1.8l3 3-3 3"/><path d="M19.4 9.6v6.8a2.8 2.8 0 0 1-2.8 2.8H5.4"/><path d="M8.4 16.2l-3 3 3 3"/></svg><b style="font-size:11.5px;font-weight:700;letter-spacing:-.1px">44</b></span>
-            <span style="display:flex;align-items:center;gap:4px;flex-shrink:0"><svg aria-label="分享" fill="#262626" height="29" viewBox="0 0 24 24" width="29"><line fill="none" stroke="#262626" stroke-linejoin="round" stroke-width="2" x1="22" x2="9.218" y1="3" y2="10.083"></line><polygon fill="none" points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" stroke="#262626" stroke-linejoin="round" stroke-width="2"></polygon></svg><b style="font-size:11.5px;font-weight:700;letter-spacing:-.1px">73</b></span>
-            <button type="button" data-instagram-action="reset" aria-label="恢复默认封面" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;margin-left:auto;display:grid;place-items:center;flex-shrink:0"><svg aria-label="收藏" fill="#262626" height="23" viewBox="0 0 24 24" width="23"><polygon fill="none" points="20 21 12 13.44 4 21 4 3 20 3 20 21" stroke="#262626" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polygon></svg></button>
+        <div aria-hidden="true" style="flex:none;height:7.1cqw;display:flex;align-items:center;justify-content:center;gap:1cqw;padding-left:4.6cqw"><i style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#5863F3;display:block"></i><i style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#DCE1E7;display:block"></i><i style="width:1.6cqw;height:1.6cqw;border-radius:50%;background:#DCE1E7;display:block"></i></div>
+        <div style="flex:none;height:9.1cqw;display:grid;grid-template-columns:21% 14.5% 15.5% 1fr auto;align-items:center;padding:0 3.3cqw 0 2cqw">
+            <span style="display:flex;align-items:center;gap:1cqw;white-space:nowrap"><svg viewBox="0 0 24 24" style="width:7.4cqw;height:7.4cqw;flex:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.6C5.9 16.6 2.6 13.3 2.6 9.7c0-2.9 2.2-5 5-5 1.8 0 3.4 1 4.5 2.5 1.1-1.5 2.6-2.5 4.4-2.5 2.8 0 5 2.1 5 5 0 3.6-3.3 6.9-9.5 10.9z"/></svg><b style="font-size:3.1cqw;font-weight:700;letter-spacing:-.1px">1,540</b></span>
+            <span style="display:flex;align-items:center;gap:1cqw;white-space:nowrap"><svg aria-label="评论" fill="#262626" viewBox="0 0 24 24" style="width:6.1cqw;height:6.1cqw;flex:none"><path d="M20.656 17.008a9.993 9.993 0 1 0-3.59 3.615L22 22Z" fill="none" stroke="#262626" stroke-linejoin="round" stroke-width="2"></path></svg><b style="font-size:3.1cqw;font-weight:700;letter-spacing:-.1px">5</b></span>
+            <span style="display:flex;align-items:center;gap:1cqw;white-space:nowrap"><svg viewBox="0 0 24 24" style="width:6.4cqw;height:6.4cqw;flex:none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 14.4V7.6a2.8 2.8 0 0 1 2.8-2.8h11.2"/><path d="M15.6 1.8l3 3-3 3"/><path d="M19.4 9.6v6.8a2.8 2.8 0 0 1-2.8 2.8H5.4"/><path d="M8.4 16.2l-3 3 3 3"/></svg><b style="font-size:3.1cqw;font-weight:700;letter-spacing:-.1px">44</b></span>
+            <span style="display:flex;align-items:center;gap:1cqw;white-space:nowrap"><svg aria-label="分享" fill="#262626" viewBox="0 0 24 24" style="width:6.2cqw;height:6.2cqw;flex:none"><line fill="none" stroke="#262626" stroke-linejoin="round" stroke-width="2" x1="22" x2="9.218" y1="3" y2="10.083"></line><polygon fill="none" points="11.698 20.334 22 3.001 2 3.001 9.218 10.084 11.698 20.334" stroke="#262626" stroke-linejoin="round" stroke-width="2"></polygon></svg><b style="font-size:3.1cqw;font-weight:700;letter-spacing:-.1px">73</b></span>
+            <button type="button" data-instagram-action="reset" aria-label="恢复默认封面" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;margin-left:auto;display:grid;place-items:center;flex-shrink:0"><svg aria-label="收藏" fill="#262626" viewBox="0 0 24 24" style="width:6cqw;height:6cqw"><polygon fill="none" points="20 21 12 13.44 4 21 4 3 20 3 20 21" stroke="#262626" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polygon></svg></button>
         </div>
-        <div style="padding:2px 13px 0;font-weight:700;font-size:16px;line-height:1.4;color:#262626;overflow-wrap:anywhere;white-space:pre-wrap"><span data-instagram-language="en">{{heartfelt_voice}}</span><span data-instagram-language="zh" hidden>{{heartfelt_voice_zh}}</span></div>
-        <div style="padding:3.1px 13px 5px;font-size:10px;line-height:14px;color:#6b6e75">{{date}}</div>
-        <div style="padding:0 13px;font-size:13px;line-height:18px;letter-spacing:-.1px;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap"><b style="margin-right:4px">{{remark}}</b><span data-instagram-language="en">{{random_jottings}}</span><span data-instagram-language="zh" hidden>{{random_jottings_zh}}</span></div>
-        <div style="padding:3.1px 13px 20px;font-size:10px;line-height:14px;color:#6b6e75;display:flex;align-items:center;gap:5px"><span>{{date}}</span><span aria-hidden="true">·</span><button type="button" data-instagram-action="translate" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;font-weight:600;color:#27282c">See translation</button></div>
+        <div class="im-status-instagram-text" tabindex="0" role="region" aria-label="状态正文" style="flex:0 1 clamp(60px,calc(94.508dvh - 104px - 130cqw),54.2cqw);min-height:60px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none">
+            <div style="padding:2px 13px 0;font-weight:700;font-size:16px;line-height:1.4;color:#262626;overflow-wrap:anywhere;white-space:pre-wrap"><span data-instagram-language="en">{{heartfelt_voice}}</span><span data-instagram-language="zh" hidden>{{heartfelt_voice_zh}}</span></div>
+            <div style="padding:3.1px 13px 5px;font-size:10px;line-height:14px;color:#6b6e75">{{date}}</div>
+            <div style="padding:0 13px;font-size:13px;line-height:18px;letter-spacing:-.1px;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap"><b style="margin-right:4px">{{remark}}</b><span data-instagram-language="en">{{random_jottings}}</span><span data-instagram-language="zh" hidden>{{random_jottings_zh}}</span></div>
+            <div style="padding:3.1px 13px 20px;font-size:10px;line-height:14px;color:#6b6e75;display:flex;align-items:center;gap:5px"><span>{{date}}</span><span aria-hidden="true">·</span><button type="button" data-instagram-action="translate" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;font-weight:600;color:#27282c">See translation</button></div>
+        </div>
     </div>
 `.trim()
 });
@@ -523,6 +525,14 @@ function isPreviousStoryTemplate(template) {
   }
   return signature === previousPrompt;
 }
+function isPreviousInstagramHtml(html) {
+  if (html.length !== 7814 || !html.startsWith('<div class="im-status-instagram"')) return false;
+  let signature = 0;
+  for (let i = 0; i < html.length; i++) {
+    signature = (Math.imul(signature, 31) + html.charCodeAt(i)) >>> 0;
+  }
+  return signature === 2790573782;
+}
 window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const defaults = window.imApp.statusStoryTemplate;
   const isPreviousDefault = template.prompt === window.imApp.DEFAULT_STATUS_PROMPT &&
@@ -531,11 +541,12 @@ window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const enabled = template.enabled === true;
   if (isPreviousDefault || isPreviousStoryTemplate(template)) return { ...defaults, enabled };
   const read = key => typeof template[key] === "string" ? template[key].trim() : "";
+  const html = read("html");
   return {
     enabled,
     prompt: read("prompt") || defaults.prompt,
     regex: read("regex") || defaults.regex,
-    html: read("html") || defaults.html
+    html: isPreviousInstagramHtml(html) ? window.imApp.statusInstagramTemplate.html : html || defaults.html
   };
 };
 window.imApp.DEFAULT_SINGLE_CHAT_COT_PROMPT = "请按以下顺序完整分析：\n1. 当前具体日期、时间与时间段，以及这对本轮场景和聊天承接意味着什么。\n2. 结合自己的核心人设、性格、当前情绪和与 User 的关系，分析自己现在最真实的想法与适合的回应方式。\n3. 结合 User 人设、当前消息的内容与语气，分析 User 此刻的需求、感受和适合被怎样回应。";

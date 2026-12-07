@@ -108,16 +108,16 @@
     document.head.appendChild(statusDeleteStyles);
     const statusInstagramStyles = document.createElement('style');
     statusInstagramStyles.textContent = `
-        .chat-profile-panel-overlay.is-status-instagram-overlay {
-            padding: 7.88dvh 0 0;
+        .is-status-instagram-overlay .chat-profile-status-swiper {
+            overflow-anchor: none;
         }
         .is-status-instagram-overlay .chat-profile-status-slide[data-direction] {
             contain: paint;
         }
         .chat-profile-status-slide > .is-status-instagram-card {
-            --chat-profile-status-card-width: min(79.5%, 320px);
+            --chat-profile-status-card-width: min(89.444%, 440px);
         }
-        .chat-profile-panel-card.is-status-instagram-card {
+        .im-status-instagram {
             container-type: inline-size;
         }
     `;
