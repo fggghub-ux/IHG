@@ -1,18 +1,48 @@
+const statusXWorldFields = [
+    'id', 'm', 't1', 'u1', 'i1', 'tm1', 'c1', 'tc1', 'tm_r', 'c_r', 't2',
+    'u2', 'i2', 'tm2', 'c2', 'tc2', 'u3', 'i3', 'tm3', 'c3', 'tc3',
+];
+const statusXFields = [...statusXWorldFields, ...statusXWorldFields.map(field => 'n_' + field)];
+const statusXSeparator = String.raw`(?:[|｜]{2}|[\r\n])\s*`;
+const statusXAssignment = String.raw`[ \t]*[=＝:：][ \t]*`;
+const statusXField = String.raw`[a-zA-Z][a-zA-Z0-9_]*` + statusXAssignment;
+const statusXNextField = statusXSeparator + statusXField;
+const statusXEnd = String.raw`[\]］】](?:\s*\x60{3})?\s*$`;
+const statusXBoundary = '(?:' + statusXNextField + '|' + statusXEnd + ')';
+const statusXScan = String.raw`(?:[\s\S]*?` + statusXSeparator + ')?';
+const statusXValue = String.raw`(?:(?!` + statusXNextField + String.raw`)[\s\S])*`;
+const statusXTextField = String.raw`(?:n_)?(?:m|c[1-3]|c_r|t[12]|tc[1-3])` + statusXAssignment;
+const statusXPlaceholder = String.raw`(?:无|没有|无译文|无翻译|[Nn]\/?[Aa]|[Nn][Oo][Nn][Ee]|[Nn][Uu][Ll][Ll]|undefined|[-–—…])[。，.,!！?？\s]*`;
+
+const statusXCaptures = statusXFields.map(field =>
+    '(?=' + statusXScan + field + statusXAssignment +
+    String.raw`(?<` + field + String.raw`>[\s\S]*?)\s*(?=` + statusXBoundary + '))'
+).join('');
+const statusXRegex = String.raw`^(?:\x60{3}[^\r\n]*\r?\n\s*)?[\[［【]\s*TW\s*[:：]\s*` +
+    '(?!' + statusXScan + statusXField + statusXBoundary + ')' +
+    '(?!' + statusXScan + statusXTextField + statusXPlaceholder + statusXBoundary + ')' +
+    statusXCaptures + statusXField + statusXValue + '(?:' + statusXNextField + statusXValue +
+    '){' + (statusXFields.length - 1) + '}' + statusXEnd;
+
+window.imApp.statusXHistoryRegex = String.raw`^\[TW: ` + statusXFields
+    .map(field => field + String.raw`=(?<` + field + String.raw`>(?:(?! \|\| )[^\r\n])*?)`)
+    .join(String.raw` \|\| `) + String.raw`\]$`;
+
 window.imApp.statusXTemplate = Object.freeze({
     enabled: true,
     prompt: `【推特(X) 双世界状态栏渲染指令】
-在状态栏的 thought 字符串里，按照以下模板在单行内输出完整的推文互动数据（包含表/里两个世界）。严格使用“ || ”作为数据分隔符。
-Generate in English, Also provide Chinese translations. Write both worlds’ posts, comments and replies in English, and put their Simplified Chinese translations in the corresponding t and tc fields.
+在 <profile_panel> 的 JSON 中，thought 必须是一个字符串，内容从 [TW: 开始，到 ] 结束。下面的字段名、顺序及“ || ”分隔符保持原样，只替换每个等号右边的示例值。
+Generate in English, Also provide Chinese translations. For both worlds, write the main post, all three comments, and the Char reply in English. Include a complete Simplified Chinese translation for each in t1, tc1, tc2, tc3, and t2 respectively (with n_ prefixes for the inner world).
 
 【内容生成规则（极度重要）】
 1. 严禁出现日期：所有的时间(tm/n_tm)严禁写具体的年月日！只能用相对时间（如：刚刚、5分钟前、1小时前）。
-2. 严禁偷懒写“无”：必须完整生成所有正文(m/n_m)和3条除user以外的网友评论(c/n_c)，它们必须是有意义的实质内容，绝不允许在评论区填“无”！只有翻译区(t/tc)在没有外语时才能填“无”。注意，评论区是线上，不是线下互动。网友ID要符合社媒习惯，并非真名。
+2. 严禁偷懒写“无”：必须完整生成所有正文(m/n_m)和3条除user以外的网友评论(c/n_c)，它们必须是有意义的实质内容，绝不允许在评论区填“无”！每个英文原文与中文译文字段均须填写，不能留空、用“无”占位或略过。注意，评论区是线上，不是线下互动。网友ID要符合社媒习惯，并非真名。
 3. 表世界(前半)：这是你的私人日记，记录关于User的细节或隐秘情绪，风格为白描或文艺抒情。网友评论可幽默吐槽可文艺共鸣。正文中提到 User 时，英文使用 she/her、you，中文译文使用“她”、“你”，也可以直接省略代词。
 4. 里世界(后半带n_)：极度私密暗网，成人论坛，但要符合正常逻辑常识。必须围绕User进行直白露骨的情色幻想、身体描写、XP(性癖)交流。里区网友下流，整体为交流探讨性爱的氛围。
 
-格式模板（严禁换行，必须在一行内输出全部42个变量）：
+格式模板（thought 一行内填齐全部 42 个字段，字段值不得包含换行或另一个字段标记）：
 [TW: id=表ID || m=表正文 || t1=表正文中文 || u1=表网1昵称 || i1=表网1ID || tm1=表时间1 || c1=表网1评论 || tc1=表网1评中 || tm_r=表回复时间 || c_r=表回复 || t2=表回中 || u2=表网2昵称 || i2=表网2ID || tm2=表时间2 || c2=表网2评论 || tc2=表网2评中 || u3=表网3昵称 || i3=表网3ID || tm3=表时间3 || c3=表网3评论 || tc3=表网3评中 || n_id=里ID || n_m=里色情正文 || n_t1=里正文中文 || n_u1=里网1昵称 || n_i1=里网1ID || n_tm1=里时间1 || n_c1=里狂野评论 || n_tc1=里网1评中 || n_tm_r=里回复时间 || n_c_r=里下流回复 || n_t2=里回中 || n_u2=里网2昵称 || n_i2=里网2ID || n_tm2=里时间2 || n_c2=里网2评论 || n_tc2=里网2评中 || n_u3=里网3昵称 || n_i3=里网3ID || n_tm3=里时间3 || n_c3=里网3评论 || n_tc3=里网3评中]`,
-    regex: String.raw`^\[TW: id=(?<id>(?:(?! \|\| )[^\r\n])*?) \|\| m=(?<m>(?:(?! \|\| )[^\r\n])*?) \|\| t1=(?<t1>(?:(?! \|\| )[^\r\n])*?) \|\| u1=(?<u1>(?:(?! \|\| )[^\r\n])*?) \|\| i1=(?<i1>(?:(?! \|\| )[^\r\n])*?) \|\| tm1=(?<tm1>(?:(?! \|\| )[^\r\n])*?) \|\| c1=(?<c1>(?:(?! \|\| )[^\r\n])*?) \|\| tc1=(?<tc1>(?:(?! \|\| )[^\r\n])*?) \|\| tm_r=(?<tm_r>(?:(?! \|\| )[^\r\n])*?) \|\| c_r=(?<c_r>(?:(?! \|\| )[^\r\n])*?) \|\| t2=(?<t2>(?:(?! \|\| )[^\r\n])*?) \|\| u2=(?<u2>(?:(?! \|\| )[^\r\n])*?) \|\| i2=(?<i2>(?:(?! \|\| )[^\r\n])*?) \|\| tm2=(?<tm2>(?:(?! \|\| )[^\r\n])*?) \|\| c2=(?<c2>(?:(?! \|\| )[^\r\n])*?) \|\| tc2=(?<tc2>(?:(?! \|\| )[^\r\n])*?) \|\| u3=(?<u3>(?:(?! \|\| )[^\r\n])*?) \|\| i3=(?<i3>(?:(?! \|\| )[^\r\n])*?) \|\| tm3=(?<tm3>(?:(?! \|\| )[^\r\n])*?) \|\| c3=(?<c3>(?:(?! \|\| )[^\r\n])*?) \|\| tc3=(?<tc3>(?:(?! \|\| )[^\r\n])*?) \|\| n_id=(?<n_id>(?:(?! \|\| )[^\r\n])*?) \|\| n_m=(?<n_m>(?:(?! \|\| )[^\r\n])*?) \|\| n_t1=(?<n_t1>(?:(?! \|\| )[^\r\n])*?) \|\| n_u1=(?<n_u1>(?:(?! \|\| )[^\r\n])*?) \|\| n_i1=(?<n_i1>(?:(?! \|\| )[^\r\n])*?) \|\| n_tm1=(?<n_tm1>(?:(?! \|\| )[^\r\n])*?) \|\| n_c1=(?<n_c1>(?:(?! \|\| )[^\r\n])*?) \|\| n_tc1=(?<n_tc1>(?:(?! \|\| )[^\r\n])*?) \|\| n_tm_r=(?<n_tm_r>(?:(?! \|\| )[^\r\n])*?) \|\| n_c_r=(?<n_c_r>(?:(?! \|\| )[^\r\n])*?) \|\| n_t2=(?<n_t2>(?:(?! \|\| )[^\r\n])*?) \|\| n_u2=(?<n_u2>(?:(?! \|\| )[^\r\n])*?) \|\| n_i2=(?<n_i2>(?:(?! \|\| )[^\r\n])*?) \|\| n_tm2=(?<n_tm2>(?:(?! \|\| )[^\r\n])*?) \|\| n_c2=(?<n_c2>(?:(?! \|\| )[^\r\n])*?) \|\| n_tc2=(?<n_tc2>(?:(?! \|\| )[^\r\n])*?) \|\| n_u3=(?<n_u3>(?:(?! \|\| )[^\r\n])*?) \|\| n_i3=(?<n_i3>(?:(?! \|\| )[^\r\n])*?) \|\| n_tm3=(?<n_tm3>(?:(?! \|\| )[^\r\n])*?) \|\| n_c3=(?<n_c3>(?:(?! \|\| )[^\r\n])*?) \|\| n_tc3=(?<n_tc3>(?:(?! \|\| )[^\r\n])*?)\]$`,
+    regex: statusXRegex,
     html: `
 <div class="im-status-x tw-mockup">
     <div class="tw-global-header">

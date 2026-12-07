@@ -527,7 +527,7 @@ function isPreviousStoryTemplate(template) {
   }
   return signature === previousPrompt;
 }
-function statusInstagramSignature(text) {
+function statusTemplateSignature(text) {
   let signature = 0;
   for (let i = 0; i < text.length; i++) {
     signature = (Math.imul(signature, 31) + text.charCodeAt(i)) >>> 0;
@@ -536,7 +536,7 @@ function statusInstagramSignature(text) {
 }
 function isPreviousInstagramHtml(html) {
   const signature = { 7814: 2790573782, 8161: 1037758353, 8153: 1102312781 }[html.length];
-  return signature !== undefined && statusInstagramSignature(html) === signature;
+  return signature !== undefined && statusTemplateSignature(html) === signature;
 }
 window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const defaults = window.imApp.statusStoryTemplate;
@@ -550,13 +550,18 @@ window.imApp.createDefaultStatusTemplate = function (template = {}) {
     prompt = read("prompt"),
     regex = read("regex"),
     previousInstagramHtml = isPreviousInstagramHtml(html);
+  const statusX = window.imApp.statusXTemplate;
+  if (statusX && html === statusX.html && regex === window.imApp.statusXHistoryRegex &&
+    prompt.length === 1287 && statusTemplateSignature(prompt) === 147784164) {
+    return { ...statusX, enabled };
+  }
   if (previousInstagramHtml) {
     const previousPromptSignature = regex === window.imApp.statusInstagramHistoryRegex && prompt.length === 620
       ? 3915444676
       : regex === window.imApp.statusInstagramChineseHistoryRegex && prompt.length === 492
         ? 2883897878
         : undefined;
-    if (previousPromptSignature !== undefined && statusInstagramSignature(prompt) === previousPromptSignature) {
+    if (previousPromptSignature !== undefined && statusTemplateSignature(prompt) === previousPromptSignature) {
       return { ...window.imApp.statusInstagramTemplate, enabled };
     }
   }

@@ -699,6 +699,9 @@
                 value_69 = thought.match(new RegExp(window.imApp.statusInstagramHistoryRegex, 'u')) ||
                     thought.match(new RegExp(window.imApp.statusInstagramChineseHistoryRegex, 'u'));
             }
+            if (!value_69 && isStatusX && template.regex === window.imApp.statusXTemplate.regex) {
+                value_69 = thought.match(new RegExp(window.imApp.statusXHistoryRegex, 'u'));
+            }
         } catch (value_73) {
             return {
                 applied: false,
