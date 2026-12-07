@@ -206,12 +206,146 @@
         });
         resetButton?.addEventListener('click', () => void updateCover());
     }
+    let nextStatusXIconId = 0;
+    function formatStatusXHandle(value) {
+        const handle = String(value || '').trim().replace(/^@+/, '');
+        return handle ? '@' + handle : '';
+    }
+    function getStatusXIdentity(friend, world) {
+        const alias = friend?.statusXProfiles?.[world];
+        return {
+            name: alias?.name || (world === 'inner' ? '404' : friend?.nickname || friend?.realName || 'Char'),
+            handle: formatStatusXHandle(alias?.handle || (world === 'inner' ? '404' : friend?.realName)),
+        };
+    }
+    function getStatusXTemplateValues(groups, friend) {
+        const surface = getStatusXIdentity(friend, 'surface');
+        const inner = getStatusXIdentity(friend, 'inner');
+        const values = {
+            xSurfaceName: surface.name,
+            xSurfaceHandle: surface.handle,
+            xInnerName: inner.name,
+            xInnerHandle: inner.handle,
+            xAvatar: friend?.avatarUrl || 'assets/imessage/default-char-avatar.jpg',
+            xIconId: 'status-x-' + ++nextStatusXIconId,
+        };
+        for (const [key, raw] of Object.entries(groups)) {
+            const text = String(raw || '').trim();
+            const field = key.replace(/^n_/, '');
+            if (field.startsWith('tm')) {
+                if (text === '刚刚') values[key] = 'just now';
+                else values[key] = text.replace(/^(\d+)\s*(分钟|小时|天)前$/, (_, count, unit) =>
+                    count + ({ 分钟: 'm', 小时: 'h', 天: 'd' })[unit] + ' ago');
+            } else if (/^(?:t[12]|tc[1-3])$/.test(field)) {
+                values[key] = /^(?:无|没有|none|null|[-—])$/i.test(text.replace(/[。，.,!！?？\s]/g, '')) ? '' : text;
+            } else if (/^i[1-3]$/.test(field)) {
+                values[key] = text.replace(/^@+/, '');
+            }
+        }
+        return values;
+    }
+    function bindStatusX(friend, panel, card) {
+        const surface = card.querySelector('[data-tw-world="surface"]');
+        const inner = card.querySelector('[data-tw-world="inner"]');
+        const toggle = card.querySelector('.tw-world-toggle');
+        const modal = card.querySelector('.tw-user-modal');
+        const form = modal?.querySelector('form');
+        const name = form?.elements.namedItem('name');
+        const handle = form?.elements.namedItem('handle');
+        const save = form?.querySelector('.tw-user-save');
+        let world = 'surface';
+        let avatarTrigger;
+        card.querySelector('.tw-back')?.addEventListener('click', event => {
+            event.stopPropagation();
+            window.imChat.hideProfilePanel(friend, panel);
+        });
+        toggle?.addEventListener('click', () => {
+            if (!surface || !inner) return;
+            world = world === 'surface' ? 'inner' : 'surface';
+            surface.hidden = world === 'inner';
+            inner.hidden = world === 'surface';
+            toggle.setAttribute('aria-pressed', String(world === 'inner'));
+        });
+        card.querySelectorAll('.tw-quotes').forEach(button => {
+            const view = button.closest('[data-tw-world]');
+            button.addEventListener('click', () => {
+                const translated = view.classList.toggle('tw-show-translation');
+                button.setAttribute('aria-pressed', String(translated));
+            });
+        });
+        card.querySelectorAll('.tw-comment-row').forEach(row => {
+            const content = row.querySelector('.tw-cmt-text')?.textContent.trim();
+            if (!content || content === '无') row.hidden = true;
+        });
+        if (!modal || !form || !name || !handle || !save) return;
+        const closeModal = () => {
+            modal.hidden = true;
+            avatarTrigger?.focus({ preventScroll: true });
+        };
+        const openModal = avatar => {
+            avatarTrigger = avatar;
+            const latest = window.imApp.getFriendById(friend.id) || friend;
+            const alias = latest.statusXProfiles?.[world];
+            name.value = alias?.name || '';
+            handle.value = alias?.handle || '';
+            modal.hidden = false;
+            form.focus({ preventScroll: true });
+        };
+        card.querySelectorAll('.tw-char-avatar-btn').forEach(avatar => {
+            avatar.addEventListener('click', () => openModal(avatar));
+            avatar.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' && event.key !== ' ') return;
+                event.preventDefault();
+                openModal(avatar);
+            });
+        });
+        form.querySelector('.tw-user-cancel')?.addEventListener('click', closeModal);
+        modal.addEventListener('click', event => {
+            if (event.target === modal) closeModal();
+        });
+        modal.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.stopPropagation();
+                closeModal();
+            }
+        });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (save.disabled) return;
+            const changedWorld = world;
+            const alias = { name: name.value.trim(), handle: handle.value.trim().replace(/^@+/, '') };
+            save.disabled = true;
+            try {
+                const saved = await commitStatusFriendChange(friend.id, target => {
+                    target.statusXProfiles = { ...target.statusXProfiles, [changedWorld]: alias };
+                }, { silent: true });
+                if (!saved) {
+                    window.showToast?.('保存失败，请重试');
+                    return;
+                }
+                const latest = window.imApp.getFriendById(friend.id) || friend;
+                const identity = getStatusXIdentity(latest, changedWorld);
+                panel.querySelectorAll('.im-status-x [data-tw-world="' + changedWorld + '"]').forEach(view => {
+                    view.querySelectorAll('.tw-profile-name').forEach(node => node.textContent = identity.name);
+                    view.querySelectorAll('.tw-profile-handle').forEach(node => node.textContent = identity.handle);
+                });
+                closeModal();
+            } catch (error) {
+                console.error('Failed to save X profile', error);
+                window.showToast?.('保存失败，请重试');
+            } finally {
+                save.disabled = false;
+            }
+        });
+    }
     function captureStatusPresentation(template) {
         if (!template?.enabled) return null;
         const story = window.imApp.statusStoryTemplate;
         const instagram = window.imApp.statusInstagramTemplate;
         if (template.html === story.html && template.regex === story.regex) return 'ig-qa';
         if (template.html === instagram.html && template.regex === instagram.regex) return 'instagram';
+        const x = window.imApp.statusXTemplate;
+        if (template.html === x.html && template.regex === x.regex) return 'x';
         return { enabled: true, prompt: template.prompt, regex: template.regex, html: template.html };
     }
     function getStatusSnapshotTemplate(friend, snapshot) {
@@ -220,6 +354,7 @@
         const presentation = snapshot.statusPresentation;
         if (presentation === 'ig-qa') return story;
         if (presentation === 'instagram') return instagram;
+        if (presentation === 'x') return window.imApp.statusXTemplate;
         if (presentation !== undefined) return presentation;
         const active = getActiveStatusTemplate(friend);
         if (/^\[IG:/i.test(snapshot.thought)) {
@@ -552,6 +687,7 @@
         const template = handleAction_11_68.template;
         const isStory = /<div class="im-status-story"(?:\s|>)/.test(template.html);
         const isInstagram = /<div class="im-status-instagram"(?:\s|>)/.test(template.html);
+        const isStatusX = /<div class="im-status-x(?:\s|")/.test(template.html);
         let value_69;
         try {
             const thought = String(value_67.thought || '');
@@ -579,6 +715,7 @@
         const options_70 = {
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
+                ...(isStatusX ? getStatusXTemplateValues(value_69.groups, contact.friend) : {}),
                 ...(isInstagram ? {
                     ig_status: value_69.groups.ig_status ?? value_69.groups.random_jottings ?? value_69.groups['ig动态'],
                     inner_voice: value_69.groups.inner_voice ?? value_69.groups.heartfelt_voice ?? value_69.groups['心声'],
@@ -604,6 +741,7 @@
             applied: true,
             isStory,
             isInstagram,
+            isStatusX,
             html: html_3,
             error: '',
             captureNames: handleAction_11_68.captureNames,
@@ -644,6 +782,7 @@
                     ? window.imDataUtils.formatUsDateTime(createdAt_2)
                     : '时间未记录';
         return renderStatusTemplate_2(template, snapshot_2, {
+            friend: value_81,
             remark: value_81.nickname,
             date: createdAt_2 && !Number.isNaN(createdAt_2.getTime()) ? createdAt_2 : null,
             time: time_2,
@@ -1011,7 +1150,8 @@
         const buildCard = (selection, templateResult, editor = '') => {
             const presentationClass = templateResult.isStory
                 ? ' is-status-story-card'
-                : templateResult.isInstagram ? ' is-status-instagram-card' : '';
+                : templateResult.isInstagram ? ' is-status-instagram-card'
+                    : templateResult.isStatusX ? ' is-status-x-card' : '';
             const card = `
                 <div class="chat-profile-panel-card${templateResult.applied ? ' is-status-template-card' : ''}${presentationClass}" style="width: ${selectingForDeletion ? '100%' : 'var(--chat-profile-status-card-width, 100%)'};"${selectingForDeletion ? ' inert' : ''}>
                     ${buildCardContent(selection, templateResult)}
@@ -1064,6 +1204,7 @@
         `;
         panelEl.classList.toggle('is-status-story-overlay', templateResult_2.isStory === true);
         panelEl.classList.toggle('is-status-instagram-overlay', templateResult_2.isInstagram === true);
+        panelEl.classList.toggle('is-status-x-overlay', templateResult_2.isStatusX === true);
         panelEl.innerHTML = `
             <div class="chat-profile-panel-layout">
                 <div class="chat-profile-status-swiper">
@@ -1103,6 +1244,8 @@
         });
         const instagram = templateResult_2.isInstagram && swiper.querySelector('.im-status-instagram');
         if (instagram) bindStatusInstagram(friend_8, panelEl, instagram, emptyInstagram);
+        const x = templateResult_2.isStatusX && swiper.querySelector('.im-status-x');
+        if (x && !selectingForDeletion) bindStatusX(friend_8, panelEl, x);
         if (friend_8.statusStoryBackgroundUrl) {
             swiper.querySelectorAll(':scope > [data-direction] .im-status-story-background').forEach(image => {
                 image.src = friend_8.statusStoryBackgroundUrl;

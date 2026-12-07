@@ -1636,7 +1636,7 @@
     }
     function updateStatusBuiltInLabel(html) {
       const label = document.getElementById("theme-status-built-in-label");
-      if (label) label.textContent = /class="im-status-instagram"/.test(html) ? "Instagram" : "ig Q&A";
+      if (label) label.textContent = /class="im-status-x(?:\s|")/.test(html) ? "X" : /class="im-status-instagram"/.test(html) ? "Instagram" : "ig Q&A";
     }
     function scopeValue196(scopeValue768) {
       if (scopeValue130) scopeValue130.value = scopeValue768.prompt;
@@ -1784,7 +1784,13 @@
     if (statusBuiltInSelect) {
       statusBuiltInSelect.selectedIndex = -1;
       statusBuiltInSelect.addEventListener("change", () => {
-        const preset = statusBuiltInSelect.value === "instagram" ? window.imApp.statusInstagramTemplate : window.imApp.statusStoryTemplate;
+        const presets = {
+          "ig-qa": window.imApp.statusStoryTemplate,
+          instagram: window.imApp.statusInstagramTemplate,
+          x: window.imApp.statusXTemplate
+        };
+        const preset = presets[statusBuiltInSelect.value];
+        if (!preset) return;
         scopeValue196(preset);
         statusBuiltInSelect.selectedIndex = -1;
         if (scopeValue152) {
@@ -1803,7 +1809,7 @@
         showToast("请先在上方选择一个单聊好友");
         return;
       }
-      if (scopeValue143?.value === "template" && scopeValue175("status") && /class="im-status-(?:story|instagram)"/.test(scopeValue132?.value)) {
+      if (scopeValue143?.value === "template" && scopeValue175("status") && /class="im-status-(?:story|instagram|x)(?:\s|")/.test(scopeValue132?.value)) {
         showToast("请先保存并应用状态栏模板");
         return;
       }
