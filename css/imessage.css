@@ -20860,7 +20860,6 @@ button.moment-private-chat-bubble.has-translation {
     --svg-color: #0f1419; --line-color: #cfd9de;
     --trans-bg: rgba(0, 0, 0, 0.85); --trans-text: #ffffff;
     --bottom-img: url('https://img.baibai.cv/f/1kYrs2/IMG_1040.jpeg');
-    --bottom-img-ratio: 1206 / 267;
     --input-bg: #eff3f4; --app-blue: #1D9BF0;
 
     background: var(--bg-color); color: var(--text-color);
@@ -20877,7 +20876,7 @@ button.moment-private-chat-bubble.has-translation {
         --svg-color: #e7e9ea; --line-color: #333639;
         --trans-bg: rgba(90, 94, 98, 0.95); --trans-text: #ffffff;
         --bottom-img: url('https://img.baibai.cv/f/enwAtn/IMG_1033.jpeg');
-        --bottom-img-ratio: 1206 / 220;
+        --bottom-img-position: center bottom;
         --input-bg: #202327;
     }
 }
@@ -20950,7 +20949,7 @@ button.moment-private-chat-bubble.has-translation {
 .tw-mockup .tw-input-wrapper { background: var(--input-bg); border-radius: 9999px; height: 36px; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
 .tw-mockup .tw-reply-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-color); font-size: 15px; }
 .tw-mockup .tw-reply-input::placeholder { color: var(--dim-text); }
-.tw-mockup .tw-nav-img { aspect-ratio: var(--bottom-img-ratio); background-image: var(--bottom-img); background-size: contain; background-position: center; background-repeat: no-repeat; }
+.tw-mockup .tw-nav-img { aspect-ratio: 200 / 29; background-image: var(--bottom-img); background-size: 94% auto; background-position: var(--bottom-img-position, center); background-repeat: no-repeat; }
 
 .tw-mockup .tw-user-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
 .tw-mockup .tw-action-box { background: var(--bg-color); border-radius: 16px; box-sizing: border-box; padding: 20px; width: calc(100% - 6px); max-width: 360px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
