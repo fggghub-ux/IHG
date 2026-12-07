@@ -404,7 +404,7 @@
     }
     function handleAction_9(value_46) {
         const value_47 = new Set(),
-            value_48 = /\(\?<([A-Za-z_$][\w$]*)>/g;
+            value_48 = /\(\?<([$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*)>/gu;
         let value_49;
         while ((value_49 = value_48.exec(String(value_46 || '')))) {
             value_47.add(value_49[1]);
@@ -545,6 +545,9 @@
                 value_69 = thought.match(new RegExp(window.imApp.statusStoryHistoryRegex, 'u'));
             }
             value_69 ||= thought.match(new RegExp(template.regex, 'u'));
+            if (!value_69 && isInstagram && template.regex === window.imApp.statusInstagramTemplate.regex) {
+                value_69 = thought.match(new RegExp(window.imApp.statusInstagramHistoryRegex, 'u'));
+            }
         } catch (value_73) {
             return {
                 applied: false,
@@ -562,6 +565,10 @@
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
                 ...(isInstagram ? {
+                    'ig动态': value_69.groups['ig动态'] ?? value_69.groups.random_jottings,
+                    '心声': value_69.groups['心声'] ?? value_69.groups.heartfelt_voice,
+                    'ig动态译': value_69.groups['ig动态译'] ?? value_69.groups.random_jottings_zh,
+                    '心声译': value_69.groups['心声译'] ?? value_69.groups.heartfelt_voice_zh,
                     remark: String(contact.remark || ''),
                     date: contact.date ? instagramDateFormat.format(contact.date) : '',
                 } : {}),
@@ -572,7 +579,7 @@
                 avatar: String(contact.avatar || ''),
             },
             replace_71 = handleAction_11_68.template.html.replace(
-                /{{\s*([A-Za-z_$][\w$]*)\s*}}/g,
+                /\{\{\s*([$_\p{ID_Start}][$\u200C\u200D\p{ID_Continue}]*)\s*\}\}/gu,
                 (value_74, value_75) => {
                     if (!Object.prototype.hasOwnProperty.call(options_70, value_75)) return '';
                     return escapeProfilePanelHtml(options_70[value_75]);

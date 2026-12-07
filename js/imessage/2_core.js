@@ -467,16 +467,19 @@ Write five comments in varied styles from online commenters, and have Char respo
     </div>
     `.trim(),
 });
+window.imApp.statusInstagramHistoryRegex = String.raw`^random_jottings:[ \t]*(?<random_jottings>\S[^\r\n]*)\r?\nheartfelt_voice:[ \t]*(?<heartfelt_voice>\S[^\r\n]*)\r?\nrandom_jottings_zh:[ \t]*(?<random_jottings_zh>\S[^\r\n]*)\r?\nheartfelt_voice_zh:[ \t]*(?<heartfelt_voice_zh>\S[^\r\n]*)$`;
 window.imApp.statusInstagramTemplate = Object.freeze({
   enabled: true,
-  prompt: `根据当前对话，生成一条仿Char发的朋友圈的状态内容，写char此刻真实想分享的日常、心情或片段，40～90字，自然具体。并在下一行写出Char在发送消息时没有说出口的心声，Char的心理活动诚实、丰富且直白。内容必须贴合本轮聊天、人设和关系进展，把Char的心情活动显示出来。禁止猜测臆想User的行为和动机，只写他自己的心情。
+  prompt: `ig动态：根据当前对话，写一条 Char 此刻发到 Instagram 的动态内容，是他此刻真实想分享的日常、心情或片段，30~40字，自然具体。
+
+心声：Char 在发送消息时的当下感受，需贴合刚才的对话、Char 的人设及关系进展，写出他的心情活动，他的心理活动诚实、丰富且直白。约40~90字左右。
 Generate in English, Also provide Chinese translations.
-In the thought string, output these four labeled lines in this order. Put the social post in random_jottings and the unspoken thought in heartfelt_voice. Fill each _zh line with the natural Simplified Chinese translation of the corresponding English line. Use JSON-escaped line breaks between the four lines.
-random_jottings: ...
-heartfelt_voice: ...
-random_jottings_zh: ...
-heartfelt_voice_zh: ...`,
-  regex: String.raw`^random_jottings:[ \t]*(?<random_jottings>\S[^\r\n]*)\r?\nheartfelt_voice:[ \t]*(?<heartfelt_voice>\S[^\r\n]*)\r?\nrandom_jottings_zh:[ \t]*(?<random_jottings_zh>\S[^\r\n]*)\r?\nheartfelt_voice_zh:[ \t]*(?<heartfelt_voice_zh>\S[^\r\n]*)$`,
+In the thought string, output these four labeled lines in this order. In each translation field ending in 译, write the natural Simplified Chinese translation of the corresponding English line. Use JSON-escaped line breaks between the four lines.
+ig动态: ...
+心声: ...
+ig动态译: ...
+心声译: ...`,
+  regex: String.raw`^ig动态[：:][ \t]*(?<ig动态>\S[^\r\n]*)\r?\n心声[：:][ \t]*(?<心声>\S[^\r\n]*)\r?\nig动态译[：:][ \t]*(?<ig动态译>\S[^\r\n]*)\r?\n心声译[：:][ \t]*(?<心声译>\S[^\r\n]*)$`,
   html: `
     <div class="im-status-instagram" style="background:#fff;color:#000;display:flex;flex-direction:column;max-height:calc(94.508dvh - 104px);overflow:auto;overscroll-behavior-y:contain;scrollbar-width:none;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
         <div style="flex:none;height:17.1cqw;box-sizing:border-box;display:flex;align-items:flex-start;gap:2.4cqw;padding:6.2cqw 3.3cqw 0 2.1cqw">
@@ -487,7 +490,7 @@ heartfelt_voice_zh: ...`,
                 <b style="font-size:3.5cqw;line-height:4.2cqw;letter-spacing:-.1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{remark}}</b>
                 <div style="display:flex;align-items:center;gap:1.5cqw;font-size:3.1cqw;line-height:3.8cqw;overflow:hidden;white-space:nowrap"><svg viewBox="0 0 11 12" width="10" height="11" fill="currentColor" stroke="none"><path d="M3.6 1.05L9.9 0v1.55L3.6 2.6z"/><rect x="3.5" y="1.1" width="1.35" height="8.2"/><rect x="9.25" y="0.15" width="1.3" height="8"/><ellipse cx="2.55" cy="10.15" rx="2.15" ry="1.65"/><ellipse cx="8.85" cy="9.2" rx="2.05" ry="1.6"/></svg><span style="overflow:hidden;text-overflow:ellipsis">Drake, 21 Savage · B’s On The Table</span></div>
             </div>
-            <button type="button" data-instagram-action="close" aria-label="关闭状态栏" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;place-items:center;margin-top:2cqw"><svg fill="#262626" height="20" viewBox="0 0 24 24" width="20"><circle cx="12" cy="12" r="1.5"></circle><circle cx="6" cy="12" r="1.5"></circle><circle cx="18" cy="12" r="1.5"></circle></svg></button>
+            <button type="button" data-instagram-action="close" aria-label="关闭状态栏" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:grid;place-items:center;min-height:20px;margin-top:2cqw"><svg aria-hidden="true" width="20" height="10.6" viewBox="0 0 20 10.6" fill="currentColor" stroke="none"><rect x="0" y="0" width="20" height="2.1" rx="1.05"/><rect x="0" y="8.5" width="14" height="2.1" rx="1.05"/></svg></button>
         </div>
         <button type="button" data-instagram-action="cover" aria-label="更换封面图片" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;display:block;flex:none;width:100%;position:relative;overflow:hidden;background:#fff;border-radius:0">
             <img data-instagram-cover alt="" style="display:none;width:100%;height:auto">
@@ -503,9 +506,9 @@ heartfelt_voice_zh: ...`,
             <button type="button" data-instagram-action="reset" aria-label="恢复默认封面" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;margin-left:auto;display:grid;place-items:center;flex-shrink:0"><svg aria-label="收藏" fill="#262626" viewBox="0 0 24 24" style="width:6cqw;height:6cqw"><polygon fill="none" points="20 21 12 13.44 4 21 4 3 20 3 20 21" stroke="#262626" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polygon></svg></button>
         </div>
         <div class="im-status-instagram-text" tabindex="0" role="region" aria-label="状态正文" style="flex:0 1 clamp(60px,calc(94.508dvh - 104px - 130cqw),54.2cqw);min-height:60px;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none">
-            <div style="padding:2px 13px 0;font-weight:700;font-size:16px;line-height:1.4;color:#262626;overflow-wrap:anywhere;white-space:pre-wrap"><span data-instagram-language="en">{{heartfelt_voice}}</span><span data-instagram-language="zh" hidden>{{heartfelt_voice_zh}}</span></div>
+            <div style="padding:2px 13px 0;font-weight:700;font-size:16px;line-height:1.4;color:#262626;overflow-wrap:anywhere;white-space:pre-wrap"><span data-instagram-language="en">{{ig动态}}</span><span data-instagram-language="zh" hidden>{{ig动态译}}</span></div>
             <div style="padding:3.1px 13px 5px;font-size:10px;line-height:14px;color:#6b6e75">{{date}}</div>
-            <div style="padding:0 13px;font-size:13px;line-height:18px;letter-spacing:-.1px;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap"><b style="margin-right:4px">{{remark}}</b><span data-instagram-language="en">{{random_jottings}}</span><span data-instagram-language="zh" hidden>{{random_jottings_zh}}</span></div>
+            <div style="padding:0 13px;font-size:13px;line-height:18px;letter-spacing:-.1px;word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap"><b style="margin-right:4px">{{remark}}</b><span data-instagram-language="en">{{心声}}</span><span data-instagram-language="zh" hidden>{{心声译}}</span></div>
             <div style="padding:3.1px 13px 20px;font-size:10px;line-height:14px;color:#6b6e75;display:flex;align-items:center;gap:5px"><span>{{date}}</span><span aria-hidden="true">·</span><button type="button" data-instagram-action="translate" style="border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;font-weight:600;color:#27282c">See translation</button></div>
         </div>
     </div>
@@ -525,13 +528,16 @@ function isPreviousStoryTemplate(template) {
   }
   return signature === previousPrompt;
 }
-function isPreviousInstagramHtml(html) {
-  if (html.length !== 7814 || !html.startsWith('<div class="im-status-instagram"')) return false;
+function statusInstagramSignature(text) {
   let signature = 0;
-  for (let i = 0; i < html.length; i++) {
-    signature = (Math.imul(signature, 31) + html.charCodeAt(i)) >>> 0;
+  for (let i = 0; i < text.length; i++) {
+    signature = (Math.imul(signature, 31) + text.charCodeAt(i)) >>> 0;
   }
-  return signature === 2790573782;
+  return signature;
+}
+function isPreviousInstagramHtml(html) {
+  if (html.length !== 7814 && html.length !== 8161) return false;
+  return statusInstagramSignature(html) === (html.length === 7814 ? 2790573782 : 1037758353);
 }
 window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const defaults = window.imApp.statusStoryTemplate;
@@ -541,12 +547,19 @@ window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const enabled = template.enabled === true;
   if (isPreviousDefault || isPreviousStoryTemplate(template)) return { ...defaults, enabled };
   const read = key => typeof template[key] === "string" ? template[key].trim() : "";
-  const html = read("html");
+  const html = read("html"),
+    prompt = read("prompt"),
+    regex = read("regex"),
+    previousInstagramHtml = isPreviousInstagramHtml(html);
+  if (previousInstagramHtml && regex === window.imApp.statusInstagramHistoryRegex &&
+    prompt.length === 620 && statusInstagramSignature(prompt) === 3915444676) {
+    return { ...window.imApp.statusInstagramTemplate, enabled };
+  }
   return {
     enabled,
-    prompt: read("prompt") || defaults.prompt,
-    regex: read("regex") || defaults.regex,
-    html: isPreviousInstagramHtml(html) ? window.imApp.statusInstagramTemplate.html : html || defaults.html
+    prompt: prompt || defaults.prompt,
+    regex: regex || defaults.regex,
+    html: previousInstagramHtml ? window.imApp.statusInstagramTemplate.html : html || defaults.html
   };
 };
 window.imApp.DEFAULT_SINGLE_CHAT_COT_PROMPT = "请按以下顺序完整分析：\n1. 当前具体日期、时间与时间段，以及这对本轮场景和聊天承接意味着什么。\n2. 结合自己的核心人设、性格、当前情绪和与 User 的关系，分析自己现在最真实的想法与适合的回应方式。\n3. 结合 User 人设、当前消息的内容与语气，分析 User 此刻的需求、感受和适合被怎样回应。";
