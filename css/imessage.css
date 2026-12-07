@@ -20860,6 +20860,7 @@ button.moment-private-chat-bubble.has-translation {
     --svg-color: #0f1419; --line-color: #cfd9de;
     --trans-bg: rgba(0, 0, 0, 0.85); --trans-text: #ffffff;
     --bottom-img: url('https://img.baibai.cv/f/1kYrs2/IMG_1040.jpeg');
+    --bottom-img-ratio: 1206 / 267;
     --input-bg: #eff3f4; --app-blue: #1D9BF0;
 
     background: var(--bg-color); color: var(--text-color);
@@ -20876,6 +20877,7 @@ button.moment-private-chat-bubble.has-translation {
         --svg-color: #e7e9ea; --line-color: #333639;
         --trans-bg: rgba(90, 94, 98, 0.95); --trans-text: #ffffff;
         --bottom-img: url('https://img.baibai.cv/f/enwAtn/IMG_1033.jpeg');
+        --bottom-img-ratio: 1206 / 220;
         --input-bg: #202327;
     }
 }
@@ -20900,19 +20902,19 @@ button.moment-private-chat-bubble.has-translation {
 .tw-mockup .tw-user-info { display: flex; flex-direction: column; flex-grow: 1; }
 .tw-mockup .tw-name { font-weight: bold; font-size: 15px; }
 .tw-mockup .tw-handle { color: var(--dim-text); font-size: 14px; }
-.tw-mockup .tw-follow-btn { background: var(--btn-bg); color: var(--btn-text); font-weight: bold; padding: 6px 16px; border-radius: 9999px; font-size: 14px; }
+.tw-mockup .tw-follow-btn { background: var(--btn-bg); color: var(--btn-text); font: inherit; font-size: 14px; font-weight: bold; padding: 6px 16px; border: 0; border-radius: 9999px; }
+.tw-mockup button.tw-follow-btn { cursor: pointer; }
 
 .tw-mockup .tw-content { position: relative; padding: 0 16px; margin-top: 12px; font-size: 15px; line-height: 1.4; word-wrap: break-word; font-weight: normal; }
 
-.tw-mockup .tw-trans-overlay { display: none; }
-.tw-mockup .tw-show-translation .tw-content:has(.tw-trans-text:not(:empty)) > :is(.tw-content-text, .tw-cmt-text) { display: none; }
+.tw-mockup .tw-trans-overlay { display: none; position: absolute; left: 16px; bottom: -4px; z-index: 10; pointer-events: none; transition: opacity 0.2s; }
 .tw-mockup .tw-show-translation .tw-trans-overlay:has(.tw-trans-text:not(:empty)) { display: block; }
 .tw-mockup .tw-trans-text { display: inline; background: var(--trans-bg); color: var(--trans-text); padding: 2px 6px; border-radius: 4px; font-size: 13px; line-height: 1.5; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-.tw-mockup .tw-stats-row { padding: 16px; color: var(--dim-text); font-size: 14px; }
+.tw-mockup .tw-stats-row { padding: 16px 16px 8px; color: var(--dim-text); font-size: 14px; }
 .tw-mockup .tw-bold { font-weight: bold; color: var(--text-color); }
 
-.tw-mockup .tw-action-bar { display: flex; justify-content: space-around; padding: 12px 0; }
+.tw-mockup .tw-action-bar { display: flex; justify-content: space-around; padding: 10px 0 9px; }
 .tw-mockup .tw-action-item { display: flex; align-items: center; color: var(--dim-text); font-size: 13px; }
 .tw-mockup .tw-action-item svg { width: 22px; height: 22px; fill: var(--dim-text); margin-right: 6px; }
 
@@ -20936,6 +20938,7 @@ button.moment-private-chat-bubble.has-translation {
 .tw-mockup .tw-cmt-head-icons svg { width: 18px; height: 18px; fill: var(--dim-text); }
 
 .tw-mockup .tw-comment-row .tw-content { padding: 0; margin-top: 0; font-size: 15px; font-weight: normal; position: relative; }
+.tw-mockup .tw-comment-row .tw-trans-overlay { left: 0; }
 .tw-mockup .tw-cmt-text { font-size: 15px; line-height: 1.4; word-wrap: break-word; }
 
 .tw-mockup .tw-cmt-actions { display: flex; justify-content: space-between; margin-top: 10px; color: var(--dim-text); font-size: 13px; padding-right: 8px; }
@@ -20947,7 +20950,7 @@ button.moment-private-chat-bubble.has-translation {
 .tw-mockup .tw-input-wrapper { background: var(--input-bg); border-radius: 9999px; height: 36px; display: flex; align-items: center; padding: 0 12px; gap: 8px; }
 .tw-mockup .tw-reply-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text-color); font-size: 15px; }
 .tw-mockup .tw-reply-input::placeholder { color: var(--dim-text); }
-.tw-mockup .tw-nav-img { height: 50px; background-image: var(--bottom-img); background-size: cover; background-position: center; }
+.tw-mockup .tw-nav-img { aspect-ratio: var(--bottom-img-ratio); background-image: var(--bottom-img); background-size: contain; background-position: center; background-repeat: no-repeat; }
 
 .tw-mockup .tw-user-modal { position: absolute; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
 .tw-mockup .tw-action-box { background: var(--bg-color); border-radius: 16px; box-sizing: border-box; padding: 20px; width: calc(100% - 6px); max-width: 360px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }

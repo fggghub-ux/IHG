@@ -551,9 +551,15 @@ window.imApp.createDefaultStatusTemplate = function (template = {}) {
     regex = read("regex"),
     previousInstagramHtml = isPreviousInstagramHtml(html);
   const statusX = window.imApp.statusXTemplate;
-  if (statusX && html === statusX.html && regex === window.imApp.statusXHistoryRegex &&
-    prompt.length === 1287 && statusTemplateSignature(prompt) === 147784164) {
-    return { ...statusX, enabled };
+  if (statusX && html.length === 19109 && statusTemplateSignature(html) === 3514191725) {
+    const previousPromptSignature = regex === window.imApp.statusXHistoryRegex && prompt.length === 1287
+      ? 147784164
+      : regex === statusX.regex && prompt.length === 1434
+        ? 3137031573
+        : undefined;
+    if (previousPromptSignature !== undefined && statusTemplateSignature(prompt) === previousPromptSignature) {
+      return { ...statusX, enabled };
+    }
   }
   if (previousInstagramHtml) {
     const previousPromptSignature = regex === window.imApp.statusInstagramHistoryRegex && prompt.length === 620

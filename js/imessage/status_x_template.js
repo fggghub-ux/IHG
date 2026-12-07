@@ -35,10 +35,11 @@ window.imApp.statusXTemplate = Object.freeze({
 Generate in English, Also provide Chinese translations. For both worlds, write the main post, all three comments, and the Char reply in English. Include a complete Simplified Chinese translation for each in t1, tc1, tc2, tc3, and t2 respectively (with n_ prefixes for the inner world).
 
 【内容生成规则（极度重要）】
-1. 严禁出现日期：所有的时间(tm/n_tm)严禁写具体的年月日！只能用相对时间（如：刚刚、5分钟前、1小时前）。
+1. 严禁出现日期：所有的时间(tm/n_tm)严禁写具体的年月日！只能用相对时间（e.g.: Just now, 5m ago, 1h ago）
 2. 严禁偷懒写“无”：必须完整生成所有正文(m/n_m)和3条除user以外的网友评论(c/n_c)，它们必须是有意义的实质内容，绝不允许在评论区填“无”！每个英文原文与中文译文字段均须填写，不能留空、用“无”占位或略过。注意，评论区是线上，不是线下互动。网友ID要符合社媒习惯，并非真名。
 3. 表世界(前半)：这是你的私人日记，记录关于User的细节或隐秘情绪，风格为白描或文艺抒情。网友评论可幽默吐槽可文艺共鸣。正文中提到 User 时，英文使用 she/her、you，中文译文使用“她”、“你”，也可以直接省略代词。
 4. 里世界(后半带n_)：极度私密暗网，成人论坛，但要符合正常逻辑常识。必须围绕User进行直白露骨的情色幻想、身体描写、XP(性癖)交流。里区网友下流，整体为交流探讨性爱的氛围。
+5. 评论串中的身份：c1 是网友 u1 对原帖 m 的留言，c_r 是发帖者 Char 以第一人称在评论串里直接回应 u1 的 c1。n_c1 是里世界网友 n_u1 对原帖 n_m 的留言，n_c_r 是同一世界的发帖者 Char 以第一人称直接回应 n_u1 的 n_c1。两条回复都承接对应网友的具体问题或观点，保留 Char 对自己原帖和经历的作者视角。
 
 格式模板（thought 一行内填齐全部 42 个字段，字段值不得包含换行或另一个字段标记）：
 [TW: id=表ID || m=表正文 || t1=表正文中文 || u1=表网1昵称 || i1=表网1ID || tm1=表时间1 || c1=表网1评论 || tc1=表网1评中 || tm_r=表回复时间 || c_r=表回复 || t2=表回中 || u2=表网2昵称 || i2=表网2ID || tm2=表时间2 || c2=表网2评论 || tc2=表网2评中 || u3=表网3昵称 || i3=表网3ID || tm3=表时间3 || c3=表网3评论 || tc3=表网3评中 || n_id=里ID || n_m=里色情正文 || n_t1=里正文中文 || n_u1=里网1昵称 || n_i1=里网1ID || n_tm1=里时间1 || n_c1=里狂野评论 || n_tc1=里网1评中 || n_tm_r=里回复时间 || n_c_r=里下流回复 || n_t2=里回中 || n_u2=里网2昵称 || n_i2=里网2ID || n_tm2=里时间2 || n_c2=里网2评论 || n_tc2=里网2评中 || n_u3=里网3昵称 || n_i3=里网3ID || n_tm3=里时间3 || n_c3=里网3评论 || n_tc3=里网3评中]`,
@@ -51,7 +52,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
         <button type="button" class="tw-card-button tw-world-toggle" aria-label="Switch world" aria-pressed="false"><svg viewBox="0 0 24 24" class="tw-icon" aria-hidden="true"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
     </div>
 
-    <div class="tw-view-container" data-tw-world="surface">
+    <div class="tw-view-container" data-tw-world="surface" data-tw-generated-handle="{{xSurfaceGeneratedHandle}}">
         <div class="tw-fixed-top">
             <div class="tw-user-row">
                 <img src="{{xAvatar}}" class="tw-avatar-main tw-char-avatar-btn" alt="" role="button" tabindex="0" aria-label="Edit Profile ID">
@@ -59,7 +60,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                     <div class="tw-name tw-profile-name">{{xSurfaceName}}</div>
                     <div class="tw-handle tw-profile-handle">{{xSurfaceHandle}}</div>
                 </div>
-                <div class="tw-follow-btn">Follow</div>
+                <button type="button" class="tw-follow-btn" aria-pressed="false">Follow</button>
             </div>
 
             <div class="tw-content tw-main-post">
@@ -67,7 +68,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                 <div class="tw-trans-overlay"><span class="tw-trans-text">{{t1}}</span></div>
             </div>
 
-            <div class="tw-stats-row">09:09 · 2026/04/06 · <span class="tw-bold">342</span> Views</div>
+            <div class="tw-stats-row">{{xPostedAt}} · <span class="tw-bold">342</span> Views</div>
 
             <div class="tw-action-bar">
                 <div class="tw-action-item"><svg viewBox="0 0 24 24"><use href="#{{xIconId}}-reply"/></svg> 45</div>
@@ -79,7 +80,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
 
             <div class="tw-sub-header">
                 <span>Relevant <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg></span>
-                <button type="button" class="tw-card-button tw-quotes" aria-pressed="false">View quotes <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6l6 6-6 6"/></svg></button>
+                <span class="tw-quotes">View quotes <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6l6 6-6 6"/></svg></span>
             </div>
         </div>
 
@@ -127,7 +128,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                     <div class="tw-name tw-profile-name">{{xInnerName}}</div>
                     <div class="tw-handle"><span class="tw-profile-handle">{{xInnerHandle}}</span></div>
                 </div>
-                <div class="tw-follow-btn">Follow</div>
+                <button type="button" class="tw-follow-btn" aria-pressed="false">Follow</button>
             </div>
 
             <div class="tw-content tw-main-post">
@@ -135,7 +136,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                 <div class="tw-trans-overlay"><span class="tw-trans-text">{{n_t1}}</span></div>
             </div>
 
-            <div class="tw-stats-row">03:33 · 2026/04/06 · <span class="tw-bold">666</span> Views</div>
+            <div class="tw-stats-row">{{xPostedAt}} · <span class="tw-bold">666</span> Views</div>
 
             <div class="tw-action-bar">
                 <div class="tw-action-item"><svg viewBox="0 0 24 24"><use href="#{{xIconId}}-reply"/></svg> 89</div>
@@ -147,7 +148,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
 
             <div class="tw-sub-header">
                 <span>Relevant <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg></span>
-                <button type="button" class="tw-card-button tw-quotes" aria-pressed="false">View quotes <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6l6 6-6 6"/></svg></button>
+                <span class="tw-quotes">View quotes <svg class="tw-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 6l6 6-6 6"/></svg></span>
             </div>
         </div>
 

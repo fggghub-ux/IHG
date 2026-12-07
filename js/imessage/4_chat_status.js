@@ -211,19 +211,24 @@
         const handle = String(value || '').trim().replace(/^@+/, '');
         return handle ? '@' + handle : '';
     }
-    function getStatusXIdentity(friend, world) {
+    const statusXTimeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+    const statusXDateFormat = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
+    function getStatusXIdentity(friend, world, generatedHandle = '') {
         const alias = friend?.statusXProfiles?.[world];
         return {
             name: alias?.name || (world === 'inner' ? '404' : friend?.nickname || friend?.realName || 'Char'),
-            handle: formatStatusXHandle(alias?.handle || (world === 'inner' ? '404' : friend?.realName)),
+            handle: formatStatusXHandle(alias?.handle || (world === 'inner' ? '404' : generatedHandle)),
         };
     }
-    function getStatusXTemplateValues(groups, friend) {
-        const surface = getStatusXIdentity(friend, 'surface');
+    function getStatusXTemplateValues(groups, { friend, date }) {
+        const generatedHandle = formatStatusXHandle(groups.id);
+        const surface = getStatusXIdentity(friend, 'surface', generatedHandle);
         const inner = getStatusXIdentity(friend, 'inner');
         const values = {
             xSurfaceName: surface.name,
             xSurfaceHandle: surface.handle,
+            xSurfaceGeneratedHandle: generatedHandle,
+            xPostedAt: date ? statusXTimeFormat.format(date) + ' · ' + statusXDateFormat.format(date) : '—',
             xInnerName: inner.name,
             xInnerHandle: inner.handle,
             xAvatar: friend?.avatarUrl || 'assets/imessage/default-char-avatar.jpg',
@@ -266,7 +271,7 @@
             inner.hidden = world === 'surface';
             toggle.setAttribute('aria-pressed', String(world === 'inner'));
         });
-        card.querySelectorAll('.tw-quotes').forEach(button => {
+        card.querySelectorAll('button.tw-follow-btn, button.tw-quotes').forEach(button => {
             const view = button.closest('[data-tw-world]');
             button.addEventListener('click', () => {
                 const translated = view.classList.toggle('tw-show-translation');
@@ -313,7 +318,13 @@
             event.preventDefault();
             if (save.disabled) return;
             const changedWorld = world;
-            const alias = { name: name.value.trim(), handle: handle.value.trim().replace(/^@+/, '') };
+            const editedName = name.value.trim();
+            let editedHandle = handle.value.trim().replace(/^@+/, '');
+            if (changedWorld === 'surface') {
+                editedHandle = editedHandle.replace(/[^a-zA-Z0-9_]/g, '');
+                if (!editedHandle && editedName) editedHandle = 'user' + Math.floor(1000 + Math.random() * 9000);
+            }
+            const alias = { name: editedName, handle: editedHandle };
             save.disabled = true;
             try {
                 const saved = await commitStatusFriendChange(friend.id, target => {
@@ -324,8 +335,8 @@
                     return;
                 }
                 const latest = window.imApp.getFriendById(friend.id) || friend;
-                const identity = getStatusXIdentity(latest, changedWorld);
                 panel.querySelectorAll('.im-status-x [data-tw-world="' + changedWorld + '"]').forEach(view => {
+                    const identity = getStatusXIdentity(latest, changedWorld, view.dataset.twGeneratedHandle);
                     view.querySelectorAll('.tw-profile-name').forEach(node => node.textContent = identity.name);
                     view.querySelectorAll('.tw-profile-handle').forEach(node => node.textContent = identity.handle);
                 });
@@ -718,7 +729,7 @@
         const options_70 = {
                 ...value_69.groups,
                 ...(isStory ? getStoryTemplateValues(value_69.groups, contact) : {}),
-                ...(isStatusX ? getStatusXTemplateValues(value_69.groups, contact.friend) : {}),
+                ...(isStatusX ? getStatusXTemplateValues(value_69.groups, contact) : {}),
                 ...(isInstagram ? {
                     ig_status: value_69.groups.ig_status ?? value_69.groups.random_jottings ?? value_69.groups['ig动态'],
                     inner_voice: value_69.groups.inner_voice ?? value_69.groups.heartfelt_voice ?? value_69.groups['心声'],
