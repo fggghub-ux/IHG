@@ -3,7 +3,6 @@
 
     window.imChat = window.imChat || {};
     const template = window.imApp.groupStatusXTemplate;
-    const pattern = new RegExp(template.regex, 'u');
     const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
     const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
     const defaultAvatar = 'assets/imessage/default-char-avatar.jpg';
@@ -39,15 +38,16 @@
         return history.sort((a, b) => b.createdAt - a.createdAt);
     }
 
-    function renderCard(group, member, snapshot) {
-        const values = pattern.exec(snapshot?.thought || '')?.groups || {};
+    function renderCard(group, member, snapshot, emptyText = '暂无心声') {
+        const parsed = template.parse(snapshot?.thought || '');
+        const values = parsed || {};
         const profile = group.memberProfiles?.[member.id]?.statusXProfile;
         const authorHandle = handle(profile?.handle || values.id);
         const createdAt = new Date(snapshot?.createdAt || 0);
         const hasTime = !!snapshot?.createdAt && Number.isFinite(createdAt.getTime());
         const data = {
             ...values,
-            m: values.m || snapshot?.thought || '暂无心声',
+            m: parsed ? values.m || '心声正文缺失' : snapshot?.thought || emptyText,
             t1: translation(values.t1),
             t2: translation(values.t2),
             xAvatar: member.avatarUrl || defaultAvatar,
@@ -162,7 +162,9 @@
         chatPage.appendChild(panel);
         const currentGroup = () => window.imApp.getFriendById(group.id) || group;
         const currentMember = () => window.imApp.getFriendById(member.id) || member;
-        let index = Math.max(0, getHistory(currentGroup(), currentMember()).findIndex(item => item.id === String(messageId)));
+        const getInitialIndex = () => Math.max(0, getHistory(currentGroup(), currentMember()).findIndex(item => item.id === String(messageId)));
+        let index = getInitialIndex();
+        let loadingHistory = currentGroup().messagesLoaded !== true;
         let selection = null;
         let saving = false;
         let closing = false;
@@ -179,7 +181,7 @@
             if (event.key === 'Escape' && !event.defaultPrevented) close();
         });
 
-        const render = () => {
+        const render = (translated = false) => {
             if (!panel.isConnected || closing) return;
             const author = currentMember();
             const targetGroup = currentGroup();
@@ -188,7 +190,7 @@
             const snapshot = history[index];
             const choosing = Boolean(selection && snapshot);
             const slide = (item, direction = '') => {
-                const card = renderCard(targetGroup, author, item);
+                const card = renderCard(targetGroup, author, item, loadingHistory ? '正在读取心声…' : '暂无心声');
                 const chosen = choosing && selection.has(item.id);
                 const contents = choosing
                     ? `<div class="chat-profile-status-selection-card is-group-status-x-card">
@@ -200,10 +202,10 @@
             panel.innerHTML = `
                 <div class="chat-profile-panel-layout"><div class="chat-profile-status-swiper">
                     ${slide(snapshot)}
-                    ${history[index + 1] ? slide(history[index + 1], 'older') : ''}
-                    ${history[index - 1] ? slide(history[index - 1], 'newer') : ''}
+                    ${!loadingHistory && history[index + 1] ? slide(history[index + 1], 'older') : ''}
+                    ${!loadingHistory && history[index - 1] ? slide(history[index - 1], 'newer') : ''}
                 </div></div>
-                ${choosing ? `<div class="chat-profile-status-delete-bar" role="group" aria-label="删除心声">
+                ${loadingHistory ? '<div class="chat-profile-panel-page-indicator" role="status">正在读取历史…</div>' : choosing ? `<div class="chat-profile-status-delete-bar" role="group" aria-label="删除心声">
                     <button type="button" data-action="cancel-status-deletion">取消</button>
                     <span role="status">已选 ${selection.size} 项</span>
                     <div class="chat-profile-status-delete-actions">
@@ -224,7 +226,7 @@
             const swiper = panel.querySelector('.chat-profile-status-swiper');
             const currentSlide = swiper.querySelector('.chat-profile-status-slide:not([data-direction])');
             const card = currentSlide.querySelector('.im-group-status-x');
-            bindPaging(swiper, history[index + 1] ? 1 : 0, history.length, (direction, restoreFocus) => {
+            if (!loadingHistory) bindPaging(swiper, history[index + 1] ? 1 : 0, history.length, (direction, restoreFocus) => {
                 if (saving || currentSlide.querySelector('.chat-profile-status-edit-overlay.active') || !card.querySelector('.tw-user-modal').hidden) return;
                 const nextIndex = index - direction;
                 if (nextIndex < 0 || nextIndex >= history.length) return;
@@ -235,8 +237,12 @@
             const action = (name, callback) => panel.querySelector('[data-action="' + name + '"]')?.addEventListener('click', callback);
             card.querySelector('.tw-back').addEventListener('click', close);
             const follow = card.querySelector('.tw-follow-btn');
+            if (translated && snapshot) {
+                card.classList.add('tw-show-translation');
+                follow.setAttribute('aria-pressed', 'true');
+            }
             follow.addEventListener('click', () => follow.setAttribute('aria-pressed', String(card.classList.toggle('tw-show-translation'))));
-            if (!snapshot) return;
+            if (!snapshot || loadingHistory) return;
             if (choosing) {
                 currentSlide.querySelector('.chat-profile-panel-card').inert = true;
                 currentSlide.querySelector('.chat-profile-status-check').addEventListener('click', () => {
@@ -275,18 +281,24 @@
             const toggle = panel.querySelector('.chat-profile-status-action-toggle');
             const items = panel.querySelector('.chat-profile-status-action-items');
             const expand = expanded => {
+                if (!expanded && items.contains(document.activeElement)) toggle.focus({ preventScroll: true });
                 items.inert = !expanded;
                 toggle.setAttribute('aria-expanded', String(expanded));
                 toggle.setAttribute('aria-label', expanded ? '收起状态操作' : '展开状态操作');
             };
-            toggle.addEventListener('click', () => expand(items.inert));
-            items.addEventListener('click', event => {
-                if (event.target.closest('button')) expand(false);
+            toggle.addEventListener('click', event => {
+                event.stopPropagation();
+                expand(items.inert);
             });
-            action('delete', () => { selection = new Set(); render(); });
+            const statusAction = (name, callback) => action(name, event => {
+                event.stopPropagation();
+                expand(false);
+                callback();
+            });
+            statusAction('delete', () => { selection = new Set(); render(); });
             const favorite = panel.querySelector('[data-action="favorite"]');
             window.treasureStore?.syncStatusButton(favorite, targetGroup, snapshot);
-            action('favorite', async () => {
+            statusAction('favorite', async () => {
                 if (saving || !window.treasureStore) return;
                 saving = true;
                 try {
@@ -300,7 +312,7 @@
                     saving = false;
                 }
             });
-            action('edit', () => {
+            statusAction('edit', () => {
                 const editor = document.createElement('div');
                 editor.className = 'chat-profile-status-edit-overlay active';
                 editor.style.display = 'flex';
@@ -328,7 +340,7 @@
                     event.preventDefault();
                     const thought = input.value.trim();
                     if (saving || !thought) return;
-                    if (pattern.test(snapshot.thought) && !pattern.test(thought)) {
+                    if (template.parse(snapshot.thought)?.m && !template.parse(thought)?.m) {
                         window.showToast?.('状态内容格式无效');
                         return;
                     }
@@ -343,6 +355,14 @@
         };
         render();
         requestAnimationFrame(() => { if (!closing) panel.classList.add('active'); });
+        if (loadingHistory) {
+            window.imApp.ensureFriendMessagesLoaded(group.id, { hydrateAssets: false }).then(() => {
+                const translated = !!panel.querySelector('.im-group-status-x.tw-show-translation');
+                loadingHistory = false;
+                index = getInitialIndex();
+                render(translated);
+            });
+        }
     }
 
     function bindAuthorProfile(card, group, author, render) {
@@ -397,12 +417,9 @@
         });
     }
 
-    let openSequence = 0;
-    window.imChat.showGroupMemberProfileCard = async (member, chatPage, group, messageId) => {
+    window.imChat.showGroupMemberProfileCard = (member, chatPage, group, messageId) => {
         if (!member || !chatPage || group?.type !== 'group') return;
-        const sequence = ++openSequence;
-        await window.imApp.ensureFriendMessagesLoaded(group.id, { hydrateAssets: false });
-        if (sequence !== openSequence || !chatPage.isConnected || String(window.imData.currentActiveFriend?.id) !== String(group.id)) return;
+        if (!chatPage.isConnected || String(window.imData.currentActiveFriend?.id) !== String(group.id)) return;
         showPanel(window.imApp.getFriendById(group.id) || group, member, messageId, chatPage);
     };
 })();

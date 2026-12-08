@@ -1,18 +1,22 @@
 (() => {
     'use strict';
 
-    const separator = String.raw`\s*(?:[|｜]{2}|\r?\n)\s*`;
-    const field = key => key + String.raw`\s*[=＝:：]\s*(?<` + key +
-        String.raw`>(?:(?![|｜]{2})[^\r\n])*?)\s*`;
-    const fields = (...keys) => keys.map(field).join(separator);
-    const optionalFields = (...keys) => '(?:' + separator + fields(...keys) + ')?';
-    const regex = String.raw`^\s*(?:\x60{3}[^\r\n]*\r?\n\s*)?[\[［【]\s*GX\s*[:：]\s*` +
-        fields('id', 'm', 't1') +
-        optionalFields('u1', 'i1', 'tm1', 'c1', 'tc1') +
-        optionalFields('tm_r', 'c_r', 't2') +
-        optionalFields('u2', 'i2', 'tm2', 'c2', 'tc2') +
-        optionalFields('u3', 'i3', 'tm3', 'c3', 'tc3') +
-        String.raw`[\]］】](?:\s*\x60{3})?\s*$`;
+    const frame = /^\s*\uFEFF?(?:`{3}[^\r\n]*\r?\n\s*)?[\[［【]\s*GX\s*[:：]\s*/i;
+    const regex = String.raw`(?:^|[|｜]{2}|\r?\n)\s*(?<key>id|m|t[12]|(?:u|i|tm|c|tc)[1-3]|tm_r|c_r)[^\S\r\n]*[=＝:：]`;
+
+    function parse(thought) {
+        if (!frame.test(thought)) return null;
+        const content = thought.replace(frame, '').replace(/[\]］】](?:\s*`{3})?\s*$/, '');
+        const fields = [...content.matchAll(new RegExp(regex, 'g'))];
+        const values = {};
+        fields.forEach((match, index) => {
+            const key = match.groups.key;
+            const start = match.index + match[0].length;
+            const value = content.slice(start, fields[index + 1]?.index).trim();
+            if (!values[key] && value) values[key] = value;
+        });
+        return values;
+    }
 
     window.imApp.groupStatusXTemplate = Object.freeze({
         prompt: `群聊 X 心声
@@ -23,6 +27,7 @@ Generate in English, Also provide Chinese translations.
 有评论时，发帖者以第一人称直接回复第一位评论者，英文写入 c_r，简体中文译文写入 t2。按人数从第一组开始依次填写，省略无评论者的整组字段。无人可评论时，只填写 id、m、t1。
 [GX: id=发帖者用户名 || m=英文推贴 || t1=中文译文 || u1=成员ID || i1=成员X用户名 || tm1=评论时间 || c1=英文评论 || tc1=中文评论 || tm_r=回复时间 || c_r=英文回复 || t2=中文回复 || u2=成员ID || i2=成员X用户名 || tm2=评论时间 || c2=英文评论 || tc2=中文评论 || u3=成员ID || i3=成员X用户名 || tm3=评论时间 || c3=英文评论 || tc3=中文评论]`,
         regex,
+        parse,
         html: `
 <div class="im-group-status-x">
     <div class="tw-global-header">

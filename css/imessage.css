@@ -20941,6 +20941,16 @@ button.moment-private-chat-bubble.has-translation {
     padding: 5.492dvh 0 0;
 }
 
+.im-chat-group :is(.group-ai-avatar-slot:not(:has(.group-ai-avatar-placeholder)), .im-message-avatar.is-assistant) {
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.is-group-status-x-overlay .chat-profile-panel-action-btn {
+    transform: none;
+    transition-property: opacity;
+}
+
 .chat-profile-status-slide > .is-group-status-x-card {
     --chat-profile-status-card-width: min(85.74%, 500px);
 }
