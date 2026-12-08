@@ -501,13 +501,6 @@
     outline: none;
 }
 
-.wb-entry-bubble-input:focus,
-.wb-entry-select:focus,
-.wb-entry-number-input:focus,
-.wb-entry-body-textarea:focus {
-    border-color: #000;
-}
-
 .wb-entry-system-depth-fields,
 .wb-entry-trigger-keyword-field {
     display: block;
@@ -771,7 +764,6 @@
 }
 
 .wb-native-select:focus {
-    border-color: #111;
     background: #fff;
 }
 
@@ -1451,13 +1443,6 @@
     overflow-y: auto !important;
     border: 1px solid rgba(17, 17, 17, 0.12) !important;
     border-radius: 14px !important;
-}
-
-.wb-entry-bubble-input:focus,
-.wb-entry-select:focus,
-.wb-entry-number-input:focus,
-.wb-entry-body-textarea:focus {
-    border-color: #111 !important;
 }
 
 .wb-group-picker-item {

@@ -1514,7 +1514,6 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 
 .home-widget-text-input:focus {
-    border-color: rgba(0, 122, 255, 0.45);
     background: #fff;
 }
 
@@ -1542,7 +1541,6 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 
 .home-widget-image-url-input:focus {
-    border-color: rgba(0, 122, 255, 0.45);
     background: #fff;
 }
 

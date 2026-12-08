@@ -18,8 +18,7 @@
     font: inherit;
 }
 #lovers-user-phone-access-sheet button:focus-visible,
-#lovers-user-phone-access-sheet input:focus-visible,
-#lovers-user-phone-access-sheet select:focus-visible {
+#lovers-user-phone-access-sheet input[type='checkbox']:focus-visible {
     outline: 2px solid #111113;
     outline-offset: 3px;
 }

@@ -586,10 +586,6 @@ textarea,
     color: #111;
 }
 
-.form-item input.small-rounded-input:focus {
-    border-color: var(--blue-color, #007aff);
-}
-
 /* Bottom Sheet Styles */
 .bottom-sheet-overlay {
     position: absolute;

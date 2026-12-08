@@ -1140,8 +1140,8 @@
     color: #85858b;
     font-size: 12px;
 }
-.cphone-wallpaper-url-row :focus-visible,
-.cphone-wallpaper-actions :focus-visible {
+.cphone-wallpaper-url-row button:focus-visible,
+.cphone-wallpaper-actions button:focus-visible {
     outline: 2px solid #171719;
     outline-offset: 2px;
 }
@@ -1247,7 +1247,6 @@
 .cphone-wallpaper-actions { display: flex; gap: 9px; margin-top: 10px; }
 .cphone-wallpaper-actions button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1px solid #e6e6ea; border-radius: 12px; background: #f7f7f9; color: #171719; font-size: 12px; font-weight: 650; cursor: pointer; }
 .cphone-wallpaper-status { margin: 11px 0 0; color: #85858b; font-size: 12px; }
-.cphone-wallpaper-url-row :focus-visible, .cphone-wallpaper-actions :focus-visible { outline: 2px solid #171719; outline-offset: 2px; }
 @media (max-width: 360px) {
     #lovers-friend-phone-view .cphone-home-grid { gap: 20px 6px !important; padding-inline: 16px !important; }
     .cphone-sms-tabs button { min-width: 90px; }

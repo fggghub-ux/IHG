@@ -318,11 +318,6 @@
     box-sizing: border-box;
 }
 
-.group-poll-question-input:focus,
-.group-poll-option-input:focus {
-    border-color: #5856d6;
-}
-
 .group-poll-create-options-header {
     display: flex;
     align-items: center;
@@ -9003,10 +8998,6 @@ input:checked + .slider:before {
     resize: none;
 }
 
-.chat-profile-status-edit-card textarea:focus {
-    border-color: #111;
-}
-
 .chat-profile-status-edit-readonly {
     color: #8e8e93;
     font-size: 12px;
@@ -9985,7 +9976,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .im-link-composer-input:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -10444,7 +10434,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .im-theme-code-input:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -10508,7 +10497,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .im-theme-save-row input:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -10564,7 +10552,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .im-theme-template-select:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -10592,7 +10579,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .im-theme-template-regex:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -10811,15 +10797,6 @@ button.moment-private-chat-bubble.has-translation {
     min-height: 300px;
     border-radius: 13px;
     background: #f7f7f8;
-}
-
-.im-theme-code-input:focus-visible,
-.im-theme-template-select:focus-visible,
-.im-theme-template-regex:focus-visible,
-.im-theme-save-row input:focus-visible {
-    outline: 3px solid rgba(10, 132, 255, 0.22);
-    outline-offset: 1px;
-    border-color: #0a84ff;
 }
 
 .im-theme-workspace-footer {
@@ -11087,7 +11064,6 @@ button.moment-private-chat-bubble.has-translation {
 
 .im-fake-link-field input:focus,
 .im-fake-link-field textarea:focus {
-    border-color: #0a84ff;
     background: #fff;
 }
 
@@ -13636,7 +13612,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .relationship-input:focus {
-    border-color: rgba(10, 132, 255, 0.42);
     background: #ffffff;
 }
 
@@ -14762,11 +14737,6 @@ button.moment-private-chat-bubble.has-translation {
     font: inherit;
     font-size: 14px;
     text-align: right;
-}
-
-.offline-settings-number-input:focus {
-    outline: 2px solid rgba(0, 122, 255, 0.22);
-    border-color: #007aff;
 }
 
 .offline-settings-worldbook-main,
@@ -16245,7 +16215,6 @@ button.moment-private-chat-bubble.has-translation {
 .offline-summary-field select:focus,
 .offline-summary-field textarea:focus,
 .offline-summary-floor-range input:focus {
-    border-color: #007aff;
     background: #fff;
 }
 
@@ -16349,7 +16318,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .offline-result-preview-editor textarea:focus {
-    border-color: #007aff;
     background: #fff;
 }
 
@@ -17695,7 +17663,6 @@ button.moment-private-chat-bubble.has-translation {
 .offline-regex-field input:focus,
 .offline-regex-field textarea:focus,
 .offline-regex-field select:focus {
-    border-color: #007aff;
     background: #fff;
 }
 
@@ -18385,8 +18352,7 @@ button.moment-private-chat-bubble.has-translation {
     opacity: 0.42;
 }
 .offline-speech-close:focus-visible,
-.offline-speech-controls button:focus-visible,
-.offline-speech-speaker-row select:focus-visible {
+.offline-speech-controls button:focus-visible {
     outline: 2px solid #4969db;
     outline-offset: 2px;
 }
@@ -20429,7 +20395,7 @@ button.moment-private-chat-bubble.has-translation {
 .conversation-api-select[hidden], .conversation-api-notice[hidden] { display: none; }
 .conversation-api-notice { margin: 0; padding: 0 16px 12px; color: #8e8e93; font-size: 12px; line-height: 1.5; }
 [data-conversation-api-controls="online"] .conversation-api-notice { padding-left: 57px; }
-.conversation-api-preset-select:focus-visible { outline: 2px solid #8e8e93; outline-offset: 2px; border-radius: 4px; }
+.conversation-api-preset-select:focus-visible { border-radius: 4px; }
 .conversation-api-preset-select:disabled { opacity: .5; cursor: wait; }
 
 .offline-result-preview-save-options {
