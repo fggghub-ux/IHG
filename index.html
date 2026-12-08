@@ -103,15 +103,13 @@
                 overflow: hidden;
             }
             .startup-lock-wake {
-                padding-bottom: max(calc(var(--lock-bottom) + 16px), 5.6vh);
-                background:
-                    radial-gradient(100% 36% at 3% 27%, #595959 0%, #59595900 82%),
-                    linear-gradient(164deg, #888887 0%, #bcbcbc 26%, #a2a2a2 48%, #d6d6d6 74%, #747474 100%);
+                padding-bottom: max(calc(var(--lock-bottom) + 16px), 5.75vh);
+                background: linear-gradient(180deg, #fdfdfd 0% 26%, #f9f9f9 33%, #f1f1f1 42%, #eaeaea 49%, #e5e5e5 62% 100%);
                 touch-action: none;
             }
             .startup-lock-clock {
                 flex: 0 0 auto;
-                padding-top: max(calc(var(--lock-top) + 10px), 9.25vh);
+                padding-top: max(calc(var(--lock-top) + 10px), 10.4vh);
                 text-align: center;
             }
             .startup-lock-clock-content {
@@ -119,22 +117,21 @@
             }
             .startup-lock-date {
                 display: block;
-                font-size: clamp(17px, 5.35vw, 24px);
+                font-size: clamp(18px, 5.9vw, 26px);
                 font-weight: 600;
                 line-height: 1.2;
                 letter-spacing: -0.3px;
-                text-shadow: 0 1px 4px #3336;
             }
             .startup-lock-time {
                 display: block;
-                margin-top: -4px;
-                color: #404040;
-                font-size: clamp(76px, 28.6vw, 132px);
+                margin-top: -6px;
+                color: #fff;
+                font-size: clamp(76px, 30.75vw, 142px);
                 font-weight: 700;
                 line-height: 0.97;
                 letter-spacing: -0.055em;
                 font-variant-numeric: proportional-nums;
-                transform: scaleX(1.04);
+                transform: scaleX(1.055);
             }
             .startup-lock-weather {
                 display: flex;
@@ -147,7 +144,6 @@
                 font-size: clamp(14px, 4.1vw, 19px);
                 line-height: 1.22;
                 text-align: left;
-                text-shadow: 0 1px 3px #3337;
             }
             .startup-lock-weather-title {
                 display: flex;
@@ -168,21 +164,28 @@
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding-inline: 11.3%;
+                padding-inline: 11.65%;
                 animation: startup-lock-fade 0.5s 0.2s both;
             }
             .startup-lock-round {
                 display: grid;
                 flex: none;
                 place-items: center;
-                width: clamp(44px, 14.5vw, 66px);
+                width: clamp(44px, 14.8vw, 68px);
                 aspect-ratio: 1;
                 border-radius: 50%;
                 color: #fff;
-                background: #40404065;
-                box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff36;
-                -webkit-backdrop-filter: blur(18px);
-                backdrop-filter: blur(18px);
+                background:
+                    linear-gradient(155deg, #ffffff36, #ffffff06 45%, #00000015 70%, #ffffff24),
+                    radial-gradient(ellipse at 50% 52%, #00000005 38%, #00000018 100%);
+                box-shadow:
+                    inset 0 1px 0 #ffffffbf,
+                    inset 0 -1px 0 #ffffff9c,
+                    inset 1px 0 1px #00000033,
+                    inset -1px 0 1px #00000029,
+                    0 4px 14px #00000016;
+                -webkit-backdrop-filter: blur(4px) saturate(1.12);
+                backdrop-filter: blur(4px) saturate(1.12);
             }
             .startup-lock-round svg {
                 width: 49%;
@@ -192,7 +195,7 @@
                 display: flex;
                 align-items: center;
                 gap: 5px;
-                color: #303030;
+                color: #fff;
                 font-size: clamp(11px, 3.05vw, 14px);
                 font-weight: 500;
                 white-space: nowrap;
@@ -201,7 +204,6 @@
                 width: 1.1em;
                 height: 1.1em;
                 color: #fff;
-                filter: drop-shadow(0 1px 2px #3338);
             }
             #startup-lock .startup-lock-bar {
                 position: absolute;
