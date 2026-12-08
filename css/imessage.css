@@ -21006,6 +21006,7 @@ button.moment-private-chat-bubble.has-translation {
 .im-group-status-x .tw-fixed-top > * { flex-shrink: 0; }
 .im-group-status-x .tw-icon { width: 20px; height: 20px; fill: var(--svg-color); }
 .im-group-status-x .tw-back { position: absolute; left: 16px; }
+.im-group-status-x .tw-header-more { position: absolute; right: 16px; pointer-events: none; }
 .im-group-status-x .tw-title { font-weight: bold; font-size: 18px; margin: 0; }
 
 .im-group-status-x .tw-user-row { display: flex; align-items: center; padding: 0 16px; margin-top: 8px; }
@@ -21072,7 +21073,7 @@ button.moment-private-chat-bubble.has-translation {
 .im-group-status-x .tw-user-save { background: var(--text-color); color: var(--bg-color); }
 .im-group-status-x [hidden] { display: none; }
 .im-group-status-x .tw-card-button { border: 0; background: none; color: inherit; padding: 0; font: inherit; cursor: pointer; }
-.im-group-status-x .tw-card-button svg { vertical-align: middle; }
+.im-group-status-x :is(.tw-card-button, .tw-header-more) svg { vertical-align: middle; }
 .im-group-status-x .tw-action-box:focus { outline: none; }
 .im-group-status-x .tw-action-box h4 { font-size: 18px; margin: 0 0 22px; }
 .im-group-status-x .tw-user-cancel { color: #0f1419; background: #eee; }
