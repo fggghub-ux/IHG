@@ -550,7 +550,7 @@
     async function initializeAuthGate() {
         dom = collectDom();
         if (!dom.screen || !dom.form || !dom.accountInput || !dom.passwordInput) {
-            window.markAuthGateSettled?.();
+            window.u2StartupLock?.markAuthReady();
             return;
         }
         setLoginLocked(true);
@@ -569,7 +569,7 @@
                 releaseGateOnTransient: true,
             });
         } finally {
-            window.markAuthGateSettled?.();
+            window.u2StartupLock?.markAuthReady();
         }
     }
     window.u2Auth = {

@@ -628,9 +628,6 @@
     let enabled = false;
     let text_20 = 'all';
     document.addEventListener('DOMContentLoaded', handleDOMContentLoaded);
-    function markAppShellReady_2() {
-        window.markAppShellReady?.();
-    }
     function handleDOMContentLoaded() {
         appEl = document.getElementById('app');
         pagesContainer = document.getElementById('pages-container');
@@ -647,18 +644,18 @@
             ? (window.desktopDataReadyPromise = window.globalDataReadyPromise
                   .then(() => {
                       handleAction_23();
-                      markAppShellReady_2();
+                      window.u2StartupLock?.markDesktopReady();
                       return true;
                   })
                   ['catch']((error_2) => {
                       console.warn('[home_desktop] Global data recovery failed.', error_2);
                       apk110New_36 = true;
-                      markAppShellReady_2();
+                      window.u2StartupLock?.markDesktopReady();
                       return false;
                   }))
             : ((apk110New_36 = true),
               (window.desktopDataReadyPromise = Promise.resolve(true)),
-              markAppShellReady_2());
+              window.u2StartupLock?.markDesktopReady());
         window.openHomeWidgetEditor = openHomeWidgetEditor_3;
         window.openHomeWidgetPanelFromSettings = openHomeWidgetPanelFromSettings_3;
         window.updateHomeWidgetConfigFromPanel = updateHomeWidgetConfigFromPanel_3;

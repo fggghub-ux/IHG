@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-startup-locked>
     <head>
         <meta charset="UTF-8" />
         <meta
@@ -32,36 +32,6 @@
         <meta name="format-detection" content="telephone=no, email=no, address=no" />
 
         <script>
-            (function () {
-                var string = String(navigator.userAgent || ''),
-                    match_2 = string.match(/(?:Chrome|Chromium)\/(\d+)/i);
-                if (!/Android/i.test(string) || !match_2 || Number(match_2[1]) >= 85) return;
-                window.u2WebViewUnsupported = true;
-                document.addEventListener(
-                    'DOMContentLoaded',
-                    function () {
-                        var appSplashScreenElement = document.getElementById('app-splash-screen'),
-                            appSplashStatusElement = document.getElementById('app-splash-status'),
-                            appSplashRetryElement = document.getElementById('app-splash-retry');
-                        appSplashScreenElement &&
-                            ((appSplashScreenElement.style.top = '0'),
-                            (appSplashScreenElement.style.right = '0'),
-                            (appSplashScreenElement.style.bottom = '0'),
-                            (appSplashScreenElement.style.left = '0'));
-                        appSplashStatusElement &&
-                            ((appSplashStatusElement.textContent =
-                                'Android 系统 WebView / Chrome 版本过旧，请先在应用商店更新后重试。'),
-                            (appSplashStatusElement.hidden = false));
-                        appSplashRetryElement &&
-                            ((appSplashRetryElement.textContent = '重新检查'),
-                            (appSplashRetryElement.hidden = false));
-                    },
-                    false,
-                );
-            })();
-        </script>
-
-        <script>
             if (location.protocol !== 'file:') {
                 const manifestLink = document.createElement('link');
                 manifestLink.rel = 'manifest';
@@ -83,6 +53,659 @@
                           once: true,
                       })
                     : handleAction_2();
+            })();
+        </script>
+        <style>
+            html[data-startup-locked] {
+                background: #101011;
+            }
+            html[data-startup-locked] :is(#app, #u2-login-screen) {
+                visibility: hidden;
+            }
+            #startup-lock {
+                --lock-top: env(safe-area-inset-top, 0px);
+                --lock-bottom: env(safe-area-inset-bottom, 0px);
+                --lock-ease: cubic-bezier(0.32, 0.72, 0, 1);
+                --lock-wallpaper:
+                    radial-gradient(140% 60% at 50% -10%, #78787e8c 0%, #78787e00 70%),
+                    radial-gradient(90% 50% at 85% 55%, #50505659 0%, #50505600 70%),
+                    linear-gradient(180deg, #3a3a3e 0%, #2a2a2d 38%, #1b1b1d 70%, #0e0e0f 100%);
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                overflow: hidden;
+                background: #101011;
+                color: #fff;
+                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "PingFang SC",
+                    "Hiragino Sans GB", system-ui, sans-serif;
+                -webkit-font-smoothing: antialiased;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+            #startup-lock *, #startup-lock *::before, #startup-lock *::after {
+                box-sizing: border-box;
+            }
+            #startup-lock [hidden] { display: none; }
+            #startup-lock button {
+                appearance: none;
+                border: 0;
+                padding: 0;
+                color: inherit;
+                font: inherit;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+            .startup-lock-wake, .startup-lock-code {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .startup-lock-wake {
+                padding: 0 13px calc(var(--lock-bottom) + 26px);
+                background: var(--lock-wallpaper);
+                touch-action: none;
+            }
+            .startup-lock-clock {
+                flex: 0 0 auto;
+                padding-top: calc(max(var(--lock-top), 60px) + 8px);
+                text-align: center;
+                text-shadow: 0 0 18px #00000014;
+            }
+            .startup-lock-clock-content {
+                animation: startup-lock-rise 0.5s var(--lock-ease) both;
+            }
+            .startup-lock-glyph {
+                display: flex;
+                justify-content: center;
+                margin-bottom: 8px;
+                opacity: 0.9;
+            }
+            .startup-lock-glyph svg { width: 17px; height: 23px; }
+            .startup-lock-date {
+                display: block;
+                font-size: 22px;
+                font-weight: 600;
+                line-height: 1.2;
+                letter-spacing: -0.3px;
+            }
+            .startup-lock-time {
+                display: block;
+                font-size: 120px;
+                font-weight: 400;
+                line-height: 0.98;
+                letter-spacing: -5px;
+                font-variant-numeric: proportional-nums;
+            }
+            .startup-lock-widgets {
+                display: grid;
+                grid-template-columns: 181px 1fr;
+                width: 326px;
+                max-width: 100%;
+                margin: 16px auto 0;
+                text-align: left;
+            }
+            .startup-lock-widget {
+                display: flex;
+                min-width: 0;
+                flex-direction: column;
+                align-items: flex-start;
+                font-size: 20px;
+                line-height: 1.2;
+                letter-spacing: -0.3px;
+            }
+            .startup-lock-widget-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                font-weight: 600;
+            }
+            .startup-lock-privacy svg { width: 22px; height: 18px; }
+            .startup-lock-privacy small {
+                margin-top: 1px;
+                font-size: 15px;
+                font-weight: 500;
+                line-height: 1.25;
+                letter-spacing: -0.1px;
+                opacity: 0.6;
+            }
+            .startup-lock-battery svg { width: 26px; height: 12px; }
+            .startup-lock-battery-bar {
+                width: 100%;
+                height: 8px;
+                margin-top: 8px;
+                overflow: hidden;
+                border-radius: 4px;
+                background: #ffffff40;
+            }
+            .startup-lock-battery-bar i {
+                display: block;
+                height: 100%;
+                border-radius: inherit;
+                background: currentColor;
+            }
+            .startup-lock-battery.is-low :is(.startup-lock-battery-bar i, [data-battery-fill]) {
+                color: #ff453a;
+            }
+            .startup-lock-shortcuts { margin-top: auto; }
+            .startup-lock-actions {
+                display: flex;
+                justify-content: space-between;
+                padding: 0 30px;
+                animation: startup-lock-fade 0.5s 0.2s both;
+            }
+            .startup-lock-round {
+                display: grid;
+                place-items: center;
+                width: 54px;
+                height: 54px;
+                border-radius: 50%;
+                background: #28282a6b;
+                box-shadow: inset 0 0.5px #ffffff3d, inset 0 0 0 0.5px #ffffff14;
+                -webkit-backdrop-filter: blur(30px) saturate(180%);
+                backdrop-filter: blur(30px) saturate(180%);
+            }
+            .startup-lock-round svg { width: 24px; height: 24px; }
+            .startup-lock-round:last-child svg { width: 30px; height: 23px; }
+            #startup-lock .startup-lock-bar {
+                position: absolute;
+                z-index: 2;
+                left: 50%;
+                bottom: max(8px, calc(var(--lock-bottom) - 13px));
+                width: 134px;
+                height: 5px;
+                border-radius: 3px;
+                background: #fff;
+                opacity: 0.85;
+                transform: translateX(-50%);
+            }
+            .startup-lock-wake.is-swiping .startup-lock-clock {
+                opacity: 0;
+                transform: translateY(-64px);
+                transition: opacity 0.3s var(--lock-ease), transform 0.32s var(--lock-ease);
+            }
+            .startup-lock-wake.is-swiping .startup-lock-shortcuts {
+                opacity: 0;
+                transition: opacity 0.18s;
+            }
+            .startup-lock-code {
+                --key-size: 78px;
+                align-items: center;
+                padding: calc(max(var(--lock-top), 24px) + 56px) 0 calc(var(--lock-bottom) + 24px);
+                touch-action: manipulation;
+                animation: startup-lock-fade 0.3s ease both;
+            }
+            .startup-lock-code::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(#0000004d, #0000004d), var(--lock-wallpaper);
+                transform: scale(1.25);
+                filter: blur(26px) saturate(1.1);
+                pointer-events: none;
+            }
+            .startup-lock-code > * { position: relative; }
+            .startup-lock-code-head {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 0 32px;
+                text-align: center;
+                animation: startup-lock-rise 0.42s var(--lock-ease) both;
+            }
+            .startup-lock-code-head svg { width: 14px; height: 19px; margin-bottom: 12px; }
+            .startup-lock-code-head h1 {
+                margin: 0;
+                color: inherit;
+                font-size: 20px;
+                font-weight: 500;
+                line-height: 1.5;
+                letter-spacing: -0.2px;
+            }
+            .startup-lock-code-head h1:focus { outline: none; }
+            .startup-lock-dots { display: flex; gap: 22px; margin-top: 22px; }
+            .startup-lock-dots i {
+                width: 13px;
+                height: 13px;
+                border-radius: 50%;
+                box-shadow: inset 0 0 0 1.2px #fff;
+                opacity: 0.6;
+                transition: background 0.1s, opacity 0.1s;
+            }
+            .startup-lock-dots i.is-filled { background: #fff; opacity: 1; }
+            .startup-lock-dots.is-shaking {
+                animation: startup-lock-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            }
+            .startup-lock-message {
+                min-height: 1.4em;
+                margin: 14px 0 0;
+                color: #ffffffb8;
+                font-size: 13px;
+                line-height: 1.45;
+            }
+            #startup-lock .startup-lock-retry {
+                margin-top: 6px;
+                padding: 4px 10px;
+                background: transparent;
+                color: #ffffffb8;
+                font-size: 13px;
+                line-height: 1.45;
+                text-decoration: underline;
+            }
+            .startup-lock-keypad {
+                display: grid;
+                grid-template-columns: repeat(3, var(--key-size));
+                gap: 14px 25px;
+                margin-top: auto;
+                animation: startup-lock-rise 0.5s 0.04s var(--lock-ease) both;
+            }
+            #startup-lock [data-digit] {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                width: var(--key-size);
+                height: var(--key-size);
+                border-radius: 50%;
+                background: #ffffff29;
+                box-shadow: inset 0 0.5px #ffffff2e;
+                transition: background 0.08s;
+                touch-action: manipulation;
+            }
+            #startup-lock [data-digit]:active { background: #ffffff6b; }
+            .startup-lock-keypad b { font-size: 36px; font-weight: 400; line-height: 1; }
+            .startup-lock-keypad small {
+                margin-top: 3px;
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 2px;
+            }
+            .startup-lock-keypad [data-digit="0"] { grid-column: 2; }
+            .startup-lock-code-footer {
+                display: flex;
+                justify-content: flex-end;
+                width: 100%;
+                padding: 22px 44px 0;
+                animation: startup-lock-fade 0.4s 0.12s both;
+            }
+            #startup-lock .startup-lock-cancel {
+                background: transparent;
+                font-size: 16px;
+                font-weight: 500;
+                line-height: 1.5;
+            }
+            .startup-lock-code.is-unlocking { animation: startup-lock-unlock 0.26s ease-in forwards; }
+            @keyframes startup-lock-rise { from { opacity: 0; transform: translateY(14px); } }
+            @keyframes startup-lock-fade { from { opacity: 0; } }
+            @keyframes startup-lock-unlock { to { opacity: 0; transform: scale(1.06); } }
+            @keyframes startup-lock-shake {
+                20%, 60% { transform: translateX(-10px); }
+                40%, 80% { transform: translateX(10px); }
+            }
+            @media (max-width: 350px) {
+                .startup-lock-widgets { grid-template-columns: 55% 45%; }
+            }
+            @media (max-height: 660px) {
+                .startup-lock-code {
+                    --key-size: clamp(38px, 10vh, 68px);
+                    padding-top: calc(var(--lock-top) + 26px);
+                }
+                .startup-lock-keypad { row-gap: 8px; }
+                .startup-lock-code-footer { padding-top: 12px; }
+            }
+            @media (max-height: 460px) {
+                .startup-lock-code { overflow-y: auto; }
+                .startup-lock-keypad { margin-top: 12px; }
+                .startup-lock-code .startup-lock-bar { display: none; }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #startup-lock, #startup-lock * { animation: none !important; transition: none !important; }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="startup-lock" role="dialog" aria-modal="true" aria-label="Lock Screen">
+            <section class="startup-lock-wake">
+                <div class="startup-lock-clock">
+                    <div class="startup-lock-clock-content">
+                        <span class="startup-lock-glyph" aria-hidden="true">
+                            <svg viewBox="0 0 14 19">
+                                <path d="M3.4 8.2V5.6a3.6 3.6 0 0 1 7.2 0v2.6" fill="none" stroke="currentColor" stroke-width="2.1" />
+                                <rect x=".8" y="7.6" width="12.4" height="10.6" rx="2.6" fill="currentColor" />
+                            </svg>
+                        </span>
+                        <time class="startup-lock-date"></time>
+                        <time class="startup-lock-time"></time>
+                        <div class="startup-lock-widgets">
+                            <div class="startup-lock-widget startup-lock-privacy">
+                                <span class="startup-lock-widget-title">
+                                    <svg viewBox="0 0 22 18" aria-hidden="true">
+                                        <path fill="currentColor" d="M11 3.2c4.3 0 7.6 2.9 9 5.3.2.3.2.7 0 1-.6 1-1.5 2.2-2.8 3.2L5.3 3.9C7 3.5 8.9 3.2 11 3.2Zm-7.6 2C2.2 6.2 1.3 7.4.9 8.2c-.2.3-.2.7 0 1 1.4 2.4 4.7 5.3 9 5.3 1.4 0 2.7-.3 3.9-.8L3.4 5.2Z" />
+                                        <path d="M3 1.6l16 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                                    </svg>
+                                    Private
+                                </span>
+                                <span>Browsing</span>
+                                <small>Won't notify</small>
+                            </div>
+                            <div class="startup-lock-widget startup-lock-battery">
+                                <span class="startup-lock-widget-title">
+                                    <svg viewBox="0 0 24 11" fill="currentColor" aria-hidden="true">
+                                        <rect width="21" height="11" rx="3.2" opacity=".3" />
+                                        <rect x="22" y="3.6" width="2" height="3.8" rx="1" opacity=".3" />
+                                        <rect data-battery-fill x="2" y="2" height="7" rx="1.8" />
+                                    </svg>
+                                    <span data-battery-level></span>
+                                </span>
+                                <span>iPhone</span>
+                                <span class="startup-lock-battery-bar" aria-hidden="true"><i></i></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="startup-lock-shortcuts" aria-hidden="true">
+                    <div class="startup-lock-actions">
+                        <span class="startup-lock-round">
+                            <svg viewBox="0 0 20 20">
+                                <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                            </svg>
+                        </span>
+                        <span class="startup-lock-round">
+                            <svg viewBox="0 0 26 20" fill="currentColor">
+                                <circle cx="9.5" cy="5.6" r="3.9" />
+                                <path d="M2 16.6c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2Z" />
+                                <circle cx="18.6" cy="6.6" r="3.1" opacity=".7" />
+                                <path d="M18.4 11.3c3.4 0 5.9 1.9 5.9 4.8 0 .6-.4 1-1 1h-4.8c.2-.4.3-.8.3-1.3 0-1.8-.9-3.3-2.4-4.3.6-.1 1.3-.2 2-.2Z" opacity=".7" />
+                            </svg>
+                        </span>
+                    </div>
+                </div>
+                <button class="startup-lock-bar" type="button" aria-label="Enter Passcode"></button>
+            </section>
+            <section class="startup-lock-code" aria-labelledby="startup-lock-title" hidden>
+                <div class="startup-lock-code-head">
+                    <svg viewBox="0 0 14 19" aria-hidden="true">
+                        <path d="M3.4 8.2V5.6a3.6 3.6 0 0 1 7.2 0v2.6" fill="none" stroke="currentColor" stroke-width="2.1" />
+                        <rect x=".8" y="7.6" width="12.4" height="10.6" rx="2.6" fill="currentColor" />
+                    </svg>
+                    <h1 id="startup-lock-title" tabindex="-1">Enter Passcode</h1>
+                    <div class="startup-lock-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    <p class="startup-lock-message" role="status"></p>
+                    <button class="startup-lock-retry" type="button" hidden>重新加载</button>
+                </div>
+                <div class="startup-lock-keypad">
+                    <button type="button" data-digit="1" aria-label="1"><b>1</b></button>
+                    <button type="button" data-digit="2" aria-label="2"><b>2</b><small>ABC</small></button>
+                    <button type="button" data-digit="3" aria-label="3"><b>3</b><small>DEF</small></button>
+                    <button type="button" data-digit="4" aria-label="4"><b>4</b><small>GHI</small></button>
+                    <button type="button" data-digit="5" aria-label="5"><b>5</b><small>JKL</small></button>
+                    <button type="button" data-digit="6" aria-label="6"><b>6</b><small>MNO</small></button>
+                    <button type="button" data-digit="7" aria-label="7"><b>7</b><small>PQRS</small></button>
+                    <button type="button" data-digit="8" aria-label="8"><b>8</b><small>TUV</small></button>
+                    <button type="button" data-digit="9" aria-label="9"><b>9</b><small>WXYZ</small></button>
+                    <button type="button" data-digit="0" aria-label="0"><b>0</b></button>
+                </div>
+                <div class="startup-lock-code-footer">
+                    <button class="startup-lock-cancel" type="button">Cancel</button>
+                </div>
+                <span class="startup-lock-bar" aria-hidden="true"></span>
+            </section>
+        </div>
+        <script>
+            (() => {
+                const root = document.getElementById('startup-lock');
+                const wake = root.querySelector('.startup-lock-wake');
+                const code = root.querySelector('.startup-lock-code');
+                const title = root.querySelector('#startup-lock-title');
+                const keypad = root.querySelector('.startup-lock-keypad');
+                const cancel = root.querySelector('.startup-lock-cancel');
+                const retry = root.querySelector('.startup-lock-retry');
+                const status = root.querySelector('.startup-lock-message');
+                const dots = root.querySelector('.startup-lock-dots');
+                const dateLabel = root.querySelector('.startup-lock-date');
+                const timeLabel = root.querySelector('.startup-lock-time');
+                const battery = root.querySelector('.startup-lock-battery');
+                const batteryLabel = battery.querySelector('[data-battery-level]');
+                const batteryFill = battery.querySelector('[data-battery-fill]');
+                const batteryBar = battery.querySelector('.startup-lock-battery-bar i');
+                const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+                const passcodeKey = 'u2_startup_lock_passcode_v1';
+                const defaultPasscode = '000000';
+                const isPasscode = (value) => typeof value === 'string' && /^\d{6}$/.test(value);
+                const chromeVersion = String(navigator.userAgent).match(/(?:Chrome|Chromium)\/(\d+)/i);
+                const oldWebView = /Android/i.test(navigator.userAgent) && chromeVersion && Number(chromeVersion[1]) < 85;
+                let stage = 'lock';
+                let digits = '';
+                let checking = false;
+                let validated = false;
+                let authReady = false;
+                let desktopReady = false;
+                let startupFailed = false;
+                let waitTimedOut = false;
+                let clockTimer;
+                let waitTimer;
+                let checkTimer;
+                let gesture;
+
+                function readPasscode() {
+                    try {
+                        const value = localStorage.getItem(passcodeKey);
+                        return isPasscode(value) ? value : '';
+                    } catch (_) {
+                        return '';
+                    }
+                }
+
+                function updateClock() {
+                    const now = new Date();
+                    dateLabel.textContent = now.toLocaleDateString('en-US', {
+                        weekday: 'short', month: 'short', day: 'numeric',
+                    }).replace(',', '');
+                    timeLabel.textContent = now.toTimeString().slice(0, 5);
+                    const hoursSinceMorning = (now.getHours() + now.getMinutes() / 60 - 7 + 24) % 24;
+                    const level = Math.max(9, Math.min(100, Math.round(100 - hoursSinceMorning * 4.2)));
+                    batteryLabel.textContent = level + '%';
+                    battery.classList.toggle('is-low', level <= 20);
+                    batteryFill.setAttribute('width', Math.max(2, 17 * level / 100));
+                    batteryBar.style.width = level + '%';
+                    clockTimer = setTimeout(updateClock, 60000 - (now.getTime() % 60000));
+                }
+
+                function drawDots() {
+                    [...dots.children].forEach((dot, index) => {
+                        dot.classList.toggle('is-filled', index < digits.length);
+                    });
+                    cancel.textContent = digits.length && !validated ? 'Delete' : 'Cancel';
+                }
+
+                function showStatus() {
+                    if (stage !== 'code') return;
+                    retry.hidden = !(startupFailed || waitTimedOut || (oldWebView && validated));
+                    if (oldWebView && !retry.hidden) {
+                        status.textContent = 'Android 系统 WebView / Chrome 版本过旧，请先更新后重试。';
+                    } else if (startupFailed) {
+                        status.textContent = '启动资源加载失败，请检查网络后重新加载。';
+                    } else if (validated) {
+                        status.textContent = desktopReady ? '正在确认登录状态，请稍候…' : '正在准备应用资源…';
+                    } else {
+                        status.textContent = readPasscode() ? '' : 'No passcode set · use ' + defaultPasscode;
+                    }
+                }
+
+                function handleResourceFailure(event) {
+                    if (authReady && desktopReady) return;
+                    if (!event.target.matches?.('script[src], link[rel="stylesheet"]')) return;
+                    startupFailed = true;
+                    showStatus();
+                }
+
+                function openKeypad() {
+                    if (stage !== 'lock') return;
+                    stage = 'swiping';
+                    wake.classList.add('is-swiping');
+                    setTimeout(() => {
+                        wake.hidden = true;
+                        code.hidden = false;
+                        stage = 'code';
+                        showStatus();
+                        title.focus({ preventScroll: true });
+                    }, reducedMotion.matches ? 0 : 320);
+                }
+
+                function closeKeypad() {
+                    if (stage !== 'code') return;
+                    clearTimeout(checkTimer);
+                    clearTimeout(waitTimer);
+                    checking = false;
+                    validated = false;
+                    waitTimedOut = false;
+                    digits = '';
+                    dots.classList.remove('is-shaking');
+                    drawDots();
+                    code.hidden = true;
+                    wake.classList.remove('is-swiping');
+                    wake.hidden = false;
+                    stage = 'lock';
+                    wake.querySelector('button').focus({ preventScroll: true });
+                }
+
+                function revealDesktop() {
+                    if (reducedMotion.matches || document.body.classList.contains('u2-login-locked')) return;
+                    const app = document.getElementById('app');
+                    app.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease' });
+                    const items = app.querySelectorAll('.page-wrapper.is-current .main-grid > *, #dock > .app-item');
+                    items.forEach((item, index) => item.animate?.(
+                        [{ opacity: 0, transform: 'scale(1.22)' }, { opacity: 1, transform: 'none' }],
+                        { duration: 550, delay: index * 16, easing: 'cubic-bezier(0.32, 0.72, 0, 1)', fill: 'backwards' },
+                    ));
+                }
+
+                function finishWhenReady() {
+                    if (stage !== 'code' || !validated) return;
+                    if (startupFailed || !authReady || !desktopReady) {
+                        showStatus();
+                        return;
+                    }
+                    stage = 'unlocking';
+                    clearTimeout(waitTimer);
+                    status.textContent = '';
+                    retry.hidden = true;
+                    code.classList.add('is-unlocking');
+                    setTimeout(() => {
+                        document.documentElement.removeAttribute('data-startup-locked');
+                        document.getElementById('app').inert = false;
+                        revealDesktop();
+                        root.remove();
+                        clearTimeout(clockTimer);
+                        window.removeEventListener('error', handleResourceFailure, true);
+                        window.removeEventListener('keydown', handleKey, true);
+                        stage = 'released';
+                        window.dispatchEvent(new CustomEvent('u2:startup-lock-released'));
+                    }, reducedMotion.matches ? 0 : 260);
+                }
+
+                function enterDigit(digit) {
+                    if (stage !== 'code' || checking || validated) return;
+                    digits += digit;
+                    drawDots();
+                    if (digits.length !== 6) return;
+                    checking = true;
+                    checkTimer = setTimeout(() => {
+                        const passcode = readPasscode();
+                        if (digits === defaultPasscode || digits === passcode) {
+                            validated = true;
+                            drawDots();
+                            waitTimer = setTimeout(() => {
+                                waitTimedOut = true;
+                                showStatus();
+                            }, 12000);
+                            finishWhenReady();
+                            return;
+                        }
+                        dots.classList.add('is-shaking');
+                        checkTimer = setTimeout(() => {
+                            checking = false;
+                            digits = '';
+                            dots.classList.remove('is-shaking');
+                            drawDots();
+                        }, 380);
+                    }, 60);
+                }
+
+                function deleteDigit() {
+                    if (checking || validated) return;
+                    digits = digits.slice(0, -1);
+                    drawDots();
+                }
+
+                function handleKey(event) {
+                    if (stage !== 'code' || event.ctrlKey || event.metaKey || event.altKey) return;
+                    if (/^\d$/.test(event.key)) enterDigit(event.key);
+                    else if (event.key === 'Backspace') deleteDigit();
+                    else if (event.key === 'Escape') closeKeypad();
+                    else return;
+                    event.preventDefault();
+                    event.stopImmediatePropagation();
+                }
+
+                wake.addEventListener('pointerdown', (event) => {
+                    if (stage !== 'lock' || !event.isPrimary || event.button !== 0) return;
+                    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+                    wake.setPointerCapture(event.pointerId);
+                });
+                wake.addEventListener('pointerup', (event) => {
+                    if (gesture?.id !== event.pointerId) return;
+                    const distance = gesture.y - event.clientY;
+                    if (distance > 40 && distance > Math.abs(gesture.x - event.clientX)) openKeypad();
+                    gesture = null;
+                });
+                wake.addEventListener('lostpointercapture', () => { gesture = null; });
+                wake.querySelector('button').addEventListener('click', (event) => {
+                    if (event.detail === 0) openKeypad();
+                });
+                function bindPress(button, action) {
+                    button.addEventListener('pointerdown', (event) => {
+                        if (!event.isPrimary || event.button !== 0) return;
+                        event.preventDefault();
+                        action();
+                    });
+                    button.addEventListener('click', (event) => {
+                        if (event.detail === 0) action();
+                    });
+                }
+                keypad.querySelectorAll('[data-digit]').forEach((key) => {
+                    bindPress(key, () => enterDigit(key.dataset.digit));
+                });
+                bindPress(cancel, () => digits.length && !validated ? deleteDigit() : closeKeypad());
+                bindPress(retry, () => location.reload());
+                window.addEventListener('keydown', handleKey, true);
+                window.addEventListener('error', handleResourceFailure, true);
+                updateClock();
+
+                window.u2StartupLock = {
+                    get released() { return stage === 'released'; },
+                    hasPasscode: () => Boolean(readPasscode()),
+                    setPasscode(value) {
+                        if (value !== '' && !isPasscode(value)) return false;
+                        try {
+                            if (value) localStorage.setItem(passcodeKey, value);
+                            else localStorage.removeItem(passcodeKey);
+                            showStatus();
+                            return true;
+                        } catch (_) {
+                            return false;
+                        }
+                    },
+                    markAuthReady() {
+                        authReady = true;
+                        finishWhenReady();
+                    },
+                    markDesktopReady() {
+                        desktopReady = true;
+                        finishWhenReady();
+                    },
+                };
             })();
         </script>
         <link
@@ -163,117 +786,6 @@
         />
         <link rel="stylesheet" href="css/imessage_video_call.css?v=20261009-restored-repairs" />
     <link rel="stylesheet" href="css/treasure.css">
-</head>
-    <body>
-        <!-- 启动保护屏：仿 iOS 开机白底带 u2phone 标识 -->
-        <div
-            id="app-splash-screen"
-            style="position: fixed; inset: 0; z-index: 9999998; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.22s ease;"
-        >
-            <!-- Logo 文字 -->
-            <div
-                style="font-size: 32px; font-weight: 800; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; letter-spacing: 1px; color: #000; margin-bottom: 60px; margin-top: -40px;"
-                >LHV</div
-            >
-            <!-- iOS 风格进度条 -->
-            <div
-                style="width: 160px; height: 4px; background: #f2f2f7; border-radius: 2px; overflow: hidden;"
-            >
-                <div
-                    style="height: 100%; background: #000; border-radius: 2px; animation: splash-progress 3s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;"
-                ></div>
-            </div>
-            <div
-                id="app-splash-status"
-                role="status"
-                aria-live="polite"
-                hidden
-                style="margin-top: 18px; color: #6e6e73; font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; text-align: center;"
-            ></div>
-            <button
-                type="button"
-                id="app-splash-retry"
-                hidden
-                onclick="window.location.reload()"
-                style="margin-top: 14px; border: 0; border-radius: 10px; background: #111111; color: #ffffff; padding: 10px 16px; font: 600 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; cursor: pointer;"
-                >重新加载</button
-            >
-            <style>
-                @keyframes splash-progress {
-                    0% { width: 0%; }
-                    20% { width: 30%; }
-                    50% { width: 60%; }
-                    80% { width: 85%; }
-                    100% { width: 100%; }
-                }
-            </style>
-        </div>
-        <script>
-            var splashRemovalRequested = false,
-                authGateSettled = false,
-                appShellReady = false,
-                splashRemovalStarted = false,
-                startupScriptFailed = false;
-            window.u2SplashScreenRemoved = false;
-            function showSplashDelayState(value) {
-                window.u2WebViewUnsupported &&
-                    (value = 'Android 系统 WebView / Chrome 版本过旧，请先在应用商店更新后重试。');
-                var appSplashStatusElement = document.getElementById('app-splash-status'),
-                    appSplashRetryElement = document.getElementById('app-splash-retry');
-                appSplashStatusElement &&
-                    ((appSplashStatusElement.textContent = value || '加载较慢，正在继续准备应用…'),
-                    (appSplashStatusElement.hidden = false));
-                if (appSplashRetryElement) appSplashRetryElement.hidden = false;
-            }
-            window.removeSplashScreen = function () {
-                splashRemovalRequested = true;
-                if (startupScriptFailed) {
-                    showSplashDelayState('启动资源加载失败，请检查网络后重新加载。');
-                    return;
-                }
-                if (!authGateSettled || !appShellReady || splashRemovalStarted) return;
-                var appSplashScreenElement = document.getElementById('app-splash-screen');
-                appSplashScreenElement &&
-                    appSplashScreenElement.style.opacity !== '0' &&
-                    ((splashRemovalStarted = true),
-                    requestAnimationFrame(function () {
-                        appSplashScreenElement.style.opacity = '0';
-                        setTimeout(function () {
-                            if (appSplashScreenElement.parentNode) appSplashScreenElement.remove();
-                            window.u2SplashScreenRemoved = true;
-                            window.dispatchEvent(new CustomEvent('u2:splash-screen-removed'));
-                        }, 240);
-                    }));
-            };
-            window.markAuthGateSettled = function () {
-                authGateSettled = true;
-                if (splashRemovalRequested) window.removeSplashScreen();
-            };
-            window.markAppShellReady = function () {
-                appShellReady = true;
-                if (splashRemovalRequested) window.removeSplashScreen();
-            };
-            setTimeout(function () {
-                if (startupScriptFailed) {
-                    showSplashDelayState('启动资源加载失败，请检查网络后重新加载。');
-                    return;
-                }
-                if (authGateSettled && appShellReady) return;
-                var value_2 = !appShellReady ? '加载较慢，正在准备应用资源…' : '正在确认登录状态，请稍候…';
-                showSplashDelayState(value_2);
-            }, 5000);
-            window.addEventListener(
-                'error',
-                function (event) {
-                    var value_3 = event && event.target;
-                    value_3 &&
-                        String(value_3.tagName || '').toUpperCase() === 'SCRIPT' &&
-                        ((startupScriptFailed = true),
-                        showSplashDelayState('启动资源加载失败，请检查网络后重新加载。'));
-                },
-                true,
-            );
-        </script>
         <div id="u2-login-screen" class="u2-login-screen is-checking" aria-hidden="true" inert>
             <div class="u2-login-shell">
                 <main class="u2-login-panel" aria-labelledby="u2-login-title">
@@ -421,7 +933,7 @@
             </div>
         </div>
 
-        <div id="app">
+        <div id="app" inert>
             <!-- invalid preview block retained below is disabled; the clean block follows -->
             <!--
             <section class="bottom-sheet wb-centered-modal-card offline-result-preview-modal" role="dialog" aria-modal="true" aria-labelledby="offline-result-preview-title">
@@ -20190,7 +20702,7 @@
         <script src="js/ios_backup.js?apk-sync=117-selective-20261022&backup-names=20261202"></script>
         <script src="js/vendor/native_bridge.js?v=20260916-android-save-v1&native-backup=20260917-v1&repair=20261003&apk-sync=119-selective-20261026&ui-fix=20261026-1"></script>
         <script src="js/ios_navigation.js?apk-sync=117-selective-20261022"></script>
-        <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203"></script>
+        <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203&startup-lock=1"></script>
         <script src="js/storage/imessage_storage.js?v=20260710-storage-v8-idb1&imessage-performance=20260825-v2&offline-tts=20260827-v1&gallery=20260829-v1&history-index=20260907-v1&char-lite=20260923-v2&repair=20261003&v-update=20261123&v-ui=20261203"></script>
         <script src="js/gallery_data.js?v=20260829-char-gallery-avatar-v1&repair=20261003"></script>
         <script src="storage.js?v=20260710-storage-v7-cache1"></script>
@@ -20203,8 +20715,8 @@
         <script src="js/image_generation.js?v=20260807-model-cache-v1&prompt-parts=20260819-v1&api-error-dialog=20260923-v1&repair=20261003&apk-sync=111-selective&v-update=20261123"></script>
         <script src="js/image_understanding.js?v=20261007-107-r1&v-update=20261123"></script>
         <script src="js/export_file.js?v=20260907-capacitor-v1&repair=20261003&apk-sync=117-selective-20261022"></script>
-        <script src="js/about_info_modal.js?v=20261007-107-r1&settings=20261010-r1"></script>
-        <script src="js/login.js?v=20260801-resume-recovery-v1&changelog-notice=20260819-v1&repair=20261003&settings=20261010-r1"></script>
+        <script src="js/about_info_modal.js?v=20261007-107-r1&settings=20261010-r1&startup-lock=1"></script>
+        <script src="js/login.js?v=20260801-resume-recovery-v1&changelog-notice=20260819-v1&repair=20261003&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/app_guide_modal.js?v=20261007-107-r1&repair=20261101-local-ui-v1"></script>
         <script src="js/viewport_layout.js?v=20261020-ipad-apk-layout&status-viewport=20261024-v1"></script>
         <script src="js/ipad_scroll.js?v=20261020-native-scroll"></script>
@@ -20319,10 +20831,10 @@
         <script src="js/diary.js?v=20260913-diary-v6-prompt-toggle-scroll&api-error-dialog=20260923-v1&repair=20261003&home-avatar-migration=20261023-v1&v-update=20261123"></script>
         <script src="js/ao3.js?v=20260904-ao3-cp-search-v12&persona=20260920-v4&api-error-dialog=20260923-v2&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123&v-ui=20261203"></script>
         <script src="js/treasure.js?card-menu=20261122-v1"></script>
-<script src="js/home_desktop.js?v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&v-ui=20261203"></script>
+<script src="js/home_desktop.js?v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&v-ui=20261203&startup-lock=1"></script>
         <script src="js/home_widget_panel_enhance.js?v=20260830-widget-image-flush-v1&couple-text=20260911-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&widget-opacity=20261027-v1"></script>
         <!-- 引入主逻辑脚本 -->
-        <script src="script.js?v=20260725-modal-owner-v1&home-swipe=20260801-scrollend-v2&performance=20260801-v1&splash-notice-handshake=20260813-v1&reader-selection=20260819-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1"></script>
+        <script src="script.js?v=20260725-modal-owner-v1&home-swipe=20260801-scrollend-v2&performance=20260801-v1&reader-selection=20260819-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&startup-lock=1"></script>
         <script src="js/app_tutorials.js?v=120&v-update=20261123"></script>
 <div class="bottom-sheet-overlay detail-sheet-overlay wb-centered-modal-overlay" id="group-announcement-sheet" style="z-index: 700;">
     <section class="wb-centered-modal-card wb-group-modal-card im-group-announcement-panel" role="dialog" aria-modal="true" aria-labelledby="group-announcement-title">

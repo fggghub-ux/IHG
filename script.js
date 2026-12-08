@@ -284,10 +284,5 @@
         isStandalone()
             ? console.log('App is running in Standalone (Fullscreen) mode.')
             : console.log('App is running in Browser mode.');
-        requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-                typeof window.removeSplashScreen === 'function' && window.removeSplashScreen();
-            });
-        });
     });
 })();

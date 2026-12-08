@@ -472,10 +472,10 @@
         close_2();
     });
     window.addEventListener('u2:main-interface-ready', scheduleLatestChangelogNotice);
-    window.addEventListener('u2:splash-screen-removed', allowLatestChangelogNotice, {
+    window.addEventListener('u2:startup-lock-released', allowLatestChangelogNotice, {
         once: true,
     });
-    if (window.u2SplashScreenRemoved === true) allowLatestChangelogNotice();
+    if (window.u2StartupLock?.released) allowLatestChangelogNotice();
     window.u2AboutInfoModal = {
         open: open_2,
         close: close_2,

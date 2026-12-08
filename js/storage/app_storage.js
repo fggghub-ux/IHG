@@ -8016,7 +8016,7 @@
       const scopeValue2414 = window.setTimeout(scopeValue2413, 5000);
       scopeValue2414?.unref?.();
     };
-    if (window.u2SplashScreenRemoved || typeof window.addEventListener !== "function") newScope2788();else window.addEventListener("u2:splash-screen-removed", newScope2788, {
+    if (window.u2StartupLock?.released || typeof window.addEventListener !== "function") newScope2788();else window.addEventListener("u2:startup-lock-released", newScope2788, {
       once: true
     });
   }
