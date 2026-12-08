@@ -103,111 +103,106 @@
                 overflow: hidden;
             }
             .startup-lock-wake {
-                padding: 0 13px calc(var(--lock-bottom) + 26px);
-                background: var(--lock-wallpaper);
+                padding-bottom: max(calc(var(--lock-bottom) + 16px), 5.6vh);
+                background:
+                    radial-gradient(100% 36% at 3% 27%, #595959 0%, #59595900 82%),
+                    linear-gradient(164deg, #888887 0%, #bcbcbc 26%, #a2a2a2 48%, #d6d6d6 74%, #747474 100%);
                 touch-action: none;
             }
             .startup-lock-clock {
                 flex: 0 0 auto;
-                padding-top: calc(max(var(--lock-top), 60px) + 8px);
+                padding-top: max(calc(var(--lock-top) + 10px), 9.25vh);
                 text-align: center;
-                text-shadow: 0 0 18px #00000014;
             }
             .startup-lock-clock-content {
                 animation: startup-lock-rise 0.5s var(--lock-ease) both;
             }
-            .startup-lock-glyph {
-                display: flex;
-                justify-content: center;
-                margin-bottom: 8px;
-                opacity: 0.9;
-            }
-            .startup-lock-glyph svg { width: 17px; height: 23px; }
             .startup-lock-date {
                 display: block;
-                font-size: 22px;
+                font-size: clamp(17px, 5.35vw, 24px);
                 font-weight: 600;
                 line-height: 1.2;
                 letter-spacing: -0.3px;
+                text-shadow: 0 1px 4px #3336;
             }
             .startup-lock-time {
                 display: block;
-                font-size: 120px;
-                font-weight: 400;
-                line-height: 0.98;
-                letter-spacing: -5px;
+                margin-top: -4px;
+                color: #404040;
+                font-size: clamp(76px, 28.6vw, 132px);
+                font-weight: 700;
+                line-height: 0.97;
+                letter-spacing: -0.055em;
                 font-variant-numeric: proportional-nums;
+                transform: scaleX(1.04);
             }
-            .startup-lock-widgets {
-                display: grid;
-                grid-template-columns: 181px 1fr;
-                width: 326px;
-                max-width: 100%;
-                margin: 16px auto 0;
-                text-align: left;
-            }
-            .startup-lock-widget {
+            .startup-lock-weather {
                 display: flex;
-                min-width: 0;
                 flex-direction: column;
                 align-items: flex-start;
-                font-size: 20px;
-                line-height: 1.2;
-                letter-spacing: -0.3px;
+                width: min(100%, 460px);
+                margin: clamp(5px, 1.4vw, 8px) auto 0;
+                padding-inline: min(9.3vw, 43px);
+                color: #fff;
+                font-size: clamp(14px, 4.1vw, 19px);
+                line-height: 1.22;
+                text-align: left;
+                text-shadow: 0 1px 3px #3337;
             }
-            .startup-lock-widget-title {
-                display: inline-flex;
+            .startup-lock-weather-title {
+                display: flex;
                 align-items: center;
-                gap: 7px;
+                gap: 4px;
                 font-weight: 600;
             }
-            .startup-lock-privacy svg { width: 22px; height: 18px; }
-            .startup-lock-privacy small {
-                margin-top: 1px;
-                font-size: 15px;
-                font-weight: 500;
-                line-height: 1.25;
-                letter-spacing: -0.1px;
-                opacity: 0.6;
+            .startup-lock-weather-title svg {
+                width: 1.12em;
+                height: 1.12em;
             }
-            .startup-lock-battery svg { width: 26px; height: 12px; }
-            .startup-lock-battery-bar {
-                width: 100%;
-                height: 8px;
-                margin-top: 8px;
-                overflow: hidden;
-                border-radius: 4px;
-                background: #ffffff40;
+            .startup-lock-weather-range { opacity: 0.85; }
+            .startup-lock-shortcuts {
+                width: min(100%, 460px);
+                margin: auto auto 0;
             }
-            .startup-lock-battery-bar i {
-                display: block;
-                height: 100%;
-                border-radius: inherit;
-                background: currentColor;
-            }
-            .startup-lock-battery.is-low :is(.startup-lock-battery-bar i, [data-battery-fill]) {
-                color: #ff453a;
-            }
-            .startup-lock-shortcuts { margin-top: auto; }
             .startup-lock-actions {
                 display: flex;
+                align-items: center;
                 justify-content: space-between;
-                padding: 0 30px;
+                padding-inline: 11.3%;
                 animation: startup-lock-fade 0.5s 0.2s both;
             }
             .startup-lock-round {
                 display: grid;
+                flex: none;
                 place-items: center;
-                width: 54px;
-                height: 54px;
+                width: clamp(44px, 14.5vw, 66px);
+                aspect-ratio: 1;
                 border-radius: 50%;
-                background: #28282a6b;
-                box-shadow: inset 0 0.5px #ffffff3d, inset 0 0 0 0.5px #ffffff14;
-                -webkit-backdrop-filter: blur(30px) saturate(180%);
-                backdrop-filter: blur(30px) saturate(180%);
+                color: #fff;
+                background: #40404065;
+                box-shadow: inset 0 1px 0 #ffffff66, inset 0 0 0 1px #ffffff36;
+                -webkit-backdrop-filter: blur(18px);
+                backdrop-filter: blur(18px);
             }
-            .startup-lock-round svg { width: 24px; height: 24px; }
-            .startup-lock-round:last-child svg { width: 30px; height: 23px; }
+            .startup-lock-round svg {
+                width: 49%;
+                height: 57%;
+            }
+            .startup-lock-focus {
+                display: flex;
+                align-items: center;
+                gap: 5px;
+                color: #303030;
+                font-size: clamp(11px, 3.05vw, 14px);
+                font-weight: 500;
+                white-space: nowrap;
+            }
+            .startup-lock-focus svg {
+                width: 1.1em;
+                height: 1.1em;
+                color: #fff;
+                filter: drop-shadow(0 1px 2px #3338);
+            }
             #startup-lock .startup-lock-bar {
                 position: absolute;
                 z-index: 2;
@@ -343,9 +338,6 @@
                 20%, 60% { transform: translateX(-10px); }
                 40%, 80% { transform: translateX(10px); }
             }
-            @media (max-width: 350px) {
-                .startup-lock-widgets { grid-template-columns: 55% 45%; }
-            }
             @media (max-height: 660px) {
                 .startup-lock-code {
                     --key-size: clamp(38px, 10vh, 68px);
@@ -369,54 +361,41 @@
             <section class="startup-lock-wake">
                 <div class="startup-lock-clock">
                     <div class="startup-lock-clock-content">
-                        <span class="startup-lock-glyph" aria-hidden="true">
-                            <svg viewBox="0 0 14 19">
-                                <path d="M3.4 8.2V5.6a3.6 3.6 0 0 1 7.2 0v2.6" fill="none" stroke="currentColor" stroke-width="2.1" />
-                                <rect x=".8" y="7.6" width="12.4" height="10.6" rx="2.6" fill="currentColor" />
-                            </svg>
-                        </span>
                         <time class="startup-lock-date"></time>
                         <time class="startup-lock-time"></time>
-                        <div class="startup-lock-widgets">
-                            <div class="startup-lock-widget startup-lock-privacy">
-                                <span class="startup-lock-widget-title">
-                                    <svg viewBox="0 0 22 18" aria-hidden="true">
-                                        <path fill="currentColor" d="M11 3.2c4.3 0 7.6 2.9 9 5.3.2.3.2.7 0 1-.6 1-1.5 2.2-2.8 3.2L5.3 3.9C7 3.5 8.9 3.2 11 3.2Zm-7.6 2C2.2 6.2 1.3 7.4.9 8.2c-.2.3-.2.7 0 1 1.4 2.4 4.7 5.3 9 5.3 1.4 0 2.7-.3 3.9-.8L3.4 5.2Z" />
-                                        <path d="M3 1.6l16 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
-                                    </svg>
-                                    Private
-                                </span>
-                                <span>Browsing</span>
-                                <small>Won't notify</small>
-                            </div>
-                            <div class="startup-lock-widget startup-lock-battery">
-                                <span class="startup-lock-widget-title">
-                                    <svg viewBox="0 0 24 11" fill="currentColor" aria-hidden="true">
-                                        <rect width="21" height="11" rx="3.2" opacity=".3" />
-                                        <rect x="22" y="3.6" width="2" height="3.8" rx="1" opacity=".3" />
-                                        <rect data-battery-fill x="2" y="2" height="7" rx="1.8" />
-                                    </svg>
-                                    <span data-battery-level></span>
-                                </span>
-                                <span>iPhone</span>
-                                <span class="startup-lock-battery-bar" aria-hidden="true"><i></i></span>
-                            </div>
+                        <div class="startup-lock-weather">
+                            <span class="startup-lock-weather-title">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <mask id="startup-lock-weather-alert">
+                                        <rect width="24" height="24" fill="white" />
+                                        <rect x="11" y="9" width="2" height="5" fill="black"/>
+                                        <rect x="11" y="16" width="2" height="2" fill="black"/>
+                                    </mask>
+                                    <path d="M12 2.5a2 2 0 0 1 1.73 1l8.5 14.7a2 2 0 0 1-1.73 3H3.5a2 2 0 0 1-1.73-3l8.5-14.7A2 2 0 0 1 12 2.5z" fill="currentColor" mask="url(#startup-lock-weather-alert)" />
+                                </svg>
+                                Severe Weat…
+                            </span>
+                            <span>5° Cloudy</span>
+                            <span class="startup-lock-weather-range">H:5° L:-1°</span>
                         </div>
                     </div>
                 </div>
                 <div class="startup-lock-shortcuts" aria-hidden="true">
                     <div class="startup-lock-actions">
                         <span class="startup-lock-round">
-                            <svg viewBox="0 0 20 20">
-                                <path d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+                            <svg viewBox="30 -1 40 100">
+                                <g transform="rotate(-45 50 50)" fill="currentColor"><path d="m59.035 53.617-12.941-12.941 2.0859-10.508c0.16016-0.80859 0.55469-1.5469 1.1367-2.1289l5.1758-5.1758 22.355 22.355-5.1758 5.1719c-0.58203 0.58203-1.3242 0.98047-2.1289 1.1406z"/><path d="m79.199 42.863 2.8906-2.8867c1.6211-1.625 1.625-4.2578 0-5.8828l-16.473-16.473c-1.625-1.625-4.2578-1.625-5.8828 0l-2.8867 2.8867z"/><path d="m41.703 44.648 13.23 13.23-32.043 32.43c-1.6211 1.625-4.2578 1.625-5.8828 0l-7.3438-7.3438c-1.625-1.625-1.625-4.2617 0-5.8828zm-2.4805 15.707c-0.64844-0.64844-0.64844-1.7031 0-2.3516l3.5078-3.5078c0.64844-0.64844 1.7031-0.64844 2.3516 0 0.65234 0.65234 0.65234 1.7031 0 2.3555l-3.5039 3.5039c-0.65234 0.65234-1.7031 0.65234-2.3555 0z"/></g>
                             </svg>
                         </span>
+                        <span class="startup-lock-focus">
+                            <svg viewBox="2 2 20 20" fill="currentColor">
+                                <path d="M20.35 15.15a9.5 9.5 0 0 1-11.5-11.5c0-.34.03-.67.1-1a10 10 0 1 0 12.4 12.4c-.33.07-.66.1-1 .1z" />
+                            </svg>
+                            Do Not Disturb
+                        </span>
                         <span class="startup-lock-round">
-                            <svg viewBox="0 0 26 20" fill="currentColor">
-                                <circle cx="9.5" cy="5.6" r="3.9" />
-                                <path d="M2 16.6c0-3.6 3.3-6 7.5-6s7.5 2.4 7.5 6c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2Z" />
-                                <circle cx="18.6" cy="6.6" r="3.1" opacity=".7" />
-                                <path d="M18.4 11.3c3.4 0 5.9 1.9 5.9 4.8 0 .6-.4 1-1 1h-4.8c.2-.4.3-.8.3-1.3 0-1.8-.9-3.3-2.4-4.3.6-.1 1.3-.2 2-.2Z" opacity=".7" />
+                            <svg viewBox="3 14 94 72">
+                                <g fill="currentColor"><path d="m64.547 52.949c0 8.0352-6.5117 14.547-14.547 14.547s-14.547-6.5117-14.547-14.547c0-8.0352 6.5117-14.547 14.547-14.547s14.547 6.5117 14.547 14.547z"/><path d="m81.293 22.934h-9.8438c0-0.023438 0.007812-0.046875 0.007812-0.074219 0-2.9609-2.4492-5.3828-5.4375-5.3828h-32.035c-2.9922 0-5.4375 2.4219-5.4375 5.3828 0 0.023437 0.007813 0.046875 0.007813 0.074219h-9.8438c-7.5391 0-13.707 6.1055-13.707 13.57v32.449c0 7.4648 6.168 13.57 13.707 13.57h62.582c7.5391 0 13.707-6.1055 13.707-13.57v-32.449c0-7.4648-6.168-13.57-13.707-13.57zm-57.207 11.328h-4.8672c-1.2969 0-2.3594-1.0625-2.3594-2.3594s1.0625-2.3594 2.3594-2.3594h4.8672c1.2969 0 2.3594 1.0625 2.3594 2.3594s-1.0625 2.3594-2.3594 2.3594zm25.914 39.926c-11.852 0-21.457-9.5078-21.457-21.238s9.6055-21.238 21.457-21.238 21.457 9.5078 21.457 21.238-9.6055 21.238-21.457 21.238z"/></g>
                             </svg>
                         </span>
                     </div>
@@ -465,10 +444,6 @@
                 const dots = root.querySelector('.startup-lock-dots');
                 const dateLabel = root.querySelector('.startup-lock-date');
                 const timeLabel = root.querySelector('.startup-lock-time');
-                const battery = root.querySelector('.startup-lock-battery');
-                const batteryLabel = battery.querySelector('[data-battery-level]');
-                const batteryFill = battery.querySelector('[data-battery-fill]');
-                const batteryBar = battery.querySelector('.startup-lock-battery-bar i');
                 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
                 const passcodeKey = 'u2_startup_lock_passcode_v1';
                 const defaultPasscode = '000000';
@@ -503,12 +478,6 @@
                         weekday: 'short', month: 'short', day: 'numeric',
                     }).replace(',', '');
                     timeLabel.textContent = now.toTimeString().slice(0, 5);
-                    const hoursSinceMorning = (now.getHours() + now.getMinutes() / 60 - 7 + 24) % 24;
-                    const level = Math.max(9, Math.min(100, Math.round(100 - hoursSinceMorning * 4.2)));
-                    batteryLabel.textContent = level + '%';
-                    battery.classList.toggle('is-low', level <= 20);
-                    batteryFill.setAttribute('width', Math.max(2, 17 * level / 100));
-                    batteryBar.style.width = level + '%';
                     clockTimer = setTimeout(updateClock, 60000 - (now.getTime() % 60000));
                 }
 
