@@ -161,21 +161,6 @@
     imChat_2.enterBatchSelectMode = enterBatchSelectMode_3;
     imChat_2.exitBatchSelectMode = exitBatchSelectMode_4;
     imChat_2.toggleBatchRowSelection = toggleBatchRowSelection_3;
-    function formatStatusLabel(value_4, isSleeping = false) {
-        if (isSleeping) return 'offline';
-        const raw = String(value_4 || 'online').trim(),
-            normalized = raw.toLowerCase();
-        if (normalized === 'offline' || raw === '离线') return 'offline';
-        if (normalized === 'online' || raw === '在线') return 'online';
-        return raw || 'online';
-    }
-    function normalizeStatusForStorage(value_61) {
-        const raw_2 = String(value_61 || '').trim(),
-            normalized_2 = raw_2.toLowerCase();
-        if (!raw_2 || normalized_2 === 'online' || raw_2 === '在线') return 'online';
-        if (normalized_2 === 'offline' || raw_2 === '离线') return 'offline';
-        return raw_2;
-    }
     function handleAction_15(value_66) {
         if (!value_66 || document.activeElement === value_66) return;
         try {
@@ -1286,7 +1271,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                                 const speakerName = row_4.getAttribute('data-speaker'),
                                     speakerMemberId_2 =
                                         row_4.getAttribute('data-speaker-member-id'),
-                                    thought_2 = row_4.getAttribute('data-thought');
+                                    messageId = row_4.getAttribute('data-message-id');
                                 if (speakerName || speakerMemberId_2) {
                                     const latestGroup_4 = window.imApp.getFriendById
                                             ? window.imApp.getFriendById(friend_6.id) || friend_6
@@ -1303,9 +1288,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                                         window.imChat.showGroupMemberProfileCard(
                                             speakerInfo,
                                             page_9,
-                                            avatarSlot,
                                             latestGroup_4,
-                                            thought_2,
+                                            messageId,
                                         );
                                 }
                             }
@@ -2171,207 +2155,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 failedContainer_2.removeAttribute('data-current-friend-id'));
         }, 250);
     }
-    function showGroupMemberProfileCard_2(
-        speakerInfo_2,
-        value_177,
-        value_293,
-        group_4,
-        historicalThought = null,
-    ) {
-        if (!value_177) return;
-        const latestGroup_5 =
-                group_4 && window.imApp.getFriendById
-                    ? window.imApp.getFriendById(group_4.id || group_4) || group_4
-                    : group_4,
-            memberProfileKey = String(speakerInfo_2?.id ?? speakerInfo_2?.memberId ?? '');
-        let overlay = document.getElementById('global-gmp-overlay');
-        if (!overlay) {
-            overlay = document.createElement('div');
-            overlay.id = 'global-gmp-overlay';
-            overlay.className = 'group-member-profile-overlay';
-            overlay.style.position = 'fixed';
-            overlay.style.top = '0';
-            overlay.style.left = '0';
-            overlay.style.width = '100%';
-            overlay.style.height = '100%';
-            overlay.style.zIndex = '9999';
-            overlay.style.display = 'none';
-            overlay.style.opacity = '0';
-            overlay.style.transition = 'opacity 0.3s ease';
-            const card_4 = document.createElement('div');
-            card_4.className = 'group-member-profile-card';
-            overlay.appendChild(card_4);
-            document.body.appendChild(overlay);
-            overlay.addEventListener('click', (event_311) => {
-                event_311.target === overlay &&
-                    ((overlay.style.opacity = '0'),
-                    card_4.classList.remove('active'),
-                    setTimeout(() => (overlay.style.display = 'none'), 300));
-            });
-        }
-        const card_5 = overlay.querySelector('.group-member-profile-card');
-        overlay.dataset.groupId = String(latestGroup_5?.id || '');
-        overlay.dataset.memberId = memberProfileKey;
-        const avatarUrl_3 = speakerInfo_2.avatarUrl || 'https://picsum.photos/seed/char/100/100',
-            name_2 = speakerInfo_2.nickname || '群成员',
-            signature_2 = speakerInfo_2.signature || '这个人很懒，什么都没写',
-            title_3 = window.imApp?.areGroupTitlesEnabled?.(latestGroup_5)
-                ? window.imApp?.getGroupMemberTitle?.(latestGroup_5, memberProfileKey) || ''
-                : '';
-        let groupProfile = {};
-        latestGroup_5 &&
-            latestGroup_5.memberProfiles &&
-            (groupProfile =
-                latestGroup_5.memberProfiles[memberProfileKey] ||
-                latestGroup_5.memberProfiles[speakerInfo_2.id] ||
-                {});
-        const hasHistoricalThought =
-                typeof historicalThought === 'string' && historicalThought.trim(),
-            thought_3 = hasHistoricalThought
-                ? historicalThought.trim()
-                : groupProfile.thought || '暂无心声';
-        let isSleeping_3 = false;
-        const members_3 = window.imChat.getGroupMemberFriends(latestGroup_5),
-            actualMember = members_3.find((m_3) => String(m_3.id) === memberProfileKey);
-        actualMember && (isSleeping_3 = window.imApp.isCharacterSleeping(actualMember));
-        const innerText_2 = formatStatusLabel(groupProfile.status || 'online', isSleeping_3),
-            value_188 = isSleeping_3 ? '#8e8e93' : '#34c759';
-        let value_309 = title_3 ? '<div class="gmp-title"></div>' : '';
-        card_5.innerHTML =
-            `
-            <div class="gmp-header">
-                <div class="gmp-avatar-wrapper">
-                    <div class="gmp-avatar"><img src="` +
-            avatarUrl_3 +
-            `"></div>
-                    <div class="gmp-status-bubble" contenteditable="` +
-            (isSleeping_3 ? 'false' : 'true') +
-            '" spellcheck="false">' +
-            innerText_2 +
-            `</div>
-                </div>
-            </div>
-            <div class="gmp-body">
-                <div class="gmp-name-row">
-                    <div class="gmp-name">` +
-            name_2 +
-            `</div>
-                    ` +
-            value_309 +
-            `
-                </div>
-                <div class="gmp-signature">` +
-            signature_2 +
-            `</div>
-                <div class="gmp-inner-voice">` +
-            thought_3 +
-            `</div>
-            </div>
-        `;
-        const apk110New_529 = card_5.querySelector('.gmp-title');
-        if (apk110New_529) apk110New_529.textContent = title_3;
-        const statusBubble = card_5.querySelector('.gmp-status-bubble');
-        statusBubble.addEventListener('blur', async (e_11) => {
-            const status_2 = normalizeStatusForStorage(e_11.target.innerText);
-            if (latestGroup_5) {
-                const saved_3 = window.imApp.commitFriendChange
-                    ? await window.imApp.commitFriendChange(
-                          latestGroup_5.id,
-                          (targetGroup_2) => {
-                              if (!targetGroup_2) return;
-                              if (!targetGroup_2.memberProfiles) targetGroup_2.memberProfiles = {};
-                              !targetGroup_2.memberProfiles[memberProfileKey] &&
-                                  (targetGroup_2.memberProfiles[memberProfileKey] = {
-                                      thought: '暂无心声',
-                                      status: 'online',
-                                      updatedAt: 0,
-                                  });
-                              targetGroup_2.memberProfiles[memberProfileKey].status = status_2;
-                              targetGroup_2.memberProfiles[memberProfileKey].updatedAt = Date.now();
-                          },
-                          {
-                              silent: true,
-                          },
-                      )
-                    : false;
-                if (!saved_3) {
-                    e_11.target.innerText = innerText_2;
-                    if (window.showToast) window.showToast('状态保存失败');
-                    return;
-                }
-                e_11.target.innerText = formatStatusLabel(status_2, isSleeping_3);
-            } else e_11.target.innerText = innerText_2;
-        });
-        overlay.style.display = 'block';
-        card_5.style.display = 'flex';
-        if (value_293) {
-            const rect = value_293.getBoundingClientRect(),
-                cardWidth = 300,
-                cardHeight = card_5.offsetHeight || 380;
-            let top_2 = rect.bottom + 10,
-                left_3 = rect.left;
-            const viewportWidth = Math.max(
-                    0,
-                    window.visualViewport?.width ||
-                        document.documentElement.clientWidth ||
-                        window.innerWidth ||
-                        0,
-                ),
-                viewportHeight = Math.max(
-                    0,
-                    window.visualViewport?.height ||
-                        document.documentElement.clientHeight ||
-                        window.innerHeight ||
-                        0,
-                );
-            left_3 + cardWidth > viewportWidth - 20 && (left_3 = viewportWidth - cardWidth - 20);
-            top_2 + cardHeight > viewportHeight - 20 && (top_2 = rect.top - cardHeight - 10);
-            const originY = top_2 < rect.top ? 'bottom' : 'top',
-                originX = left_3 === rect.left ? 'left' : 'right';
-            card_5.style.top = top_2 + 'px';
-            card_5.style.left = left_3 + 'px';
-            card_5.style.transformOrigin = originX + ' ' + originY;
-        } else {
-            card_5.style.top = '50%';
-            card_5.style.left = '50%';
-            card_5.style.transform = 'translate(-50%, -50%) scale(0.85)';
-            card_5.style.transformOrigin = 'center center';
-        }
-        void overlay.offsetHeight;
-        void card_5.offsetHeight;
-        overlay.style.opacity = '1';
-        card_5.classList.add('active');
-        value_293 && (card_5.style.transform = 'scale(1)');
-    }
-    function apk110New_43(apk110New_547) {
-        const apk110New_548 = document.getElementById('global-gmp-overlay');
-        if (
-            !apk110New_548 ||
-            apk110New_548.style.display === 'none' ||
-            apk110New_548.dataset.groupId !== String(apk110New_547?.id)
-        )
-            return;
-        const apk110New_549 = apk110New_548.querySelector('.gmp-name-row');
-        if (!apk110New_549) return;
-        let apk110New_550 = apk110New_549.querySelector('.gmp-title');
-        const apk110New_551 = window.imApp?.areGroupTitlesEnabled?.(apk110New_547)
-            ? window.imApp?.getGroupMemberTitle?.(apk110New_547, apk110New_548.dataset.memberId) ||
-              ''
-            : '';
-        if (!apk110New_551) {
-            apk110New_550?.remove();
-            return;
-        }
-        !apk110New_550 &&
-            ((apk110New_550 = document.createElement('div')),
-            (apk110New_550.className = 'gmp-title'),
-            apk110New_549.appendChild(apk110New_550));
-        apk110New_550.textContent = apk110New_551;
-    }
     window.imChat.openChatTab = openChatTab_2;
     window.imChat.showContextMenu = showContextMenu_2;
     window.imChat.fitContextMenuToViewport = fitContextMenuToViewport_2;
     window.imChat.closeContextMenu = closeContextMenu_3;
-    window.imChat.showGroupMemberProfileCard = showGroupMemberProfileCard_2;
-    window.imChat.refreshGroupMemberProfileTitle = apk110New_43;
 });

@@ -324,7 +324,6 @@
                       ) || '未设置'
                     : '';
         }
-        window.imChat?.refreshGroupMemberProfileTitle?.(apk110New_178);
         const apk110New_179 = document.getElementById('chat-interface-' + apk110New_178.id),
             apk110New_180 = apk110New_179?.querySelector('.ins-chat-messages');
         apk110New_180 &&
