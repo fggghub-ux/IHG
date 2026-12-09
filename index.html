@@ -62,16 +62,13 @@
             html[data-startup-locked] :is(#app, #u2-login-screen) {
                 visibility: hidden;
             }
-            #startup-lock {
+            #startup-lock, .lock-settings-preview-screen {
                 --lock-top: env(safe-area-inset-top, 0px);
                 --lock-bottom: env(safe-area-inset-bottom, 0px);
                 --lock-ease: cubic-bezier(0.32, 0.72, 0, 1);
-                --lock-wallpaper: #fff url('assets/lock-screen-wallpaper.jpg') center / cover no-repeat;
-                position: fixed;
-                inset: 0;
-                z-index: 2147483647;
+                --lock-wallpaper: #fff var(--lock-wallpaper-image, url('assets/home/bizhi.jpg')) center / cover no-repeat;
                 overflow: hidden;
-                background: #101011;
+                background: #fff;
                 color: #fff;
                 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "PingFang SC",
                     "Hiragino Sans GB", system-ui, sans-serif;
@@ -79,7 +76,15 @@
                 -webkit-user-select: none;
                 user-select: none;
             }
-            #startup-lock *, #startup-lock *::before, #startup-lock *::after {
+            #startup-lock {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                background: #101011;
+            }
+            :is(#startup-lock, .lock-settings-preview-screen) *,
+            :is(#startup-lock, .lock-settings-preview-screen) *::before,
+            :is(#startup-lock, .lock-settings-preview-screen) *::after {
                 box-sizing: border-box;
             }
             #startup-lock [hidden] { display: none; }
@@ -100,13 +105,13 @@
                 overflow: hidden;
             }
             .startup-lock-wake {
-                padding-bottom: max(calc(var(--lock-bottom) + 16px), 5.75vh);
+                padding-bottom: max(calc(var(--lock-bottom) + 16px), var(--lock-shortcuts-bottom, 5.75vh));
                 background: var(--lock-wallpaper);
                 touch-action: none;
             }
             .startup-lock-clock {
                 flex: 0 0 auto;
-                padding-top: max(calc(var(--lock-top) + 10px), 10.4vh);
+                padding-top: max(calc(var(--lock-top) + 10px), var(--lock-clock-top, 10.4vh));
                 text-align: center;
             }
             .startup-lock-clock-content {
@@ -114,7 +119,7 @@
             }
             .startup-lock-date {
                 display: block;
-                font-size: clamp(18px, 5.9vw, 26px);
+                font-size: clamp(18px, var(--lock-date-size, 5.9vw), 26px);
                 font-weight: 600;
                 line-height: 1.2;
                 letter-spacing: -0.3px;
@@ -123,7 +128,7 @@
                 display: block;
                 margin-top: -6px;
                 color: #fff;
-                font-size: clamp(76px, 30.75vw, 142px);
+                font-size: clamp(76px, var(--lock-time-size, 30.75vw), 142px);
                 font-weight: 700;
                 line-height: 0.97;
                 letter-spacing: -0.055em;
@@ -135,10 +140,10 @@
                 flex-direction: column;
                 align-items: flex-start;
                 width: min(100%, 460px);
-                margin: clamp(5px, 1.4vw, 8px) auto 0;
-                padding-inline: min(9.3vw, 43px);
+                margin: clamp(5px, var(--lock-weather-gap, 1.4vw), 8px) auto 0;
+                padding-inline: min(var(--lock-weather-inset, 9.3vw), 43px);
                 color: #fff;
-                font-size: clamp(14px, 4.1vw, 19px);
+                font-size: clamp(14px, var(--lock-weather-size, 4.1vw), 19px);
                 line-height: 1.22;
                 text-align: left;
             }
@@ -168,7 +173,7 @@
                 display: grid;
                 flex: none;
                 place-items: center;
-                width: clamp(44px, 14.8vw, 68px);
+                width: clamp(44px, var(--lock-shortcut-size, 14.8vw), 68px);
                 aspect-ratio: 1;
                 color: #fff;
             }
@@ -195,7 +200,7 @@
                 align-items: center;
                 gap: 5px;
                 color: #fff;
-                font-size: clamp(11px, 3.05vw, 14px);
+                font-size: clamp(11px, var(--lock-focus-size, 3.05vw), 14px);
                 font-weight: 500;
                 white-space: nowrap;
             }
@@ -204,7 +209,7 @@
                 height: 1.1em;
                 color: #fff;
             }
-            #startup-lock .startup-lock-bar {
+            :is(#startup-lock, .lock-settings-preview-screen) .startup-lock-bar {
                 position: absolute;
                 z-index: 2;
                 left: 50%;
@@ -450,6 +455,9 @@
                 const timeLabel = root.querySelector('.startup-lock-time');
                 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
                 const passcodeKey = 'u2_startup_lock_passcode_v1';
+                const settingsKey = 'u2_lock_screen_settings_v1';
+                const photoKey = 'lockScreenWallpaperPhoto';
+                const delays = [0, 1, 5, 15, 60];
                 const defaultPasscode = '000000';
                 const isPasscode = (value) => typeof value === 'string' && /^\d{6}$/.test(value);
                 const chromeVersion = String(navigator.userAgent).match(/(?:Chrome|Chromium)\/(\d+)/i);
@@ -466,6 +474,12 @@
                 let waitTimer;
                 let checkTimer;
                 let gesture;
+                let firstUnlock = true;
+                let hiddenAt = null;
+                let previousFocus;
+                let preview;
+                let wallpaperVersion = 0;
+                let photoUrl;
 
                 function readPasscode() {
                     try {
@@ -476,13 +490,61 @@
                     }
                 }
 
+                function getSettings() {
+                    try {
+                        const saved = JSON.parse(localStorage.getItem(settingsKey)) || {};
+                        return {
+                            delay: delays.includes(saved.delay) ? saved.delay : 0,
+                            wallpaper: saved.wallpaper === 'custom' ? 'custom' : 'home',
+                            url: typeof saved.url === 'string' ? saved.url : '',
+                            usePhoto: saved.usePhoto === true,
+                        };
+                    } catch (_) {
+                        return { delay: 0, wallpaper: 'home', url: '', usePhoto: false };
+                    }
+                }
+
+                async function refreshWallpaper() {
+                    const version = ++wallpaperVersion;
+                    const settings = getSettings();
+                    let url = settings.wallpaper === 'custom' ? settings.url : '';
+                    let nextPhotoUrl;
+                    if (settings.wallpaper === 'custom' && settings.usePhoto && window.appStorage) {
+                        try {
+                            const photo = await window.appStorage.getMeta(photoKey);
+                            if (version !== wallpaperVersion) return;
+                            if (photo instanceof Blob) url = nextPhotoUrl = URL.createObjectURL(photo);
+                        } catch (_) {}
+                    }
+                    if (version !== wallpaperVersion) return;
+                    const image = url
+                        ? 'url(' + JSON.stringify(url) + ')'
+                        : document.getElementById('app')?.style.backgroundImage || '';
+                    for (const screen of [root, preview]) {
+                        if (!screen) continue;
+                        if (image) screen.style.setProperty('--lock-wallpaper-image', image);
+                        else screen.style.removeProperty('--lock-wallpaper-image');
+                    }
+                    if (photoUrl) URL.revokeObjectURL(photoUrl);
+                    photoUrl = nextPhotoUrl;
+                }
+
                 function updateClock() {
+                    clearTimeout(clockTimer);
                     const now = new Date();
-                    dateLabel.textContent = now.toLocaleDateString('en-US', {
+                    const date = now.toLocaleDateString('en-US', {
                         weekday: 'short', month: 'short', day: 'numeric',
                     }).replace(',', '');
-                    timeLabel.textContent = now.toTimeString().slice(0, 5);
-                    clockTimer = setTimeout(updateClock, 60000 - (now.getTime() % 60000));
+                    const time = now.toTimeString().slice(0, 5);
+                    dateLabel.textContent = date;
+                    timeLabel.textContent = time;
+                    if (preview) {
+                        preview.querySelector('.startup-lock-date').textContent = date;
+                        preview.querySelector('.startup-lock-time').textContent = time;
+                    }
+                    if (stage !== 'released' || preview) {
+                        clockTimer = setTimeout(updateClock, 60000 - (now.getTime() % 60000));
+                    }
                 }
 
                 function drawDots() {
@@ -521,6 +583,7 @@
                         wake.hidden = true;
                         code.hidden = false;
                         stage = 'code';
+                        window.addEventListener('keydown', handleKey, true);
                         showStatus();
                         title.focus({ preventScroll: true });
                     }, reducedMotion.matches ? 0 : 320);
@@ -537,6 +600,7 @@
                     dots.classList.remove('is-shaking');
                     drawDots();
                     code.hidden = true;
+                    window.removeEventListener('keydown', handleKey, true);
                     wake.classList.remove('is-swiping');
                     wake.hidden = false;
                     stage = 'lock';
@@ -568,13 +632,20 @@
                     setTimeout(() => {
                         document.documentElement.removeAttribute('data-startup-locked');
                         document.getElementById('app').inert = false;
-                        revealDesktop();
+                        const startup = firstUnlock;
+                        if (startup) revealDesktop();
                         root.remove();
-                        clearTimeout(clockTimer);
                         window.removeEventListener('error', handleResourceFailure, true);
                         window.removeEventListener('keydown', handleKey, true);
                         stage = 'released';
-                        window.dispatchEvent(new CustomEvent('u2:startup-lock-released'));
+                        updateClock();
+                        if (startup) {
+                            firstUnlock = false;
+                            window.dispatchEvent(new CustomEvent('u2:startup-lock-released'));
+                        } else if (previousFocus?.isConnected) {
+                            previousFocus.focus({ preventScroll: true });
+                        }
+                        previousFocus = null;
                     }, reducedMotion.matches ? 0 : 260);
                 }
 
@@ -622,6 +693,27 @@
                     event.stopImmediatePropagation();
                 }
 
+                function lockNow() {
+                    if (stage !== 'released') return;
+                    previousFocus = document.activeElement;
+                    previousFocus?.blur();
+                    digits = '';
+                    checking = validated = waitTimedOut = false;
+                    code.hidden = true;
+                    retry.hidden = true;
+                    code.classList.remove('is-unlocking');
+                    dots.classList.remove('is-shaking');
+                    wake.classList.remove('is-swiping');
+                    wake.hidden = false;
+                    drawDots();
+                    stage = 'lock';
+                    document.getElementById('app').inert = true;
+                    document.documentElement.setAttribute('data-startup-locked', '');
+                    document.body.prepend(root);
+                    updateClock();
+                    wake.querySelector('button').focus({ preventScroll: true });
+                }
+
                 wake.addEventListener('pointerdown', (event) => {
                     if (stage !== 'lock' || !event.isPrimary || event.button !== 0) return;
                     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -652,12 +744,58 @@
                 });
                 bindPress(cancel, () => digits.length && !validated ? deleteDigit() : closeKeypad());
                 bindPress(retry, () => location.reload());
-                window.addEventListener('keydown', handleKey, true);
                 window.addEventListener('error', handleResourceFailure, true);
+                window.addEventListener('u2:home-wallpaper-changed', refreshWallpaper);
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        hiddenAt = Date.now();
+                        return;
+                    }
+                    if (hiddenAt !== null && Date.now() - hiddenAt >= getSettings().delay * 60000) lockNow();
+                    hiddenAt = null;
+                });
                 updateClock();
+                refreshWallpaper();
 
                 window.u2StartupLock = {
                     get released() { return stage === 'released'; },
+                    lockNow,
+                    getSettings,
+                    setSettings(changes) {
+                        try {
+                            localStorage.setItem(settingsKey, JSON.stringify({ ...getSettings(), ...changes }));
+                        } catch (_) {
+                            return false;
+                        }
+                        if ('wallpaper' in changes || 'url' in changes || 'usePhoto' in changes) refreshWallpaper();
+                        return true;
+                    },
+                    async setPhoto(photo) {
+                        await window.appStorage.setMeta(photoKey, photo);
+                        return this.setSettings({ wallpaper: 'custom', url: '', usePhoto: true });
+                    },
+                    setPreview(container) {
+                        if (container && !container.firstElementChild) {
+                            const screen = document.createElement('div');
+                            screen.className = 'lock-settings-preview-screen';
+                            const layout = wake.cloneNode(true);
+                            layout.hidden = false;
+                            layout.classList.remove('is-swiping');
+                            layout.querySelector('.startup-lock-bar').replaceWith(
+                                Object.assign(document.createElement('span'), { className: 'startup-lock-bar' }),
+                            );
+                            const mask = layout.querySelector('mask');
+                            mask.id += '-preview';
+                            layout.querySelector('[mask]').setAttribute('mask', 'url(#' + mask.id + ')');
+                            screen.append(layout);
+                            container.append(screen);
+                        }
+                        preview = container?.firstElementChild || null;
+                        if (preview) {
+                            preview.style.setProperty('--lock-wallpaper-image', root.style.getPropertyValue('--lock-wallpaper-image'));
+                        }
+                        updateClock();
+                    },
                     hasPasscode: () => Boolean(readPasscode()),
                     setPasscode(value) {
                         if (value !== '' && !isPasscode(value)) return false;
@@ -676,6 +814,7 @@
                     },
                     markDesktopReady() {
                         desktopReady = true;
+                        refreshWallpaper();
                         finishWhenReady();
                     },
                 };
@@ -726,7 +865,7 @@
         <!-- App Styles -->
         <link
             rel="stylesheet"
-            href="css/settings.css?v=20261009-restored-repairs&apk-sync=117-selective-20261022&controls=20261111&field-focus=1"
+            href="css/settings.css?v=20261009-restored-repairs&apk-sync=117-selective-20261022&controls=20261111&field-focus=1&lock-screen=1"
         />
         <link
             rel="stylesheet"
@@ -8902,6 +9041,11 @@
                             <div class="settings-text">Widgets</div>
                             <i class="fas fa-chevron-right arrow"></i>
                         </div>
+                        <button type="button" class="settings-item theme-font-entry-btn" id="lock-settings-entry">
+                            <div class="settings-icon" style="background-color: #00c7be;"><i class="fas fa-image" aria-hidden="true"></i></div>
+                            <span class="settings-text">Lock Screen</span>
+                            <i class="fas fa-chevron-right arrow" aria-hidden="true"></i>
+                        </button>
                         <div class="settings-item" id="assistive-ball-config-btn">
                             <div class="settings-icon" style="background-color: #111111;"
                                 ><i class="fas fa-circle-dot"></i
@@ -9123,6 +9267,102 @@
                     >
                 </main>
             </div>
+
+            <section class="app-view lock-settings-view" id="lock-settings-view" aria-labelledby="lock-settings-title">
+                <header class="lock-settings-header">
+                    <button type="button" id="lock-settings-back" aria-label="Back to Settings"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                    <h2 id="lock-settings-title">LOOK SCREEN</h2>
+                </header>
+                <div class="lock-settings-content">
+                    <div class="lock-settings-preview-wrap">
+                        <div class="lock-settings-preview" role="img" aria-label="Lock screen preview"></div>
+                        <span class="lock-settings-edit">EDIT</span>
+                    </div>
+                    <h3>Passcode</h3>
+                    <div class="lock-settings-group">
+                        <button type="button" class="lock-settings-row" id="lock-settings-change-code">
+                            <span>Change Passcode</span><span class="lock-settings-value" id="lock-settings-code-state"></span>
+                        </button>
+                        <label class="lock-settings-row" for="lock-settings-delay">
+                            <span>Require Passcode</span>
+                            <span class="lock-settings-select">
+                                <select id="lock-settings-delay">
+                                    <option value="0">Immediately</option>
+                                    <option value="1">1 min</option>
+                                    <option value="5">5 min</option>
+                                    <option value="15">15 min</option>
+                                    <option value="60">1 hr</option>
+                                </select>
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </span>
+                        </label>
+                        <button type="button" class="lock-settings-row" id="lock-settings-now">Lock Now</button>
+                    </div>
+                    <h3>Notification</h3>
+                    <div class="lock-settings-group">
+                        <label class="lock-settings-row" for="lock-settings-notifications">
+                            <span>Notifications</span>
+                            <span class="lock-settings-select">
+                                <select id="lock-settings-notifications" disabled>
+                                    <option>Show</option>
+                                    <option>Hide</option>
+                                </select>
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </span>
+                        </label>
+                    </div>
+                    <h3>Wallpaper</h3>
+                    <div class="lock-settings-group">
+                        <label class="lock-settings-row" for="lock-settings-wallpaper">
+                            <span>Wallpaper</span>
+                            <span class="lock-settings-select">
+                                <select id="lock-settings-wallpaper">
+                                    <option value="home">Home</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </span>
+                        </label>
+                        <div class="lock-settings-row" id="lock-settings-image-row" hidden>
+                            <span>Image</span>
+                            <div class="lock-settings-image-actions">
+                                <input type="file" id="lock-settings-file" accept="image/*" hidden>
+                                <button type="button" id="lock-settings-choose-file" aria-label="Choose a photo"><i class="fas fa-camera" aria-hidden="true"></i></button>
+                                <button type="button" id="lock-settings-open-link" aria-label="Image URL"><i class="fas fa-link" aria-hidden="true"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bottom-sheet-overlay detail-sheet-overlay shopping-centered-overlay lock-settings-modal" id="lock-settings-passcode-modal">
+                    <section class="shopping-centered-card" role="dialog" aria-modal="true" aria-labelledby="lock-settings-passcode-title">
+                        <div class="shopping-modal-header">
+                            <h2 id="lock-settings-passcode-title">PASSCODE</h2>
+                            <button type="button" class="shopping-modal-close" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+                        </div>
+                        <form class="shopping-modal-form" novalidate>
+                            <label for="lock-settings-enter-code">Enter</label>
+                            <input id="lock-settings-enter-code" type="password" inputmode="numeric" autocomplete="off" placeholder="000000">
+                            <label for="lock-settings-confirm-code">Confirm</label>
+                            <input id="lock-settings-confirm-code" type="password" inputmode="numeric" autocomplete="off" placeholder="000000">
+                            <p class="lock-settings-error" role="status" hidden>Passcodes did not match</p>
+                            <button type="submit" class="shopping-modal-primary" disabled>Store</button>
+                        </form>
+                    </section>
+                </div>
+                <div class="bottom-sheet-overlay detail-sheet-overlay shopping-centered-overlay lock-settings-modal" id="lock-settings-link-modal">
+                    <section class="shopping-centered-card" role="dialog" aria-modal="true" aria-labelledby="lock-settings-link-title">
+                        <div class="shopping-modal-header">
+                            <h2 id="lock-settings-link-title">IMAGE URL</h2>
+                            <button type="button" class="shopping-modal-close" aria-label="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+                        </div>
+                        <form class="shopping-modal-form" novalidate>
+                            <div class="lock-settings-link-preview"><span>Preview</span></div>
+                            <input id="lock-settings-url" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Image URL" placeholder="https://">
+                            <button type="submit" class="shopping-modal-primary" disabled>Use</button>
+                        </form>
+                    </section>
+                </div>
+            </section>
 
             <!-- World Book View: iOS Notes-style folders, books, and editor -->
             <div
@@ -20763,6 +21003,7 @@
         <!-- 引入核心 UI 管理与设置模块脚本 -->
         <script src="js/ui.js?v=20260811-no-glass-v1&toast-full-message=20260822-v1&notification-banner-v3=&repair=20261003&shop-moments=20261010-v1&apk-sync=118-selective-20261022"></script>
         <script src="js/ui_translation.js?v=20260807-global-ui-zh-v1&repair=20261003"></script>
+        <script src="js/lock_screen_settings.js?v=1"></script>
         <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203&status-story=3&status-instagram=1&status-x=1"></script>
         <script src="js/api_console_view.js?v=20261111"></script>
         <script src="js/imessage/official_accounts.js?v=20260828-youtu-preview-stable-v5&api-error-dialog=20260923-v1&official-css-generation=20260928-v1&ihg=20260929-106-r1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&v-update=20261123"></script>
