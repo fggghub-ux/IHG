@@ -170,6 +170,116 @@
                 width: min(100%, 460px);
                 margin: auto auto 0;
             }
+            .startup-lock-wake.has-lock-notifications .startup-lock-shortcuts {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .startup-lock-notifications {
+                --notice-unit: min(1vw, 4.6px);
+                display: flex;
+                flex-direction: column;
+                gap: calc(2 * var(--notice-unit));
+                min-height: 0;
+                width: 93.4%;
+                margin: 0 auto var(--lock-notification-bottom, 5.6vh);
+                color: #fff;
+            }
+            .lock-settings-preview-screen .startup-lock-notifications {
+                --notice-unit: 3.93px;
+                --lock-notification-bottom: 47.7px;
+            }
+            .startup-lock-notifications[hidden], .startup-lock-music[hidden] { display: none; }
+            .startup-lock-notice-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                flex: none;
+                gap: 8px;
+                padding-left: calc(2.65 * var(--notice-unit));
+            }
+            .startup-lock-notice-heading h2 {
+                margin: 0;
+                color: #fff;
+                font-size: calc(6.4 * var(--notice-unit));
+                font-weight: 500;
+                line-height: 1.1;
+            }
+            .startup-lock-notice-cross {
+                display: grid;
+                place-items: center;
+                flex: 0 0 calc(8.5 * var(--notice-unit));
+                aspect-ratio: 1;
+                border-radius: 50%;
+            }
+            .startup-lock-notice-cross svg { width: 42%; height: 42%; }
+            .startup-lock-notice-list {
+                display: flex;
+                flex-direction: column;
+                gap: calc(2 * var(--notice-unit));
+                min-height: 0;
+                overflow: hidden auto;
+                overscroll-behavior: contain;
+                touch-action: pan-y;
+                scrollbar-width: none;
+            }
+            .startup-lock-notice-list::-webkit-scrollbar { display: none; }
+            .startup-lock-notice-card {
+                display: flex;
+                align-items: center;
+                flex: none;
+                gap: calc(3 * var(--notice-unit));
+                min-height: calc(16.4 * var(--notice-unit));
+                padding: calc(3.4 * var(--notice-unit)) calc(3.8 * var(--notice-unit));
+                border-radius: calc(5.7 * var(--notice-unit));
+                overflow: hidden;
+                touch-action: pan-y;
+            }
+            .startup-lock-notice-avatar {
+                position: relative;
+                flex: 0 0 calc(9.45 * var(--notice-unit));
+                aspect-ratio: 1;
+                display: grid;
+                place-items: center;
+                overflow: hidden;
+                border-radius: 50%;
+                background: #ffffff29;
+                font-size: calc(3.25 * var(--notice-unit));
+                font-weight: 600;
+            }
+            .startup-lock-notice-avatar img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                pointer-events: none;
+            }
+            .startup-lock-notice-copy { flex: 1; min-width: 0; }
+            .startup-lock-notice-meta { display: flex; align-items: baseline; gap: 7px; }
+            .startup-lock-notice-name, .startup-lock-notice-text {
+                font-size: calc(3.29 * var(--notice-unit));
+                line-height: 1.18;
+            }
+            .startup-lock-notice-name {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-weight: 700;
+            }
+            .startup-lock-notice-text {
+                margin: calc(.48 * var(--notice-unit)) 0 0;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+            }
+            .startup-lock-notice-time {
+                flex: none;
+                margin-left: auto;
+                color: #ffffffa6;
+                font-size: calc(2.95 * var(--notice-unit));
+                font-weight: 500;
+                white-space: nowrap;
+            }
             .startup-lock-music {
                 --music-unit: var(--lock-music-unit, min(1vw, 0.6vh, 4.6px));
                 --lock-glass-blur: 1px;
@@ -293,7 +403,8 @@
             .startup-lock-round, #startup-lock [data-digit] {
                 border-radius: 50%;
             }
-            .startup-lock-music, .startup-lock-round, #startup-lock [data-digit] {
+            .startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+            .startup-lock-notice-card, .startup-lock-notice-cross {
                 background:
                     linear-gradient(155deg, #ffffff36, #ffffff06 45%, #ffffff24),
                     radial-gradient(ellipse at 50% 52%, #00000005 38%, #00000018 100%);
@@ -507,8 +618,19 @@
                         </div>
                     </div>
                 </div>
-                <div class="startup-lock-shortcuts" aria-hidden="true">
-                    <div class="startup-lock-music">
+                <div class="startup-lock-shortcuts">
+                    <section class="startup-lock-notifications" aria-label="Notification Center" hidden>
+                        <header class="startup-lock-notice-heading">
+                            <h2>Notification Center</h2>
+                            <span class="startup-lock-notice-cross" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                                    <path d="m4 4 16 16M20 4 4 20"/>
+                                </svg>
+                            </span>
+                        </header>
+                        <div class="startup-lock-notice-list" role="list" aria-label="iMessage notifications"></div>
+                    </section>
+                    <div class="startup-lock-music" aria-hidden="true">
                         <div class="startup-lock-music-top">
                             <span class="startup-lock-music-art">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -554,7 +676,7 @@
                             </svg>
                         </div>
                     </div>
-                    <div class="startup-lock-actions">
+                    <div class="startup-lock-actions" aria-hidden="true">
                         <span class="startup-lock-round">
                             <svg viewBox="30 -1 40 100">
                                 <g transform="rotate(-45 50 50)" fill="currentColor"><path d="m59.035 53.617-12.941-12.941 2.0859-10.508c0.16016-0.80859 0.55469-1.5469 1.1367-2.1289l5.1758-5.1758 22.355 22.355-5.1758 5.1719c-0.58203 0.58203-1.3242 0.98047-2.1289 1.1406z"/><path d="m79.199 42.863 2.8906-2.8867c1.6211-1.625 1.625-4.2578 0-5.8828l-16.473-16.473c-1.625-1.625-4.2578-1.625-5.8828 0l-2.8867 2.8867z"/><path d="m41.703 44.648 13.23 13.23-32.043 32.43c-1.6211 1.625-4.2578 1.625-5.8828 0l-7.3438-7.3438c-1.625-1.625-1.625-4.2617 0-5.8828zm-2.4805 15.707c-0.64844-0.64844-0.64844-1.7031 0-2.3516l3.5078-3.5078c0.64844-0.64844 1.7031-0.64844 2.3516 0 0.65234 0.65234 0.65234 1.7031 0 2.3555l-3.5039 3.5039c-0.65234 0.65234-1.7031 0.65234-2.3555 0z"/></g>
@@ -605,6 +727,7 @@
             (() => {
                 const root = document.getElementById('startup-lock');
                 const wake = root.querySelector('.startup-lock-wake');
+                const passcodeBar = wake.querySelector('.startup-lock-bar');
                 const code = root.querySelector('.startup-lock-code');
                 const title = root.querySelector('#startup-lock-title');
                 const keypad = root.querySelector('.startup-lock-keypad');
@@ -659,9 +782,10 @@
                             wallpaper: saved.wallpaper === 'custom' ? 'custom' : 'home',
                             url: typeof saved.url === 'string' ? saved.url : '',
                             usePhoto: saved.usePhoto === true,
+                            notifications: saved.notifications !== 'hide' ? 'show' : 'hide',
                         };
                     } catch (_) {
-                        return { delay: 0, wallpaper: 'home', url: '', usePhoto: false };
+                        return { delay: 0, wallpaper: 'home', url: '', usePhoto: false, notifications: 'show' };
                     }
                 }
 
@@ -706,6 +830,7 @@
                     const time = now.toTimeString().slice(0, 5);
                     dateLabel.textContent = date;
                     timeLabel.textContent = time;
+                    window.u2LockNotifications?.updateTimes(now.getTime());
                     if (preview) {
                         preview.querySelector('.startup-lock-date').textContent = date;
                         preview.querySelector('.startup-lock-time').textContent = time;
@@ -772,7 +897,7 @@
                     wake.classList.remove('is-swiping');
                     wake.hidden = false;
                     stage = 'lock';
-                    wake.querySelector('button').focus({ preventScroll: true });
+                    passcodeBar.focus({ preventScroll: true });
                 }
 
                 function revealDesktop() {
@@ -878,12 +1003,14 @@
                     document.getElementById('app').inert = true;
                     document.documentElement.setAttribute('data-startup-locked', '');
                     document.body.prepend(root);
+                    window.u2LockNotifications?.render();
                     updateClock();
-                    wake.querySelector('button').focus({ preventScroll: true });
+                    passcodeBar.focus({ preventScroll: true });
                 }
 
                 wake.addEventListener('pointerdown', (event) => {
                     if (stage !== 'lock' || !event.isPrimary || event.button !== 0) return;
+                    if (event.target.closest('.startup-lock-notifications')) return;
                     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
                     wake.setPointerCapture(event.pointerId);
                 });
@@ -894,7 +1021,7 @@
                     gesture = null;
                 });
                 wake.addEventListener('lostpointercapture', () => { gesture = null; });
-                wake.querySelector('button').addEventListener('click', (event) => {
+                passcodeBar.addEventListener('click', (event) => {
                     if (event.detail === 0) openKeypad();
                 });
                 function bindPress(button, action) {
@@ -939,6 +1066,7 @@
                             return false;
                         }
                         if ('wallpaper' in changes || 'url' in changes || 'usePhoto' in changes) refreshWallpaper();
+                        if ('notifications' in changes) window.u2LockNotifications?.render();
                         return true;
                     },
                     async setPhoto(photo) {
@@ -962,6 +1090,7 @@
                             container.append(screen);
                         }
                         preview = container?.firstElementChild || null;
+                        window.u2LockNotifications?.setPreview(preview);
                         if (preview) {
                             preview.style.setProperty('--lock-wallpaper-image', root.style.getPropertyValue('--lock-wallpaper-image'));
                         }
@@ -9473,9 +9602,9 @@
                         <label class="lock-settings-row" for="lock-settings-notifications">
                             <span>Notifications</span>
                             <span class="lock-settings-select">
-                                <select id="lock-settings-notifications" disabled>
-                                    <option>Show</option>
-                                    <option>Hide</option>
+                                <select id="lock-settings-notifications">
+                                    <option value="show">Show</option>
+                                    <option value="hide">Hide</option>
                                 </select>
                                 <i class="fas fa-chevron-down" aria-hidden="true"></i>
                             </span>
@@ -21100,6 +21229,7 @@
         <script src="js/image_understanding.js?v=20261007-107-r1&v-update=20261123"></script>
         <script src="js/export_file.js?v=20260907-capacitor-v1&repair=20261003&apk-sync=117-selective-20261022"></script>
         <script src="js/about_info_modal.js?v=20261007-107-r1&settings=20261010-r1&startup-lock=1"></script>
+        <script src="js/lock_screen_notifications.js?v=1"></script>
         <script src="js/login.js?v=20260801-resume-recovery-v1&changelog-notice=20260819-v1&repair=20261003&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/app_guide_modal.js?v=20261007-107-r1&repair=20261101-local-ui-v1"></script>
         <script src="js/viewport_layout.js?v=20261020-ipad-apk-layout&status-viewport=20261024-v1"></script>
@@ -21145,7 +21275,7 @@
         <script src="js/imessage/chat_search.js?v=20260718-chat-history-search-v2&keyboard-guard=20260801-v1&startup-queue=20260804-v1&location-timezone=20260825-v1&location-translation=20260825-v1&history-index=20260907-v1&group-chat-search=20260924-v3&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-ui=20261203"></script>
         <script src="js/imessage/chat_favorites.js?v=20260723-chat-favorites-v3&startup-queue=20260804-v1&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026"></script>
         <script src="js/imessage/tts.js?v=20261007-107-r1&apk-sync=111-selective&voice-ui=20261103-v1&v-update=20261123"></script>
-        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=1&group-status-x=1"></script>
+        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=1&group-status-x=1&lock-notifications=1"></script>
         <script src="js/imessage/offline_regex.js?v=20260705-offline-regex-v1&html-template=20260822-v3&offline-text-replacement=20260913-v1&repair=20261003"></script>
         <script src="js/imessage/offline_reasoning.js?v=20260718-offline-cot-v1&custom-cot=20260823-v1&repair=20261003"></script>
         <script src="js/imessage/offline_summary_errors.js?v=20260907-detailed-errors-v1&repair=20261003"></script>
@@ -21174,7 +21304,7 @@
         <!-- 引入核心 UI 管理与设置模块脚本 -->
         <script src="js/ui.js?v=20260811-no-glass-v1&toast-full-message=20260822-v1&notification-banner-v3=&repair=20261003&shop-moments=20261010-v1&apk-sync=118-selective-20261022"></script>
         <script src="js/ui_translation.js?v=20260807-global-ui-zh-v1&repair=20261003"></script>
-        <script src="js/lock_screen_settings.js?v=1"></script>
+        <script src="js/lock_screen_settings.js?v=2"></script>
         <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203&status-story=3&status-instagram=1&status-x=1"></script>
         <script src="js/api_console_view.js?v=20261111"></script>
         <script src="js/imessage/official_accounts.js?v=20260828-youtu-preview-stable-v5&api-error-dialog=20260923-v1&official-css-generation=20260928-v1&ihg=20260929-106-r1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&v-update=20261123"></script>

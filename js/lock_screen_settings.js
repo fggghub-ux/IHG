@@ -7,6 +7,7 @@
     const content = view.querySelector('.lock-settings-content');
     const preview = view.querySelector('.lock-settings-preview');
     const delay = byId('delay');
+    const notifications = byId('notifications');
     const codeState = byId('code-state');
     const wallpaper = byId('wallpaper');
     const imageRow = byId('image-row');
@@ -33,6 +34,7 @@
     function sync() {
         const settings = lock.getSettings();
         delay.value = String(settings.delay);
+        notifications.value = settings.notifications;
         wallpaper.value = settings.wallpaper;
         imageRow.hidden = settings.wallpaper !== 'custom';
         codeState.textContent = lock.hasPasscode() ? 'Set' : 'Not Set';
@@ -66,6 +68,7 @@
         lock.setPreview(null);
     });
     delay.addEventListener('change', () => saveSettings({ delay: Number(delay.value) }));
+    notifications.addEventListener('change', () => saveSettings({ notifications: notifications.value }));
     wallpaper.addEventListener('change', () => {
         if (saveSettings({ wallpaper: wallpaper.value })) sync();
     });

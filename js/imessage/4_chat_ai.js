@@ -8565,6 +8565,9 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           if (localValue2770) localValue2770.style.opacity = "1";
           return false;
         }
+        if (localValue3824.kind === "text") {
+          window.u2LockNotifications?.queueReply(localValue3854, localValue3852);
+        }
         if (localValue2772.EmCuY(localValue3837.type, "group") && localValue2772.SQGhk(localValue3824.kind, "text") && localValue3824.titleChange && window.imApp?.["areGroupTitlesEnabled"]?.(localValue5(localValue2768.id) || localValue2768) !== false) {
           const localValue4023 = localValue3824.titleChange,
             localValue4024 = String(localValue3824.speakerMemberId || ""),
