@@ -66,9 +66,13 @@
                 --lock-top: env(safe-area-inset-top, 0px);
                 --lock-bottom: env(safe-area-inset-bottom, 0px);
                 --lock-ease: cubic-bezier(0.32, 0.72, 0, 1);
-                --lock-wallpaper: #fff var(--lock-wallpaper-image, url('assets/home/bizhi.jpg')) center / cover no-repeat;
+                --lock-backdrop:
+                    radial-gradient(140% 60% at 50% -10%, #78787e8c 0%, #78787e00 70%),
+                    radial-gradient(90% 50% at 85% 55%, #50505659 0%, #50505600 70%),
+                    linear-gradient(180deg, #3a3a3e 0%, #2a2a2d 38%, #1b1b1d 70%, #0e0e0f 100%);
+                --lock-wallpaper: var(--lock-wallpaper-image, none) center / cover no-repeat, var(--lock-backdrop);
                 overflow: hidden;
-                background: #fff;
+                background: #101011;
                 color: #fff;
                 font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "PingFang SC",
                     "Hiragino Sans GB", system-ui, sans-serif;
@@ -117,6 +121,10 @@
             .startup-lock-clock-content {
                 animation: startup-lock-rise 0.5s var(--lock-ease) both;
             }
+            .startup-lock-date, .startup-lock-time {
+                position: relative;
+                top: calc(-1 * var(--lock-clock-lift, 0.95vh));
+            }
             .startup-lock-date {
                 display: block;
                 font-size: clamp(18px, var(--lock-date-size, 5.9vw), 26px);
@@ -143,7 +151,7 @@
                 margin: clamp(5px, var(--lock-weather-gap, 1.4vw), 8px) auto 0;
                 padding-inline: min(var(--lock-weather-inset, 9.3vw), 43px);
                 color: #fff;
-                font-size: clamp(14px, var(--lock-weather-size, 4.1vw), 19px);
+                font-size: clamp(14.5px, var(--lock-weather-size, 4.3vw), 19.5px);
                 line-height: 1.22;
                 text-align: left;
             }
@@ -179,17 +187,14 @@
             }
             .startup-lock-round, #startup-lock [data-digit] {
                 border-radius: 50%;
-                background:
-                    linear-gradient(155deg, #ffffff36, #ffffff06 45%, #00000015 70%, #ffffff24),
-                    radial-gradient(ellipse at 50% 52%, #00000005 38%, #00000018 100%);
+                background-color: #ffffff14;
+                background-image: radial-gradient(circle at center, #ffffff12 35%, #0000000b 100%);
                 box-shadow:
-                    inset 0 1px 0 #ffffffbf,
-                    inset 0 -1px 0 #ffffff9c,
-                    inset 1px 0 1px #00000033,
-                    inset -1px 0 1px #00000029,
-                    0 4px 14px #00000016;
-                -webkit-backdrop-filter: blur(4px) saturate(1.12);
-                backdrop-filter: blur(4px) saturate(1.12);
+                    inset 0 0 0 1px #ffffffa0,
+                    inset 0 0 4px #00000015,
+                    0 2px 9px #00000013;
+                -webkit-backdrop-filter: blur(5px) saturate(1.12) brightness(0.92);
+                backdrop-filter: blur(5px) saturate(1.12) brightness(0.92);
             }
             .startup-lock-round svg {
                 width: 49%;
@@ -319,7 +324,6 @@
                 justify-content: center;
                 width: var(--key-size);
                 height: var(--key-size);
-                background-color: #ffffff14;
                 transition: background-color 0.08s;
                 touch-action: manipulation;
             }
@@ -504,29 +508,36 @@
                     }
                 }
 
-                async function refreshWallpaper() {
-                    const version = ++wallpaperVersion;
-                    const settings = getSettings();
-                    let url = settings.wallpaper === 'custom' ? settings.url : '';
-                    let nextPhotoUrl;
-                    if (settings.wallpaper === 'custom' && settings.usePhoto && window.appStorage) {
-                        try {
-                            const photo = await window.appStorage.getMeta(photoKey);
-                            if (version !== wallpaperVersion) return;
-                            if (photo instanceof Blob) url = nextPhotoUrl = URL.createObjectURL(photo);
-                        } catch (_) {}
-                    }
-                    if (version !== wallpaperVersion) return;
-                    const image = url
-                        ? 'url(' + JSON.stringify(url) + ')'
-                        : document.getElementById('app')?.style.backgroundImage || '';
+                function paintWallpaper(url) {
+                    const image = url ? 'url(' + JSON.stringify(url) + ')' : '';
                     for (const screen of [root, preview]) {
                         if (!screen) continue;
                         if (image) screen.style.setProperty('--lock-wallpaper-image', image);
                         else screen.style.removeProperty('--lock-wallpaper-image');
                     }
-                    if (photoUrl) URL.revokeObjectURL(photoUrl);
-                    photoUrl = nextPhotoUrl;
+                    if (photoUrl && photoUrl !== url) {
+                        URL.revokeObjectURL(photoUrl);
+                        photoUrl = null;
+                    }
+                }
+
+                async function refreshWallpaper() {
+                    const version = ++wallpaperVersion;
+                    const { wallpaper, url, usePhoto } = getSettings();
+                    if (wallpaper === 'home') {
+                        paintWallpaper('assets/lock-screen-wallpaper.jpg');
+                    } else if (!usePhoto) {
+                        paintWallpaper(url);
+                    } else {
+                        paintWallpaper('');
+                        if (!window.appStorage) return;
+                        try {
+                            const photo = await window.appStorage.getMeta(photoKey);
+                            if (version !== wallpaperVersion || !(photo instanceof Blob)) return;
+                            photoUrl = URL.createObjectURL(photo);
+                            paintWallpaper(photoUrl);
+                        } catch (_) {}
+                    }
                 }
 
                 function updateClock() {
@@ -745,7 +756,6 @@
                 bindPress(cancel, () => digits.length && !validated ? deleteDigit() : closeKeypad());
                 bindPress(retry, () => location.reload());
                 window.addEventListener('error', handleResourceFailure, true);
-                window.addEventListener('u2:home-wallpaper-changed', refreshWallpaper);
                 document.addEventListener('visibilitychange', () => {
                     if (document.hidden) {
                         hiddenAt = Date.now();
@@ -761,6 +771,10 @@
                     get released() { return stage === 'released'; },
                     lockNow,
                     getSettings,
+                    restoreWallpaperPhoto() {
+                        const { wallpaper, usePhoto } = getSettings();
+                        if (wallpaper === 'custom' && usePhoto) refreshWallpaper();
+                    },
                     setSettings(changes) {
                         try {
                             localStorage.setItem(settingsKey, JSON.stringify({ ...getSettings(), ...changes }));
@@ -814,7 +828,6 @@
                     },
                     markDesktopReady() {
                         desktopReady = true;
-                        refreshWallpaper();
                         finishWhenReady();
                     },
                 };
@@ -865,7 +878,7 @@
         <!-- App Styles -->
         <link
             rel="stylesheet"
-            href="css/settings.css?v=20261009-restored-repairs&apk-sync=117-selective-20261022&controls=20261111&field-focus=1&lock-screen=1"
+            href="css/settings.css?v=20261009-restored-repairs&apk-sync=117-selective-20261022&controls=20261111&field-focus=1&lock-screen=2"
         />
         <link
             rel="stylesheet"
@@ -9042,7 +9055,7 @@
                             <i class="fas fa-chevron-right arrow"></i>
                         </div>
                         <button type="button" class="settings-item theme-font-entry-btn" id="lock-settings-entry">
-                            <div class="settings-icon" style="background-color: #00c7be;"><i class="fas fa-image" aria-hidden="true"></i></div>
+                            <div class="settings-icon" style="background-color: #5856d6;"><i class="fas fa-image" aria-hidden="true"></i></div>
                             <span class="settings-text">Lock Screen</span>
                             <i class="fas fa-chevron-right arrow" aria-hidden="true"></i>
                         </button>
@@ -20916,6 +20929,7 @@
         <script src="js/vendor/native_bridge.js?v=20260916-android-save-v1&native-backup=20260917-v1&repair=20261003&apk-sync=119-selective-20261026&ui-fix=20261026-1"></script>
         <script src="js/ios_navigation.js?apk-sync=117-selective-20261022"></script>
         <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203&startup-lock=1"></script>
+        <script>window.u2StartupLock?.restoreWallpaperPhoto();</script>
         <script src="js/storage/imessage_storage.js?v=20260710-storage-v8-idb1&imessage-performance=20260825-v2&offline-tts=20260827-v1&gallery=20260829-v1&history-index=20260907-v1&char-lite=20260923-v2&repair=20261003&v-update=20261123&v-ui=20261203"></script>
         <script src="js/gallery_data.js?v=20260829-char-gallery-avatar-v1&repair=20261003"></script>
         <script src="storage.js?v=20260710-storage-v7-cache1"></script>

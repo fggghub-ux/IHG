@@ -3256,12 +3256,13 @@ button.settings-item {
 
 .lock-settings-preview-screen {
     --lock-clock-top: 88.61px;
+    --lock-clock-lift: 8.09px;
     --lock-shortcuts-bottom: 48.99px;
     --lock-date-size: 23.19px;
     --lock-time-size: 120.85px;
     --lock-weather-gap: 5.5px;
     --lock-weather-inset: 36.55px;
-    --lock-weather-size: 16.11px;
+    --lock-weather-size: 16.9px;
     --lock-shortcut-size: 58.16px;
     --lock-focus-size: 11.99px;
     position: absolute;
@@ -3337,14 +3338,9 @@ button.lock-settings-row:active { background: #f7f7f8; }
     -webkit-tap-highlight-color: transparent;
 }
 
-.lock-settings-select select:focus {
+.lock-settings-select select:is(:focus, :focus-visible) {
     outline: none;
     box-shadow: none;
-}
-.lock-settings-select select:focus-visible {
-    outline: 2px solid #00837d;
-    outline-offset: -2px;
-    border-radius: 6px;
 }
 .lock-settings-select select:disabled { opacity: 1; cursor: default; }
 .lock-settings-select i {
