@@ -98,15 +98,25 @@
     padding-top: 10px;
 }
 
-.lock-editor.app-view {
+#lock-editor.app-view {
     position: absolute;
     inset: 0;
     z-index: 1020;
+    transform: none;
+    transition: none;
     overflow: hidden;
     background: #101011;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "PingFang SC", system-ui, sans-serif;
     user-select: none;
+}
+
+#lock-editor.active {
+    animation: lock-editor-fade-in .2s ease both;
+}
+
+@keyframes lock-editor-fade-in {
+    from { opacity: 0; }
 }
 
 .lock-editor *, .lock-editor *::before, .lock-editor *::after {
@@ -575,5 +585,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lock-editor-tray, .lock-editor-sheet { animation: none; }
+    #lock-editor.active, .lock-editor-tray, .lock-editor-sheet { animation: none; }
 }

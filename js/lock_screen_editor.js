@@ -57,6 +57,7 @@
         cards.append(option);
         samples.set(id, state);
     }
+    const focusSample = cards.querySelector('[data-lock-focus-text]');
 
     function setTray(open, slot = null) {
         targetSlot = slot;
@@ -103,6 +104,7 @@
 
     function render() {
         screen = lock.setEditor(stage, draft);
+        focusSample.textContent = layout.focusLabels[draft.language];
         for (const [selector, action] of [['.startup-lock-date', 'date'], ['.startup-lock-time', 'font']]) {
             const control = screen.querySelector(selector);
             control.setAttribute('role', 'button');

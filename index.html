@@ -580,7 +580,7 @@
                 #startup-lock, #startup-lock * { animation: none !important; transition: none !important; }
             }
         </style>
-        <link rel="stylesheet" href="css/lock_screen_editor.css?v=1">
+        <link rel="stylesheet" href="css/lock_screen_editor.css?v=2">
     </head>
     <body>
         <div id="startup-lock" role="dialog" aria-modal="true" aria-label="Lock Screen">
@@ -663,7 +663,7 @@
                             <svg viewBox="2 2 20 20" fill="currentColor">
                                 <path d="M20.35 15.15a9.5 9.5 0 0 1-11.5-11.5c0-.34.03-.67.1-1a10 10 0 1 0 12.4 12.4c-.33.07-.66.1-1 .1z" />
                             </svg>
-                            Do Not Disturb
+                            <span data-lock-focus-text>Do Not Disturb</span>
                         </span>
                         <span class="startup-lock-round">
                             <svg viewBox="3 14 94 72">
@@ -700,7 +700,7 @@
                 <span class="startup-lock-bar" aria-hidden="true"></span>
             </section>
         </div>
-        <script src="js/lock_screen_layout.js?v=1"></script>
+        <script src="js/lock_screen_layout.js?v=2"></script>
         <script>
             (() => {
                 const root = document.getElementById('startup-lock');
@@ -21352,7 +21352,7 @@
         <!-- 引入核心 UI 管理与设置模块脚本 -->
         <script src="js/ui.js?v=20260811-no-glass-v1&toast-full-message=20260822-v1&notification-banner-v3=&repair=20261003&shop-moments=20261010-v1&apk-sync=118-selective-20261022"></script>
         <script src="js/ui_translation.js?v=20260807-global-ui-zh-v1&repair=20261003"></script>
-        <script src="js/lock_screen_editor.js?v=1"></script>
+        <script src="js/lock_screen_editor.js?v=2"></script>
         <script src="js/lock_screen_settings.js?v=2"></script>
         <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203&status-story=3&status-instagram=1&status-x=1"></script>
         <script src="js/api_console_view.js?v=20261111"></script>

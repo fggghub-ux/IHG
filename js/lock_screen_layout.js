@@ -2,6 +2,7 @@
     const languages = { en: 'English', zh: 'Chinese', ko: 'Korean', ru: 'Russian' };
     const widgetNames = { weather: 'Weather', messages: 'Messages', battery: 'Battery', focus: 'Focus', music: 'Music' };
     const clockWidgets = ['weather', 'messages', 'battery'];
+    const focusLabels = { en: 'Do Not Disturb', zh: '勿扰模式', ko: '방해금지 모드', ru: 'Не беспокоить' };
     const text = {
         en: ['Severe Weat…', '5° Cloudy', 'H:5° L:-1°', 'Messages', 'All caught up', 'iPhone'],
         zh: ['恶劣天气', '5° 多云', '最高5° 最低-1°', '未读消息', '已全部读完', '电量'],
@@ -36,7 +37,7 @@
             dateText: typeof value.dateText === 'string' ? value.dateText.slice(0, 24).trim() : '',
             clockSize: Number.isFinite(value.clockSize) ? Math.max(75, Math.min(110, value.clockSize)) : 100,
             widgets: [left, clockWidgets.includes(widgets[1]) && widgets[1] !== left ? widgets[1] : null],
-            focus: value.focus === true,
+            focus: value.focus !== false,
             music: value.music !== false,
         };
     }
@@ -97,7 +98,8 @@
                 '<span data-lock-battery-level>—</span></strong><span>' + labels[5] +
                 '</span>' + (sample ? '' : '<span class="startup-lock-battery-track"><i></i></span>');
         } else if (id === 'focus') {
-            content.innerHTML = '<strong class="startup-lock-widget-title">' + icon.focus + '</strong><span>Do Not Disturb</span>';
+            content.innerHTML = '<strong class="startup-lock-widget-title">' + icon.focus +
+                '</strong><span data-lock-focus-text>' + focusLabels[language] + '</span>';
         }
         if (sample) updateData(content, 0, 90);
         return content;
@@ -141,11 +143,13 @@
             slot.replaceChildren(...(id ? [widget(id, layout.language)] : []));
         });
         if (layout.widgets.includes('battery')) requestBattery();
-        screen.querySelector('.startup-lock-focus').hidden = !layout.focus;
+        const focus = screen.querySelector('.startup-lock-focus');
+        focus.hidden = !layout.focus;
+        focus.querySelector('[data-lock-focus-text]').textContent = focusLabels[layout.language];
         screen.querySelector('.startup-lock-music').hidden = !layout.music ||
             (!editing && !screen.querySelector('.startup-lock-notifications').hidden);
         updateData(row);
     }
 
-    window.u2LockLayout = { languages, widgetNames, clockWidgets, normalize, dateFor, paint, widget, updateData };
+    window.u2LockLayout = { languages, widgetNames, clockWidgets, focusLabels, normalize, dateFor, paint, widget, updateData };
 })();
