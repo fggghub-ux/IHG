@@ -73,22 +73,26 @@
         return row;
     }
 
-    function render() {
-        const notes = account?.name === currentAccount() && lock.getSettings().notifications === 'show'
-            ? account.items
-            : [];
+    function visibleNotes(settings) {
+        return account?.name === currentAccount() && settings.notifications === 'show' ? account.items : [];
+    }
+
+    function render({ anchorBottom = false } = {}) {
+        const settings = lock.getSettings();
+        const notes = visibleNotes(settings);
         for (const screen of [wake, previewWake]) {
             if (!screen?.isConnected) continue;
             const panel = screen.querySelector('.startup-lock-notifications');
             const rows = panel.querySelector('.startup-lock-notice-list');
-            const distanceFromBottom = Math.max(0, rows.scrollHeight - rows.clientHeight - rows.scrollTop);
+            const distanceFromBottom = anchorBottom ? 0 : Math.max(0, rows.scrollHeight - rows.clientHeight - rows.scrollTop);
             panel.hidden = notes.length === 0;
             screen.classList.toggle('has-lock-notifications', notes.length > 0);
-            screen.querySelector('.startup-lock-music').hidden = notes.length > 0;
+            screen.querySelector('.startup-lock-music').hidden = !settings.layout.music || notes.length > 0;
             rows.replaceChildren(...notes.map(card));
             rows.scrollTop = rows.scrollHeight - rows.clientHeight - distanceFromBottom;
         }
         updateTimes();
+        lock.refreshLayoutData();
     }
 
     function persist(state) {
@@ -188,11 +192,12 @@
     window.addEventListener('u2:main-interface-ready', activate);
     window.u2LockNotifications = {
         queueReply,
+        count: () => visibleNotes(lock.getSettings()).length,
         render,
         updateTimes,
         setPreview(screen) {
             previewWake = screen?.querySelector('.startup-lock-wake');
-            render();
+            render({ anchorBottom: true });
         },
     };
 })();

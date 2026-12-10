@@ -3260,9 +3260,9 @@ button.settings-item {
     --lock-shortcuts-bottom: 48.99px;
     --lock-date-size: 23.19px;
     --lock-time-size: 120.85px;
-    --lock-weather-gap: 5.5px;
-    --lock-weather-inset: 36.55px;
-    --lock-weather-size: 16.9px;
+    --lock-widget-gap: 5.5px;
+    --lock-widget-inset: 36.55px;
+    --lock-widget-size: 16.9px;
     --lock-shortcut-size: 58.16px;
     --lock-focus-size: 11.99px;
     position: absolute;
@@ -3277,6 +3277,8 @@ button.settings-item {
 .lock-settings-preview-screen * { animation: none !important; }
 
 .lock-settings-edit {
+    border: 0;
+    cursor: pointer;
     display: inline-grid;
     place-items: center;
     height: 34px;
