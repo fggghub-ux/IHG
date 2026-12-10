@@ -71,6 +71,12 @@
                     radial-gradient(90% 50% at 85% 55%, #50505659 0%, #50505600 70%),
                     linear-gradient(180deg, #3a3a3e 0%, #2a2a2d 38%, #1b1b1d 70%, #0e0e0f 100%);
                 --lock-wallpaper: var(--lock-wallpaper-image, none) center / cover no-repeat, var(--lock-backdrop);
+                --lock-glass-ambient: 120, 160, 220;
+                --lock-glass-tint: 60, 82, 118;
+                --lock-glass-alpha: .40;
+                --lock-glass-blur: 26px;
+                --lock-glass-sat: 170%;
+                --lock-shadow-glass: 0 10px 30px -14px rgba(0, 0, 0, .38);
                 overflow: hidden;
                 background: #101011;
                 color: #fff;
@@ -262,7 +268,6 @@
             }
             .startup-lock-music {
                 --music-unit: var(--lock-music-unit, min(1vw, 0.6vh, 4.6px));
-                --lock-glass-blur: 1px;
                 box-sizing: border-box;
                 display: grid;
                 align-content: space-between;
@@ -382,27 +387,52 @@
             .startup-lock-round, #startup-lock [data-digit] {
                 border-radius: 50%;
             }
-            .startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
-            .startup-lock-notice-card, .startup-lock-notice-cross {
-                background:
-                    linear-gradient(155deg, #ffffff36, #ffffff06 45%, #ffffff24),
-                    radial-gradient(ellipse at 50% 52%, #00000005 38%, #00000018 100%);
+            :is(#startup-lock, .lock-settings-preview-screen, .lock-editor-screen)[data-lock-glass="light"] {
+                --lock-shadow-glass: 0 14px 30px -18px rgba(176, 110, 124, .55);
+            }
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross) {
+                position: relative;
+                isolation: isolate;
+                background: rgba(var(--lock-glass-tint), var(--lock-surface-alpha, var(--lock-glass-alpha)));
+                -webkit-backdrop-filter: blur(var(--lock-surface-blur, var(--lock-glass-blur))) saturate(var(--lock-glass-sat));
+                backdrop-filter: blur(var(--lock-surface-blur, var(--lock-glass-blur))) saturate(var(--lock-glass-sat));
                 box-shadow:
-                    inset 0 1px 0 #ffffffbf,
-                    inset 0 -1px 0 #ffffff9c,
-                    inset 1px 0 1px #00000033,
-                    inset -1px 0 1px #00000029,
-                    0 4px 14px #00000016;
-                -webkit-backdrop-filter: blur(var(--lock-glass-blur, 4.5px)) saturate(1.12);
-                backdrop-filter: blur(var(--lock-glass-blur, 4.5px)) saturate(1.12);
+                    inset 0 1px 0 rgba(255, 255, 255, .42),
+                    inset 0 -1px 0 rgba(255, 255, 255, .10),
+                    inset 1px 0 0 rgba(255, 140, 180, .10),
+                    inset -1px 0 0 rgba(130, 190, 255, .14),
+                    var(--lock-shadow-glass);
+            }
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross)::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                padding: 1px;
+                background: linear-gradient(
+                    140deg,
+                    rgba(255, 255, 255, .62),
+                    rgba(var(--lock-glass-ambient), .38) 28%,
+                    rgba(255, 255, 255, .04) 52%,
+                    rgba(var(--lock-glass-ambient), .22) 78%,
+                    rgba(255, 255, 255, .30)
+                );
+                -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+                -webkit-mask-composite: xor;
+                mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+                mask-composite: exclude;
+                pointer-events: none;
+                z-index: 1;
+            }
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross) > * {
+                z-index: 2;
             }
             .startup-lock-notice-card {
-                box-shadow:
-                    inset 0 1px 2px #ffffff38,
-                    inset 0 -1px 2px #ffffff4d,
-                    inset 1px 0 1px #00000033,
-                    inset -1px 0 1px #00000029,
-                    0 4px 14px #00000016;
+                --lock-surface-alpha: min(.85, calc(var(--lock-glass-alpha) + .16));
+                --lock-surface-blur: calc(var(--lock-glass-blur) * 1.25);
             }
             .startup-lock-round svg {
                 width: 49%;
@@ -532,11 +562,10 @@
                 justify-content: center;
                 width: var(--key-size);
                 height: var(--key-size);
-                background-color: #ffffff14;
-                transition: background-color 0.08s;
+                transition: filter .18s cubic-bezier(.22, 1, .36, 1);
                 touch-action: manipulation;
             }
-            #startup-lock [data-digit]:active { background-color: #ffffff6b; }
+            #startup-lock [data-digit]:active { filter: brightness(1.12); }
             .startup-lock-keypad b {
                 font-size: calc(var(--key-size) * 0.48);
                 font-weight: 400;
@@ -743,6 +772,7 @@
                 let editorDraft;
                 let wallpaperVersion = 0;
                 let photoUrl;
+                let glassPalette;
 
                 function readPasscode() {
                     try {
@@ -769,17 +799,68 @@
                     };
                 }
 
+                function applyGlassPalette(screen) {
+                    if (glassPalette) {
+                        screen.style.setProperty('--lock-glass-ambient', glassPalette.ambient.join(', '));
+                        screen.style.setProperty('--lock-glass-tint', glassPalette.tint.join(', '));
+                        screen.dataset.lockGlass = glassPalette.light ? 'light' : 'dark';
+                    } else {
+                        screen.style.removeProperty('--lock-glass-ambient');
+                        screen.style.removeProperty('--lock-glass-tint');
+                        delete screen.dataset.lockGlass;
+                    }
+                }
+
+                function sampleGlassPalette(image) {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = canvas.height = 8;
+                        const context = canvas.getContext('2d', { willReadFrequently: true });
+                        context.drawImage(image, 0, 0, 8, 8);
+                        const pixels = context.getImageData(0, 0, 8, 8).data;
+                        const totals = [0, 0, 0];
+                        for (let i = 0; i < pixels.length; i += 4) {
+                            totals[0] += pixels[i];
+                            totals[1] += pixels[i + 1];
+                            totals[2] += pixels[i + 2];
+                        }
+                        const ambient = totals.map((total) => Math.round(total / (pixels.length / 4)));
+                        const [r, g, b] = ambient;
+                        const light = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > .62;
+                        const tint = ambient.map((channel) => Math.round(
+                            light ? channel + (255 - channel) * .82 : channel * .55,
+                        ));
+                        return { ambient, tint, light };
+                    } catch (_) {
+                        return null;
+                    }
+                }
+
                 function paintWallpaper(url) {
                     const image = url ? 'url(' + JSON.stringify(url) + ')' : '';
+                    glassPalette = null;
                     for (const screen of [root, preview, editorPreview]) {
                         if (!screen) continue;
                         if (image) screen.style.setProperty('--lock-wallpaper-image', image);
                         else screen.style.removeProperty('--lock-wallpaper-image');
+                        applyGlassPalette(screen);
                     }
                     if (photoUrl && photoUrl !== url) {
                         URL.revokeObjectURL(photoUrl);
                         photoUrl = null;
                     }
+                    if (!url) return;
+                    const version = wallpaperVersion;
+                    const wallpaper = new Image();
+                    wallpaper.crossOrigin = 'anonymous';
+                    wallpaper.onload = () => {
+                        if (version !== wallpaperVersion) return;
+                        glassPalette = sampleGlassPalette(wallpaper);
+                        for (const screen of [root, preview, editorPreview]) {
+                            if (screen) applyGlassPalette(screen);
+                        }
+                    };
+                    wallpaper.src = url;
                 }
 
                 async function refreshWallpaper() {
@@ -1084,6 +1165,7 @@
                         window.u2LockNotifications?.setPreview(preview);
                         if (preview) {
                             preview.style.setProperty('--lock-wallpaper-image', root.style.getPropertyValue('--lock-wallpaper-image'));
+                            applyGlassPalette(preview);
                         }
                         updateClock();
                     },
@@ -1092,6 +1174,7 @@
                             const screen = document.createElement('div');
                             screen.className = 'lock-editor-screen';
                             screen.style.setProperty('--lock-wallpaper-image', root.style.getPropertyValue('--lock-wallpaper-image'));
+                            applyGlassPalette(screen);
                             const clone = cloneWake();
                             clone.querySelector('.startup-lock-music').removeAttribute('aria-hidden');
                             const actions = clone.querySelector('.startup-lock-actions');
