@@ -1154,7 +1154,7 @@
         />
         <link
             rel="stylesheet"
-            href="css/home.css?v=20260731-ios-swipe-icon-flicker-v1&layout=20260801-fixed-grid-v1&performance=20260801-v1&desktop=20260830-widget-grid-heights-v1&drag=20260920-v1&repair=20261003&settings=20261010-r1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&field-focus=1"
+            href="css/home.css?v=20260731-ios-swipe-icon-flicker-v1&layout=20260801-fixed-grid-v1&performance=20260801-v1&desktop=20260830-widget-grid-heights-v1&drag=20260920-v1&repair=20261003&settings=20261010-r1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&field-focus=1&grid-inset=1"
         />
         <link rel="stylesheet" href="css/worldbook.css?v=20261007-107-r1&apk-sync=113-selective-20261022&field-focus=1" />
         <link rel="stylesheet" href="css/app_guide_modal.css?v=20261007-107-r1&repair=20261101-local-ui-v1" />
@@ -1202,7 +1202,7 @@
         <link rel="stylesheet" href="css/appstore.css?v=20260830-runner-back-v7&repair=20261003" />
         <link rel="stylesheet" href="css/gallery.css?v=20260829-gallery-ios26-v8&repair=20261003" />
         <link rel="stylesheet" href="css/cycle.css?v=20261009-gpt-restore1&apk-sync=119-selective-20261026" />
-        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1&lock=2" />
+        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1&lock=2&calendar=1" />
         <link rel="stylesheet" href="css/cphone_lock.css?v=2" />
         <link
             rel="stylesheet"
@@ -19712,45 +19712,58 @@
                 tabindex="-1"
                 style="background-color: #fbfbfc; padding-top: 0;"
             >
-                <!-- 中间 6 个 App (使用 Grid) -->
-                <div
-                    class="cphone-home-grid"
-                    style="padding: max(80px, calc(60px + var(--safe-top))) 30px 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px 15px;"
-                >
-                    <!-- Music -->
-                    <div id="friend-phone-app-music" aria-label="Music" title="Music" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-music cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-music.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Music</div>
-                    </div>
-                    <!-- 健康 -->
-                    <div id="friend-phone-app-health" aria-label="Health" title="Health" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-heart cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-health.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Health</div>
-                    </div>
-                    <!-- Pay -->
-                    <div id="friend-phone-app-pay" aria-label="Wallet" title="Wallet" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-wallet cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-wallet.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Wallet</div>
-                    </div>
-                    <!-- Game -->
-                    <div id="friend-phone-app-game" aria-label="Games" title="Games" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-gamepad cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-games.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Games</div>
-                    </div>
-                    <!-- 电话 -->
-                    <div id="friend-phone-app-call" aria-label="Phone" title="Phone" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-phone cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-phone.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Phone</div>
-                    </div>
-                    <!-- 文件 (Files) -->
-                    <div id="friend-phone-app-files" aria-label="Files" title="Files" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-folder cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-files.jpg" alt=""></div>
-                        <div class="friend-phone-app-label app-name">Files</div>
-                    </div>
-                    <!-- Weibo -->
-                    <div id="friend-phone-app-weibo" aria-label="Weibo" title="Weibo" class="app-item">
-                        <div class="app-icon icon-placeholder cphone-app-icon"><i class="fab fa-weibo cphone-app-icon-fallback" aria-hidden="true"></i></div>
-                        <div class="friend-phone-app-label app-name">Weibo</div>
+                <div class="cphone-home-content">
+                    <figure class="cphone-calendar" lang="en" aria-labelledby="cphone-calendar-label">
+                        <div class="cphone-calendar-card">
+                            <div class="cphone-calendar-summary">
+                                <div class="cphone-calendar-weekday"></div>
+                                <div class="cphone-calendar-date"></div>
+                                <div class="cphone-calendar-empty">No Events Today</div>
+                            </div>
+                            <div class="cphone-calendar-month">
+                                <div class="cphone-calendar-month-name"></div>
+                                <div class="cphone-calendar-days"></div>
+                            </div>
+                        </div>
+                        <figcaption id="cphone-calendar-label">Calendar</figcaption>
+                    </figure>
+
+                    <div class="cphone-home-grid">
+                        <!-- Music -->
+                        <div id="friend-phone-app-music" aria-label="Music" title="Music" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-music cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-music.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Music</div>
+                        </div>
+                        <!-- 健康 -->
+                        <div id="friend-phone-app-health" aria-label="Health" title="Health" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-heart cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-health.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Health</div>
+                        </div>
+                        <!-- Pay -->
+                        <div id="friend-phone-app-pay" aria-label="Wallet" title="Wallet" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-wallet cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-wallet.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Wallet</div>
+                        </div>
+                        <!-- Game -->
+                        <div id="friend-phone-app-game" aria-label="Games" title="Games" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-gamepad cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-games.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Games</div>
+                        </div>
+                        <!-- 电话 -->
+                        <div id="friend-phone-app-call" aria-label="Phone" title="Phone" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-phone cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-phone.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Phone</div>
+                        </div>
+                        <!-- 文件 (Files) -->
+                        <div id="friend-phone-app-files" aria-label="Files" title="Files" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-folder cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-files.jpg" alt=""></div>
+                            <div class="friend-phone-app-label app-name">Files</div>
+                        </div>
+                        <!-- Weibo -->
+                        <div id="friend-phone-app-weibo" aria-label="Weibo" title="Weibo" class="app-item">
+                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fab fa-weibo cphone-app-icon-fallback" aria-hidden="true"></i></div>
+                            <div class="friend-phone-app-label app-name">Weibo</div>
+                        </div>
                     </div>
                 </div>
 
@@ -21472,7 +21485,7 @@
         <script src="js/tiktok/2_core.js?v=20260712-tiktok-feed-cleanup-v1&open-performance=20260801-v1&startup-queue=20260804-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&home-avatar-migration=20261023-v1"></script>
         <script src="js/cphone_call.js?v=119&ui-fix=20261026-1"></script>
         <script src="js/cphone_lock.js?v=2"></script>
-        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=2"></script>
+        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=2&calendar=1"></script>
         <script src="js/tiktok/3_home.js?v=20261007-107-r1&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/5_profile.js?v=20260712-tiktok-polish-v1&performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&v-update=20261123"></script>

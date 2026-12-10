@@ -19,6 +19,10 @@
             ) || null;
     const value_9 = (message_17) =>
             Number(message_17?.timestamp || message_17?.updatedAt || message_17?.generatedAt) || 0;
+    const calendarWeekday = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+    const calendarMonth = new Intl.DateTimeFormat('en-US', { month: 'long' });
+    const calendarHeaders = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
     const cphoneApp_3 = {
         initialized: false,
         selectedId: '',
@@ -132,8 +136,18 @@
             this.lockView.addEventListener('u2:view-closing', () => {
                 this.openSequence += 1;
             });
+            this.phoneView.addEventListener('u2:view-opened', () => {
+                this.phoneView.querySelector('.cphone-home-content').scrollTop = 0;
+                this.refreshCalendar();
+            });
             this.phoneView.addEventListener('u2:view-closing', () => {
                 this.messagesOpenSequence += 1;
+                clearTimeout(this.calendarTimer);
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && this.phoneView.classList.contains('active')) {
+                    this.refreshCalendar();
+                }
             });
             document.addEventListener('u2:view-opened', ({ target }) => {
                 if (target !== this.phoneView && target !== this.smsView && target.matches('.app-view'))
@@ -667,6 +681,37 @@
                 this.selectedId = String(friend?.id ?? '');
                 this.paintLockAvatar(friend);
             });
+        },
+        refreshCalendar() {
+            clearTimeout(this.calendarTimer);
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = now.getMonth();
+            const today = now.getDate();
+            const firstWeekday = new Date(year, month, 1).getDay();
+            const monthLength = new Date(year, month + 1, 0).getDate();
+            const calendar = this.phoneView.querySelector('.cphone-calendar');
+            calendar.querySelector('.cphone-calendar-weekday').textContent = calendarWeekday.format(now);
+            calendar.querySelector('.cphone-calendar-date').textContent = today;
+            calendar.querySelector('.cphone-calendar-month-name').textContent = calendarMonth.format(now);
+
+            const days = calendar.querySelector('.cphone-calendar-days');
+            const cells = document.createDocumentFragment();
+            const dates = Array.from({ length: firstWeekday + monthLength }, (_, index) =>
+                index < firstWeekday ? '' : index - firstWeekday + 1,
+            );
+            [...calendarHeaders, ...dates].forEach((value, index) => {
+                const cell = document.createElement('span');
+                cell.textContent = value;
+                const weekday = index % 7;
+                cell.classList.toggle('is-weekend', weekday === 0 || weekday === 6);
+                if (value === today) cell.setAttribute('aria-current', 'date');
+                cells.appendChild(cell);
+            });
+            days.style.setProperty('--calendar-rows', Math.max(5, Math.ceil(dates.length / 7)) + 1);
+            days.replaceChildren(cells);
+            const midnight = new Date(year, month, today + 1);
+            this.calendarTimer = setTimeout(() => this.refreshCalendar(), midnight - now);
         },
         async prepareDesktop() {
             const sequence = this.openSequence;

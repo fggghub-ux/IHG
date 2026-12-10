@@ -220,21 +220,122 @@
     height: 100%;
     object-fit: cover;
 }
+#lovers-friend-phone-view .cphone-home-content {
+    flex: 1;
+    min-height: 0;
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-grid-top));
+    margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.cphone-calendar {
+    container-type: inline-size;
+    margin: 0 var(--home-grid-inset) 24px;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.cphone-calendar-card {
+    position: relative;
+    aspect-ratio: 1126 / 528;
+    border-radius: 8cqw;
+    background: linear-gradient(#1f1f1f, #0b0b0b);
+    box-shadow:
+        inset 0 1px 1px #ffffff29,
+        inset 0 -1px 2px #ffffff38,
+        inset 0 0 1px #ffffff20;
+    font-variant-numeric: tabular-nums;
+}
+
+.cphone-calendar-summary,
+.cphone-calendar-month {
+    position: absolute;
+    top: 5.05cqw;
+    bottom: 5cqw;
+}
+
+.cphone-calendar-summary {
+    left: 5.3cqw;
+    width: 45cqw;
+}
+
+.cphone-calendar-month {
+    left: 53.6cqw;
+    right: 4.3cqw;
+}
+
+.cphone-calendar-weekday,
+.cphone-calendar-month-name {
+    color: #ff454b;
+    font-size: 3.35cqw;
+    font-weight: 700;
+    line-height: 1.06;
+    text-transform: uppercase;
+}
+
+.cphone-calendar-date {
+    margin-top: .5cqw;
+    font-size: 9.4cqw;
+    font-weight: 600;
+    letter-spacing: -.25cqw;
+    line-height: 1;
+}
+
+.cphone-calendar-empty {
+    position: absolute;
+    top: 21.2cqw;
+    font-size: 4.25cqw;
+    font-weight: 500;
+    line-height: 1.14;
+    color: #9b9b9d;
+}
+
+.cphone-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--calendar-rows, 6), minmax(0, 1fr));
+    height: 32.1cqw;
+    margin: 1.8cqw -.9cqw 0;
+    align-items: center;
+    justify-items: center;
+    font-size: 2.75cqw;
+    font-weight: 680;
+    line-height: 1;
+}
+
+.cphone-calendar-days .is-weekend {
+    color: #929294;
+}
+
+.cphone-calendar-days [aria-current='date'] {
+    display: grid;
+    place-items: center;
+    width: 4.85cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ff4148;
+    color: #fff;
+}
+
+.cphone-calendar figcaption {
+    margin-top: 1.55cqw;
+    font-size: 3.05cqw;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+}
+
 #lovers-friend-phone-view .cphone-home-grid {
+    display: grid;
     box-sizing: border-box;
     width: 100%;
-    min-height: 0;
-    flex: 1;
-    margin-top: calc(var(--safe-top) + 168px);
     padding: 0 22px 22px !important;
-    margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px);
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: max-content;
     align-content: start;
     justify-items: center;
     gap: 24px 10px !important;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
 }
 #lovers-friend-phone-view .cphone-home-grid > div {
     width: 100%;
