@@ -71,8 +71,8 @@
                     radial-gradient(90% 50% at 85% 55%, #50505659 0%, #50505600 70%),
                     linear-gradient(180deg, #3a3a3e 0%, #2a2a2d 38%, #1b1b1d 70%, #0e0e0f 100%);
                 --lock-wallpaper: var(--lock-wallpaper-image, none) center / cover no-repeat, var(--lock-backdrop);
-                --lock-glass-ambient: 120, 160, 220;
-                --lock-glass-tint: 60, 82, 118;
+                --lock-glass-ambient: 160, 160, 160;
+                --lock-glass-tint: 88, 88, 88;
                 --lock-glass-alpha: .40;
                 --lock-glass-blur: 26px;
                 --lock-glass-sat: 170%;
@@ -261,7 +261,7 @@
             .startup-lock-notice-time {
                 flex: none;
                 margin-left: auto;
-                color: #ffffffa6;
+                color: var(--lock-ink-subtle, #ffffffa6);
                 font-size: calc(2.95 * var(--notice-unit));
                 font-weight: 500;
                 white-space: nowrap;
@@ -325,7 +325,7 @@
                 align-items: center;
                 gap: calc(2.6 * var(--music-unit));
                 padding-inline: calc(.55 * var(--music-unit));
-                color: #ffffffab;
+                color: var(--lock-ink-subtle, #ffffffab);
                 font-size: calc(3.35 * var(--music-unit));
                 font-weight: 500;
                 font-variant-numeric: tabular-nums;
@@ -337,14 +337,14 @@
                 height: calc(1.35 * var(--music-unit));
                 overflow: hidden;
                 border-radius: 999px;
-                background: #ffffff38;
+                background: var(--lock-track, #ffffff38);
             }
             .startup-lock-music-track::before {
                 content: "";
                 display: block;
                 width: 42.17%;
                 height: 100%;
-                background: #ffffffa6;
+                background: var(--lock-ink-subtle, #ffffffa6);
             }
             .startup-lock-music-keys {
                 display: grid;
@@ -394,7 +394,7 @@
                 .startup-lock-notice-card, .startup-lock-notice-cross) {
                 position: relative;
                 isolation: isolate;
-                background: rgba(var(--lock-glass-tint), var(--lock-surface-alpha, var(--lock-glass-alpha)));
+                background: rgba(var(--lock-surface-tint, var(--lock-glass-tint)), var(--lock-surface-alpha, var(--lock-glass-alpha)));
                 -webkit-backdrop-filter: blur(var(--lock-surface-blur, var(--lock-glass-blur))) saturate(var(--lock-glass-sat));
                 backdrop-filter: blur(var(--lock-surface-blur, var(--lock-glass-blur))) saturate(var(--lock-glass-sat));
                 box-shadow:
@@ -427,38 +427,51 @@
                 z-index: 1;
             }
             :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
-                .startup-lock-notice-card, .startup-lock-notice-cross) > * {
+                .startup-lock-notice-card, .startup-lock-notice-cross) > :not(.startup-lock-refraction) {
                 z-index: 2;
             }
             .startup-lock-notice-card {
-                --lock-surface-alpha: min(.85, calc(var(--lock-glass-alpha) + .16));
-                --lock-surface-blur: calc(var(--lock-glass-blur) * 1.25);
-            }
-            .has-lock-refraction {
-                isolation: isolate;
+                --lock-surface-tint: 255, 255, 255;
+                --lock-surface-alpha: .12;
+                --lock-surface-blur: 12px;
+                --lock-shadow-glass: 0 0 transparent;
             }
             .startup-lock-refraction {
                 display: none;
                 position: absolute;
-                z-index: -1;
+                inset: 0;
+                z-index: 0;
+                overflow: hidden;
+                border-radius: inherit;
                 pointer-events: none;
+            }
+            .startup-lock-refraction canvas {
+                display: block;
+                position: absolute;
+                max-width: none;
             }
             .has-lock-refraction > .startup-lock-refraction {
                 display: block;
             }
-            .startup-lock-code.has-lock-refraction::before {
-                visibility: hidden;
-            }
-            .has-lock-refraction :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
-                .startup-lock-notice-card, .startup-lock-notice-cross) {
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross).has-lock-refraction {
                 background: transparent;
                 box-shadow: none;
                 -webkit-backdrop-filter: none;
                 backdrop-filter: none;
             }
-            .has-lock-refraction :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
-                .startup-lock-notice-card, .startup-lock-notice-cross)::before {
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross).has-lock-refraction::before {
                 display: none;
+            }
+            :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross)[data-lock-ink="dark"],
+            [data-lock-glass="light"] :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross):not(.has-lock-refraction),
+            [data-lock-glass="light"] :is(.startup-lock-notice-heading h2, .startup-lock-focus) {
+                color: #202936;
+                --lock-ink-subtle: #202936b3;
+                --lock-track: #20293638;
             }
             .startup-lock-round svg {
                 width: 49%;
@@ -476,7 +489,7 @@
             .startup-lock-focus svg {
                 width: 1.1em;
                 height: 1.1em;
-                color: #fff;
+                color: currentColor;
             }
             :is(#startup-lock, .lock-settings-preview-screen, .lock-editor-screen) .startup-lock-bar {
                 position: absolute;
@@ -945,8 +958,11 @@
                     clone.querySelector('.startup-lock-bar').replaceWith(
                         Object.assign(document.createElement('span'), { className: 'startup-lock-bar' }),
                     );
-                    clone.classList.remove('has-lock-refraction');
-                    clone.querySelectorAll('.startup-lock-refraction').forEach((canvas) => canvas.remove());
+                    clone.querySelectorAll('.has-lock-refraction').forEach((control) => {
+                        control.classList.remove('has-lock-refraction');
+                        delete control.dataset.lockInk;
+                        control.querySelector('.startup-lock-refraction')?.remove();
+                    });
                     clone.querySelector('.startup-lock-notifications').hidden = true;
                     clone.querySelector('.startup-lock-notice-list').replaceChildren();
                     return clone;
@@ -21404,7 +21420,7 @@
         <script src="js/export_file.js?v=20260907-capacitor-v1&repair=20261003&apk-sync=117-selective-20261022"></script>
         <script src="js/about_info_modal.js?v=20261007-107-r1&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/lock_screen_notifications.js?v=2"></script>
-        <script type="module" src="js/lock_screen_refraction.mjs?v=1"></script>
+        <script type="module" src="js/lock_screen_refraction.mjs?v=2"></script>
         <script src="js/login.js?v=20260801-resume-recovery-v1&changelog-notice=20260819-v1&repair=20261003&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/app_guide_modal.js?v=20261007-107-r1&repair=20261101-local-ui-v1"></script>
         <script src="js/viewport_layout.js?v=20261020-ipad-apk-layout&status-viewport=20261024-v1"></script>

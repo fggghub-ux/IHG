@@ -1,21 +1,16 @@
 const lock = window.u2StartupLock;
 const roundControls = '.startup-lock-round, .startup-lock-notice-cross, [data-digit]';
+const glassControls = roundControls + ', .startup-lock-notice-card, .startup-lock-music';
+const whiteTint = (alpha) => ({ r: 1, g: 1, b: 1, a: alpha });
 const circle = {
     blur: 4, bezelWidth: 30, ior: 1.5, thickness: 30,
-    tint: { r: 0, g: 0, b: 0, a: .25 },
-    shadowColor: { r: 0, g: 0, b: 0, a: .22 },
-    shadowOffsetY: 8, shadowBlur: 22, specularOpacity: .54,
+    tint: { r: 0, g: 0, b: 0, a: .25 }, specularOpacity: .54,
 };
-const notification = {
-    blur: 12, bezelWidth: 18, tint: { r: .82, g: .92, b: .95, a: .22 },
-    shadowColor: { r: 0, g: 0, b: 0, a: .2 },
-    shadowOffsetY: 7, shadowBlur: 21, specularOpacity: .6,
-};
+const notification = { blur: 12, bezelWidth: 18, tint: whiteTint(.12), specularOpacity: .6 };
 const music = {
-    lightDirection: -Math.PI / 6, bezelWidth: 44, tint: { r: 1, g: 1, b: 1, a: .12 },
-    shadowColor: { r: 0, g: 0, b: 0, a: .1 },
-    shadowOffsetY: 14, shadowBlur: 30, specularOpacity: .7, specularFalloff: 1,
-    specularWidth: 1, specularStrength: 1, specularSharpness: 3, oppositeSpecularStrength: .5,
+    lightDirection: -Math.PI / 6, bezelWidth: 44, tint: whiteTint(.12),
+    specularOpacity: .7, specularFalloff: 1, specularWidth: 1,
+    specularStrength: 1, specularSharpness: 3, oppositeSpecularStrength: .5,
 };
 
 if (navigator.gpu && lock) {
@@ -25,34 +20,59 @@ if (navigator.gpu && lock) {
     let surface;
     let wallpaper;
     let frame = 0;
-    let settling = 0;
-    const layers = new Map();
+    let scrollDelay;
+    const tiles = new Map();
+    const targets = new Map();
+    const source = document.createElement('canvas');
+    const painter = source.getContext('2d');
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 6;
+    const probePainter = probe.getContext('2d', { willReadFrequently: true });
     const resize = new ResizeObserver(invalidate);
     const changes = new MutationObserver(invalidate);
 
     function invalidate() {
-        if (!frame && !unavailable && !document.hidden) frame = requestAnimationFrame(update);
+        if (!frame && !scrollDelay && !unavailable && !document.hidden) frame = requestAnimationFrame(update);
     }
 
-    function destroyLayer(layer) {
-        layer.canvas.remove();
-        layer.context.unconfigure();
-        layer.backdrop?.destroy();
-        layer.core.destroy();
+    function onScroll() {
+        clearTimeout(scrollDelay);
+        scrollDelay = setTimeout(() => {
+            scrollDelay = null;
+            invalidate();
+        }, 90);
+    }
+
+    function removeTile(element) {
+        const tile = tiles.get(element);
+        if (!tile) return;
+        tile.layer.remove();
+        tile.context.unconfigure();
+        element.classList.remove('has-lock-refraction');
+        delete element.dataset.lockInk;
+        tiles.delete(element);
     }
 
     function clearSurface() {
         changes.disconnect();
         resize.disconnect();
-        surface?.removeEventListener('scroll', invalidate, true);
-        surface?.classList.remove('has-lock-refraction');
-        for (const layer of layers.values()) destroyLayer(layer);
-        layers.clear();
+        clearTimeout(scrollDelay);
+        scrollDelay = null;
+        surface?.removeEventListener('scroll', onScroll, true);
+        surface?.removeEventListener('animationend', invalidate);
+        for (const element of tiles.keys()) removeTile(element);
+    }
+
+    function destroyTarget(target) {
+        target.backdrop.destroy();
+        target.core.destroy();
     }
 
     function fail() {
         unavailable = true;
         clearSurface();
+        for (const target of targets.values()) destroyTarget(target);
+        targets.clear();
     }
 
     async function initialize() {
@@ -74,83 +94,120 @@ if (navigator.gpu && lock) {
         if (!surface) return;
         resize.observe(surface);
         changes.observe(surface, {
-            subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'],
+            subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class'],
         });
-        surface.addEventListener('scroll', invalidate, true);
-        settling = performance.now() + 550;
+        surface.addEventListener('scroll', onScroll, true);
+        surface.addEventListener('animationend', invalidate);
     }
 
-    function createLayer(name) {
+    function createTile(element) {
         const canvas = document.createElement('canvas');
-        canvas.className = 'startup-lock-refraction';
-        canvas.setAttribute('aria-hidden', 'true');
         const context = canvas.getContext('webgpu');
         if (!context) throw new Error('WebGPU canvas unavailable');
         context.configure({ device: gpu.device, format: gpu.format, alphaMode: 'premultiplied' });
-        const core = new gpu.WebGpuGlassCore({ device: gpu.device, format: gpu.format });
-        const source = document.createElement('canvas');
-        const layer = { canvas, context, core, source, painter: source.getContext('2d') };
-        surface.append(canvas);
-        layers.set(name, layer);
-        return layer;
+        const layer = document.createElement('span');
+        layer.className = 'startup-lock-refraction';
+        layer.setAttribute('aria-hidden', 'true');
+        layer.append(canvas);
+        element.prepend(layer);
+        const tile = { layer, canvas, context };
+        tiles.set(element, tile);
+        return tile;
     }
 
-    function renderLayer(name, region, stage, groups, dpr, keypad) {
-        const layer = layers.get(name) || createLayer(name);
-        const { canvas, painter, source } = layer;
-        const w = Math.max(1, Math.round(region.width * dpr));
-        const h = Math.max(1, Math.round(region.height * dpr));
-        const css = [region.x, region.y, region.width, region.height].map((n) => n + 'px').join(' ');
-        if (css !== layer.css) {
-            layer.css = css;
-            canvas.style.left = region.x + 'px';
-            canvas.style.top = region.y + 'px';
-            canvas.style.width = region.width + 'px';
-            canvas.style.height = region.height + 'px';
-        }
-        if (canvas.width !== w || canvas.height !== h || !layer.backdrop) {
-            canvas.width = source.width = w;
-            canvas.height = source.height = h;
-            layer.backdrop?.destroy();
-            layer.backdrop = gpu.device.createTexture({
-                size: [w, h], format: 'rgba8unorm',
+    function targetFor(width, height) {
+        const key = width + ':' + height;
+        let target = targets.get(key);
+        if (target) {
+            targets.delete(key);
+        } else {
+            const backdrop = gpu.device.createTexture({
+                size: [width, height], format: 'rgba8unorm',
                 usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
             });
-            layer.image = null;
+            target = { backdrop, core: new gpu.WebGpuGlassCore({ device: gpu.device, format: gpu.format }) };
         }
-        const crop = [stage.width, stage.height, region.x, region.y, dpr, keypad].join(':');
-        if (layer.image !== wallpaper || layer.crop !== crop) {
-            layer.image = wallpaper;
-            layer.crop = crop;
-            const scale = Math.max(stage.width / wallpaper.naturalWidth, stage.height / wallpaper.naturalHeight);
-            const width = wallpaper.naturalWidth * scale;
-            const height = wallpaper.naturalHeight * scale;
-            painter.setTransform(dpr, 0, 0, dpr, 0, 0);
-            painter.clearRect(0, 0, w / dpr, h / dpr);
-            painter.filter = keypad ? 'blur(' + 1.5 * dpr + 'px)' : 'none';
-            painter.drawImage(wallpaper, (stage.width - width) / 2 - region.x,
-                (stage.height - height) / 2 - region.y, width, height);
-            painter.filter = 'none';
-            if (keypad) {
-                painter.fillStyle = 'rgba(0, 0, 0, .38)';
-                painter.fillRect(0, 0, w / dpr, h / dpr);
-            }
-            gpu.device.queue.copyExternalImageToTexture({ source }, {
-                texture: layer.backdrop, premultipliedAlpha: true,
-            }, [w, h]);
+        targets.set(key, target);
+        if (targets.size > 6) {
+            const oldest = targets.keys().next().value;
+            destroyTarget(targets.get(oldest));
+            targets.delete(oldest);
         }
+        return target;
+    }
 
-        const scene = new gpu.Scene();
-        for (const [material, shapes, opacity] of groups) {
-            if (!shapes.length) continue;
-            const group = new gpu.Container({ ...material, spacing: 0, blendSupportGating: false, opacity });
-            for (const shape of shapes) {
-                group.add(new gpu.Glass({ ...shape, x: shape.x - region.x, y: shape.y - region.y }));
-            }
-            scene.add(group);
+    function paintWallpaper(box, stage, dpr, padding, pixelWidth, pixelHeight) {
+        if (source.width !== pixelWidth) source.width = pixelWidth;
+        if (source.height !== pixelHeight) source.height = pixelHeight;
+        const scale = Math.max(stage.width / wallpaper.naturalWidth, stage.height / wallpaper.naturalHeight);
+        const width = wallpaper.naturalWidth * scale;
+        const height = wallpaper.naturalHeight * scale;
+        painter.setTransform(dpr, 0, 0, dpr, 0, 0);
+        painter.clearRect(0, 0, pixelWidth / dpr, pixelHeight / dpr);
+        painter.filter = stage.keypad ? 'blur(' + 1.5 * dpr + 'px)' : 'none';
+        painter.drawImage(wallpaper, (stage.width - width) / 2 - box.x + padding,
+            (stage.height - height) / 2 - box.y + padding, width, height);
+        painter.filter = 'none';
+        if (stage.keypad) {
+            painter.fillStyle = 'rgba(0, 0, 0, .38)';
+            painter.fillRect(0, 0, pixelWidth / dpr, pixelHeight / dpr);
         }
-        layer.core.render({ scene, width: w, height: h, dpr,
-            outputTexture: layer.context.getCurrentTexture(), backdropTexture: layer.backdrop });
+    }
+
+    function brightness(box, padding, dpr) {
+        probePainter.clearRect(0, 0, 6, 6);
+        probePainter.drawImage(source, padding * dpr, padding * dpr,
+            box.width * dpr, box.height * dpr, 0, 0, 6, 6);
+        const pixels = probePainter.getImageData(0, 0, 6, 6).data;
+        let total = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+            total += (pixels[i] * .2126 + pixels[i + 1] * .7152 + pixels[i + 2] * .0722) * pixels[i + 3] / 255;
+        }
+        return total / (36 * 255);
+    }
+
+    function renderTile(element, box, stage, dpr) {
+        const tile = tiles.get(element) || createTile(element);
+        const isRound = element.matches(roundControls);
+        const style = getComputedStyle(element);
+        const radius = isRound ? Math.min(box.width, box.height) / 2 : parseFloat(style.borderTopLeftRadius);
+        const material = isRound ? circle : element.matches('.startup-lock-music') ? music : notification;
+        const padding = Math.ceil(Math.max(24, material.bezelWidth + 8));
+        const width = Math.ceil((box.width + padding * 2) * dpr);
+        const height = Math.ceil((box.height + padding * 2) * dpr);
+        const key = [box.x, box.y, box.width, box.height, stage.width, stage.height, stage.light, dpr, radius].join(':');
+        if (tile.key === key && tile.wallpaper === wallpaper) return;
+        tile.key = key;
+        tile.wallpaper = wallpaper;
+        const { canvas } = tile;
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        canvas.style.left = -padding + 'px';
+        canvas.style.top = -padding + 'px';
+        canvas.style.width = width / dpr + 'px';
+        canvas.style.height = height / dpr + 'px';
+
+        paintWallpaper(box, stage, dpr, padding, width, height);
+        const light = brightness(box, padding, dpr);
+        const tint = isRound && (stage.light || light > .61) ? whiteTint(.12) : material.tint;
+        const outputLight = light * (1 - tint.a) + tint.r * tint.a;
+        element.dataset.lockInk = outputLight > .56 ? 'dark' : 'light';
+
+        const { core, backdrop } = targetFor(width, height);
+        gpu.device.queue.copyExternalImageToTexture({ source }, {
+            texture: backdrop, premultipliedAlpha: true,
+        }, [width, height]);
+        const scene = new gpu.Scene();
+        const group = new gpu.Container({
+            ...material, tint, spacing: 0, blendSupportGating: false, shadowColor: { r: 0, g: 0, b: 0, a: 0 },
+        });
+        group.add(new gpu.Glass({
+            x: padding, y: padding, width: box.width, height: box.height,
+            cornerRadius: radius, cornerSmoothing: 0,
+        }));
+        scene.add(group);
+        core.render({ scene, width, height, dpr, outputTexture: tile.context.getCurrentTexture(), backdropTexture: backdrop });
+        if (!element.classList.contains('has-lock-refraction')) element.classList.add('has-lock-refraction');
     }
 
     function draw() {
@@ -159,56 +216,35 @@ if (navigator.gpu && lock) {
         if (!width || !height) return;
         const bounds = surface.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return;
-        const stage = { x: 0, y: 0, width, height };
+        const stage = { width, height, keypad: surface.classList.contains('startup-lock-code'),
+            light: Boolean(surface.closest('[data-lock-glass="light"]')) };
         const scaleX = bounds.width / width;
         const scaleY = bounds.height / height;
-        const keypad = surface.classList.contains('startup-lock-code');
         const dpr = Math.min(devicePixelRatio || 1, 2);
-        const measure = (element) => {
+        const list = surface.querySelector('.startup-lock-notice-list')?.getBoundingClientRect();
+        const keep = new Set();
+        for (const element of surface.querySelectorAll(glassControls)) {
             const rect = element.getBoundingClientRect();
-            return { x: (rect.x - bounds.x) / scaleX, y: (rect.y - bounds.y) / scaleY,
-                width: rect.width / scaleX, height: rect.height / scaleY };
-        };
-        const shapes = (selector, rounded = false) => [...surface.querySelectorAll(selector)]
-            .filter((el) => el.getClientRects().length > 0)
-            .map((el) => {
-                const shape = measure(el);
-                const radius = rounded ? shape.width / 2 : parseFloat(getComputedStyle(el).borderTopLeftRadius);
-                return { ...shape, cornerRadius: radius, cornerSmoothing: 0 };
-            });
-
-        const fixed = [
-            [circle, shapes(roundControls, true), 1],
-            [music, shapes('.startup-lock-music'), 1],
-        ];
-        renderLayer('screen', stage, stage, fixed, dpr, keypad);
-
-        const list = surface.querySelector('.startup-lock-notice-list');
-        if (list?.clientHeight) {
-            const region = measure(list);
-            const rows = [...list.querySelectorAll('.startup-lock-notice-card')].flatMap((el) => {
-                const shape = measure(el);
-                if (shape.y + shape.height <= region.y || shape.y >= region.y + region.height) return [];
-                const style = getComputedStyle(el);
-                return [[notification, [{ ...shape, cornerRadius: parseFloat(style.borderTopLeftRadius), cornerSmoothing: 0 }],
-                    Number(style.opacity)]];
-            });
-            renderLayer('notifications', region, stage, rows, dpr, false);
-        } else if (layers.has('notifications')) {
-            destroyLayer(layers.get('notifications'));
-            layers.delete('notifications');
+            if (!rect.width || !rect.height) continue;
+            if (list && element.matches('.startup-lock-notice-card') &&
+                (rect.bottom <= list.top || rect.top >= list.bottom)) continue;
+            keep.add(element);
+            renderTile(element, {
+                x: (rect.x - bounds.x) / scaleX, y: (rect.y - bounds.y) / scaleY,
+                width: rect.width / scaleX, height: rect.height / scaleY,
+            }, stage, dpr);
         }
-        if (!surface.classList.contains('has-lock-refraction')) surface.classList.add('has-lock-refraction');
+        for (const element of tiles.keys()) if (!keep.has(element)) removeTile(element);
     }
 
-    function update(now) {
+    function update() {
         frame = 0;
         const target = lock.getGlassScreen();
-        switchSurface(target?.surface);
+        switchSurface(target.surface);
         if (!surface) return;
         wallpaper = target.wallpaper;
         if (!wallpaper) {
-            if (surface.classList.contains('has-lock-refraction')) surface.classList.remove('has-lock-refraction');
+            for (const element of tiles.keys()) removeTile(element);
             return;
         }
         if (!gpu) {
@@ -217,8 +253,6 @@ if (navigator.gpu && lock) {
         }
         try {
             draw();
-            if (now < settling && surface.getAnimations?.({ subtree: true }).some((item) =>
-                item.playState === 'running')) invalidate();
         } catch (_) {
             fail();
         }
