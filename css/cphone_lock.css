@@ -14,10 +14,6 @@
     display: none;
 }
 
-#cphone-lock-view.cphone-lock-revealed {
-    transition: none;
-}
-
 #cphone-lock-view :is(.cphone-lock-music-art, .cphone-lock-weather, .cphone-lock-keypad button, .cphone-lock-cancel) {
     appearance: none;
     border: 0;
@@ -69,7 +65,7 @@
     padding-top: max(calc(var(--cphone-lock-top) + 10px), var(--cphone-lock-clock-top, 10.4cqh));
     text-align: center;
 }
-.cphone-lock-clock-content {
+.cphone-lock-wake.is-returning .cphone-lock-clock-content {
     animation: cphone-lock-rise 0.5s var(--cphone-lock-ease) both;
 }
 .cphone-lock-date, .cphone-lock-time {
@@ -182,6 +178,8 @@
     border-radius: calc(5.5 * var(--music-unit));
     color: #fff;
     pointer-events: none;
+}
+.cphone-lock-wake.is-returning .cphone-lock-music {
     animation: cphone-lock-fade 0.5s 0.2s both;
 }
 .cphone-lock-music-top {
@@ -284,6 +282,8 @@
     align-items: center;
     justify-content: space-between;
     padding-inline: 11.65%;
+}
+.cphone-lock-wake.is-returning .cphone-lock-actions {
     animation: cphone-lock-fade 0.5s 0.2s backwards;
 }
 .cphone-lock-round {

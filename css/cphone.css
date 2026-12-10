@@ -12,6 +12,10 @@
     display: flex;
 }
 
+:is(#cphone-lock-view, #cphone-view, #lovers-friend-phone-view):not(.active) {
+    display: none;
+}
+
 :is(#cphone-lock-view, #cphone-view, #lovers-friend-phone-view) {
     --cphone-default-wallpaper: linear-gradient(180deg, #454545 0%, #3a3a3a 10%, #2b2b2b 25%, #202020 40%, #1b1b1b 50%, #171717 80%, #101010 100%);
 }
@@ -25,10 +29,6 @@
 
 :is(#cphone-lock-view, #cphone-view, #lovers-friend-phone-view):focus {
     outline: none;
-}
-
-:is(#cphone-view, #lovers-friend-phone-view).cphone-desktop-reveal {
-    transition: none;
 }
 
 .cphone-home-indicator {
@@ -60,6 +60,30 @@
 
 #lovers-friend-phone-view > .dock-container {
     bottom: max(20px, var(--safe-bottom));
+}
+
+#lovers-friend-phone-view .cphone-home-dock {
+    position: relative;
+    border-color: transparent;
+    background: linear-gradient(180deg, #1c1c1c, #171717);
+    box-shadow:
+        inset 0 1.4px 3px #ffffff1b,
+        inset 0 -1.6px 4px #ffffff24;
+}
+
+#lovers-friend-phone-view .cphone-home-dock::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #ffffff3a, #ffffff12 24%, #ffffff0d 67%, #ffffff35);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    filter: blur(.45px);
+    pointer-events: none;
 }
 
 .cphone-view[hidden],

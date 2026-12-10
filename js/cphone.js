@@ -680,7 +680,8 @@
                     this.closeMessages();
                     this.emptyView.inert = false;
                     this.emptyView.setAttribute('aria-hidden', 'false');
-                    return this.revealDesktop(this.emptyView, () => window.openView(this.emptyView));
+                    window.openView(this.emptyView);
+                    return this.emptyView;
                 };
             }
             if (!window.lovesApp?.openFriendPhone) return null;
@@ -700,16 +701,9 @@
                 this.wallpaperRevision += 1;
                 this.paintWallpaper(wallpaper);
                 this.syncWallpaperSettings();
-                return this.revealDesktop(this.phoneView, () => window.lovesApp.openFriendPhone(friend));
+                window.lovesApp.openFriendPhone(friend);
+                return this.phoneView;
             };
-        },
-        revealDesktop(view, open) {
-            view.classList.add('cphone-desktop-reveal');
-            open();
-            // The lock screen supplies the entrance animation. Keep the app slide for closing.
-            view.getBoundingClientRect();
-            view.classList.remove('cphone-desktop-reveal');
-            return view;
         },
         async resolveWallpaper(value_120) {
                 const trim_121 = String(value_120?.cphoneWallpaperAssetId || '').trim();

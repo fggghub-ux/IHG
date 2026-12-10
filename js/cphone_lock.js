@@ -102,6 +102,7 @@
                 code.hidden = true;
                 code.classList.remove('is-leaving');
                 wake.classList.remove('is-swiping');
+                wake.classList.add('is-returning');
                 wake.hidden = false;
                 stage = 'lock';
                 root.focus({ preventScroll: true });
@@ -148,7 +149,6 @@
             wake.classList.add('is-unlocking');
             switchAfter(260, () => {
                 const desktop = openDesktop();
-                root.classList.add('cphone-lock-revealed');
                 window.closeView(root);
                 animateDesktop(desktop);
                 desktop.focus({ preventScroll: true });
@@ -215,8 +215,7 @@
             open() {
                 session += 1;
                 clearDigits();
-                root.classList.remove('cphone-lock-revealed');
-                wake.classList.remove('is-swiping', 'is-unlocking');
+                wake.classList.remove('is-swiping', 'is-unlocking', 'is-returning');
                 code.classList.remove('is-leaving');
                 wake.inert = false;
                 wake.hidden = false;
