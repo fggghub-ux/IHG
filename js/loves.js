@@ -5622,10 +5622,6 @@ openFriendPhone: function (phoneValue1) {
   String(this.currentFriend?.["id"] || "") !== String(phoneValue1?.["id"] || "") && (this._healthHistoryIndex = 0, this._payHistoryIndex = 0);
   this.currentFriend = phoneValue1, phoneValue2.style.backgroundImage = "none", this.bindFriendPhoneTranslationDelegation(phoneValue2);
   if (window.openView) window.openView(phoneValue2);
-  const phoneValue3 = document.getElementById("friend-phone-back-btn");
-  phoneValue3 && (phoneValue3.onclick = () => {
-    if (window.closeView) window.closeView(phoneValue2);
-  });
   const phoneValue4 = document.getElementById("friend-phone-settings-sheet"),
     phoneValue5 = document.getElementById("friend-phone-app-settings");
   if (phoneValue4) phoneValue4.dataset.friendId = String(phoneValue1.id);

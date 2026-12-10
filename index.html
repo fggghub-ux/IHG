@@ -66,10 +66,7 @@
                 --lock-top: env(safe-area-inset-top, 0px);
                 --lock-bottom: env(safe-area-inset-bottom, 0px);
                 --lock-ease: cubic-bezier(0.32, 0.72, 0, 1);
-                --lock-backdrop:
-                    radial-gradient(140% 60% at 50% -10%, #78787e8c 0%, #78787e00 70%),
-                    radial-gradient(90% 50% at 85% 55%, #50505659 0%, #50505600 70%),
-                    linear-gradient(180deg, #3a3a3e 0%, #2a2a2d 38%, #1b1b1d 70%, #0e0e0f 100%);
+                --lock-backdrop: linear-gradient(180deg, #454545 0%, #3a3a3a 10%, #2b2b2b 25%, #202020 40%, #1b1b1b 50%, #171717 80%, #101010 100%);
                 --lock-wallpaper: var(--lock-wallpaper-image, none) center / cover no-repeat, var(--lock-backdrop);
                 overflow: hidden;
                 background: #101011;
@@ -802,7 +799,7 @@
                     const version = ++wallpaperVersion;
                     const { wallpaper, url, usePhoto } = getSettings();
                     if (wallpaper === 'home') {
-                        paintWallpaper('assets/lock-screen-wallpaper.jpg');
+                        paintWallpaper('');
                     } else if (!usePhoto) {
                         paintWallpaper(url);
                     } else {
@@ -1205,7 +1202,8 @@
         <link rel="stylesheet" href="css/appstore.css?v=20260830-runner-back-v7&repair=20261003" />
         <link rel="stylesheet" href="css/gallery.css?v=20260829-gallery-ios26-v8&repair=20261003" />
         <link rel="stylesheet" href="css/cycle.css?v=20261009-gpt-restore1&apk-sync=119-selective-20261026" />
-        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1" />
+        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1&lock=1" />
+        <link rel="stylesheet" href="css/cphone_lock.css?v=1" />
         <link
             rel="stylesheet"
             href="css/imessage_user_phone_access.css?v=20260928-auto-toggle-scroll-v1&ihg=20260929-106-r1&repair=20261003&field-focus=1"
@@ -18831,21 +18829,148 @@
                 style="display: none; flex-direction: column; position: absolute; inset: 0; z-index: 1000;"
             ></div>
 
+            <div id="cphone-lock-view" class="app-view" role="region" aria-label="Cphone Lock Screen" tabindex="-1" inert>
+                <section class="cphone-lock-wake">
+                    <div class="cphone-lock-clock">
+                        <div class="cphone-lock-clock-content">
+                            <time class="cphone-lock-date"></time>
+                            <time class="cphone-lock-time"></time>
+                            <div class="cphone-lock-widgets">
+                                <button class="cphone-lock-widget cphone-lock-weather" type="button" aria-label="Weather">
+                                    <strong class="cphone-lock-widget-title">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.5a2 2 0 0 1 1.73 1l8.5 14.7a2 2 0 0 1-1.73 3H3.5a2 2 0 0 1-1.73-3l8.5-14.7A2 2 0 0 1 12 2.5ZM11 9v5h2V9h-2Zm0 7v2h2v-2h-2Z"/></svg>
+                                        <span>Severe Weat…</span>
+                                    </strong>
+                                    <span>5° Cloudy</span>
+                                    <small>H:5° L:-1°</small>
+                                </button>
+                                <div class="cphone-lock-widget cphone-lock-battery" aria-label="Battery">
+                                    <strong class="cphone-lock-widget-title">
+                                        <svg viewBox="0 0 26 16" aria-hidden="true">
+                                            <rect width="22" height="13" y="1.5" rx="3" fill="currentColor" opacity=".42"/>
+                                            <rect x="2" y="3.5" width="0" height="9" rx="1.5" fill="currentColor" data-cphone-battery-fill/>
+                                            <rect x="23" y="5.1" width="2" height="5.8" rx="1" fill="currentColor" opacity=".42"/>
+                                        </svg>
+                                        <span data-cphone-battery-level>—</span>
+                                    </strong>
+                                    <span>iPhone</span>
+                                    <span class="cphone-lock-battery-track" hidden><i></i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cphone-lock-shortcuts">
+                        <div class="cphone-lock-music">
+                            <div class="cphone-lock-music-top">
+                                <button class="cphone-lock-music-art" type="button" aria-label="切换 Char"></button>
+                                <div class="cphone-lock-music-meta">
+                                    <strong>Passionfruit</strong>
+                                    <span>Drake</span>
+                                </div>
+                                <svg class="cphone-lock-music-wave" aria-hidden="true" viewBox="0 0 22 12" fill="currentColor">
+                                    <rect y="4.5" width="1.9" height="3" rx=".95"/>
+                                    <rect x="3.6" y="2.5" width="1.9" height="7" rx=".95"/>
+                                    <rect x="7.2" y=".5" width="1.9" height="11" rx=".95"/>
+                                    <rect x="10.8" y="3.5" width="1.9" height="5" rx=".95"/>
+                                    <rect x="14.4" y="1.5" width="1.9" height="9" rx=".95"/>
+                                    <rect x="18" y="4" width="1.9" height="4" rx=".95"/>
+                                </svg>
+                            </div>
+                            <div class="cphone-lock-music-progress">
+                                <span>1:37</span>
+                                <span class="cphone-lock-music-track"></span>
+                                <span>−2:13</span>
+                            </div>
+                            <div class="cphone-lock-music-keys" aria-hidden="true">
+                                <svg class="cphone-lock-music-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+                                    <path d="m12 2.2 2.95 6.4 6.98.82-5.15 4.77 1.36 6.9L12 17.64l-6.14 3.45 1.36-6.9L2.07 9.42l6.98-.82Z"/>
+                                </svg>
+                                <svg class="cphone-lock-music-skip" viewBox="0 0 36 21" fill="currentColor">
+                                    <path d="M.8 9.3 14.8.8c1-.6 2.2.1 2.2 1.2v17c0 1.1-1.2 1.8-2.2 1.2L.8 11.7a1.4 1.4 0 0 1 0-2.4Zm18 0L32.8.8c1-.6 2.2.1 2.2 1.2v17c0 1.1-1.2 1.8-2.2 1.2l-14-8.5a1.4 1.4 0 0 1 0-2.4Z"/>
+                                </svg>
+                                <svg class="cphone-lock-music-play" viewBox="0 0 25 32" fill="currentColor">
+                                    <path d="M1 2.5C1 1 2.6.1 3.85.93l19.8 13.5a1.9 1.9 0 0 1 0 3.14l-19.8 13.5C2.6 31.9 1 31 1 29.5Z"/>
+                                </svg>
+                                <svg class="cphone-lock-music-skip" viewBox="0 0 36 21" fill="currentColor">
+                                    <path d="M.8 9.3 14.8.8c1-.6 2.2.1 2.2 1.2v17c0 1.1-1.2 1.8-2.2 1.2L.8 11.7a1.4 1.4 0 0 1 0-2.4Zm18 0L32.8.8c1-.6 2.2.1 2.2 1.2v17c0 1.1-1.2 1.8-2.2 1.2l-14-8.5a1.4 1.4 0 0 1 0-2.4Z" transform="translate(36 0) scale(-1 1)"/>
+                                </svg>
+                                <svg class="cphone-lock-music-air" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5.6 17.4a9 9 0 1 1 12.8 0M8.3 14.8a5.2 5.2 0 1 1 7.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                    <path d="M12 14.2 17 21H7Z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="cphone-lock-actions" aria-hidden="true">
+                            <span class="cphone-lock-round">
+                                <svg viewBox="30 -1 40 100">
+                                    <g transform="rotate(-45 50 50)" fill="currentColor"><path d="m59.035 53.617-12.941-12.941 2.0859-10.508c0.16016-0.80859 0.55469-1.5469 1.1367-2.1289l5.1758-5.1758 22.355 22.355-5.1758 5.1719c-0.58203 0.58203-1.3242 0.98047-2.1289 1.1406z"/><path d="m79.199 42.863 2.8906-2.8867c1.6211-1.625 1.625-4.2578 0-5.8828l-16.473-16.473c-1.625-1.625-4.2578-1.625-5.8828 0l-2.8867 2.8867z"/><path d="m41.703 44.648 13.23 13.23-32.043 32.43c-1.6211 1.625-4.2578 1.625-5.8828 0l-7.3438-7.3438c-1.625-1.625-1.625-4.2617 0-5.8828zm-2.4805 15.707c-0.64844-0.64844-0.64844-1.7031 0-2.3516l3.5078-3.5078c0.64844-0.64844 1.7031-0.64844 2.3516 0 0.65234 0.65234 0.65234 1.7031 0 2.3555l-3.5039 3.5039c-0.65234 0.65234-1.7031 0.65234-2.3555 0z"/></g>
+                                </svg>
+                            </span>
+                            <span class="cphone-lock-focus">
+                                <svg viewBox="2 2 20 20" fill="currentColor">
+                                    <path d="M20.35 15.15a9.5 9.5 0 0 1-11.5-11.5c0-.34.03-.67.1-1a10 10 0 1 0 12.4 12.4c-.33.07-.66.1-1 .1z" />
+                                </svg>
+                                <span>Do Not Disturb</span>
+                            </span>
+                            <span class="cphone-lock-round">
+                                <svg viewBox="3 14 94 72">
+                                    <g fill="currentColor"><path d="m64.547 52.949c0 8.0352-6.5117 14.547-14.547 14.547s-14.547-6.5117-14.547-14.547c0-8.0352 6.5117-14.547 14.547-14.547s14.547 6.5117 14.547 14.547z"/><path d="m81.293 22.934h-9.8438c0-0.023438 0.007812-0.046875 0.007812-0.074219 0-2.9609-2.4492-5.3828-5.4375-5.3828h-32.035c-2.9922 0-5.4375 2.4219-5.4375 5.3828 0 0.023437 0.007813 0.046875 0.007813 0.074219h-9.8438c-7.5391 0-13.707 6.1055-13.707 13.57v32.449c0 7.4648 6.168 13.57 13.707 13.57h62.582c7.5391 0 13.707-6.1055 13.707-13.57v-32.449c0-7.4648-6.168-13.57-13.707-13.57zm-57.207 11.328h-4.8672c-1.2969 0-2.3594-1.0625-2.3594-2.3594s1.0625-2.3594 2.3594-2.3594h4.8672c1.2969 0 2.3594 1.0625 2.3594 2.3594s-1.0625 2.3594-2.3594 2.3594zm25.914 39.926c-11.852 0-21.457-9.5078-21.457-21.238s9.6055-21.238 21.457-21.238 21.457 9.5078 21.457 21.238-9.6055 21.238-21.457 21.238z"/></g>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+                    <button class="cphone-home-indicator" type="button" aria-label="退出 Cphone"></button>
+                </section>
+                <section class="cphone-lock-code" aria-labelledby="cphone-lock-title" hidden>
+                    <div class="cphone-lock-code-head">
+                        <h1 id="cphone-lock-title" tabindex="-1">Enter Passcode</h1>
+                        <div class="cphone-lock-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                    </div>
+                    <div class="cphone-lock-keypad">
+                        <button type="button" data-digit="1" aria-label="1"><b>1</b></button>
+                        <button type="button" data-digit="2" aria-label="2"><b>2</b><small>ABC</small></button>
+                        <button type="button" data-digit="3" aria-label="3"><b>3</b><small>DEF</small></button>
+                        <button type="button" data-digit="4" aria-label="4"><b>4</b><small>GHI</small></button>
+                        <button type="button" data-digit="5" aria-label="5"><b>5</b><small>JKL</small></button>
+                        <button type="button" data-digit="6" aria-label="6"><b>6</b><small>MNO</small></button>
+                        <button type="button" data-digit="7" aria-label="7"><b>7</b><small>PQRS</small></button>
+                        <button type="button" data-digit="8" aria-label="8"><b>8</b><small>TUV</small></button>
+                        <button type="button" data-digit="9" aria-label="9"><b>9</b><small>WXYZ</small></button>
+                        <button type="button" data-digit="0" aria-label="0"><b>0</b></button>
+                    </div>
+                    <div class="cphone-lock-code-footer">
+                        <span class="cphone-lock-emergency">Emergency</span>
+                        <button class="cphone-lock-cancel" type="button">Cancel</button>
+                    </div>
+                    <button class="cphone-home-indicator" type="button" aria-label="返回锁屏"></button>
+                </section>
+                <div id="cphone-switcher" class="cphone-switcher" inert hidden>
+                    <section
+                        class="cphone-switch-card"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="切换 Char"
+                    >
+                        <div class="cphone-switch-heading"
+                            ><strong>选择 Char</strong
+                            ><button type="button" id="cphone-switch-close" aria-label="关闭"
+                                ><i class="fas fa-xmark"></i></button
+                        ></div>
+                        <div id="cphone-switch-list" class="cphone-switch-list"></div>
+                    </section>
+                </div>
+            </div>
+
             <div
                 class="app-view cphone-view"
                 id="cphone-view"
+                tabindex="-1"
                 role="application"
                 aria-label="Cphone"
                 aria-hidden="true"
                 inert
             >
-                <button
-                    type="button"
-                    id="cphone-back-btn"
-                    class="cphone-circle-button"
-                    aria-label="返回主屏幕"
-                    ><i class="fas fa-chevron-left" aria-hidden="true"></i
-                ></button>
+                <button class="cphone-home-indicator" type="button" aria-label="退出 Cphone"></button>
                 <main class="cphone-empty-home"
                     ><i class="fas fa-mobile-screen-button" aria-hidden="true"></i
                     ><h1>还没有 Char</h1><p>在 iMessage 添加 Char 后，就能查看 TA 的手机。</p></main
@@ -19584,46 +19709,9 @@
             <div
                 class="app-view lovers-friend-phone-view"
                 id="lovers-friend-phone-view"
+                tabindex="-1"
                 style="background-color: #fbfbfc; padding-top: 0;"
             >
-                <!-- 悬浮返回按钮 -->
-                <button
-                    type="button"
-                    id="friend-phone-back-btn"
-                    class="cphone-home-back"
-                    aria-label="返回主屏幕"
-                >
-                    <i class="fas fa-chevron-left" style="transform: translateX(-1px);"></i>
-                </button>
-                <button
-                    type="button"
-                    id="cphone-owner-button"
-                    class="cphone-owner-widget"
-                    aria-label="切换 Char"
-                >
-                    <span class="cphone-avatar" id="cphone-owner-avatar" aria-hidden="true"></span>
-                    <span class="cphone-owner-copy"
-                        ><small>CHAR'S PHONE</small
-                        ><strong id="cphone-owner-name">Char</strong></span
-                    >
-                    <i class="fas fa-chevron-down" aria-hidden="true"></i>
-                </button>
-                <div id="cphone-switcher" class="cphone-switcher" inert hidden>
-                    <section
-                        class="cphone-switch-card"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="切换 Char"
-                    >
-                        <div class="cphone-switch-heading"
-                            ><strong>选择 Char</strong
-                            ><button type="button" id="cphone-switch-close" aria-label="关闭"
-                                ><i class="fas fa-xmark"></i></button
-                        ></div>
-                        <div id="cphone-switch-list" class="cphone-switch-list"></div>
-                    </section>
-                </div>
-
                 <!-- 中间 6 个 App (使用 Grid) -->
                 <div
                     class="cphone-home-grid"
@@ -20261,6 +20349,8 @@
                         </div>
                     </div>
                 </div>
+
+                <button class="cphone-home-indicator" type="button" aria-label="退出 Cphone"></button>
 
                 <!-- 悬浮底栏 Dock -->
                 <div class="dock-container">
@@ -21378,10 +21468,11 @@
         <script src="js/imessage/mcp_integration.js?v=20260906-relay-v3&version-compat=20260907-v1&storage-persistence=20260907-v1&repair=20261003&presets=20261028"></script>
         <script src="js/imessage/mcp_chat_config.js?v=20260901-mobile-mcp-v3&mcp-tool-history=20260906-v1&repair=20261003"></script>
         <script src="js/library.js?v=20260911-netease-android-v1&player-performance=20260817-v1&open-performance=20260801-v1&vendor-lazy=20260803-v1&startup-queue=20260804-v1&reader-comments=20260817-v3&reader-selection=20260819-v1&reader-touch-compat=20260830-v1&netease-pagination=20260912-v1&together-listening-invite=20260916-v1&api-error-dialog=20260923-v1&repair=20261003&apk-sync=119-selective-20261026&apk120=20261030-v1&v-update=20261123"></script>
-        <script src="js/loves.js?loves-ui=20261024-v1&v=20261007-107-r1&cphone=20261010-r2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-update=20261123"></script>
+        <script src="js/loves.js?loves-ui=20261024-v1&v=20261007-107-r1&cphone=20261010-r2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-update=20261123&cphone-lock=1"></script>
         <script src="js/tiktok/2_core.js?v=20260712-tiktok-feed-cleanup-v1&open-performance=20260801-v1&startup-queue=20260804-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&home-avatar-migration=20261023-v1"></script>
         <script src="js/cphone_call.js?v=119&ui-fix=20261026-1"></script>
-        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1"></script>
+        <script src="js/cphone_lock.js?v=1"></script>
+        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=1"></script>
         <script src="js/tiktok/3_home.js?v=20261007-107-r1&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/5_profile.js?v=20260712-tiktok-polish-v1&performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&v-update=20261123"></script>

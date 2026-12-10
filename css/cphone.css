@@ -7,12 +7,61 @@
     color: #101012;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', sans-serif;
 }
-:is(#cphone-view, #lovers-friend-phone-view) {
-    display: none;
-}
-:is(#cphone-view, #lovers-friend-phone-view).active {
+#lovers-friend-phone-view.lovers-friend-phone-view,
+#cphone-view {
     display: flex;
 }
+
+:is(#cphone-lock-view, #cphone-view, #lovers-friend-phone-view) {
+    --cphone-default-wallpaper: linear-gradient(180deg, #454545 0%, #3a3a3a 10%, #2b2b2b 25%, #202020 40%, #1b1b1b 50%, #171717 80%, #101010 100%);
+}
+
+#cphone-view {
+    background: var(--cphone-default-wallpaper);
+    color: #fff;
+}
+
+#cphone-view .cphone-empty-home p { color: #ffffffad; }
+
+:is(#cphone-lock-view, #cphone-view, #lovers-friend-phone-view):focus {
+    outline: none;
+}
+
+:is(#cphone-view, #lovers-friend-phone-view).cphone-desktop-reveal {
+    transition: none;
+}
+
+.cphone-home-indicator {
+    appearance: none;
+    position: absolute;
+    z-index: 55;
+    left: 50%;
+    bottom: max(0px, calc(var(--safe-bottom) - 21px));
+    width: 134px;
+    height: 24px;
+    transform: translateX(-50%);
+    touch-action: manipulation;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.cphone-home-indicator::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 8px;
+    height: 5px;
+    border-radius: 3px;
+    background: #fff;
+    opacity: .85;
+}
+
+#lovers-friend-phone-view > .dock-container {
+    bottom: max(20px, var(--safe-bottom));
+}
+
 .cphone-view[hidden],
 .cphone-switcher[hidden],
 .cphone-sms-page[hidden],
@@ -62,8 +111,7 @@
     inset: 0;
 }
 
-.cphone-circle-button,
-.cphone-home-back {
+.cphone-circle-button {
     width: 38px;
     height: 38px;
     padding: 0;
@@ -77,20 +125,12 @@
     cursor: pointer;
 }
 .cphone-circle-button:focus-visible,
-.cphone-home-back:focus-visible,
-.cphone-owner-widget:focus-visible,
 .cphone-switch-row:focus-visible,
 .cphone-sms-row:focus-visible,
 .cphone-sms-wordmark:focus-visible,
 .cphone-create-group-card button:focus-visible {
     outline: 2px solid #111;
     outline-offset: 3px;
-}
-#cphone-back-btn {
-    position: absolute;
-    top: calc(var(--safe-top) + 12px);
-    left: 18px;
-    z-index: 2;
 }
 .cphone-empty-home {
     flex: 1;
@@ -121,11 +161,8 @@
     overflow: hidden;
     font-family: inherit;
 }
-#lovers-friend-phone-view.lovers-friend-phone-view:is(
-        .has-custom-wallpaper,
-        .has-default-wallpaper
-    ) {
-    background-image: var(--cphone-wallpaper-image, url('../assets/cphone/bizhi.jpg')) !important;
+#lovers-friend-phone-view.lovers-friend-phone-view {
+    background-image: var(--cphone-wallpaper-image, var(--cphone-default-wallpaper)) !important;
     background-position: center !important;
     background-size: cover !important;
     background-repeat: no-repeat !important;
@@ -136,59 +173,6 @@
     > div:last-child {
     color: #fff !important;
     text-shadow: none !important;
-}
-#lovers-friend-phone-view .cphone-home-back {
-    position: absolute;
-    z-index: 10;
-    top: calc(var(--safe-top) + 12px);
-    left: 18px;
-}
-.cphone-owner-widget {
-    position: absolute;
-    z-index: 5;
-    top: calc(var(--safe-top) + 65px);
-    left: 50%;
-    transform: translateX(-50%);
-    min-width: 174px;
-    max-width: calc(100% - 90px);
-    min-height: 72px;
-    padding: 10px 13px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid #ececf0;
-    border-radius: 23px;
-    background: #fff;
-    color: #101012;
-    box-shadow: 0 8px 24px rgba(15, 15, 18, 0.07);
-    cursor: pointer;
-}
-.cphone-owner-widget .cphone-avatar {
-    width: 48px;
-    height: 48px;
-}
-.cphone-owner-copy {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-}
-.cphone-owner-copy small {
-    color: #8b8b91;
-    font-size: 9px;
-    font-weight: 750;
-    letter-spacing: 0.12em;
-    white-space: nowrap;
-}
-.cphone-owner-copy strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 16px;
-}
-.cphone-owner-widget > i {
-    color: #919198;
-    font-size: 11px;
 }
 .cphone-avatar {
     width: 48px;
@@ -219,6 +203,7 @@
     flex: 1;
     margin-top: calc(var(--safe-top) + 168px);
     padding: 0 22px 22px !important;
+    margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px);
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     grid-auto-rows: max-content;
     align-content: start;

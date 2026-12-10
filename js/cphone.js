@@ -122,7 +122,16 @@
             this.phoneView = document.getElementById('lovers-friend-phone-view');
             this.emptyView = document.getElementById('cphone-view');
             this.smsView = document.getElementById('friend-imessage-view');
-            if (!this.phoneView || !this.emptyView || !this.smsView) return;
+            this.lockView = document.getElementById('cphone-lock-view');
+            if (!this.phoneView || !this.emptyView || !this.smsView || !this.lockView) return;
+            this.lock = window.createCphoneLock(this.lockView, {
+                prepareDesktop: () => this.prepareDesktop(),
+                showSwitcher: () => this.showSwitcher(),
+                hideSwitcher: () => this.hideSwitcher(),
+            });
+            this.lockView.addEventListener('u2:view-closing', () => {
+                this.openSequence += 1;
+            });
             this.phoneView.addEventListener('u2:view-closing', () => {
                 this.messagesOpenSequence += 1;
             });
@@ -140,12 +149,12 @@
                     this.smsView.querySelector('.cphone-sms-scroll'),
                 scrollBehavior: 'focus',
             });
-            document
-                .getElementById('cphone-back-btn')
-                ?.addEventListener('click', () => this.closeEmpty());
-            document
-                .getElementById('cphone-owner-button')
-                ?.addEventListener('click', () => this.showSwitcher());
+            this.phoneView.querySelector('.cphone-home-indicator').addEventListener('click', () => {
+                window.closeView(this.phoneView);
+            });
+            this.emptyView.querySelector('.cphone-home-indicator').addEventListener('click', () => {
+                this.closeEmpty();
+            });
             document
                 .getElementById('friend-phone-app-settings')
                 ?.addEventListener('click', () => this.syncWallpaperSettings());
@@ -169,7 +178,14 @@
             document.getElementById('cphone-switcher')?.addEventListener('click', (event_26) => {
                 if (event_26.target.id === 'cphone-switcher') this.hideSwitcher();
                 const closest_27 = event_26.target.closest('[data-cphone-friend-id]');
-                if (closest_27) void this.openFriend(closest_27.dataset.cphoneFriendId);
+                if (!closest_27) return;
+                const friend = this.getFriends().find(({ id }) =>
+                    String(id) === closest_27.dataset.cphoneFriendId,
+                );
+                if (!friend) return;
+                this.saveSelection(friend.id);
+                this.paintLockAvatar(friend);
+                this.hideSwitcher();
             });
             document
                 .getElementById('friend-imsg-back-btn')
@@ -636,55 +652,65 @@
                     this.groupMigration
                 );
             },
-        async open() {
-                this.init();
-                await this.migrateLegacyGroups();
-                const friends_110 = this.getFriends(),
-                    value_111 = this.getSelectedFriend()?.id || (await this.readSelection()),
-                    value_112 =
-                        friends_110.find(
-                            (value_113) => String(value_113.id) === String(value_111),
-                        ) || friends_110[0];
-                if (!value_112) {
+        open() {
+            this.init();
+            if (this.lockView.classList.contains('active') || this.phoneView.classList.contains('active') ||
+                this.emptyView.classList.contains('active')) return;
+
+            const sequence = ++this.openSequence;
+            this.paintLockAvatar(this.getSelectedFriend() || this.getFriends()[0]);
+            this.lock.open();
+            this.selectionReady = this.readSelection().then((id) => {
+                if (sequence !== this.openSequence) return;
+                const friend = this.getSelectedFriend() ||
+                    this.getFriends().find((candidate) => String(candidate.id) === id) || this.getFriends()[0];
+                this.selectedId = String(friend?.id ?? '');
+                this.paintLockAvatar(friend);
+            });
+        },
+        async prepareDesktop() {
+            const sequence = this.openSequence;
+            await this.selectionReady;
+            await this.migrateLegacyGroups();
+            if (sequence !== this.openSequence) return null;
+
+            const friend = this.getSelectedFriend() || this.getFriends()[0];
+            if (!friend) {
+                return () => {
                     this.closeMessages();
-                    window.closeView?.(this.phoneView);
-                    this.phoneView.classList.remove('active');
                     this.emptyView.inert = false;
                     this.emptyView.setAttribute('aria-hidden', 'false');
-                    window.openView?.(this.emptyView);
-                    this.emptyView.classList.add('active');
-                    return;
-                }
-                return this.openFriend(value_112.id);
-            },
-        async openFriend(value_114) {
-                this.init();
-                const result_115 = this.getFriends().find(
-                    (value_119) => String(value_119.id) === String(value_114),
-                );
-                if (!result_115) return false;
-                if (!window.lovesApp?.openFriendPhone) return false;
-                const value_116_2 = ++this.openSequence;
-                await this.loadCphoneGroups(result_115.id);
-                if (value_116_2 !== this.openSequence) return false;
+                    return this.revealDesktop(this.emptyView, () => window.openView(this.emptyView));
+                };
+            }
+            if (!window.lovesApp?.openFriendPhone) return null;
+            const [, wallpaper] = await Promise.all([
+                this.loadCphoneGroups(friend.id),
+                this.resolveWallpaper(friend),
+            ]);
+            if (sequence !== this.openSequence) return null;
+
+            return () => {
                 if (!window.lovesApp.initialized) window.lovesApp.init();
                 this.closeContact();
                 this.closeMessages();
-                this.hideSwitcher();
-                this.closeEmpty();
-                this.saveSelection(result_115.id);
+                this.saveSelection(friend.id);
                 this.searchRows = null;
                 this.renderedThreadKey = '';
-                this.paintWallpaper('');
-                window.lovesApp.openFriendPhone(result_115);
-                this.renderDesktop(result_115);
+                this.wallpaperRevision += 1;
+                this.paintWallpaper(wallpaper);
                 this.syncWallpaperSettings();
-                const value_117_2 = ++this.wallpaperRevision,
-                    value_118_2 = await this.resolveWallpaper(result_115);
-                if (value_116_2 === this.openSequence && value_117_2 === this.wallpaperRevision)
-                    this.paintWallpaper(value_118_2);
-                return true;
-            },
+                return this.revealDesktop(this.phoneView, () => window.lovesApp.openFriendPhone(friend));
+            };
+        },
+        revealDesktop(view, open) {
+            view.classList.add('cphone-desktop-reveal');
+            open();
+            // The lock screen supplies the entrance animation. Keep the app slide for closing.
+            view.getBoundingClientRect();
+            view.classList.remove('cphone-desktop-reveal');
+            return view;
+        },
         async resolveWallpaper(value_120) {
                 const trim_121 = String(value_120?.cphoneWallpaperAssetId || '').trim();
                 if (trim_121)
@@ -821,21 +847,12 @@
                     element.appendChild(element_145);
                 }
             },
-        renderDesktop(value_146) {
-                const cphoneOwnerButtonElement = document.getElementById('cphone-owner-button');
-                if (cphoneOwnerButtonElement)
-                    cphoneOwnerButtonElement.setAttribute(
-                        'aria-label',
-                        '当前 ' + value_6(value_146) + '，切换 Char',
-                    );
-                const cphoneOwnerNameElement = document.getElementById('cphone-owner-name');
-                if (cphoneOwnerNameElement) cphoneOwnerNameElement.textContent = value_6(value_146);
-                this.fillAvatar(
-                    document.getElementById('cphone-owner-avatar'),
-                    value_146.avatarUrl,
-                    value_6(value_146),
-                );
-            },
+        paintLockAvatar(friend) {
+            const cover = this.lock.cover;
+            cover.setAttribute('aria-label', friend ? '当前 ' + value_6(friend) + '，切换 Char' : '切换 Char');
+            if (friend) this.fillAvatar(cover, friend.avatarUrl, value_6(friend));
+            else cover.replaceChildren();
+        },
         showSwitcher() {
                 const cphoneSwitcherElement = document.getElementById('cphone-switcher'),
                     cphoneSwitchListElement = document.getElementById('cphone-switch-list');
@@ -871,21 +888,18 @@
                 )?.focus?.({
                     preventScroll: true,
                 });
+                this.lock.wake.inert = true;
             },
         hideSwitcher() {
-                const cphoneSwitcherElement_153 = document.getElementById('cphone-switcher');
-                if (!cphoneSwitcherElement_153) return;
-                const activeElement_154 = document.activeElement;
-                if (activeElement_154 && cphoneSwitcherElement_153.contains(activeElement_154)) {
-                    document.getElementById('cphone-owner-button')?.focus?.({
-                        preventScroll: true,
-                    });
-                    if (cphoneSwitcherElement_153.contains(document.activeElement))
-                        activeElement_154.blur?.();
-                }
-                cphoneSwitcherElement_153.inert = true;
-                cphoneSwitcherElement_153.hidden = true;
-            },
+            const switcher = document.getElementById('cphone-switcher');
+            if (switcher.hidden) return;
+            this.lock.wake.inert = false;
+            if (switcher.contains(document.activeElement)) {
+                this.lock.cover.focus({ preventScroll: true });
+            }
+            switcher.inert = true;
+            switcher.hidden = true;
+        },
         async openMessages() {
             const selectedFriend = this.getSelectedFriend();
             if (!selectedFriend || !this.phoneView?.classList.contains('active')) return;

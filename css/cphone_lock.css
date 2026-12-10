@@ -1,0 +1,486 @@
+#cphone-lock-view.app-view {
+    --cphone-lock-top: var(--safe-top);
+    --cphone-lock-bottom: var(--safe-bottom);
+    --cphone-lock-ease: cubic-bezier(0.32, 0.72, 0, 1);
+    z-index: 121;
+    padding: 0;
+    overflow: hidden;
+    container-type: size;
+    background: var(--cphone-default-wallpaper);
+    user-select: none;
+}
+
+#cphone-lock-view [hidden] {
+    display: none;
+}
+
+#cphone-lock-view.cphone-lock-revealed {
+    transition: none;
+}
+
+#cphone-lock-view :is(.cphone-lock-music-art, .cphone-lock-weather, .cphone-lock-keypad button, .cphone-lock-cancel) {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#cphone-lock-view :is(.cphone-lock-weather, .cphone-lock-cancel) {
+    background: transparent;
+    text-align: left;
+}
+
+.cphone-lock-weather {
+    font-size: inherit;
+}
+
+.cphone-lock-weather .cphone-lock-widget-title > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#cphone-lock-view :is(.cphone-home-indicator, .cphone-lock-weather, .cphone-lock-music-art, .cphone-lock-cancel, [data-digit]):focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+.cphone-lock-wake, .cphone-lock-code {
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, "PingFang SC",
+        "Hiragino Sans GB", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.cphone-lock-wake {
+    padding-bottom: max(calc(var(--cphone-lock-bottom) + 16px), var(--cphone-lock-shortcuts-bottom, 5.75cqh));
+    background: var(--cphone-default-wallpaper);
+    touch-action: none;
+}
+.cphone-lock-clock {
+    flex: 0 0 auto;
+    padding-top: max(calc(var(--cphone-lock-top) + 10px), var(--cphone-lock-clock-top, 10.4cqh));
+    text-align: center;
+}
+.cphone-lock-clock-content {
+    animation: cphone-lock-rise 0.5s var(--cphone-lock-ease) both;
+}
+.cphone-lock-date, .cphone-lock-time {
+    position: relative;
+    top: calc(-1 * var(--cphone-lock-clock-lift, 0.95cqh));
+}
+.cphone-lock-date {
+    display: block;
+    font-size: clamp(18px, var(--cphone-lock-date-size, 5.9cqw), 26px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+}
+.cphone-lock-time {
+    display: block;
+    margin-top: -6px;
+    color: #fff;
+    font-size: calc(clamp(76px, min(30.75cqw, 16cqh), 142px) * var(--cphone-lock-time-scale, 1));
+    font-weight: 700;
+    line-height: 0.97;
+    letter-spacing: -0.055em;
+    font-variant-numeric: proportional-nums;
+    transform: scaleX(1.055);
+}
+.cphone-lock-shortcuts {
+    --cphone-lock-card-gap: 2.3cqh;
+    width: min(100%, 460px);
+    margin: auto auto 0;
+}
+
+.cphone-lock-widgets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    min-height: calc(3.66 * clamp(14.5px, var(--cphone-lock-widget-size, 4.3cqw), 19.5px));
+    gap: 12px;
+    width: min(100%, 460px);
+    margin: clamp(5px, var(--cphone-lock-widget-gap, 1.4cqw), 8px) auto 0;
+    padding-inline: min(var(--cphone-lock-widget-inset, 9.3cqw), 43px);
+    font-size: clamp(14.5px, var(--cphone-lock-widget-size, 4.3cqw), 19.5px);
+    line-height: 1.22;
+    text-align: left;
+}
+
+.cphone-lock-widget {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.cphone-lock-widget-title {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+}
+
+.cphone-lock-widget-title svg {
+    flex: none;
+    width: 1.12em;
+    height: 1.12em;
+}
+
+.cphone-lock-battery .cphone-lock-widget-title {
+    font-size: 1.13em;
+}
+
+.cphone-lock-battery .cphone-lock-widget-title svg {
+    width: 1.35em;
+}
+
+.cphone-lock-widget small {
+    opacity: .78;
+    font-size: .83em;
+}
+
+.cphone-lock-weather small {
+    opacity: .85;
+    font-size: 1em;
+}
+
+.cphone-lock-battery-track {
+    width: 100%;
+    height: .34em;
+    margin-top: .4em;
+    border-radius: 999px;
+    background: #ffffff45;
+}
+
+.cphone-lock-battery-track i {
+    display: block;
+    width: var(--cphone-lock-battery-level);
+    height: 100%;
+    border-radius: inherit;
+    background: #fff;
+}
+
+.cphone-lock-music {
+    --music-unit: var(--cphone-lock-music-unit, min(1cqw, 0.6cqh, 4.6px));
+    --cphone-lock-glass-blur: 2.25px;
+    box-sizing: border-box;
+    display: grid;
+    align-content: space-between;
+    width: calc(93.4 * var(--music-unit));
+    aspect-ratio: 669 / 307;
+    margin: 0 auto var(--cphone-lock-card-gap);
+    padding: calc(4.9 * var(--music-unit)) calc(5.1 * var(--music-unit)) calc(4.3 * var(--music-unit));
+    border-radius: calc(5.5 * var(--music-unit));
+    color: #fff;
+    pointer-events: none;
+    animation: cphone-lock-fade 0.5s 0.2s both;
+}
+.cphone-lock-music-top {
+    position: relative;
+    height: calc(14.55 * var(--music-unit));
+}
+.cphone-lock-music-art {
+    position: absolute;
+    top: calc(-1.7 * var(--music-unit));
+    left: calc(-1.6 * var(--music-unit));
+    display: grid;
+    width: calc(14.8 * var(--music-unit));
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: calc(1.8 * var(--music-unit));
+    overflow: hidden;
+    background: #ffffff19;
+    pointer-events: auto;
+}
+.cphone-lock-music-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.cphone-lock-music-art > span {
+    font-size: calc(6 * var(--music-unit));
+    font-weight: 600;
+}
+.cphone-lock-music-meta {
+    position: absolute;
+    top: calc(1.3 * var(--music-unit));
+    left: calc(15.85 * var(--music-unit));
+    display: grid;
+    font-size: calc(4.35 * var(--music-unit));
+    line-height: 1.18;
+}
+.cphone-lock-music-meta strong { font-weight: 600; }
+.cphone-lock-music-meta span {
+    font-size: calc(4.22 * var(--music-unit));
+    opacity: .63;
+}
+.cphone-lock-music-wave {
+    position: absolute;
+    top: calc(2.5 * var(--music-unit));
+    right: calc(1.1 * var(--music-unit));
+    width: calc(5.4 * var(--music-unit));
+    opacity: .47;
+}
+.cphone-lock-music-progress {
+    display: flex;
+    align-items: center;
+    gap: calc(2.6 * var(--music-unit));
+    padding-inline: calc(.55 * var(--music-unit));
+    color: #ffffffab;
+    font-size: calc(3.35 * var(--music-unit));
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+.cphone-lock-music-track {
+    flex: 1;
+    display: block;
+    height: calc(1.35 * var(--music-unit));
+    overflow: hidden;
+    border-radius: 999px;
+    background: #ffffff38;
+}
+.cphone-lock-music-track::before {
+    content: "";
+    display: block;
+    width: 42.17%;
+    height: 100%;
+    background: #ffffffa6;
+}
+.cphone-lock-music-keys {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    place-items: center;
+    min-height: calc(9 * var(--music-unit));
+    margin-inline: calc(-5.1 * var(--music-unit));
+}
+.cphone-lock-music-star, .cphone-lock-music-air {
+    width: calc(var(--music-icon-size) * var(--music-unit));
+    height: calc(var(--music-icon-size) * var(--music-unit));
+    opacity: .65;
+    transform: translateY(calc(-.55 * var(--music-unit)));
+}
+.cphone-lock-music-star { --music-icon-size: 7.15; }
+.cphone-lock-music-air { --music-icon-size: 6.5; }
+.cphone-lock-music-skip {
+    width: calc(9.15 * var(--music-unit));
+    height: calc(5.35 * var(--music-unit));
+}
+.cphone-lock-music-play {
+    width: calc(7 * var(--music-unit));
+    height: calc(8.5 * var(--music-unit));
+}
+.cphone-lock-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 11.65%;
+    animation: cphone-lock-fade 0.5s 0.2s backwards;
+}
+.cphone-lock-round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: clamp(44px, var(--cphone-lock-shortcut-size, 14.8cqw), 68px);
+    aspect-ratio: 1;
+    color: #fff;
+}
+
+.cphone-lock-round, #cphone-lock-view [data-digit] {
+    border-radius: 50%;
+}
+:is(.cphone-lock-music, .cphone-lock-round, #cphone-lock-view [data-digit]) {
+    position: relative;
+    background: linear-gradient(155deg, #ffffff17, #ffffff0c 55%, #ffffff15);
+    -webkit-backdrop-filter: blur(var(--cphone-lock-glass-blur, 1.5px)) brightness(var(--cphone-lock-glass-brightness, .78));
+    backdrop-filter: blur(var(--cphone-lock-glass-blur, 1.5px)) brightness(var(--cphone-lock-glass-brightness, .78));
+    box-shadow:
+        inset 0 0 0 1px #00000029,
+        inset 0 1.5px 3px #ffffff20,
+        inset 0 -1px 2.5px #ffffff19;
+}
+:is(.cphone-lock-music, #cphone-lock-view [data-digit],
+    .cphone-lock-focus) {
+    text-shadow: 0 1px 2px #0000003d;
+}
+:is(.cphone-lock-music, .cphone-lock-round, #cphone-lock-view [data-digit])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--cphone-lock-glass-glint, linear-gradient(148deg,
+        #ffffff80, #ffffff4d 17%, #ffffff1f 38%, #ffffff0a 59%, #ffffff55 87%, #ffffff61));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+.cphone-lock-round, #cphone-lock-view [data-digit] {
+    --cphone-lock-glass-glint: conic-gradient(from -55deg,
+        #ffffff77, #ffffff38 76deg, #ffffff0e 136deg, #ffffff57 218deg,
+        #ffffff38 254deg, #ffffff10 302deg, #ffffff77);
+}
+.cphone-lock-round svg {
+    width: 49%;
+    height: 57%;
+}
+.cphone-lock-focus {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #fff;
+    font-size: clamp(11px, var(--cphone-lock-focus-size, 3.05cqw), 14px);
+    font-weight: 500;
+    white-space: nowrap;
+}
+.cphone-lock-focus svg {
+    width: 1.1em;
+    height: 1.1em;
+    color: currentColor;
+}
+
+.cphone-lock-wake.is-swiping .cphone-lock-clock {
+    opacity: 0;
+    transform: translateY(-64px);
+    transition: opacity 0.3s var(--cphone-lock-ease), transform 0.32s var(--cphone-lock-ease);
+}
+.cphone-lock-wake.is-swiping .cphone-lock-shortcuts {
+    opacity: 0;
+    transition: opacity 0.18s;
+}
+.cphone-lock-code {
+    --key-size: min(19.1cqw, 8.8cqh, 86px);
+    background: var(--cphone-default-wallpaper);
+    touch-action: manipulation;
+    animation: cphone-lock-fade 0.3s ease both;
+}
+.cphone-lock-code::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.38);
+    -webkit-backdrop-filter: blur(1.5px);
+    backdrop-filter: blur(1.5px);
+    pointer-events: none;
+}
+.cphone-lock-code-head, .cphone-lock-keypad, .cphone-lock-code-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+}
+.cphone-lock-code-head {
+    top: 18.55%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 32px;
+    text-align: center;
+    animation: cphone-lock-rise 0.42s var(--cphone-lock-ease) both;
+}
+.cphone-lock-code-head h1 {
+    margin: 0;
+    color: inherit;
+    font-size: clamp(16px, 5.45cqw, 26px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+}
+.cphone-lock-code-head h1:focus { outline: none; }
+.cphone-lock-dots {
+    display: flex;
+    gap: clamp(14px, 5.88cqw, 28px);
+    margin-top: 2.35cqh;
+}
+.cphone-lock-dots i {
+    width: clamp(9px, 3.28cqw, 15px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.2px #fff;
+    opacity: 0.9;
+    transition: background 0.1s, opacity 0.1s;
+}
+.cphone-lock-dots i.is-filled { background: #fff; opacity: 1; }
+.cphone-lock-dots.is-shaking {
+    animation: cphone-lock-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.cphone-lock-keypad {
+    top: 34.65%;
+    display: grid;
+    grid-template-columns: repeat(3, var(--key-size));
+    justify-content: center;
+    gap: max(3px, calc(10.9cqh - var(--key-size))) min(6.25cqw, 28px);
+    animation: cphone-lock-rise 0.5s 0.04s var(--cphone-lock-ease) backwards;
+}
+#cphone-lock-view [data-digit] {
+    --cphone-lock-glass-brightness: .86;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--key-size);
+    height: var(--key-size);
+    transition: filter .18s cubic-bezier(.22, 1, .36, 1);
+    touch-action: manipulation;
+}
+#cphone-lock-view [data-digit]:active { filter: brightness(1.12); }
+.cphone-lock-keypad b {
+    font-size: calc(var(--key-size) * 0.48);
+    font-weight: 400;
+    line-height: 1;
+}
+.cphone-lock-keypad small {
+    margin-top: 0.2em;
+    font-size: calc(var(--key-size) * 0.13);
+    font-weight: 600;
+    letter-spacing: 0.18em;
+}
+.cphone-lock-keypad [data-digit="0"] { grid-column: 2; }
+.cphone-lock-code-footer {
+    top: 90.8%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    align-items: center;
+    transform: translateY(-50%);
+    animation: cphone-lock-fade 0.4s 0.12s both;
+}
+.cphone-lock-cancel, .cphone-lock-emergency {
+    font-size: clamp(13px, 4cqw, 18px);
+    font-weight: 400;
+    line-height: 1.25;
+}
+#cphone-lock-view .cphone-lock-cancel { background: transparent; }
+.cphone-lock-code.is-leaving { animation: cphone-lock-fade 0.2s ease reverse both; }
+.cphone-lock-wake.is-unlocking { animation: cphone-lock-unlock 0.26s ease-in forwards; }
+@keyframes cphone-lock-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes cphone-lock-fade { from { opacity: 0; } }
+@keyframes cphone-lock-unlock { to { opacity: 0; transform: scale(1.06); } }
+@keyframes cphone-lock-shake {
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+
+@container (max-height: 460px) {
+    .cphone-lock-code-head { top: max(12px, var(--cphone-lock-top)); }
+    .cphone-lock-clock { padding-top: max(var(--cphone-lock-top), 4cqh); }
+    .cphone-lock-widgets { font-size: 13px; }
+    .cphone-lock-round { width: 38px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cphone-lock-view, #cphone-lock-view * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
