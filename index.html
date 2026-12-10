@@ -434,6 +434,32 @@
                 --lock-surface-alpha: min(.85, calc(var(--lock-glass-alpha) + .16));
                 --lock-surface-blur: calc(var(--lock-glass-blur) * 1.25);
             }
+            .has-lock-refraction {
+                isolation: isolate;
+            }
+            .startup-lock-refraction {
+                display: none;
+                position: absolute;
+                z-index: -1;
+                pointer-events: none;
+            }
+            .has-lock-refraction > .startup-lock-refraction {
+                display: block;
+            }
+            .startup-lock-code.has-lock-refraction::before {
+                visibility: hidden;
+            }
+            .has-lock-refraction :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross) {
+                background: transparent;
+                box-shadow: none;
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+            .has-lock-refraction :is(.startup-lock-music, .startup-lock-round, #startup-lock [data-digit],
+                .startup-lock-notice-card, .startup-lock-notice-cross)::before {
+                display: none;
+            }
             .startup-lock-round svg {
                 width: 49%;
                 height: 57%;
@@ -773,6 +799,7 @@
                 let wallpaperVersion = 0;
                 let photoUrl;
                 let glassPalette;
+                let glassWallpaper;
 
                 function readPasscode() {
                     try {
@@ -837,6 +864,8 @@
                 }
 
                 function paintWallpaper(url) {
+                    glassWallpaper = null;
+                    window.dispatchEvent(new Event('u2:lock-glass-change'));
                     const image = url ? 'url(' + JSON.stringify(url) + ')' : '';
                     glassPalette = null;
                     for (const screen of [root, preview, editorPreview]) {
@@ -855,10 +884,12 @@
                     wallpaper.crossOrigin = 'anonymous';
                     wallpaper.onload = () => {
                         if (version !== wallpaperVersion) return;
+                        glassWallpaper = wallpaper;
                         glassPalette = sampleGlassPalette(wallpaper);
                         for (const screen of [root, preview, editorPreview]) {
                             if (screen) applyGlassPalette(screen);
                         }
+                        window.dispatchEvent(new Event('u2:lock-glass-change'));
                     };
                     wallpaper.src = url;
                 }
@@ -914,6 +945,8 @@
                     clone.querySelector('.startup-lock-bar').replaceWith(
                         Object.assign(document.createElement('span'), { className: 'startup-lock-bar' }),
                     );
+                    clone.classList.remove('has-lock-refraction');
+                    clone.querySelectorAll('.startup-lock-refraction').forEach((canvas) => canvas.remove());
                     clone.querySelector('.startup-lock-notifications').hidden = true;
                     clone.querySelector('.startup-lock-notice-list').replaceChildren();
                     return clone;
@@ -1189,6 +1222,16 @@
                         editorDraft = draft;
                         paintEditor();
                         return editorPreview;
+                    },
+                    getGlassScreen() {
+                        let surface;
+                        if (root.isConnected) surface = code.hidden ? wake : code;
+                        else if (editorPreview?.closest('.lock-editor.active')) {
+                            surface = editorPreview.querySelector('.startup-lock-wake');
+                        } else if (preview?.closest('.lock-settings-view.active')) {
+                            surface = preview.querySelector('.startup-lock-wake');
+                        }
+                        return { surface, wallpaper: glassWallpaper };
                     },
                     refreshLayoutData,
                     hasPasscode: () => Boolean(readPasscode()),
@@ -21361,6 +21404,7 @@
         <script src="js/export_file.js?v=20260907-capacitor-v1&repair=20261003&apk-sync=117-selective-20261022"></script>
         <script src="js/about_info_modal.js?v=20261007-107-r1&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/lock_screen_notifications.js?v=2"></script>
+        <script type="module" src="js/lock_screen_refraction.mjs?v=1"></script>
         <script src="js/login.js?v=20260801-resume-recovery-v1&changelog-notice=20260819-v1&repair=20261003&settings=20261010-r1&startup-lock=1"></script>
         <script src="js/app_guide_modal.js?v=20261007-107-r1&repair=20261101-local-ui-v1"></script>
         <script src="js/viewport_layout.js?v=20261020-ipad-apk-layout&status-viewport=20261024-v1"></script>
