@@ -121,7 +121,10 @@
 
         function animateDesktop(desktop) {
             if (reducedMotion.matches) return;
-            desktop.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease' });
+            desktop.querySelector('.cphone-calendar, .cphone-empty-home')?.animate?.(
+                [{ opacity: 0 }, { opacity: 1 }],
+                { duration: 280, easing: 'ease' },
+            );
             desktop.querySelectorAll('.cphone-home-grid > *, .cphone-home-dock > *').forEach((item, index) => {
                 item.animate?.(
                     [{ opacity: 0, transform: 'scale(1.22)' }, { opacity: 1, transform: 'none' }],
