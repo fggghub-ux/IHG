@@ -184,6 +184,7 @@
 #lovers-friend-phone-view.lovers-friend-phone-view {
     --cphone-calendar-max: 560px;
     --cphone-grid-max: 600px;
+    --cphone-batteries-size: min(40.15cqw, 198px);
     --cphone-app-icon-size: min(15.5cqw, 68px);
     --cphone-desktop-top: 8.65cqh;
     overflow: hidden;
@@ -200,6 +201,11 @@
     .app-ipad-layout #lovers-friend-phone-view.lovers-friend-phone-view {
         --cphone-calendar-max: 480px;
         --cphone-grid-max: 520px;
+        --cphone-batteries-size: min(40.15cqw, 164px);
+    }
+
+    .app-ipad-layout #lovers-friend-phone-view .cphone-calendar {
+        margin-bottom: 14px;
     }
 }
 #lovers-friend-phone-view.lovers-friend-phone-view {
@@ -238,9 +244,14 @@
     object-fit: cover;
 }
 #lovers-friend-phone-view .cphone-home-content {
+    --cphone-calendar-top: max(var(--safe-top), var(--cphone-desktop-top));
+    display: grid;
     flex: 1;
     min-height: 0;
-    padding-top: max(var(--safe-top), var(--cphone-desktop-top));
+    grid-template-rows: minmax(min-content, calc(32.12cqh - var(--cphone-calendar-top))) auto;
+    align-content: start;
+    align-items: start;
+    padding-top: var(--cphone-calendar-top);
     margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -249,7 +260,7 @@
 .cphone-calendar {
     container-type: inline-size;
     width: min(87.3cqw, var(--cphone-calendar-max));
-    margin: 0 auto min(5.55cqw, 30px);
+    margin: 0 auto min(4cqw, 26px);
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
@@ -344,15 +355,99 @@
     text-align: center;
 }
 
+.cphone-batteries {
+    container-type: inline-size;
+    width: var(--cphone-batteries-size);
+    grid-area: 1 / 1 / span 2 / span 2;
+    margin: 0 .44cqw 0 0;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.cphone-batteries-card {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 16.5cqw;
+    background: linear-gradient(#202020, #181818 34%, #0c0c0c 89%, #101010);
+    box-shadow:
+        inset 0 1px 1.5px #ffffff35,
+        inset 0 -1px 2px #ffffff3d,
+        inset 0 0 1px #ffffff21;
+}
+
+.cphone-batteries-ring {
+    position: absolute;
+    top: 4.8cqw;
+    left: 5.3cqw;
+    width: 44.4cqw;
+    height: 44.4cqw;
+    fill: none;
+}
+
+.cphone-batteries-track,
+.cphone-batteries-progress {
+    stroke-width: 5.2;
+}
+
+.cphone-batteries-track {
+    stroke: #3e3e3e;
+}
+
+.cphone-batteries-progress {
+    stroke: #00d543;
+    stroke-linecap: round;
+}
+
+.cphone-batteries-phone,
+.cphone-batteries-phone-detail {
+    stroke: currentColor;
+}
+
+.cphone-batteries-phone {
+    stroke-width: 1.65;
+}
+
+.cphone-batteries-phone-detail {
+    stroke-width: .9;
+    stroke-linecap: round;
+}
+
+.cphone-batteries-level {
+    position: absolute;
+    left: 7.45cqw;
+    bottom: 7cqw;
+    font-size: 26cqw;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.6cqw;
+    line-height: 1;
+}
+
+.cphone-batteries figcaption {
+    margin-top: 3.1cqw;
+    font-size: min(6.97cqw, 13px);
+    line-height: 1.18;
+    font-weight: 500;
+    text-align: center;
+}
+
 #lovers-friend-phone-view .cphone-home-grid {
     display: grid;
     width: min(90cqw, var(--cphone-grid-max));
     margin-inline: auto;
     padding-bottom: 22px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: max-content;
+    grid-auto-rows: max(
+        calc(var(--cphone-app-icon-size) + 25px),
+        min(11.3cqh, 112px),
+        calc(var(--cphone-batteries-size) / 2 + 12px)
+    );
+    align-items: start;
     justify-items: center;
-    row-gap: min(4.1cqw, 24px);
+}
+
+#lovers-friend-phone-view #friend-phone-app-weibo {
+    grid-area: 4 / 1;
 }
 
 #lovers-friend-phone-view .cphone-home-grid > .app-item {
