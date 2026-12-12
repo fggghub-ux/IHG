@@ -184,7 +184,7 @@
 #lovers-friend-phone-view.lovers-friend-phone-view {
     --cphone-calendar-max: 560px;
     --cphone-grid-max: 600px;
-    --cphone-batteries-size: min(40.15cqw, 198px);
+    --cphone-square-widget-size: min(40.15cqw, 198px);
     --cphone-app-icon-size: min(15.5cqw, 68px);
     --cphone-desktop-top: 8.65cqh;
     overflow: hidden;
@@ -201,7 +201,7 @@
     .app-ipad-layout #lovers-friend-phone-view.lovers-friend-phone-view {
         --cphone-calendar-max: 480px;
         --cphone-grid-max: 520px;
-        --cphone-batteries-size: min(40.15cqw, 164px);
+        --cphone-square-widget-size: min(40.15cqw, 164px);
     }
 
     .app-ipad-layout #lovers-friend-phone-view .cphone-calendar {
@@ -355,16 +355,25 @@
     text-align: center;
 }
 
-.cphone-batteries {
+:is(.cphone-batteries, .cphone-stocks) {
     container-type: inline-size;
-    width: var(--cphone-batteries-size);
-    grid-area: 1 / 1 / span 2 / span 2;
-    margin: 0 .44cqw 0 0;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
-.cphone-batteries-card {
+.cphone-batteries {
+    width: var(--cphone-square-widget-size);
+    grid-area: 1 / 1 / span 2 / span 2;
+    margin: 0 .44cqw 0 0;
+}
+
+.cphone-stocks {
+    width: calc(var(--cphone-square-widget-size) - .23cqw);
+    grid-area: 3 / 3 / span 2 / span 2;
+    margin: 0 0 0 .19cqw;
+}
+
+:is(.cphone-batteries-card, .cphone-stocks-card) {
     position: relative;
     aspect-ratio: 1;
     border-radius: 16.5cqw;
@@ -398,6 +407,10 @@
     stroke-linecap: round;
 }
 
+.cphone-batteries-progress.is-low {
+    stroke: #ff453a;
+}
+
 .cphone-batteries-phone,
 .cphone-batteries-phone-detail {
     stroke: currentColor;
@@ -423,12 +436,81 @@
     line-height: 1;
 }
 
-.cphone-batteries figcaption {
+:is(.cphone-batteries, .cphone-stocks) figcaption {
     margin-top: 3.1cqw;
     font-size: min(6.97cqw, 13px);
     line-height: 1.18;
     font-weight: 500;
     text-align: center;
+}
+
+.cphone-stocks-card {
+    display: grid;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    padding: 5cqw 11cqw 4cqw;
+    font-variant-numeric: tabular-nums;
+}
+
+.cphone-stocks-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 1cqw;
+    row-gap: 2cqw;
+    align-content: center;
+    align-items: center;
+    font-weight: 700;
+    line-height: 1.08;
+}
+
+.cphone-stocks-row + .cphone-stocks-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    transform: scaleY(.35);
+    transform-origin: top;
+    background: #ffffff25;
+}
+
+.cphone-stocks-ticker,
+.cphone-stocks-price {
+    font-size: 8.55cqw;
+    white-space: nowrap;
+}
+
+.cphone-stocks-ticker {
+    display: flex;
+    align-items: center;
+    gap: 2.25cqw;
+}
+
+.cphone-stocks-ticker svg {
+    width: 5.6cqw;
+    height: 5.6cqw;
+    flex: none;
+    fill: #64c568;
+}
+
+.cphone-stocks-name,
+.cphone-stocks-change {
+    font-size: 7.35cqw;
+    white-space: nowrap;
+}
+
+.cphone-stocks-name {
+    overflow: hidden;
+    color: #9b9b9d;
+    text-overflow: ellipsis;
+}
+
+.cphone-stocks-price,
+.cphone-stocks-change {
+    text-align: right;
+}
+
+.cphone-stocks-change {
+    color: #64c568;
 }
 
 #lovers-friend-phone-view .cphone-home-grid {
@@ -440,7 +522,7 @@
     grid-auto-rows: max(
         calc(var(--cphone-app-icon-size) + 25px),
         min(11.3cqh, 112px),
-        calc(var(--cphone-batteries-size) / 2 + 12px)
+        calc(var(--cphone-square-widget-size) / 2 + 12px)
     );
     align-items: start;
     justify-items: center;

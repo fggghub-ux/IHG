@@ -139,14 +139,19 @@
             this.phoneView.addEventListener('u2:view-opened', () => {
                 this.phoneView.querySelector('.cphone-home-content').scrollTop = 0;
                 this.refreshCalendar();
+                this.refreshBatteries();
+                clearInterval(this.batteriesTimer);
+                this.batteriesTimer = setInterval(() => this.refreshBatteries(), 20000);
             });
             this.phoneView.addEventListener('u2:view-closing', () => {
                 this.messagesOpenSequence += 1;
                 clearTimeout(this.calendarTimer);
+                clearInterval(this.batteriesTimer);
             });
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden && this.phoneView.classList.contains('active')) {
                     this.refreshCalendar();
+                    this.refreshBatteries();
                 }
             });
             document.addEventListener('u2:view-opened', ({ target }) => {
@@ -712,6 +717,23 @@
             days.replaceChildren(cells);
             const midnight = new Date(year, month, today + 1);
             this.calendarTimer = setTimeout(() => this.refreshCalendar(), midnight - now);
+        },
+        refreshBatteries() {
+            let seed = 0;
+            for (const character of String(this.selectedId || '')) {
+                seed = (seed * 31 + character.charCodeAt(0)) >>> 0;
+            }
+            const now = new Date();
+            const hoursSinceSeven = (now.getHours() + now.getMinutes() / 60 - 7 + 24) % 24;
+            const dischargeRate = 4.2 + (seed % 13) / 10;
+            const level = Math.max(9, Math.min(100, Math.round(
+                100 - hoursSinceSeven * dischargeRate - seed % 7,
+            )));
+
+            this.phoneView.querySelector('.cphone-batteries-level').textContent = level + '%';
+            const progress = this.phoneView.querySelector('.cphone-batteries-progress');
+            progress.setAttribute('stroke-dasharray', level + ' 100');
+            progress.classList.toggle('is-low', level <= 20);
         },
         async prepareDesktop() {
             const sequence = this.openSequence;
