@@ -62,7 +62,7 @@
     bottom: max(20px, var(--safe-bottom));
 }
 
-#lovers-friend-phone-view .cphone-home-dock {
+#lovers-friend-phone-view :is(.cphone-home-dock, .cphone-search-pill) {
     position: relative;
     border-color: transparent;
     background: linear-gradient(180deg, #1c1c1c, #171717);
@@ -71,7 +71,7 @@
         inset 0 -1.6px 4px #ffffff24;
 }
 
-#lovers-friend-phone-view .cphone-home-dock::before {
+#lovers-friend-phone-view :is(.cphone-home-dock, .cphone-search-pill)::before {
     content: "";
     position: absolute;
     inset: -1px;
@@ -84,6 +84,30 @@
     mask-composite: exclude;
     filter: blur(.45px);
     pointer-events: none;
+}
+
+#lovers-friend-phone-view .cphone-search-pill {
+    position: absolute;
+    bottom: calc(100% + var(--cphone-search-gap));
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: min(14.6cqw, 72px);
+    height: var(--cphone-search-height);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: min(1.1cqw, 5px);
+    color: #bdbdbd;
+    font: 700 min(2.75cqw, 13px) / 1 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    pointer-events: none;
+}
+
+#lovers-friend-phone-view .cphone-search-pill .fa-search {
+    color: #bbb;
+    font-size: min(2.2cqw, 10.5px);
 }
 
 .cphone-view[hidden],
@@ -187,6 +211,8 @@
     --cphone-square-widget-size: min(40.15cqw, 198px);
     --cphone-app-icon-size: min(15.5cqw, 68px);
     --cphone-desktop-top: 8.65cqh;
+    --cphone-search-height: min(7.05cqw, 34px);
+    --cphone-search-gap: min(5.9cqw, 30px);
     overflow: hidden;
     container-type: size;
     font-family: inherit;
@@ -255,6 +281,12 @@
     margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+}
+
+@media (orientation: portrait) {
+    #lovers-friend-phone-view .cphone-home-content {
+        margin-bottom: calc(max(20px, var(--safe-bottom)) + 88px + var(--cphone-search-gap) + var(--cphone-search-height) + 4px);
+    }
 }
 
 .cphone-calendar {
