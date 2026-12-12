@@ -137,7 +137,6 @@
                 this.openSequence += 1;
             });
             this.phoneView.addEventListener('u2:view-opened', () => {
-                this.phoneView.querySelector('.cphone-home-content').scrollTop = 0;
                 this.refreshCalendar();
                 this.refreshBatteries();
                 clearInterval(this.batteriesTimer);

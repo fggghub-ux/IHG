@@ -1202,7 +1202,7 @@
         <link rel="stylesheet" href="css/appstore.css?v=20260830-runner-back-v7&repair=20261003" />
         <link rel="stylesheet" href="css/gallery.css?v=20260829-gallery-ios26-v8&repair=20261003" />
         <link rel="stylesheet" href="css/cycle.css?v=20261009-gpt-restore1&apk-sync=119-selective-20261026" />
-        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1&lock=2&calendar=2&batteries=2&stocks=1&search=1" />
+        <link rel="stylesheet" href="css/cphone.css?v=20261007-107-r1&settings=20261010-r1&cphone=20261010-r2&dock=20261010-r3&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&field-focus=1&lock=2&calendar=2&batteries=2&stocks=2&search=2" />
         <link rel="stylesheet" href="css/cphone_lock.css?v=2" />
         <link
             rel="stylesheet"
@@ -19728,80 +19728,82 @@
                         <figcaption id="cphone-calendar-label">Calendar</figcaption>
                     </figure>
 
-                    <div class="cphone-home-grid">
-                        <figure class="cphone-batteries" lang="en" aria-labelledby="cphone-batteries-label">
-                            <div class="cphone-batteries-card">
-                                <svg class="cphone-batteries-ring" viewBox="0 0 64 64" aria-hidden="true">
-                                    <circle class="cphone-batteries-track" cx="32" cy="32" r="26" />
-                                    <circle class="cphone-batteries-progress" cx="32" cy="32" r="26"
-                                        pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 32 32)" />
-                                    <rect class="cphone-batteries-phone" x="26.25" y="22.25" width="11.5" height="19.5" rx="2" />
-                                    <path class="cphone-batteries-phone-detail" d="M31 25h2m-3 14h4" />
-                                </svg>
-                                <span class="cphone-batteries-level"></span>
+                    <div class="cphone-home-grid-slot">
+                        <div class="cphone-home-grid">
+                            <figure class="cphone-batteries" lang="en" aria-labelledby="cphone-batteries-label">
+                                <div class="cphone-batteries-card">
+                                    <svg class="cphone-batteries-ring" viewBox="0 0 64 64" aria-hidden="true">
+                                        <circle class="cphone-batteries-track" cx="32" cy="32" r="26" />
+                                        <circle class="cphone-batteries-progress" cx="32" cy="32" r="26"
+                                            pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 32 32)" />
+                                        <rect class="cphone-batteries-phone" x="26.25" y="22.25" width="11.5" height="19.5" rx="2" />
+                                        <path class="cphone-batteries-phone-detail" d="M31 25h2m-3 14h4" />
+                                    </svg>
+                                    <span class="cphone-batteries-level"></span>
+                                </div>
+                                <figcaption id="cphone-batteries-label">Batteries</figcaption>
+                            </figure>
+                            <div id="friend-phone-app-pay" aria-label="Wallet" title="Wallet" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-wallet cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-wallet.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Wallet</div>
                             </div>
-                            <figcaption id="cphone-batteries-label">Batteries</figcaption>
-                        </figure>
-                        <div id="friend-phone-app-pay" aria-label="Wallet" title="Wallet" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-wallet cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-wallet.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Wallet</div>
-                        </div>
-                        <div id="friend-phone-app-game" aria-label="Games" title="Games" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-gamepad cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-games.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Games</div>
-                        </div>
-                        <div id="friend-phone-app-call" aria-label="Phone" title="Phone" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-phone cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-phone.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Phone</div>
-                        </div>
-                        <div id="friend-phone-app-files" aria-label="Files" title="Files" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-folder cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-files.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Files</div>
-                        </div>
-                        <div id="friend-phone-app-music" aria-label="Music" title="Music" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-music cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-music.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Music</div>
-                        </div>
-                        <div id="friend-phone-app-health" aria-label="Health" title="Health" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-heart cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-health.jpg" alt=""></div>
-                            <div class="friend-phone-app-label app-name">Health</div>
-                        </div>
-                        <div id="friend-phone-app-weibo" aria-label="Weibo" title="Weibo" class="app-item">
-                            <div class="app-icon icon-placeholder cphone-app-icon"><i class="fab fa-weibo cphone-app-icon-fallback" aria-hidden="true"></i></div>
-                            <div class="friend-phone-app-label app-name">Weibo</div>
-                        </div>
-                        <figure class="cphone-stocks" lang="en" aria-labelledby="cphone-stocks-label">
-                            <div class="cphone-stocks-card">
-                                <div class="cphone-stocks-row">
-                                    <span class="cphone-stocks-ticker">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
-                                        DOW
-                                    </span>
-                                    <span class="cphone-stocks-price">52,215</span>
-                                    <span class="cphone-stocks-name">Dow Jon...</span>
-                                    <span class="cphone-stocks-change">-652.82</span>
-                                </div>
-                                <div class="cphone-stocks-row">
-                                    <span class="cphone-stocks-ticker">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
-                                        S&amp;P 500
-                                    </span>
-                                    <span class="cphone-stocks-price">7,624</span>
-                                    <span class="cphone-stocks-name">Standard a...</span>
-                                    <span class="cphone-stocks-change">-39.75</span>
-                                </div>
-                                <div class="cphone-stocks-row">
-                                    <span class="cphone-stocks-ticker">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
-                                        AAPL
-                                    </span>
-                                    <span class="cphone-stocks-price">347.72</span>
-                                    <span class="cphone-stocks-name">Apple Inc.</span>
-                                    <span class="cphone-stocks-change">-0.49</span>
-                                </div>
+                            <div id="friend-phone-app-game" aria-label="Games" title="Games" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-gamepad cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-games.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Games</div>
                             </div>
-                            <figcaption id="cphone-stocks-label">Stocks</figcaption>
-                        </figure>
+                            <div id="friend-phone-app-call" aria-label="Phone" title="Phone" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-phone cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-phone.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Phone</div>
+                            </div>
+                            <div id="friend-phone-app-files" aria-label="Files" title="Files" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-folder cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-files.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Files</div>
+                            </div>
+                            <div id="friend-phone-app-music" aria-label="Music" title="Music" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-music cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-music.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Music</div>
+                            </div>
+                            <div id="friend-phone-app-health" aria-label="Health" title="Health" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fas fa-heart cphone-app-icon-fallback" aria-hidden="true"></i><img class="friend-phone-app-icon" src="assets/cphone/char-phone-health.jpg" alt=""></div>
+                                <div class="friend-phone-app-label app-name">Health</div>
+                            </div>
+                            <div id="friend-phone-app-weibo" aria-label="Weibo" title="Weibo" class="app-item">
+                                <div class="app-icon icon-placeholder cphone-app-icon"><i class="fab fa-weibo cphone-app-icon-fallback" aria-hidden="true"></i></div>
+                                <div class="friend-phone-app-label app-name">Weibo</div>
+                            </div>
+                            <figure class="cphone-stocks" lang="en" aria-labelledby="cphone-stocks-label">
+                                <div class="cphone-stocks-card">
+                                    <div class="cphone-stocks-row">
+                                        <span class="cphone-stocks-ticker">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
+                                            DOW
+                                        </span>
+                                        <span class="cphone-stocks-price">52,215</span>
+                                        <span class="cphone-stocks-name">Dow Jon...</span>
+                                        <span class="cphone-stocks-change">-652.82</span>
+                                    </div>
+                                    <div class="cphone-stocks-row">
+                                        <span class="cphone-stocks-ticker">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
+                                            S&amp;P 500
+                                        </span>
+                                        <span class="cphone-stocks-price">7,624</span>
+                                        <span class="cphone-stocks-name">Standard a...</span>
+                                        <span class="cphone-stocks-change">-39.75</span>
+                                    </div>
+                                    <div class="cphone-stocks-row">
+                                        <span class="cphone-stocks-ticker">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 2h18.4a2.2 2.2 0 0 1 2 3.1l-9.2 17a2.25 2.25 0 0 1-4 0l-9.2-17a2.2 2.2 0 0 1 2-3.1Z"/></svg>
+                                            AAPL
+                                        </span>
+                                        <span class="cphone-stocks-price">347.72</span>
+                                        <span class="cphone-stocks-name">Apple Inc.</span>
+                                        <span class="cphone-stocks-change">-0.49</span>
+                                    </div>
+                                </div>
+                                <figcaption id="cphone-stocks-label">Stocks</figcaption>
+                            </figure>
+                        </div>
                     </div>
                 </div>
 
@@ -21527,7 +21529,7 @@
         <script src="js/tiktok/2_core.js?v=20260712-tiktok-feed-cleanup-v1&open-performance=20260801-v1&startup-queue=20260804-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&home-avatar-migration=20261023-v1"></script>
         <script src="js/cphone_call.js?v=119&ui-fix=20261026-1"></script>
         <script src="js/cphone_lock.js?v=3"></script>
-        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=2&calendar=1&batteries=2"></script>
+        <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=2&calendar=1&batteries=2&desktop=2"></script>
         <script src="js/tiktok/3_home.js?v=20261007-107-r1&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/tiktok/5_profile.js?v=20260712-tiktok-polish-v1&performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&v-update=20261123"></script>
