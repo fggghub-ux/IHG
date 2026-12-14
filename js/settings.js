@@ -169,6 +169,7 @@
     "app-icon-14": scopeValue24 + "call.jpg",
     "app-icon-15": scopeValue24 + "cphone.jpg",
     "app-icon-16": scopeValue24 + "cycle.jpg",
+    "app-icon-18": "assets/travel.svg",
     "app-icon-17": scopeValue24 + "treasure.jpg",
     "dock-icon-settings": scopeValue24 + "settings.jpg",
     "dock-icon-imessage": scopeValue24 + "imessage.jpg",
@@ -248,6 +249,10 @@
       id: "app-icon-17",
       name: "Treasure",
       icon: scopeValue25["app-icon-17"]
+    }, {
+      id: "app-icon-18",
+      name: "Travel",
+      icon: scopeValue25["app-icon-18"]
     }, {
       id: "dock-icon-settings",
       name: "设置",

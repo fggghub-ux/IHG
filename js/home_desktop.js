@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 11;
+    const schemaVersion_3 = 12;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -904,6 +904,8 @@
             migrateHomeAppPositions(pages_4, dock_3);
         if (value_169 && Number(safe.schemaVersion || 0) < 11)
             handleAction_3(pages_4, dock_3, widgets_3, 'app-treasure-btn');
+        if (value_169 && Number(safe.schemaVersion || 0) < 12)
+            handleAction_3(pages_4, dock_3, widgets_3, 'app-travel-btn');
         pages_4 = pages_4.map((page) =>
             page.filter((item_2) => !isRemovedWidgetItem(item_2, widgets_3)),
         );

@@ -1223,6 +1223,7 @@
         />
         <link rel="stylesheet" href="css/imessage_video_call.css?v=20261009-restored-repairs" />
     <link rel="stylesheet" href="css/treasure.css">
+    <link rel="stylesheet" href="css/travel.css">
         <div id="u2-login-screen" class="u2-login-screen is-checking" aria-hidden="true" inert>
             <div class="u2-login-shell">
                 <main class="u2-login-panel" aria-labelledby="u2-login-title">
@@ -1862,6 +1863,10 @@
 <div class="app-item treasure-app" id="app-treasure-btn" onclick="window.treasureApp?.open()">
                         <div class="app-icon treasure-home-icon" id="app-icon-17"></div>
                         <span class="app-name">Treasure</span>
+                    </div>
+                    <div class="app-item travel-app" id="app-travel-btn" onclick="window.travelApp.open()">
+                        <div class="app-icon travel-home-icon" id="app-icon-18"></div>
+                        <span class="app-name">Travel</span>
                     </div>
                     </div>
                 </div>
@@ -2634,6 +2639,7 @@
                 </div>
             </div>
 
+            <div class="app-view travel-view" id="travel-view" role="application" aria-label="Travel" aria-hidden="true" inert></div>
             <div class="app-view treasure-view" id="treasure-view" role="application" aria-label="Treasure" aria-hidden="true" inert>
                 <header class="treasure-topbar">
                     <button type="button" class="treasure-circle" id="treasure-back" aria-label="返回主屏幕"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
@@ -21425,13 +21431,13 @@
         <script src="js/ios_backup.js?apk-sync=117-selective-20261022&backup-names=20261202"></script>
         <script src="js/vendor/native_bridge.js?v=20260916-android-save-v1&native-backup=20260917-v1&repair=20261003&apk-sync=119-selective-20261026&ui-fix=20261026-1"></script>
         <script src="js/ios_navigation.js?apk-sync=117-selective-20261022"></script>
-        <script src="js/storage/app_storage.js?v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203&startup-lock=1"></script>
+        <script src="js/storage/app_storage.js?travel=1&v=20261007-107-r1&gift-update=20261024-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&repair=20261101-gallery&location-ui=20261103-v2&family-ui=20261103-v1&v-update=20261123&mcp-presets=20261202&v-ui=20261203&startup-lock=1"></script>
         <script>window.u2StartupLock?.restoreWallpaperPhoto();</script>
         <script src="js/storage/imessage_storage.js?v=20260710-storage-v8-idb1&imessage-performance=20260825-v2&offline-tts=20260827-v1&gallery=20260829-v1&history-index=20260907-v1&char-lite=20260923-v2&repair=20261003&v-update=20261123&v-ui=20261203"></script>
         <script src="js/gallery_data.js?v=20260829-char-gallery-avatar-v1&repair=20261003"></script>
         <script src="storage.js?v=20260710-storage-v7-cache1"></script>
         <script src="js/lazy_vendor_loader.js?v=20260803-v1&repair=20261003"></script>
-        <script src="js/app_state_bridge.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-ui=20261203"></script>
+        <script src="js/app_state_bridge.js?travel=1&v=20261007-107-r1&apk-sync=119-selective-20261026&v-ui=20261203"></script>
         <script src="js/cycle_data.js?v=20261007-107-r1&apk-sync=119-selective-20261026"></script>
         <script src="js/api_console.js?v=20261111"></script>
         <script src="js/api_stream_transport.js?v=120&v-update=20261123"></script>
@@ -21517,7 +21523,7 @@
         <script src="js/ui_translation.js?v=20260807-global-ui-zh-v1&repair=20261003"></script>
         <script src="js/lock_screen_editor.js?v=2"></script>
         <script src="js/lock_screen_settings.js?v=2"></script>
-        <script src="js/settings.js?voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203&status-story=3&status-instagram=1&status-x=1"></script>
+        <script src="js/settings.js?travel=1&voice-shell=20261024-v1&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&apk-patch=20261022-1&home-avatar-migration=20261023-v1&app-icons=20261024-v2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&mcp-fonts=20261029&apk120=20261030-v1&v-update=20261123&backup-names=20261202&group-ui=1&v-ui=20261203&status-story=3&status-instagram=1&status-x=1"></script>
         <script src="js/api_console_view.js?v=20261111"></script>
         <script src="js/imessage/official_accounts.js?v=20260828-youtu-preview-stable-v5&api-error-dialog=20260923-v1&official-css-generation=20260928-v1&ihg=20260929-106-r1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&v-update=20261123"></script>
         <script src="js/vendor/mcp_client_sdk.js?v=20260901-mobile-mcp-v3&repair=20261003"></script>
@@ -21558,8 +21564,9 @@
         <script src="js/mcp.js?v=20260906-relay-ui-v1&android-input=20260906-v1&storage-persistence=20260907-v1&repair=20261003&presets=20261029-token&storage=20261202"></script>
         <script src="js/diary.js?v=20260913-diary-v6-prompt-toggle-scroll&api-error-dialog=20260923-v1&repair=20261003&home-avatar-migration=20261023-v1&v-update=20261123"></script>
         <script src="js/ao3.js?v=20260904-ao3-cp-search-v12&persona=20260920-v4&api-error-dialog=20260923-v2&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/travel.js"></script>
         <script src="js/treasure.js?card-menu=20261122-v1"></script>
-<script src="js/home_desktop.js?v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&v-ui=20261203&startup-lock=1"></script>
+<script src="js/home_desktop.js?travel=1&v=20261007-107-r1&settings=20261010-r1&app-positions=20261024-v1&apk-sync=119-selective-20261026&widget-opacity=20261027-v1&v-ui=20261203&startup-lock=1"></script>
         <script src="js/home_widget_panel_enhance.js?v=20260830-widget-image-flush-v1&couple-text=20260911-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&widget-opacity=20261027-v1"></script>
         <!-- 引入主逻辑脚本 -->
         <script src="script.js?v=20260725-modal-owner-v1&home-swipe=20260801-scrollend-v2&performance=20260801-v1&reader-selection=20260819-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&startup-lock=1"></script>

@@ -4505,6 +4505,7 @@
         },
         entries: []
       },
+      travel: {schemaVersion: 1, trips: [], templates: [], boundWorldBookIds: []},
       treasure: {
         schemaVersion: 1,
         entries: [],
@@ -4595,6 +4596,10 @@
       diary: {
         ...scopeValue1558.diary,
         ...(scopeValue1559.diary && typeof scopeValue1559.diary === "object" ? scopeValue1559.diary : {})
+      },
+      travel: {
+        ...scopeValue1558.travel,
+        ...(scopeValue1559.travel && typeof scopeValue1559.travel === "object" ? scopeValue1559.travel : {})
       },
       treasure: {
         ...scopeValue1558.treasure,
@@ -4805,6 +4810,10 @@
         }, {
           id: "app-icon-16",
           name: "Cycle",
+          icon: null
+        }, {
+          id: "app-icon-18",
+          name: "Travel",
           icon: null
         }, {
           id: "dock-icon-settings",
@@ -6506,6 +6515,10 @@
     name: "Cphone",
     metaPrefixes: ["cphone:"]
   }, {
+    id: "travel",
+    name: "Travel",
+    domains: ["travel"]
+  }, {
     id: "treasure",
     name: "Treasure",
     domains: ["treasure"]
@@ -6886,7 +6899,7 @@
     for (const newScope2439 of [scopeValue9.imFriends, scopeValue9.imMessages, scopeValue9.imMomentMessages, scopeValue9.appDomains, scopeValue9.storageCheckpoints]) {
       for (const newScope2440 of newScope2426[newScope2439] || []) {
         if (newScope2439 === scopeValue9.appDomains && !["imessage", "call"].includes(newScope2440.name)) continue;
-        if (newScope2439 === scopeValue9.storageCheckpoints && newScope2440.id === "domain:treasure") continue;
+        if (newScope2439 === scopeValue9.storageCheckpoints && ["domain:treasure", "domain:travel"].includes(newScope2440.id)) continue;
         const newScope2441 = scopeValue47(newScope2440);
         if (newScope321(newScope2441, newScope2427)) newScope2428.push({
           name: newScope2439,
