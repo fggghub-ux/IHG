@@ -2869,6 +2869,10 @@ if (msg_10.type === "group_announcement") {
                 window.imChat.renderUserPhoneAccessCard(msg_10, friend_16, container_6, msgTime),
                 handleAction_19(msg_10, friend_16, container_6)
             );
+        if (['travel_invite','travel_reply'].includes(msg_10.type)) {
+            window.travelApp.render(msg_10,friend_16,container_6,msgTime);
+            return handleAction_19(msg_10,friend_16,container_6);
+        }
         if (msg_10.type === 'offline_invite')
             return (
                 window.imChat.renderOfflineInviteBubble(msg_10, friend_16, container_6, msgTime),

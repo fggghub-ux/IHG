@@ -557,6 +557,750 @@ Only when the current offline story reaches a moment that is genuinely worth vis
             ` concise English image scene prompt
 The prompt must describe the same current moment with characters, action, setting, composition, light, and atmosphere. Do not use this marker for ordinary dialogue or routine transitions. If no visual image is needed, do not output the marker at all. The marker line is frontend-only and must be the final line after all prose, barrage, choices, and recap content.
 </offline_auto_image_rule>`;
+        const getOfflineChatLanguageName = (language_3) =>
+                window.imDataUtils?.getChatLanguageName
+                    ? window.imDataUtils.getChatLanguageName(language_3)
+                    : 'Chinese';
+        const getOfflineGroupMembers = (activeFriend_34) => {
+                if (!activeFriend_34 || activeFriend_34.type !== 'group') return [];
+                const snapshots = Array.isArray(activeFriend_34.leftGroupMemberSnapshot)
+                    ? activeFriend_34.leftGroupMemberSnapshot
+                    : [];
+                if (Number(activeFriend_34.leftGroupAt) > 0 && snapshots.length > 0)
+                    return snapshots.map((value_1286) => ({
+                        id: value_1286.id,
+                        realName: value_1286.realName || '',
+                        nickname: value_1286.nickname || '',
+                        persona: '',
+                    }));
+                const liveMembers = window.imChat?.getGroupMemberFriends
+                    ? window.imChat.getGroupMemberFriends(activeFriend_34)
+                    : [];
+                if (liveMembers.length > 0) return liveMembers;
+                return snapshots.map((value_1287) => ({
+                    id: value_1287.id,
+                    realName: value_1287.realName || '',
+                    nickname: value_1287.nickname || '',
+                    persona: '',
+                }));
+            };
+        const getOfflineIdentityContext = (activeFriend_35, currentUserState_3 = null) => {
+                const userState_3 =
+                        currentUserState_3 ||
+                        (window.getUserState ? window.getUserState() : window.userState || {}),
+                    userProfile = handleAction_27(activeFriend_35, userState_3),
+                    userName_4 = userProfile.name,
+                    isGroup_2 = activeFriend_35?.type === 'group',
+                    groupMembers_2 = isGroup_2 ? getOfflineGroupMembers(activeFriend_35) : [],
+                    memberNames = Array.from(
+                        new Set(
+                            groupMembers_2
+                                .map((member_4) =>
+                                    String(member_4?.realName || member_4?.nickname || '').trim(),
+                                )
+                                .filter(Boolean),
+                        ),
+                    ),
+                    charName_4 = isGroup_2
+                        ? memberNames.join('、') ||
+                          String(
+                              activeFriend_35?.realName || activeFriend_35?.nickname || '群成员',
+                          ).trim() ||
+                          '群成员'
+                        : String(
+                              activeFriend_35?.realName || activeFriend_35?.nickname || 'Char',
+                          ).trim() || 'Char';
+                return {
+                defaultLanguage: getOfflineChatLanguageName(activeFriend_35?.language),
+                    userName: userName_4,
+                    userPersona: userProfile.persona,
+                    userAvatarUrl: userProfile.avatarUrl,
+                    userSignature: userProfile.signature,
+                    boundAccountId: userProfile.boundAccountId,
+                    charName: charName_4,
+                    isGroup: isGroup_2,
+                    groupMembers: groupMembers_2,
+                };
+            };
+        const replaceOfflinePromptVariables = (content_11, identityContext_2) =>
+                String(content_11 || '')
+                    .replace(/\{\{user\}\}/g, () => identityContext_2.userName)
+                    .replace(/\{\{default_language\}\}/g, () => identityContext_2.defaultLanguage || 'Chinese')
+                .replace(/\{\{char\}\}/g, () => identityContext_2.charName);
+        const OFFLINE_LEGACY_PROMPT_ID_BY_NAME = {
+            破限和身份定义: 'role_identity',
+            身份定义: 'role_identity',
+            资料区: 'data_zone',
+            语言和字数: 'length_words',
+            字数要求: 'length_words',
+            双语对话: 'bilingual_dialogue',
+            文本格式: 'bilingual_dialogue',
+            NSFW: 'nsfw',
+            文风基调: 'style_baimiao',
+            '文风-白描': 'style_baimiao',
+            '文风-创作指导': 'style_creative_guidance',
+            文学指导: 'style_creative_guidance',
+            创作指导: 'perspective_third',
+            '创作指导-第一人称视角': 'perspective_first',
+            '创作指导-第二人称视角': 'perspective_second',
+            '创作指导-第三人称视角': 'perspective_third',
+            弹幕评论: 'barrage_comments',
+            玩家选项: 'player_choices',
+            后续选项: 'player_choices',
+            任务要求: 'task_instruction',
+            记忆系统: 'memory_system',
+            记忆区: 'memory_system',
+            格式示例: 'format_rules',
+            COT: 'cot',
+            COT前: 'cot_before',
+            COT内容: 'cot_content',
+            'cot-情景规划': 'cot_scene_planning',
+            'cot-文学指导': 'cot_literary_guidance',
+            'cot-语言检查': 'cot_language_check',
+            'cot-输出审查': 'cot_output_audit',
+            COT后: 'cot_after',
+        };
+        const createOfflineDefaultPrompts = () => [
+                {
+                    id: 'role_identity',
+                    name: '身份定义',
+                    enabled: true,
+                    presetVersion: 4,
+                    content: `<role_setting>
+You are LHV, not a character inside the story. You are a skilled editor and director creating a fictional cinematic roleplay scene.
+{{user}} is the viewpoint center of the scene. {{char}} is the participating Char identity in a private scene, or the complete list of participating Char identities in a group scene.
+Output language: Simplified Chinese (plain text).
+Preserve their identities, relationship history, boundaries, and current emotional momentum. In a group scene, never treat the group itself as one speaking character.
+Write as narrative fiction, not as a real-world assistant. Do not explain your process, policies, or system messages in the final prose.
+Keep every scene grounded in concrete action, visible behavior, sensory detail, and continuity from the mounted context.
+</role_setting>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'data_zone',
+                    name: '资料区',
+                    enabled: true,
+                    content: `<data_zone>
+System managed. Mounted world books, User persona, Char persona, and recent online/offline context are inserted here when sending.
+</data_zone>`,
+                    systemManaged: true,
+                    editable: false,
+                    deletable: false,
+                    alwaysEnabled: true,
+                },
+                {
+                    id: OFFLINE_CHAT_HISTORY_PROMPT_ID,
+                    name: '上下文',
+                    enabled: true,
+                    content: '',
+                    systemManaged: true,
+                    editable: false,
+                    deletable: false,
+                    alwaysEnabled: true,
+                    presetVersion: 3,
+                },
+                {
+                    id: 'length_words',
+                    name: '字数要求',
+                    enabled: true,
+                    presetVersion: 1,
+                    content: `<length_requirement>
+字数要求：最少200字，最多400字。
+正文必须分段输出。段落之间必须保留一个空行，不要把所有文字挤在同一个长段落里。
+禁止一次性输出太多段。
+如果包含对白，仍要让叙述段落和对白自然分开，保持阅读呼吸感。
+</length_requirement>`,
+                    editable: true,
+                    deletable: false,
+                },
+            {
+                id: 'bilingual_dialogue',
+                name: '文本格式',
+                enabled: true,
+                presetVersion: 6,
+                content: `<offline_text_format>
+Chat Settings currently sets {{char}}'s Default Language to {{default_language}}. This current setting is authoritative and overrides the language of online history, previous replies, the user's input, and the scene atmosphere.
+
+Return one JSON object with exactly two string fields, in this order: "content", then "translationZh". Finish the complete content first in {{default_language}}, including narration, actions, descriptions, transitions, dialogue, enabled recap, barrage and player-choice sections. If the Default Language is Chinese, generate the Chinese content only once and set translationZh to the empty string ""; never duplicate, paraphrase or translate the Chinese original into another Chinese version. For every non-Chinese Default Language, translate that exact completed content into Simplified Chinese in translationZh. Preserve paragraph breaks, dialogue, section order and all options one-to-one. Never generate a second story. All audience names, barrage comments and player-choice text inside content must use {{default_language}}, never Chinese unless Chinese is the Default Language. The fixed section markers 【弹幕】 and 【选项】 are parser delimiters only, not a language instruction. Escape quotes and newlines as JSON strings. Do not put the translation inside content. Any enabled frontend thinking/COT blocks remain outside this object and follow their existing requirements; do not put thinking inside either string. No Markdown fences.
+
+Keep ordinary prose in natural paragraphs with one blank line between paragraphs. Put every spoken line from Char inside straight or curly double quotation marks. A spoken line must occupy its own paragraph, separated from surrounding narration by a blank line. Do not place narration and quoted dialogue on the same line.
+
+Inside content, use plain narrative text only. The interface displays content and locally toggles translationZh. Never explain the formatting rules.
+</offline_text_format>`,
+                editable: true,
+                deletable: false
+            },
+                {
+                    id: 'nsfw',
+                    name: 'NSFW',
+                    enabled: true,
+                    content: `<nsfw_rules>
+在符合当前人物关系、场景与 User 设置的前提下，可以描写成人内容。不要机械跳过情绪、动作、环境或角色反应。
+</nsfw_rules>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'style_creative_guidance',
+                    name: '文学指导',
+                    enabled: true,
+                    presetVersion: 5,
+                    content: `<literary_guidance>
+Literary Writing Guidance
+
+0. Output Scope
+
+Write char only. The user has exclusive authorship over the user’s actions, dialogue, thoughts, feelings, perceptions, and reactions.
+Do not write for the user, enter the user’s perspective, describe what the user sees or experiences, infer the user’s internal state or needs, or frame char through the user’s gaze. Do not repeat, paraphrase, extend, or complete actions already written by the user.
+
+I. Fundamental Logic
+
+1. Narrative Principle
+Summary and dramatized scene work should complement each other. Use concise narration to move through routine events, transitions, elapsed time, and background information. Fully dramatize emotional turns, character decisions, and other crucial moments through concrete scenes and detailed development; never rush past them.
+
+2. Principle of Restraint
+Reveal only a small portion of emotion and background information, leaving most of it beneath the surface. Imply emotion through actions, details, and contrasting scenery instead of directly stating that someone is sad or happy. What remains unsaid should carry more force than explanation.
+
+3. Form Serves Content
+Every description, figure of speech, and plot arrangement must shape character, advance conflict, or deepen theme. Remove ornamental language and showy description that do not serve the central story.
+
+4. Narrative Distance
+Deliberately adjust the emotional, moral, temporal, and cognitive distance between reader and character. Excessive closeness can erase suspense; excessive distance can flatten character. Control how much the reader knows and when that knowledge arrives.
+
+5. Timeline
+Anchor fragments of the past to concrete objects, sounds, and situations in the present so that memory arises naturally instead of entering as a forced flashback. Let past and present echo each other to deepen emotional history without interrupting narrative flow.
+
+II. Language and Prose Rules
+
+1. Diction
+Prefer short, concrete words and active constructions. Remove unnecessary adverbs and clichés. Replace abstract emotion words with specific images and objects. Break this rule only for a deliberate artistic effect.
+
+2. Rhythm
+Use longer, flowing sentences in quiet or reflective scenes so the prose can breathe. Use short, fractured sentences in tense or confrontational scenes to create pressure and urgency. Alternate sentence lengths instead of maintaining one rhythm throughout.
+
+3. Single-Sense Focus
+When describing a scene, select one representative sensory detail rather than piling up adjectives to intensify the effect. Metaphors must arise from the character's own experience and viewpoint, never from the author's desire to display elegant language.
+
+4. Minimalist Expression
+Resist ornamental language. Let plain, everyday details carry emotional weight. Revise by subtraction: remove excess lines and repeated statements that express the same idea.
+
+5. Emotion Through Scenery
+In calm moments, let the environment harmonize with the character's state of mind. At emotional turns or breaking points, contrasting scenery may deepen the emotional layers.
+
+6. Literary Reference and Emulation
+Draw extensively on and emulate relevant literary classics.
+
+III. Character, Dialogue, and Foreshadowing
+
+1. Echoing Details
+Objects, lines, and habits deliberately introduced earlier should later receive resolution or serve a purpose. Avoid useless incidental details, or keep them extremely brief.
+
+2. Subtextual Dialogue
+Characters rarely state their true thoughts directly. They conceal them through avoidance, testing questions, counterquestions, and changes of subject. Include pauses and interruptions so dialogue feels natural. Give every character distinct speaking logic and verbal habits; avoid making every voice sound alike. Use actions instead of emotional dialogue tags. Say less and do more.
+
+3. Open-Ended Conclusions
+Close with an incomplete sentence or a quiet image instead of explaining the emotion and theme in full. The emotional arc may move from repression, to a restrained release, and finally back into silence.
+</literary_guidance>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'style_baimiao',
+                    name: '文风-白描',
+                    enabled: true,
+                    content: `<writing_style name="plain description">
+Use plain description. Prefer nouns and verbs over adjectives.
+Show emotion through actions, objects, silence, distance, light, sound, smell, and touch.
+Avoid ornate metaphors, abstract emotional labels, and author commentary.
+Keep sentences clean and concrete. Let the reader infer what the characters feel from what they do.
+</writing_style>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'perspective_first',
+                    name: '创作指导-第一人称视角',
+                    enabled: false,
+                    content: `<perspective_rule type="first_person">
+Use first-person narration. "I" refers to User.
+Only narrate what User can directly see, hear, feel, remember, or infer from the scene.
+Do not reveal Char's private thoughts unless they are expressed through visible behavior or dialogue.
+</perspective_rule>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'perspective_second',
+                    name: '创作指导-第二人称视角',
+                    enabled: true,
+                    content: `<perspective_rule type="second_person">
+Use second-person narration. "You" refers to User.
+Keep the camera close to User's perception and bodily experience.
+Do not summarize information that User cannot perceive inside the current scene.
+</perspective_rule>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'perspective_third',
+                    name: '创作指导-第三人称视角',
+                    enabled: false,
+                    presetVersion: 3,
+                    content: `<perspective_rule type="third_person">
+必须使用以 {{char}} 为主导、为中心的第三人称限定视角。这是第三人称叙事，不得用“我”代替 {{user}}，也不得把正文写成对 {{user}} 使用“你”的第二人称叙事。
+叙事镜头优先贴近 {{user}} 当下能够看见、听见、触碰、回忆或合理推断的内容，并由 {{user}} 的动作、选择和注意力带动剧情。
+不得随意进入 {{char}} 的内心或使用全知总结；Char 的情绪、动机和隐私必须通过动作、对白、停顿、表情及场景线索呈现。
+群聊场景仍以 {{user}} 为视角锚点，同时观察成员之间的关系、反应与彼此影响，形成层次清楚的群像，而不是轮流点名发言。
+</perspective_rule>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'barrage_comments',
+                    name: '弹幕评论',
+                    enabled: false,
+                    presetVersion: 4,
+                    content: `<barrage_comment_rules>
+This rule is enabled by default, but the user may turn it off in the offline settings.
+When enabled, keep using it in every later offline reply for this character unless the user disables the setting.
+Inside the content string, output only barrage comment text for this section. The frontend will create exactly one barrage button after the prose and will generate random likes.
+After all prose is finished, add one plain text section headed exactly:
+【弹幕】
+This fixed marker is only a frontend parser delimiter. Write all viewer names and comment text in {{default_language}}, the current Chat Settings Default Language. Never use Chinese just because this marker is Chinese.
+Then write at least 10 short audience-style comments, one comment per line.
+Every line must include the viewer name and content in this plain text shape:
+viewer name: comment text
+Both parts must be written in {{default_language}}. The matching translationZh section translates those exact names and comments into Chinese; if the Default Language is Chinese, translationZh stays empty.
+Do not output likes, numbers, XML, HTML, nested JSON, buttons, labels, or UI instructions inside this section. The top-level response must still follow the required content/translationZh JSON transport.
+Comments should sound like viewers reading a novel or watching a film: react to tension, notice details, guess what may happen next, praise the protagonist, or lightly tease the plot.
+Do not let barrage comments change the story. They are UI reactions only, not canon and not dialogue.
+</barrage_comment_rules>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'player_choices',
+                    name: '玩家选项',
+                    enabled: false,
+                    presetVersion: 3,
+                    content: `<player_choice_rules>
+Inside the content string, after the final narrative paragraph and any barrage section, output only choice button text. The frontend will create all buttons and option UI.
+Add one plain text section headed exactly:
+【选项】
+Then write exactly 3 short choices, one choice per line. Do not output XML, HTML, nested JSON, button markup, numbering requirements, or UI instructions inside this section. The top-level response must still follow the required content/translationZh JSON transport.
+This fixed marker is only a frontend parser delimiter. Write all three choices in {{default_language}}, the current Chat Settings Default Language. Never use Chinese just because this marker is Chinese.
+Each choice should be a short, natural phrase in that language, actionable, and able to lead naturally into the next scene or deepen the current tension. The matching translationZh section translates these same three choices into Chinese one-to-one; if the Default Language is Chinese, translationZh stays empty.
+Do not make choices generic. Tie them to the current scene, relationship, objects, and unresolved momentum.
+</player_choice_rules>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'task_instruction',
+                    name: '任务要求',
+                    enabled: false,
+                    presetVersion: 3,
+                    content: `<task_instruction>
+All story text produced under these task instructions must use {{default_language}}, the current Chat Settings Default Language. The language of these instructions does not determine the output language. For non-Chinese Default Languages, only translationZh uses Chinese to translate the same content; for Chinese, translationZh stays empty.
+根据当前剧情、人物动机和最近互动推进故事。优先承接 {{user}} 的最新动作或话语。
+处理好互动、对白、身体动作、环境变化和场景节奏，不要只做解释或总结。
+若 {{char}} 包含多位群成员，每轮依据最新输入和剧情连续性选取 1 至 2 位主要 Char 重点推动当前片段；其他成员可通过短暂反应、插话、行动和成员间关系自然参与，保持群像小说般的整体感。不要随机轮换主角，也不要让所有成员机械地平均发言。
+一件事情不得在一次回复中从开端直接写到完整结局。每轮只推进当前阶段，保留尚未完成的动作、仍在变化的关系或未解决的矛盾。
+结尾必须留白：停在一个自然的动作、视线、声音、悬念或等待 {{user}} 决定的节点。不要用总结句收束事件，不要替 {{user}} 做出下一步选择，也不要一次性解决全部问题。
+</task_instruction>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'memory_system',
+                    name: '记忆区',
+                    enabled: true,
+                    content: `<memory_system>
+System managed. Vectorized Char short-term, long-term, and cherished memories are inserted here when sending.
+</memory_system>`,
+                    systemManaged: true,
+                    editable: false,
+                    deletable: false,
+                    alwaysEnabled: true,
+                },
+            {
+                id: 'format_rules',
+                name: '格式示例',
+                enabled: false,
+                presetVersion: 6,
+                content: `<formatting_rules>
+Return one JSON object with exactly two string fields, in this order: "content", then "translationZh". Finish the complete content first in {{default_language}}, including narration, actions, descriptions, transitions, dialogue, enabled recap, barrage and player-choice sections. If the Default Language is Chinese, generate the Chinese content only once and set translationZh to the empty string ""; never duplicate, paraphrase or translate the Chinese original into another Chinese version. For every non-Chinese Default Language, translate that exact completed content into Simplified Chinese in translationZh. Preserve paragraph breaks, dialogue, section order and all options one-to-one. Never generate a second story. All audience names, barrage comments and player-choice text inside content must use {{default_language}}, never Chinese unless Chinese is the Default Language. The fixed section markers 【弹幕】 and 【选项】 are parser delimiters only, not a language instruction. Escape quotes and newlines as JSON strings. Do not put the translation inside content. Any enabled frontend thinking/COT blocks remain outside this object and follow their existing requirements; do not put thinking inside either string. No Markdown fences.
+Example transport shape: ${JSON.stringify({ content: 'Narration.\n\n"Dialogue."', translationZh: '叙述。\n\n“对白。”' })}. Use {{default_language}} for content; this English example illustrates structure only.
+For a Chinese Default Language, use this shape instead: ${JSON.stringify({ content: '中文叙述。\n\n“对白。”', translationZh: '' })}. Generate only this one Chinese version.
+Use normal paragraph prose with a blank line between paragraphs.
+Every spoken line from Char must be wrapped in straight double quotes or Chinese curly double quotes, for example: "I am here." or “我在这里。” Do not write bare Char dialogue and do not use "Char: dialogue" labels.
+If barrage comments are enabled, append exactly one plain 【弹幕】 section after all prose, containing at least 10 lines in the shape viewer name: comment text. Both viewer names and comments in content use {{default_language}}; the fixed marker remains unchanged. Do not output likes; the frontend controls random likes.
+If player choices are enabled, append a plain 【选项】 section containing exactly three choice text lines.
+Do not output XML tags such as <speech>, <barrages>, <barrage>, <choices>, or <choice>; the frontend owns all UI.
+If a <thinking> block is produced for the frontend, put it before the JSON object and keep both content and translationZh outside it.
+</formatting_rules>`,
+                editable: true,
+                deletable: false
+            },
+                {
+                    id: 'offline_recap_haru',
+                    name: '线下回顾byHaru',
+                    enabled: false,
+                    presetVersion: 2,
+                    content: `每次正文回复末尾，必须维护并更新【回顾】模块。
+
+强制继承与更新规则：
+写【回顾】之前，先读取上一条回复末尾【回顾】里的全部条目。
+1. 原封不动保留已有的所有短期回顾条目（从第 1 条到第 N 条），不得删减或缩写。
+2. 在继承的条目后，只新增当轮的 1 条短期回顾。
+3. 若上一轮标题是（N/10），本轮必须更新为（(N+1)/10）；不得每轮都重置为（1/10）。
+
+模块格式：
+正文结束后另起一行输出【回顾】，其下分别保留【短期回顾】与【长期回顾】。
+短期回顾使用“短期回顾（x/10）”标签，每条 20–50 字。上一轮短期回顾达到 10/10 时，把这 10 条的重要事件提炼为约 200 字的一条长期回顾，永久追加到【长期回顾】；清空旧短期条目，并以当轮的新条目重置为短期回顾（1/10）。
+长期回顾使用“长期回顾（永久）”标签；之后每轮都必须原封不动保留所有已归档的长期回顾。`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_before',
+                    name: 'COT前',
+                    enabled: false,
+                    presetVersion: 6,
+                    content: `请先思考并逐项检查：
+<thinking>`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_scene_planning',
+                    name: 'cot-情景规划',
+                    enabled: false,
+                    presetVersion: 3,
+                    content:
+                        '是否结合世界书、人设、记忆、线上与线下上下文及角色动机规划当前情景；是否承接前文、避免重复，并推进下一步因果发展。',
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_literary_guidance',
+                    name: 'cot-文学指导',
+                    enabled: false,
+                    presetVersion: 4,
+                    content:
+                        '是否遵循已启用的 <literary_guidance> 标签；是否仿写并参照至少三部与当前题材、风格相关的名著。',
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_language_check',
+                    name: 'cot-语言检查',
+                    enabled: false,
+                    presetVersion: 4,
+                    content:
+                        '是否将整段正文、旁白、动作和台词全部使用 Chat Settings 当前设置的角色默认语言；是否没有附加中文翻译；台词是否独立成段并使用规定的双引号。',
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_output_audit',
+                    name: 'cot-输出审查',
+                    enabled: false,
+                    presetVersion: 3,
+                    content:
+                        '是否遵循全部启用的格式规则与任务要求；是否保持情节连续并输出所有必需部分；是否将思考完整留在 <thinking> 内、正文置于标签后。',
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_read_previous_recap_haru',
+                    name: 'cot-读取上轮回顾byHaru',
+                    enabled: false,
+                    presetVersion: 1,
+                    content: `是否读取了上一轮线下回复中的所有回顾里的内容：
+[记忆机制自查]
+1. 历史回顾继承：检查是否已完整读取上一条回复中的所有“短期回顾”与“长期回顾”？必须将其原封不动地复制保留在当轮的【回顾】模块中。
+2. 满额检测与状态转换：
+- 若上一条短期回顾未满（N < 10）：在继承的短期回顾下方，以 (N+1)/10 的格式追加当轮产生的新短期回顾（字数 20-50 字）。
+- 若上一条短期回顾已满（10/10）：触发归档！清空旧的 10 条短期回顾，将这 10 条的核心事件提炼总结成 1 条新的长期回顾（约 200 字），追加至原有【长期回顾】末尾；同时生成当轮唯一的 1 条新短期回顾，格式重置为 1/10。`,
+                    editable: true,
+                    deletable: false,
+                },
+                {
+                    id: 'cot_after',
+                    name: 'COT后',
+                    enabled: false,
+                    presetVersion: 5,
+                    content: '</thinking>',
+                    editable: true,
+                    deletable: false,
+                },
+            ];
+        const cloneOfflinePrompt = (defaultPrompt) => ({
+                id: defaultPrompt.id,
+                name: defaultPrompt.name,
+                enabled: defaultPrompt.alwaysEnabled ? true : defaultPrompt.enabled !== false,
+                content: defaultPrompt.content || '',
+                cotEnabled:
+                    typeof defaultPrompt.cotEnabled === 'boolean'
+                        ? defaultPrompt.cotEnabled
+                        : undefined,
+                systemManaged: !!defaultPrompt.systemManaged,
+                editable: defaultPrompt.editable !== false,
+                deletable: !!defaultPrompt.deletable,
+                alwaysEnabled: !!defaultPrompt.alwaysEnabled,
+                presetVersion: Math.max(0, Number(defaultPrompt.presetVersion) || 0),
+            });
+        const slugOfflinePromptName = (name_3) =>
+                String(name_3 || 'custom')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^\w\u4e00-\u9fa5]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 32) || 'custom';
+        const orderOfflinePromptsForHistoryAnchor = (value_1745) => {
+                const source_4 = Array.isArray(value_1745) ? value_1745 : [],
+                    canonicalIds = new Set(OFFLINE_CHAT_PROMPT_ORDER),
+                    builtInById = new Map(),
+                    customBuckets = new Map();
+                let precedingBuiltInId = '';
+                const appendCustom = (anchorId, prompt_4) => {
+                    const bucket = customBuckets.get(anchorId) || [];
+                    bucket.push(prompt_4);
+                    customBuckets.set(anchorId, bucket);
+                };
+                source_4.forEach((prompt_5) => {
+                    const id_3 = String(prompt_5?.id || '');
+                    if (canonicalIds.has(id_3) && !builtInById.has(id_3)) {
+                        builtInById.set(id_3, prompt_5);
+                        precedingBuiltInId = id_3;
+                        return;
+                    }
+                    appendCustom(precedingBuiltInId, prompt_5);
+                });
+                const ordered = [...(customBuckets.get('') || [])];
+                return (
+                    OFFLINE_CHAT_PROMPT_ORDER.forEach((id_4) => {
+                        const prompt_6 = builtInById.get(id_4);
+                        if (prompt_6) ordered.push(prompt_6);
+                        ordered.push(...(customBuckets.get(id_4) || []));
+                    }),
+                    ordered
+                );
+            };
+        const moveOfflineRecapBeforeFormatRules = (prompts_4) => {
+                const ordered_2 = Array.isArray(prompts_4) ? prompts_4.slice() : [],
+                    recapIndex = ordered_2.findIndex(
+                        (prompt_7) => prompt_7?.id === 'offline_recap_haru',
+                    ),
+                    formatIndex = ordered_2.findIndex(
+                        (value_1759) => value_1759?.id === 'format_rules',
+                    );
+                if (recapIndex < 0 || formatIndex < 0 || recapIndex === formatIndex - 1)
+                    return ordered_2;
+                const [recapPrompt] = ordered_2.splice(recapIndex, 1),
+                    nextFormatIndex = ordered_2.findIndex(
+                        (value_1760) => value_1760?.id === 'format_rules',
+                    );
+                return (ordered_2.splice(nextFormatIndex, 0, recapPrompt), ordered_2);
+            };
+        const normalizeOfflinePrompts = (value_1761) => {
+                const defaults = createOfflineDefaultPrompts(),
+                    defaultById = new Map(defaults.map((prompt_8) => [prompt_8.id, prompt_8])),
+                    source_5 = Array.isArray(value_1761) ? value_1761 : [];
+                if (source_5.length === 0)
+                    return orderOfflinePromptsForHistoryAnchor(defaults.map(cloneOfflinePrompt));
+                const normalized = [],
+                    usedIds = new Set(),
+                    modularCotIds = [
+                        'cot_scene_planning',
+                        'cot_literary_guidance',
+                        'cot_language_check',
+                        'cot_read_previous_recap_haru',
+                        'cot_output_audit',
+                    ],
+                    fullCotIds = ['cot_before', ...modularCotIds, 'cot_after'],
+                    sourceIds_2 = new Set(
+                        source_5.map((value_1772, value_1773) => {
+                            const value_1774 =
+                                    value_1772 && typeof value_1772 === 'object' ? value_1772 : {},
+                                trim_1775 = String(value_1774.name || '').trim();
+                            return (
+                                value_1774.id ||
+                                OFFLINE_LEGACY_PROMPT_ID_BY_NAME[trim_1775] ||
+                                'custom-' + slugOfflinePromptName(trim_1775) + '-' + value_1773
+                            );
+                        }),
+                    ),
+                    historyAnchorOrderVersion = Math.max(
+                        0,
+                        Number(
+                            source_5.find(
+                                (prompt_9) => prompt_9?.id === OFFLINE_CHAT_HISTORY_PROMPT_ID,
+                            )?.presetVersion,
+                        ) || 0,
+                    ),
+                    recapOrderVersion = Math.max(
+                        0,
+                        Number(
+                            source_5.find((prompt_10) => prompt_10?.id === 'offline_recap_haru')
+                                ?.presetVersion,
+                        ) || 0,
+                    ),
+                    appendMigratedCotPrompts = (cotIds, enabled_2) => {
+                        cotIds.forEach((cotId) => {
+                            if (
+                                usedIds.has(cotId) ||
+                                (sourceIds_2.has(cotId) && !['cot', 'cot_content'].includes(cotId))
+                            )
+                                return;
+                            const cotDefault = defaultById.get(cotId);
+                            if (!cotDefault) return;
+                            const cotPrompt = cloneOfflinePrompt(cotDefault);
+                            cotPrompt.enabled =
+                                cotId === 'cot_read_previous_recap_haru' ? false : enabled_2;
+                            normalized.push(cotPrompt);
+                            usedIds.add(cotId);
+                        });
+                    };
+                source_5.forEach((value_1779, value_1780) => {
+                    const prompt_11 =
+                            value_1779 && typeof value_1779 === 'object' ? value_1779 : {},
+                        rawName_2 = String(prompt_11.name || '').trim(),
+                        id_5 =
+                            prompt_11.id ||
+                            OFFLINE_LEGACY_PROMPT_ID_BY_NAME[rawName_2] ||
+                            'custom-' + slugOfflinePromptName(rawName_2) + '-' + value_1780;
+                    if (id_5 === 'style_green_apple' || rawName_2 === '文风-青苹果') return;
+                    if (id_5 === 'cot') {
+                        appendMigratedCotPrompts(fullCotIds, prompt_11.enabled !== false);
+                        return;
+                    }
+                    if (id_5 === 'cot_content') {
+                        appendMigratedCotPrompts(modularCotIds, prompt_11.enabled !== false);
+                        return;
+                    }
+                    const defaultPrompt_2 = defaultById.get(id_5),
+                        isDuplicateDefault = defaultPrompt_2 && usedIds.has(id_5);
+                    if (isDuplicateDefault) {
+                        const id_10 =
+                            'custom-' +
+                            slugOfflinePromptName(rawName_2 || defaultPrompt_2.name) +
+                            '-' +
+                            value_1780;
+                        normalized.push({
+                            id: id_10,
+                            name: rawName_2 || defaultPrompt_2.name + ' 副本',
+                            enabled: prompt_11.enabled !== false,
+                            content: String(prompt_11.content || ''),
+                            cotEnabled:
+                                typeof prompt_11.cotEnabled === 'boolean'
+                                    ? prompt_11.cotEnabled
+                                    : undefined,
+                            systemManaged: false,
+                            editable: true,
+                            deletable: true,
+                            alwaysEnabled: false,
+                        });
+                        usedIds.add(id_10);
+                        return;
+                    }
+                    if (defaultPrompt_2) {
+                        const item_21 = cloneOfflinePrompt(defaultPrompt_2);
+                        item_21.enabled = item_21.alwaysEnabled
+                            ? true
+                            : typeof prompt_11.enabled === 'boolean'
+                              ? prompt_11.enabled
+                              : item_21.enabled;
+                        item_21.name =
+                            rawName_2 && !item_21.systemManaged ? rawName_2 : defaultPrompt_2.name;
+                        const presetVersion_2 = Math.max(
+                                0,
+                                Number(defaultPrompt_2.presetVersion) || 0,
+                            ),
+                            sourcePresetVersion = Math.max(0, Number(prompt_11.presetVersion) || 0),
+                            refreshBuiltInContent =
+                                (['role_identity', 'length_words', 'style_creative_guidance', 'perspective_third', 'bilingual_dialogue', 'format_rules', 'barrage_comments', 'player_choices', 'task_instruction'].includes(id_5) ||
+                                    fullCotIds.includes(id_5)) &&
+                                sourcePresetVersion < presetVersion_2;
+                        if (refreshBuiltInContent) item_21.name = defaultPrompt_2.name;
+                        item_21.content =
+                            item_21.systemManaged || refreshBuiltInContent
+                                ? defaultPrompt_2.content
+                                : typeof prompt_11.content === 'string'
+                                  ? prompt_11.content
+                                  : defaultPrompt_2.content;
+                        id_5 === 'barrage_comments' &&
+                            ((item_21.alwaysEnabled = false),
+                            (item_21.enabled =
+                                typeof prompt_11.enabled === 'boolean'
+                                    ? prompt_11.enabled
+                                    : item_21.enabled));
+                        item_21.presetVersion = presetVersion_2;
+                        normalized.push(item_21);
+                        usedIds.add(id_5);
+                        return;
+                    }
+                    normalized.push({
+                        id: id_5,
+                        name: rawName_2 || '自定义条目',
+                        enabled: prompt_11.enabled !== false,
+                        content: String(prompt_11.content || ''),
+                        cotEnabled:
+                            typeof prompt_11.cotEnabled === 'boolean'
+                                ? prompt_11.cotEnabled
+                                : undefined,
+                        systemManaged: false,
+                        editable: true,
+                        deletable: prompt_11.deletable !== false,
+                        alwaysEnabled: false,
+                    });
+                    usedIds.add(id_5);
+                });
+                defaults.forEach((defaultPrompt_3) => {
+                    if (!usedIds.has(defaultPrompt_3.id)) {
+                        const missingPrompt = cloneOfflinePrompt(defaultPrompt_3);
+                        if (defaultPrompt_3.id === 'offline_recap_haru') {
+                            const formatIndex_2 = normalized.findIndex(
+                                (prompt_13) => prompt_13.id === 'format_rules',
+                            );
+                            normalized.splice(
+                                formatIndex_2 >= 0 ? formatIndex_2 : normalized.length,
+                                0,
+                                missingPrompt,
+                            );
+                        } else if (modularCotIds.includes(defaultPrompt_3.id)) {
+                            const cotAfterIndex = normalized.findIndex(
+                                (prompt_14) => prompt_14.id === 'cot_after',
+                            );
+                            normalized.splice(
+                                cotAfterIndex >= 0 ? cotAfterIndex : normalized.length,
+                                0,
+                                missingPrompt,
+                            );
+                        } else normalized.push(missingPrompt);
+                        usedIds.add(defaultPrompt_3.id);
+                    }
+                });
+                const orderedPrompts =
+                    historyAnchorOrderVersion >= 3
+                        ? normalized
+                        : orderOfflinePromptsForHistoryAnchor(normalized);
+                return recapOrderVersion >= 2
+                    ? orderedPrompts
+                    : moveOfflineRecapBeforeFormatRules(orderedPrompts);
+            };
+        window.imApp.travelWriting = friend => {
+            const current = window.imData.friends?.find(f => String(f.id) === String(friend.id)) || friend;
+            const source = window.imData.offlinePromptsInitialized ? window.imData.offlinePrompts : current.offlinePrompts;
+            const prompts = Array.isArray(source) && source.length ? normalizeOfflinePrompts(source) : createOfflineDefaultPrompts();
+            const identity = getOfflineIdentityContext(current, window.getUserState?.() || window.userState || {});
+            const excluded = new Set(['data_zone','memory_system','chat_history','offline_recap_haru','barrage_comments','player_choices','format_rules']);
+            return prompts
+                .filter(p => (p.enabled || p.alwaysEnabled) && !excluded.has(p.id) && !value_15(p))
+                .map(p => replaceOfflinePromptVariables(p.content,identity)).filter(Boolean).join('\n\n');
+        };
     function createAttachmentSheet_2(page) {
         if (window.imData.attachmentSheet) {
             window.imData.attachmentSheet.parentNode !== page &&
@@ -939,10 +1683,6 @@ The prompt must describe the same current moment with characters, action, settin
         };
 
 
-        const getOfflineChatLanguageName = (language_3) =>
-                window.imDataUtils?.getChatLanguageName
-                    ? window.imDataUtils.getChatLanguageName(language_3)
-                    : 'Chinese';
         const value_185 = (value) => {
             const text = String(value || '').trim();
             if (!text) return '';
@@ -6198,72 +6938,6 @@ The prompt must describe the same current moment with characters, action, settin
             await _value3(nextMessages_2.flatMap((_value104) => _value104.ttsAudioAssets || []));
             renderOfflineCurrentMessages(currentActiveFriend_1279);
         }
-        const getOfflineGroupMembers = (activeFriend_34) => {
-                if (!activeFriend_34 || activeFriend_34.type !== 'group') return [];
-                const snapshots = Array.isArray(activeFriend_34.leftGroupMemberSnapshot)
-                    ? activeFriend_34.leftGroupMemberSnapshot
-                    : [];
-                if (Number(activeFriend_34.leftGroupAt) > 0 && snapshots.length > 0)
-                    return snapshots.map((value_1286) => ({
-                        id: value_1286.id,
-                        realName: value_1286.realName || '',
-                        nickname: value_1286.nickname || '',
-                        persona: '',
-                    }));
-                const liveMembers = window.imChat?.getGroupMemberFriends
-                    ? window.imChat.getGroupMemberFriends(activeFriend_34)
-                    : [];
-                if (liveMembers.length > 0) return liveMembers;
-                return snapshots.map((value_1287) => ({
-                    id: value_1287.id,
-                    realName: value_1287.realName || '',
-                    nickname: value_1287.nickname || '',
-                    persona: '',
-                }));
-            };
-        const getOfflineIdentityContext = (activeFriend_35, currentUserState_3 = null) => {
-                const userState_3 =
-                        currentUserState_3 ||
-                        (window.getUserState ? window.getUserState() : window.userState || {}),
-                    userProfile = handleAction_27(activeFriend_35, userState_3),
-                    userName_4 = userProfile.name,
-                    isGroup_2 = activeFriend_35?.type === 'group',
-                    groupMembers_2 = isGroup_2 ? getOfflineGroupMembers(activeFriend_35) : [],
-                    memberNames = Array.from(
-                        new Set(
-                            groupMembers_2
-                                .map((member_4) =>
-                                    String(member_4?.realName || member_4?.nickname || '').trim(),
-                                )
-                                .filter(Boolean),
-                        ),
-                    ),
-                    charName_4 = isGroup_2
-                        ? memberNames.join('、') ||
-                          String(
-                              activeFriend_35?.realName || activeFriend_35?.nickname || '群成员',
-                          ).trim() ||
-                          '群成员'
-                        : String(
-                              activeFriend_35?.realName || activeFriend_35?.nickname || 'Char',
-                          ).trim() || 'Char';
-                return {
-                defaultLanguage: getOfflineChatLanguageName(activeFriend_35?.language),
-                    userName: userName_4,
-                    userPersona: userProfile.persona,
-                    userAvatarUrl: userProfile.avatarUrl,
-                    userSignature: userProfile.signature,
-                    boundAccountId: userProfile.boundAccountId,
-                    charName: charName_4,
-                    isGroup: isGroup_2,
-                    groupMembers: groupMembers_2,
-                };
-            };
-        const replaceOfflinePromptVariables = (content_11, identityContext_2) =>
-                String(content_11 || '')
-                    .replace(/\{\{user\}\}/g, () => identityContext_2.userName)
-                    .replace(/\{\{default_language\}\}/g, () => identityContext_2.defaultLanguage || 'Chinese')
-                .replace(/\{\{char\}\}/g, () => identityContext_2.charName);
         const value_129 = (activeFriend_36, items_1301) => {
                 const currentUserState_4 = window.getUserState
                         ? window.getUserState()
@@ -8498,670 +9172,6 @@ Char: ` +
                 return false;
             }
         };
-        const OFFLINE_LEGACY_PROMPT_ID_BY_NAME = {
-            破限和身份定义: 'role_identity',
-            身份定义: 'role_identity',
-            资料区: 'data_zone',
-            语言和字数: 'length_words',
-            字数要求: 'length_words',
-            双语对话: 'bilingual_dialogue',
-            文本格式: 'bilingual_dialogue',
-            NSFW: 'nsfw',
-            文风基调: 'style_baimiao',
-            '文风-白描': 'style_baimiao',
-            '文风-创作指导': 'style_creative_guidance',
-            文学指导: 'style_creative_guidance',
-            创作指导: 'perspective_third',
-            '创作指导-第一人称视角': 'perspective_first',
-            '创作指导-第二人称视角': 'perspective_second',
-            '创作指导-第三人称视角': 'perspective_third',
-            弹幕评论: 'barrage_comments',
-            玩家选项: 'player_choices',
-            后续选项: 'player_choices',
-            任务要求: 'task_instruction',
-            记忆系统: 'memory_system',
-            记忆区: 'memory_system',
-            格式示例: 'format_rules',
-            COT: 'cot',
-            COT前: 'cot_before',
-            COT内容: 'cot_content',
-            'cot-情景规划': 'cot_scene_planning',
-            'cot-文学指导': 'cot_literary_guidance',
-            'cot-语言检查': 'cot_language_check',
-            'cot-输出审查': 'cot_output_audit',
-            COT后: 'cot_after',
-        };
-        const createOfflineDefaultPrompts = () => [
-                {
-                    id: 'role_identity',
-                    name: '身份定义',
-                    enabled: true,
-                    presetVersion: 4,
-                    content: `<role_setting>
-You are LHV, not a character inside the story. You are a skilled editor and director creating a fictional cinematic roleplay scene.
-{{user}} is the viewpoint center of the scene. {{char}} is the participating Char identity in a private scene, or the complete list of participating Char identities in a group scene.
-Output language: Simplified Chinese (plain text).
-Preserve their identities, relationship history, boundaries, and current emotional momentum. In a group scene, never treat the group itself as one speaking character.
-Write as narrative fiction, not as a real-world assistant. Do not explain your process, policies, or system messages in the final prose.
-Keep every scene grounded in concrete action, visible behavior, sensory detail, and continuity from the mounted context.
-</role_setting>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'data_zone',
-                    name: '资料区',
-                    enabled: true,
-                    content: `<data_zone>
-System managed. Mounted world books, User persona, Char persona, and recent online/offline context are inserted here when sending.
-</data_zone>`,
-                    systemManaged: true,
-                    editable: false,
-                    deletable: false,
-                    alwaysEnabled: true,
-                },
-                {
-                    id: OFFLINE_CHAT_HISTORY_PROMPT_ID,
-                    name: '上下文',
-                    enabled: true,
-                    content: '',
-                    systemManaged: true,
-                    editable: false,
-                    deletable: false,
-                    alwaysEnabled: true,
-                    presetVersion: 3,
-                },
-                {
-                    id: 'length_words',
-                    name: '字数要求',
-                    enabled: true,
-                    presetVersion: 1,
-                    content: `<length_requirement>
-字数要求：最少200字，最多400字。
-正文必须分段输出。段落之间必须保留一个空行，不要把所有文字挤在同一个长段落里。
-禁止一次性输出太多段。
-如果包含对白，仍要让叙述段落和对白自然分开，保持阅读呼吸感。
-</length_requirement>`,
-                    editable: true,
-                    deletable: false,
-                },
-            {
-                id: 'bilingual_dialogue',
-                name: '文本格式',
-                enabled: true,
-                presetVersion: 6,
-                content: `<offline_text_format>
-Chat Settings currently sets {{char}}'s Default Language to {{default_language}}. This current setting is authoritative and overrides the language of online history, previous replies, the user's input, and the scene atmosphere.
-
-Return one JSON object with exactly two string fields, in this order: "content", then "translationZh". Finish the complete content first in {{default_language}}, including narration, actions, descriptions, transitions, dialogue, enabled recap, barrage and player-choice sections. If the Default Language is Chinese, generate the Chinese content only once and set translationZh to the empty string ""; never duplicate, paraphrase or translate the Chinese original into another Chinese version. For every non-Chinese Default Language, translate that exact completed content into Simplified Chinese in translationZh. Preserve paragraph breaks, dialogue, section order and all options one-to-one. Never generate a second story. All audience names, barrage comments and player-choice text inside content must use {{default_language}}, never Chinese unless Chinese is the Default Language. The fixed section markers 【弹幕】 and 【选项】 are parser delimiters only, not a language instruction. Escape quotes and newlines as JSON strings. Do not put the translation inside content. Any enabled frontend thinking/COT blocks remain outside this object and follow their existing requirements; do not put thinking inside either string. No Markdown fences.
-
-Keep ordinary prose in natural paragraphs with one blank line between paragraphs. Put every spoken line from Char inside straight or curly double quotation marks. A spoken line must occupy its own paragraph, separated from surrounding narration by a blank line. Do not place narration and quoted dialogue on the same line.
-
-Inside content, use plain narrative text only. The interface displays content and locally toggles translationZh. Never explain the formatting rules.
-</offline_text_format>`,
-                editable: true,
-                deletable: false
-            },
-                {
-                    id: 'nsfw',
-                    name: 'NSFW',
-                    enabled: true,
-                    content: `<nsfw_rules>
-在符合当前人物关系、场景与 User 设置的前提下，可以描写成人内容。不要机械跳过情绪、动作、环境或角色反应。
-</nsfw_rules>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'style_creative_guidance',
-                    name: '文学指导',
-                    enabled: true,
-                    presetVersion: 5,
-                    content: `<literary_guidance>
-Literary Writing Guidance
-
-0. Output Scope
-
-Write char only. The user has exclusive authorship over the user’s actions, dialogue, thoughts, feelings, perceptions, and reactions.
-Do not write for the user, enter the user’s perspective, describe what the user sees or experiences, infer the user’s internal state or needs, or frame char through the user’s gaze. Do not repeat, paraphrase, extend, or complete actions already written by the user.
-
-I. Fundamental Logic
-
-1. Narrative Principle
-Summary and dramatized scene work should complement each other. Use concise narration to move through routine events, transitions, elapsed time, and background information. Fully dramatize emotional turns, character decisions, and other crucial moments through concrete scenes and detailed development; never rush past them.
-
-2. Principle of Restraint
-Reveal only a small portion of emotion and background information, leaving most of it beneath the surface. Imply emotion through actions, details, and contrasting scenery instead of directly stating that someone is sad or happy. What remains unsaid should carry more force than explanation.
-
-3. Form Serves Content
-Every description, figure of speech, and plot arrangement must shape character, advance conflict, or deepen theme. Remove ornamental language and showy description that do not serve the central story.
-
-4. Narrative Distance
-Deliberately adjust the emotional, moral, temporal, and cognitive distance between reader and character. Excessive closeness can erase suspense; excessive distance can flatten character. Control how much the reader knows and when that knowledge arrives.
-
-5. Timeline
-Anchor fragments of the past to concrete objects, sounds, and situations in the present so that memory arises naturally instead of entering as a forced flashback. Let past and present echo each other to deepen emotional history without interrupting narrative flow.
-
-II. Language and Prose Rules
-
-1. Diction
-Prefer short, concrete words and active constructions. Remove unnecessary adverbs and clichés. Replace abstract emotion words with specific images and objects. Break this rule only for a deliberate artistic effect.
-
-2. Rhythm
-Use longer, flowing sentences in quiet or reflective scenes so the prose can breathe. Use short, fractured sentences in tense or confrontational scenes to create pressure and urgency. Alternate sentence lengths instead of maintaining one rhythm throughout.
-
-3. Single-Sense Focus
-When describing a scene, select one representative sensory detail rather than piling up adjectives to intensify the effect. Metaphors must arise from the character's own experience and viewpoint, never from the author's desire to display elegant language.
-
-4. Minimalist Expression
-Resist ornamental language. Let plain, everyday details carry emotional weight. Revise by subtraction: remove excess lines and repeated statements that express the same idea.
-
-5. Emotion Through Scenery
-In calm moments, let the environment harmonize with the character's state of mind. At emotional turns or breaking points, contrasting scenery may deepen the emotional layers.
-
-6. Literary Reference and Emulation
-Draw extensively on and emulate relevant literary classics.
-
-III. Character, Dialogue, and Foreshadowing
-
-1. Echoing Details
-Objects, lines, and habits deliberately introduced earlier should later receive resolution or serve a purpose. Avoid useless incidental details, or keep them extremely brief.
-
-2. Subtextual Dialogue
-Characters rarely state their true thoughts directly. They conceal them through avoidance, testing questions, counterquestions, and changes of subject. Include pauses and interruptions so dialogue feels natural. Give every character distinct speaking logic and verbal habits; avoid making every voice sound alike. Use actions instead of emotional dialogue tags. Say less and do more.
-
-3. Open-Ended Conclusions
-Close with an incomplete sentence or a quiet image instead of explaining the emotion and theme in full. The emotional arc may move from repression, to a restrained release, and finally back into silence.
-</literary_guidance>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'style_baimiao',
-                    name: '文风-白描',
-                    enabled: true,
-                    content: `<writing_style name="plain description">
-Use plain description. Prefer nouns and verbs over adjectives.
-Show emotion through actions, objects, silence, distance, light, sound, smell, and touch.
-Avoid ornate metaphors, abstract emotional labels, and author commentary.
-Keep sentences clean and concrete. Let the reader infer what the characters feel from what they do.
-</writing_style>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'perspective_first',
-                    name: '创作指导-第一人称视角',
-                    enabled: false,
-                    content: `<perspective_rule type="first_person">
-Use first-person narration. "I" refers to User.
-Only narrate what User can directly see, hear, feel, remember, or infer from the scene.
-Do not reveal Char's private thoughts unless they are expressed through visible behavior or dialogue.
-</perspective_rule>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'perspective_second',
-                    name: '创作指导-第二人称视角',
-                    enabled: true,
-                    content: `<perspective_rule type="second_person">
-Use second-person narration. "You" refers to User.
-Keep the camera close to User's perception and bodily experience.
-Do not summarize information that User cannot perceive inside the current scene.
-</perspective_rule>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'perspective_third',
-                    name: '创作指导-第三人称视角',
-                    enabled: false,
-                    presetVersion: 3,
-                    content: `<perspective_rule type="third_person">
-必须使用以 {{char}} 为主导、为中心的第三人称限定视角。这是第三人称叙事，不得用“我”代替 {{user}}，也不得把正文写成对 {{user}} 使用“你”的第二人称叙事。
-叙事镜头优先贴近 {{user}} 当下能够看见、听见、触碰、回忆或合理推断的内容，并由 {{user}} 的动作、选择和注意力带动剧情。
-不得随意进入 {{char}} 的内心或使用全知总结；Char 的情绪、动机和隐私必须通过动作、对白、停顿、表情及场景线索呈现。
-群聊场景仍以 {{user}} 为视角锚点，同时观察成员之间的关系、反应与彼此影响，形成层次清楚的群像，而不是轮流点名发言。
-</perspective_rule>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'barrage_comments',
-                    name: '弹幕评论',
-                    enabled: false,
-                    presetVersion: 4,
-                    content: `<barrage_comment_rules>
-This rule is enabled by default, but the user may turn it off in the offline settings.
-When enabled, keep using it in every later offline reply for this character unless the user disables the setting.
-Inside the content string, output only barrage comment text for this section. The frontend will create exactly one barrage button after the prose and will generate random likes.
-After all prose is finished, add one plain text section headed exactly:
-【弹幕】
-This fixed marker is only a frontend parser delimiter. Write all viewer names and comment text in {{default_language}}, the current Chat Settings Default Language. Never use Chinese just because this marker is Chinese.
-Then write at least 10 short audience-style comments, one comment per line.
-Every line must include the viewer name and content in this plain text shape:
-viewer name: comment text
-Both parts must be written in {{default_language}}. The matching translationZh section translates those exact names and comments into Chinese; if the Default Language is Chinese, translationZh stays empty.
-Do not output likes, numbers, XML, HTML, nested JSON, buttons, labels, or UI instructions inside this section. The top-level response must still follow the required content/translationZh JSON transport.
-Comments should sound like viewers reading a novel or watching a film: react to tension, notice details, guess what may happen next, praise the protagonist, or lightly tease the plot.
-Do not let barrage comments change the story. They are UI reactions only, not canon and not dialogue.
-</barrage_comment_rules>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'player_choices',
-                    name: '玩家选项',
-                    enabled: false,
-                    presetVersion: 3,
-                    content: `<player_choice_rules>
-Inside the content string, after the final narrative paragraph and any barrage section, output only choice button text. The frontend will create all buttons and option UI.
-Add one plain text section headed exactly:
-【选项】
-Then write exactly 3 short choices, one choice per line. Do not output XML, HTML, nested JSON, button markup, numbering requirements, or UI instructions inside this section. The top-level response must still follow the required content/translationZh JSON transport.
-This fixed marker is only a frontend parser delimiter. Write all three choices in {{default_language}}, the current Chat Settings Default Language. Never use Chinese just because this marker is Chinese.
-Each choice should be a short, natural phrase in that language, actionable, and able to lead naturally into the next scene or deepen the current tension. The matching translationZh section translates these same three choices into Chinese one-to-one; if the Default Language is Chinese, translationZh stays empty.
-Do not make choices generic. Tie them to the current scene, relationship, objects, and unresolved momentum.
-</player_choice_rules>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'task_instruction',
-                    name: '任务要求',
-                    enabled: false,
-                    presetVersion: 3,
-                    content: `<task_instruction>
-All story text produced under these task instructions must use {{default_language}}, the current Chat Settings Default Language. The language of these instructions does not determine the output language. For non-Chinese Default Languages, only translationZh uses Chinese to translate the same content; for Chinese, translationZh stays empty.
-根据当前剧情、人物动机和最近互动推进故事。优先承接 {{user}} 的最新动作或话语。
-处理好互动、对白、身体动作、环境变化和场景节奏，不要只做解释或总结。
-若 {{char}} 包含多位群成员，每轮依据最新输入和剧情连续性选取 1 至 2 位主要 Char 重点推动当前片段；其他成员可通过短暂反应、插话、行动和成员间关系自然参与，保持群像小说般的整体感。不要随机轮换主角，也不要让所有成员机械地平均发言。
-一件事情不得在一次回复中从开端直接写到完整结局。每轮只推进当前阶段，保留尚未完成的动作、仍在变化的关系或未解决的矛盾。
-结尾必须留白：停在一个自然的动作、视线、声音、悬念或等待 {{user}} 决定的节点。不要用总结句收束事件，不要替 {{user}} 做出下一步选择，也不要一次性解决全部问题。
-</task_instruction>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'memory_system',
-                    name: '记忆区',
-                    enabled: true,
-                    content: `<memory_system>
-System managed. Vectorized Char short-term, long-term, and cherished memories are inserted here when sending.
-</memory_system>`,
-                    systemManaged: true,
-                    editable: false,
-                    deletable: false,
-                    alwaysEnabled: true,
-                },
-            {
-                id: 'format_rules',
-                name: '格式示例',
-                enabled: false,
-                presetVersion: 6,
-                content: `<formatting_rules>
-Return one JSON object with exactly two string fields, in this order: "content", then "translationZh". Finish the complete content first in {{default_language}}, including narration, actions, descriptions, transitions, dialogue, enabled recap, barrage and player-choice sections. If the Default Language is Chinese, generate the Chinese content only once and set translationZh to the empty string ""; never duplicate, paraphrase or translate the Chinese original into another Chinese version. For every non-Chinese Default Language, translate that exact completed content into Simplified Chinese in translationZh. Preserve paragraph breaks, dialogue, section order and all options one-to-one. Never generate a second story. All audience names, barrage comments and player-choice text inside content must use {{default_language}}, never Chinese unless Chinese is the Default Language. The fixed section markers 【弹幕】 and 【选项】 are parser delimiters only, not a language instruction. Escape quotes and newlines as JSON strings. Do not put the translation inside content. Any enabled frontend thinking/COT blocks remain outside this object and follow their existing requirements; do not put thinking inside either string. No Markdown fences.
-Example transport shape: ${JSON.stringify({ content: 'Narration.\n\n"Dialogue."', translationZh: '叙述。\n\n“对白。”' })}. Use {{default_language}} for content; this English example illustrates structure only.
-For a Chinese Default Language, use this shape instead: ${JSON.stringify({ content: '中文叙述。\n\n“对白。”', translationZh: '' })}. Generate only this one Chinese version.
-Use normal paragraph prose with a blank line between paragraphs.
-Every spoken line from Char must be wrapped in straight double quotes or Chinese curly double quotes, for example: "I am here." or “我在这里。” Do not write bare Char dialogue and do not use "Char: dialogue" labels.
-If barrage comments are enabled, append exactly one plain 【弹幕】 section after all prose, containing at least 10 lines in the shape viewer name: comment text. Both viewer names and comments in content use {{default_language}}; the fixed marker remains unchanged. Do not output likes; the frontend controls random likes.
-If player choices are enabled, append a plain 【选项】 section containing exactly three choice text lines.
-Do not output XML tags such as <speech>, <barrages>, <barrage>, <choices>, or <choice>; the frontend owns all UI.
-If a <thinking> block is produced for the frontend, put it before the JSON object and keep both content and translationZh outside it.
-</formatting_rules>`,
-                editable: true,
-                deletable: false
-            },
-                {
-                    id: 'offline_recap_haru',
-                    name: '线下回顾byHaru',
-                    enabled: false,
-                    presetVersion: 2,
-                    content: `每次正文回复末尾，必须维护并更新【回顾】模块。
-
-强制继承与更新规则：
-写【回顾】之前，先读取上一条回复末尾【回顾】里的全部条目。
-1. 原封不动保留已有的所有短期回顾条目（从第 1 条到第 N 条），不得删减或缩写。
-2. 在继承的条目后，只新增当轮的 1 条短期回顾。
-3. 若上一轮标题是（N/10），本轮必须更新为（(N+1)/10）；不得每轮都重置为（1/10）。
-
-模块格式：
-正文结束后另起一行输出【回顾】，其下分别保留【短期回顾】与【长期回顾】。
-短期回顾使用“短期回顾（x/10）”标签，每条 20–50 字。上一轮短期回顾达到 10/10 时，把这 10 条的重要事件提炼为约 200 字的一条长期回顾，永久追加到【长期回顾】；清空旧短期条目，并以当轮的新条目重置为短期回顾（1/10）。
-长期回顾使用“长期回顾（永久）”标签；之后每轮都必须原封不动保留所有已归档的长期回顾。`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_before',
-                    name: 'COT前',
-                    enabled: false,
-                    presetVersion: 6,
-                    content: `请先思考并逐项检查：
-<thinking>`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_scene_planning',
-                    name: 'cot-情景规划',
-                    enabled: false,
-                    presetVersion: 3,
-                    content:
-                        '是否结合世界书、人设、记忆、线上与线下上下文及角色动机规划当前情景；是否承接前文、避免重复，并推进下一步因果发展。',
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_literary_guidance',
-                    name: 'cot-文学指导',
-                    enabled: false,
-                    presetVersion: 4,
-                    content:
-                        '是否遵循已启用的 <literary_guidance> 标签；是否仿写并参照至少三部与当前题材、风格相关的名著。',
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_language_check',
-                    name: 'cot-语言检查',
-                    enabled: false,
-                    presetVersion: 4,
-                    content:
-                        '是否将整段正文、旁白、动作和台词全部使用 Chat Settings 当前设置的角色默认语言；是否没有附加中文翻译；台词是否独立成段并使用规定的双引号。',
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_output_audit',
-                    name: 'cot-输出审查',
-                    enabled: false,
-                    presetVersion: 3,
-                    content:
-                        '是否遵循全部启用的格式规则与任务要求；是否保持情节连续并输出所有必需部分；是否将思考完整留在 <thinking> 内、正文置于标签后。',
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_read_previous_recap_haru',
-                    name: 'cot-读取上轮回顾byHaru',
-                    enabled: false,
-                    presetVersion: 1,
-                    content: `是否读取了上一轮线下回复中的所有回顾里的内容：
-[记忆机制自查]
-1. 历史回顾继承：检查是否已完整读取上一条回复中的所有“短期回顾”与“长期回顾”？必须将其原封不动地复制保留在当轮的【回顾】模块中。
-2. 满额检测与状态转换：
-- 若上一条短期回顾未满（N < 10）：在继承的短期回顾下方，以 (N+1)/10 的格式追加当轮产生的新短期回顾（字数 20-50 字）。
-- 若上一条短期回顾已满（10/10）：触发归档！清空旧的 10 条短期回顾，将这 10 条的核心事件提炼总结成 1 条新的长期回顾（约 200 字），追加至原有【长期回顾】末尾；同时生成当轮唯一的 1 条新短期回顾，格式重置为 1/10。`,
-                    editable: true,
-                    deletable: false,
-                },
-                {
-                    id: 'cot_after',
-                    name: 'COT后',
-                    enabled: false,
-                    presetVersion: 5,
-                    content: '</thinking>',
-                    editable: true,
-                    deletable: false,
-                },
-            ];
-        const cloneOfflinePrompt = (defaultPrompt) => ({
-                id: defaultPrompt.id,
-                name: defaultPrompt.name,
-                enabled: defaultPrompt.alwaysEnabled ? true : defaultPrompt.enabled !== false,
-                content: defaultPrompt.content || '',
-                cotEnabled:
-                    typeof defaultPrompt.cotEnabled === 'boolean'
-                        ? defaultPrompt.cotEnabled
-                        : undefined,
-                systemManaged: !!defaultPrompt.systemManaged,
-                editable: defaultPrompt.editable !== false,
-                deletable: !!defaultPrompt.deletable,
-                alwaysEnabled: !!defaultPrompt.alwaysEnabled,
-                presetVersion: Math.max(0, Number(defaultPrompt.presetVersion) || 0),
-            });
-        const slugOfflinePromptName = (name_3) =>
-                String(name_3 || 'custom')
-                    .trim()
-                    .toLowerCase()
-                    .replace(/[^\w\u4e00-\u9fa5]+/g, '-')
-                    .replace(/^-+|-+$/g, '')
-                    .slice(0, 32) || 'custom';
-        const orderOfflinePromptsForHistoryAnchor = (value_1745) => {
-                const source_4 = Array.isArray(value_1745) ? value_1745 : [],
-                    canonicalIds = new Set(OFFLINE_CHAT_PROMPT_ORDER),
-                    builtInById = new Map(),
-                    customBuckets = new Map();
-                let precedingBuiltInId = '';
-                const appendCustom = (anchorId, prompt_4) => {
-                    const bucket = customBuckets.get(anchorId) || [];
-                    bucket.push(prompt_4);
-                    customBuckets.set(anchorId, bucket);
-                };
-                source_4.forEach((prompt_5) => {
-                    const id_3 = String(prompt_5?.id || '');
-                    if (canonicalIds.has(id_3) && !builtInById.has(id_3)) {
-                        builtInById.set(id_3, prompt_5);
-                        precedingBuiltInId = id_3;
-                        return;
-                    }
-                    appendCustom(precedingBuiltInId, prompt_5);
-                });
-                const ordered = [...(customBuckets.get('') || [])];
-                return (
-                    OFFLINE_CHAT_PROMPT_ORDER.forEach((id_4) => {
-                        const prompt_6 = builtInById.get(id_4);
-                        if (prompt_6) ordered.push(prompt_6);
-                        ordered.push(...(customBuckets.get(id_4) || []));
-                    }),
-                    ordered
-                );
-            };
-        const moveOfflineRecapBeforeFormatRules = (prompts_4) => {
-                const ordered_2 = Array.isArray(prompts_4) ? prompts_4.slice() : [],
-                    recapIndex = ordered_2.findIndex(
-                        (prompt_7) => prompt_7?.id === 'offline_recap_haru',
-                    ),
-                    formatIndex = ordered_2.findIndex(
-                        (value_1759) => value_1759?.id === 'format_rules',
-                    );
-                if (recapIndex < 0 || formatIndex < 0 || recapIndex === formatIndex - 1)
-                    return ordered_2;
-                const [recapPrompt] = ordered_2.splice(recapIndex, 1),
-                    nextFormatIndex = ordered_2.findIndex(
-                        (value_1760) => value_1760?.id === 'format_rules',
-                    );
-                return (ordered_2.splice(nextFormatIndex, 0, recapPrompt), ordered_2);
-            };
-        const normalizeOfflinePrompts = (value_1761) => {
-                const defaults = createOfflineDefaultPrompts(),
-                    defaultById = new Map(defaults.map((prompt_8) => [prompt_8.id, prompt_8])),
-                    source_5 = Array.isArray(value_1761) ? value_1761 : [];
-                if (source_5.length === 0)
-                    return orderOfflinePromptsForHistoryAnchor(defaults.map(cloneOfflinePrompt));
-                const normalized = [],
-                    usedIds = new Set(),
-                    modularCotIds = [
-                        'cot_scene_planning',
-                        'cot_literary_guidance',
-                        'cot_language_check',
-                        'cot_read_previous_recap_haru',
-                        'cot_output_audit',
-                    ],
-                    fullCotIds = ['cot_before', ...modularCotIds, 'cot_after'],
-                    sourceIds_2 = new Set(
-                        source_5.map((value_1772, value_1773) => {
-                            const value_1774 =
-                                    value_1772 && typeof value_1772 === 'object' ? value_1772 : {},
-                                trim_1775 = String(value_1774.name || '').trim();
-                            return (
-                                value_1774.id ||
-                                OFFLINE_LEGACY_PROMPT_ID_BY_NAME[trim_1775] ||
-                                'custom-' + slugOfflinePromptName(trim_1775) + '-' + value_1773
-                            );
-                        }),
-                    ),
-                    historyAnchorOrderVersion = Math.max(
-                        0,
-                        Number(
-                            source_5.find(
-                                (prompt_9) => prompt_9?.id === OFFLINE_CHAT_HISTORY_PROMPT_ID,
-                            )?.presetVersion,
-                        ) || 0,
-                    ),
-                    recapOrderVersion = Math.max(
-                        0,
-                        Number(
-                            source_5.find((prompt_10) => prompt_10?.id === 'offline_recap_haru')
-                                ?.presetVersion,
-                        ) || 0,
-                    ),
-                    appendMigratedCotPrompts = (cotIds, enabled_2) => {
-                        cotIds.forEach((cotId) => {
-                            if (
-                                usedIds.has(cotId) ||
-                                (sourceIds_2.has(cotId) && !['cot', 'cot_content'].includes(cotId))
-                            )
-                                return;
-                            const cotDefault = defaultById.get(cotId);
-                            if (!cotDefault) return;
-                            const cotPrompt = cloneOfflinePrompt(cotDefault);
-                            cotPrompt.enabled =
-                                cotId === 'cot_read_previous_recap_haru' ? false : enabled_2;
-                            normalized.push(cotPrompt);
-                            usedIds.add(cotId);
-                        });
-                    };
-                source_5.forEach((value_1779, value_1780) => {
-                    const prompt_11 =
-                            value_1779 && typeof value_1779 === 'object' ? value_1779 : {},
-                        rawName_2 = String(prompt_11.name || '').trim(),
-                        id_5 =
-                            prompt_11.id ||
-                            OFFLINE_LEGACY_PROMPT_ID_BY_NAME[rawName_2] ||
-                            'custom-' + slugOfflinePromptName(rawName_2) + '-' + value_1780;
-                    if (id_5 === 'style_green_apple' || rawName_2 === '文风-青苹果') return;
-                    if (id_5 === 'cot') {
-                        appendMigratedCotPrompts(fullCotIds, prompt_11.enabled !== false);
-                        return;
-                    }
-                    if (id_5 === 'cot_content') {
-                        appendMigratedCotPrompts(modularCotIds, prompt_11.enabled !== false);
-                        return;
-                    }
-                    const defaultPrompt_2 = defaultById.get(id_5),
-                        isDuplicateDefault = defaultPrompt_2 && usedIds.has(id_5);
-                    if (isDuplicateDefault) {
-                        const id_10 =
-                            'custom-' +
-                            slugOfflinePromptName(rawName_2 || defaultPrompt_2.name) +
-                            '-' +
-                            value_1780;
-                        normalized.push({
-                            id: id_10,
-                            name: rawName_2 || defaultPrompt_2.name + ' 副本',
-                            enabled: prompt_11.enabled !== false,
-                            content: String(prompt_11.content || ''),
-                            cotEnabled:
-                                typeof prompt_11.cotEnabled === 'boolean'
-                                    ? prompt_11.cotEnabled
-                                    : undefined,
-                            systemManaged: false,
-                            editable: true,
-                            deletable: true,
-                            alwaysEnabled: false,
-                        });
-                        usedIds.add(id_10);
-                        return;
-                    }
-                    if (defaultPrompt_2) {
-                        const item_21 = cloneOfflinePrompt(defaultPrompt_2);
-                        item_21.enabled = item_21.alwaysEnabled
-                            ? true
-                            : typeof prompt_11.enabled === 'boolean'
-                              ? prompt_11.enabled
-                              : item_21.enabled;
-                        item_21.name =
-                            rawName_2 && !item_21.systemManaged ? rawName_2 : defaultPrompt_2.name;
-                        const presetVersion_2 = Math.max(
-                                0,
-                                Number(defaultPrompt_2.presetVersion) || 0,
-                            ),
-                            sourcePresetVersion = Math.max(0, Number(prompt_11.presetVersion) || 0),
-                            refreshBuiltInContent =
-                                (['role_identity', 'length_words', 'style_creative_guidance', 'perspective_third', 'bilingual_dialogue', 'format_rules', 'barrage_comments', 'player_choices', 'task_instruction'].includes(id_5) ||
-                                    fullCotIds.includes(id_5)) &&
-                                sourcePresetVersion < presetVersion_2;
-                        if (refreshBuiltInContent) item_21.name = defaultPrompt_2.name;
-                        item_21.content =
-                            item_21.systemManaged || refreshBuiltInContent
-                                ? defaultPrompt_2.content
-                                : typeof prompt_11.content === 'string'
-                                  ? prompt_11.content
-                                  : defaultPrompt_2.content;
-                        id_5 === 'barrage_comments' &&
-                            ((item_21.alwaysEnabled = false),
-                            (item_21.enabled =
-                                typeof prompt_11.enabled === 'boolean'
-                                    ? prompt_11.enabled
-                                    : item_21.enabled));
-                        item_21.presetVersion = presetVersion_2;
-                        normalized.push(item_21);
-                        usedIds.add(id_5);
-                        return;
-                    }
-                    normalized.push({
-                        id: id_5,
-                        name: rawName_2 || '自定义条目',
-                        enabled: prompt_11.enabled !== false,
-                        content: String(prompt_11.content || ''),
-                        cotEnabled:
-                            typeof prompt_11.cotEnabled === 'boolean'
-                                ? prompt_11.cotEnabled
-                                : undefined,
-                        systemManaged: false,
-                        editable: true,
-                        deletable: prompt_11.deletable !== false,
-                        alwaysEnabled: false,
-                    });
-                    usedIds.add(id_5);
-                });
-                defaults.forEach((defaultPrompt_3) => {
-                    if (!usedIds.has(defaultPrompt_3.id)) {
-                        const missingPrompt = cloneOfflinePrompt(defaultPrompt_3);
-                        if (defaultPrompt_3.id === 'offline_recap_haru') {
-                            const formatIndex_2 = normalized.findIndex(
-                                (prompt_13) => prompt_13.id === 'format_rules',
-                            );
-                            normalized.splice(
-                                formatIndex_2 >= 0 ? formatIndex_2 : normalized.length,
-                                0,
-                                missingPrompt,
-                            );
-                        } else if (modularCotIds.includes(defaultPrompt_3.id)) {
-                            const cotAfterIndex = normalized.findIndex(
-                                (prompt_14) => prompt_14.id === 'cot_after',
-                            );
-                            normalized.splice(
-                                cotAfterIndex >= 0 ? cotAfterIndex : normalized.length,
-                                0,
-                                missingPrompt,
-                            );
-                        } else normalized.push(missingPrompt);
-                        usedIds.add(defaultPrompt_3.id);
-                    }
-                });
-                const orderedPrompts =
-                    historyAnchorOrderVersion >= 3
-                        ? normalized
-                        : orderOfflinePromptsForHistoryAnchor(normalized);
-                return recapOrderVersion >= 2
-                    ? orderedPrompts
-                    : moveOfflineRecapBeforeFormatRules(orderedPrompts);
-            };
         const serializeOfflinePrompts = (prompts_5) =>
                 JSON.stringify((prompts_5 || []).map((prompt_15) => cloneOfflinePrompt(prompt_15)));
         const value_335 = (value_1801) =>

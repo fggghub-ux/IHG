@@ -1347,6 +1347,27 @@
   window.diaryApp = {
     open: scopeValue106,
     close: scopeValue107,
+    async hasTravelDiary(id) {
+      await scopeValue37();
+      return scopeValue4.entries.some(entry => entry.id === id);
+    },
+    async travelPreferences(friend) {
+      await scopeValue37();
+      return {language: getDiaryLanguage(friend), targetLength: scopeValue4.generationSettings.targetLength};
+    },
+    async saveTravelDiary(friend, raw, settings) {
+      await scopeValue37();
+      const diary = scopeValue95(raw, settings.language);
+      const entry = scopeValue97(friend, diary, {...settings, contextCount: 0}, new Date());
+      scopeValue4.entries.push(entry);
+      if (!await scopeValue36({flush:true})) {
+        scopeValue4.entries = scopeValue4.entries.filter(item => item.id !== entry.id);
+        scopeValue36();
+        throw Error("日记保存失败");
+      }
+      scopeValue52();
+      return entry.id;
+    },
     runAutonomousDiary: runAutonomousDiary
   };
 })();

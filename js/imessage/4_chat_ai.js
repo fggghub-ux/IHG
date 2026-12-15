@@ -3292,6 +3292,7 @@
           "trackId": localValue1812
         } : null;
       }
+          if (["travel_invite","travel_reply"].includes(localValue1810)) return {...localValue1809,kind:localValue1810};
       if (localValue1810 === "offline_invite") return localValue98(localValue1809);
       if (localValue1810 === "shop_gift") return localValue95(localValue1809);
       if (localValue1810 === "music_control") {
@@ -6810,6 +6811,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         if (!localValue3156) localValue3166 = "Core response guidance for this turn, immediately before output:\n- Let time awareness, Char's genuine psychology, the stage of the relationship with User, and current chat context jointly determine the reply.\n- Respond to new information from User first, then move naturally forward. Do not repeat old conclusions, emotions, or finished topics.\n- Char may initiate, show emotion, and want to share, while respecting User's choices, pace, and boundaries. Do not control, objectify, pressure, or decide for User.\n- Keep language brief, natural, and attuned to the moment. Explain and lecture less; avoid commanding or condescending prompts.";
         localValue3161("runtime", localValue3111.currentActivityPrompt), localValue3161("features", localValue3566);
         if (localValue3182) localValue3161("features", localValue3182);
+        if(localValue2768.type==="char" && window.travelApp) localValue3161("features",window.travelApp.prompt(localValue2768));
         if (localValue2.FVejP(localValue2768.type, "char")) localValue3161("features", "【线下邀请卡片｜单聊】：\n- 你可以根据当前语境主动约 User 线下见面。只要你本轮决定发出一个现在可以接受并进入线下的邀请，就必须在正常回复之外输出一张 offline_invite 卡片，不能只用普通文字表达邀约。\n- 如果 User 明确请你邀请 TA 见面，或提出现在见面而你愿意接受，同样用卡片承接决定；不愿意时自然说明即可，不要发卡片。\n- 卡片是可被 User 接受或婉拒的实际邀请，每轮最多一张。闲聊、假设和仅讨论未来计划时不发卡片；异地时先考虑可行的行程和见面地点。\n- 即使之前的线下会话尚未结束，你仍可邀请 User 返回该会话；User 接受后会进入已有会话，不会另开一场。");
         localValue3161("features", "1. Transfer constraint: If User only mentions a transfer verbally, and the system did not provide a real transfer notice, never output an action to receive or reject a transfer.\n2. If the system says User initiated a real transfer, you may additionally output one payment object to receive or reject it. You may also output one payment object if you proactively transfer money to User.\n" + localValue3134 + "\n" + localValue3562 + "\n" + (localValue3147 ? "11. Output exactly one additional <profile_panel>...</profile_panel> to update Char's profile card." : "Profile status generation is disabled. Do not output <profile_panel> or generate a thought/status update.") + "\n" + localValue3152 + (window.imApp.buildCherishedMemoryRequirement?.(localValue2768) || "") + localValue3154 + localValue3123 + localValue3124 + localValue3130 + localValue3131 + localValue3127 + localValue3175);
         if (localValue2.HDnoJ(localValue2768.type, "char")) localValue3161("features", "Shop gift card for User: You may choose to give User one specific item when it fits your personality, relationship, and this conversation, either proactively or in response to User's request. Do not send one mechanically. Output at most one {\"type\":\"shop_gift\",\"itemName\":\"specific item\",\"price\":88.88} inside <chat_json>, alongside your ordinary chat reply. The card is a simulated gift: it does not create a Shop order or debit Pay. Give a plausible positive price with no more than two decimal places. Do not use a payment action for this gift.");
@@ -7512,6 +7514,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
               "trackId": localValue3767
             } : null;
           }
+          if (["travel_invite","travel_reply"].includes(localValue3765)) return {...localValue3764,kind:localValue3765};
           if (localValue3765 === "offline_invite") return localValue98(localValue3764);
           if (localValue3765 === "shop_gift") return localValue95(localValue3764);
           if (localValue3765 === "music_control") {
@@ -7697,7 +7700,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       });
       let localValue3257 = false;
       localValue3217 = localValue3217.filter(localValue3794 => {
-        if (localValue3794?.["kind"] !== "offline_invite") return true;
+        if (!["offline_invite","travel_invite","travel_reply"].includes(localValue3794?.kind)) return true;
         if (localValue2.eOmwh(localValue2768.type, "char") || localValue3257) return false;
         return localValue3257 = true, true;
       });
@@ -7708,7 +7711,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         if (localValue2772.NRupU(localValue2768.type, "char") || localValue3079 || localValue2771.userPhoneAuto === true || !localValue3258 || localValue3259) return false;
         return localValue3259 = true, true;
       });
-      (!localValue3258 || localValue2771.userPhoneAuto === true && localValue2.glmUA(localValue2786?.["send"], false)) && (localValue3217 = localValue3217.filter(localValue3797 => localValue3797?.["kind"] !== "offline_invite"));
+      (!localValue3258 || localValue2771.userPhoneAuto === true && localValue2.glmUA(localValue2786?.["send"], false)) && (localValue3217 = localValue3217.filter(localValue3797 => !["offline_invite","travel_invite","travel_reply"].includes(localValue3797?.kind)));
       const localValue3260 = localValue3251 || !localValue3249 && localValue3248?.["memoryRequest"];
       if (localValue2768.type !== "group" && localValue2.mYUaE((localValue5(localValue2768.id) || localValue2768).allowCharCherishedMemory, false) && localValue3260) {
         const localValue3798 = {};
@@ -8092,6 +8095,20 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           const localValue3919 = localValue3264(),
             localValue3920 = window.imData.currentActiveFriend && localValue2772.FZdbJ(String(window.imData.currentActiveFriend.id), String(localValue3913.id)) && localValue3919;
           if (localValue3920) localValue3272(localValue3916, localValue3913, localValue3919, localValue3915);else !window.imApp?.["isChatConversationOpen"]?.() && window.showBannerNotification && window.showBannerNotification(localValue3913, "[一起听] " + localValue3914.title + " - " + localValue3914.artist);
+          return localValue3262++, true;
+        }
+        if (["travel_invite","travel_reply"].includes(localValue3824.kind)) {
+          try {
+            const friend=localValue5(localValue2768.id)||localValue2768;
+            const card=await window.travelApp.receive(friend,localValue3824,localValue2788);
+            if(card){
+              localValue3271(card);
+              const el=localValue3264();
+              if(el && String(window.imData.currentActiveFriend?.id)===String(friend.id))
+                window.imChat.rerenderChatContainer(localValue5(friend.id)||friend,el,{scroll:true});
+              else window.showBannerNotification?.(friend,card.content);
+            }
+          } catch(error){ window.showToast?.(error.message) }
           return localValue3262++, true;
         }
         if (localValue2772.uGjRT(localValue3824.kind, "offline_invite")) {

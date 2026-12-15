@@ -1,3 +1,4 @@
+import {Scene,Album} from "./parts.js?v=2";
 import {
     r as w,
     j as s,
@@ -43,7 +44,7 @@ import {
     lV as Xs,
     lW as Pe,
     lX as We
-} from "./model.js";
+} from "./model.js?v=2";
 import {
     u as Y,
     A as V,
@@ -62,7 +63,7 @@ import {
     h as gs,
     j as Ge,
     k as Je
-} from "./parts.js";
+} from "./parts.js?v=2";
 import {
     genSuggest as Xe,
     genPrepTalk as Ze,
@@ -70,7 +71,7 @@ import {
     genAdjust as ce,
     genJournal as st,
     genTemplate as et
-} from "./generate.js";
+} from "./generate.js?v=2";
 import {
     toastHook as hs,
     useTask as is,
@@ -84,9 +85,9 @@ import {
     ShopSheet,
     Books,
     DiarySwitch,
-    Pending,
+    issuePictures,
     Back
-} from "./host.js";
+} from "./host.js?v=2";
 
 function at({
     char: e,
@@ -118,8 +119,7 @@ function at({
     }), b = j || (p.trim() ? {
         name: p.trim(),
         en: ""
-    } : null), T = [!0, !!b, !!C && y > 0, !0][o], c = m => {
-        if (m) return r("旅行邀请尚未接入 iMessage");
+    } : null), T = [!0, !!b, !!C && y > 0, !0][o], c = async m => {
         const k = {
             ...ve({
                 charId: e.id,
@@ -139,10 +139,14 @@ function at({
         if (j?.img) k.cover = {
             img: j.img
         };
+        if (m) {
+            k.invite={from:"me",status:"pending",note:F.trim()};
+            try {await window.travelApp.invite(k)} catch(err){return r(err.message,"error")}
+        }
         d(I => ({
             trips: [k, ...I.trips],
             lastOrigin: l.trim()
-        })), t(k.id, false)
+        })), t(k.id, m)
     };
     return s.jsxs(s.Fragment, {
         children: [s.jsxs("div", {
@@ -174,7 +178,7 @@ function at({
                     children: "同行者"
                 }), s.jsx("div", {
                     className: "tv-s",
-                    children: "本次旅行的同行者与出发地。"
+                    children: "出发地用于安排往返交通与自驾路线；留空时由他依据你们所在的城市确定。"
                 }), s.jsxs("div", {
                     className: "tv-card",
                     style: {
@@ -205,13 +209,7 @@ function at({
                             placeholder: "城市名称"
                         })]
                     })]
-                }), s.jsx("div", {
-                    className: "tv-s",
-                    style: {
-                        marginTop: 10,
-                        lineHeight: 1.7
-                    },
-                    children: "出发地用于安排往返交通与自驾路线；留空时由他依据你们所在的城市确定。"
+
                 })]
             }), o === 1 && s.jsxs(s.Fragment, {
                 children: [s.jsxs("div", {
@@ -1418,14 +1416,7 @@ function mt({
                     children: ["¥", (f + S).toLocaleString()]
                 })]
             })]
-        }), y.length > 0 && !D && s.jsxs("div", {
-            className: "tv-s",
-            style: {
-                marginTop: 12,
-                lineHeight: 1.7,
-                textAlign: "center"
-            },
-            children: ["还没定的：", y.map(A => A.t).join("、"), "。可以先出票，之后再改。"]
+
         }), !D && s.jsx("button", {
             className: "tv-btn",
             style: {
@@ -1773,9 +1764,7 @@ function jt({
                     }), s.jsxs("div", {
                         children: [s.jsx("b", {
                             children: a
-                        }), s.jsx("span", {
-                            className: "tv-k",
-                            children: vs[h] ? `一起准备 · ${vs[h]}` : "一起准备"
+
                         })]
                     }), s.jsx("button", {
                         type: "button",
@@ -1832,7 +1821,7 @@ function jt({
                     onKeyDown: T => {
                         T.key === "Enter" && !T.nativeEvent.isComposing && N()
                     },
-                    placeholder: `和${a}说…`,
+
                     enterKeyHint: "send"
                 }), s.jsx("button", {
                     type: "button",
@@ -2158,14 +2147,14 @@ function gt({
                     char: t
                 })
             })]
-        }), s.jsx("div", {
+        }), !l && s.jsx("div", {
             className: "tv-s",
             style: {
                 marginTop: 14,
                 lineHeight: 1.7,
                 textAlign: "center"
             },
-            children: l ? "这次旅行已经结束，准备时的一切都留在这里。" : "去程、座位和行李已经发生，只能回看；返程、住宿和每天的行程还可以改。"
+            children: "去程、座位和行李已经发生，只能回看；返程、住宿和每天的行程还可以改。"
         })]
     })
 }
@@ -2285,7 +2274,7 @@ function ft({
                 status: Q.timeMode === "real" && es(Q) <= 0 ? "ongoing" : "ready",
                 issuedAt: Date.now()
             }));
-            P("wallet"), p("已出票，凭证已存入票夹", "success"), F((q = e.lines) == null ? void 0 : q.issue, "出票"), e.timeMode === "real" && es(e) <= 0 && I(!0)
+            issuePictures(e), P("wallet"), p("已出票，凭证已存入票夹", "success"), F((q = e.lines) == null ? void 0 : q.issue, "出票"), e.timeMode === "real" && es(e) <= 0 && I(!0)
         },
         Is = x && !y && !c;
     return s.jsxs(s.Fragment, {
@@ -2317,7 +2306,7 @@ function ft({
                 className: "tv-row",
                 children: [s.jsxs("span", {
                     className: "tv-k",
-                    children: [pt[e.status] || "", " · ", ((_s = e.dest) == null ? void 0 : _s.en) || ((Qs = e.dest) == null ? void 0 : Qs.name)]
+                    children: [((_s = e.dest) == null ? void 0 : _s.en) || ((Qs = e.dest) == null ? void 0 : Qs.name)]
                 }), s.jsx("button", {
                     className: "tv-press",
                     onClick: () => z(!0),
@@ -2474,8 +2463,8 @@ function ft({
         }), !Is && s.jsx(Ee, {
             trip: e,
             char: t
-        }), c && !k && s.jsx(Pending, {
-            album: c.album,
+        }), c && !k && s.jsx(c.album ? Album : Scene, {
+            trip:e, char:t, at:c, onMove:m,
             onClose: () => m(null)
         }), s.jsx(ge, {
             open: W,
@@ -2542,7 +2531,7 @@ function yt({
 }) {
     var n, r;
     const h = (n = e.invite) == null ? void 0 : n.status,
-        d = ((r = e.invite) == null ? void 0 : r.from) === "char" ? `${t}邀请的旅行 · 你已接受` : h === "accepted" ? `${t}已接受邀请` : h === "rejected" ? `${t}没有接受这次邀请` : `邀请已发送，等待${t}回应`;
+        d = ((r = e.invite) == null ? void 0 : r.from) === "char" ? `${t}邀请的旅行 · ${h==="pending"?"等待你回应":h==="accepted"?"你已接受":"你已婉拒"}` : h === "accepted" ? `${t}已接受邀请` : h === "rejected" ? `${t}没有接受这次邀请` : `邀请已发送，等待${t}回应`;
     return s.jsx("button", {
         className: "tv-voucher tv-press",
         style: {
@@ -2687,7 +2676,7 @@ function Nt({
                         display: "block",
                         width: "100%",
                         textAlign: "left",
-                        opacity: .5
+                        color: "var(--tv-ink3)"
                     },
                     onClick: () => {
                         var N;
@@ -3262,7 +3251,7 @@ function se({
                 }, k.id))]
             }, b) : null
         }), f === "drive" && s.jsxs("div", {
-            className: "tv-card",
+            className: "tv-card drive-summary",
             style: {
                 marginTop: 12,
                 padding: "2px 16px"
@@ -3570,13 +3559,7 @@ function Tt({
                     })
                 })]
             }, l))
-        }), s.jsx("div", {
-            className: "tv-s",
-            style: {
-                marginTop: 10,
-                lineHeight: 1.7
-            },
-            children: "路书由行程站点生成：修改行程、在现场调整计划后，路线与里程同步重算。实线为已完成的路段，虚线为未完成的路段。"
+
         })]
     })
 }
@@ -4482,11 +4465,9 @@ function At({
         }), s.jsx("div", {
             className: "tv-h",
             children: "手账"
-        }), s.jsx("div", {
-            className: "tv-s",
-            children: "旅行结束后整理为手账，可选择模板，或由 AI 按你填写的方向生成模板。"
+
         }), !e.length && s.jsx("div", {
-            className: "tv-empty",
+            className: "tv-s",
             children: "还没有完成的旅行。到家后，手账会出现在这里。"
         }), s.jsx("div", {
             style: {
@@ -4602,7 +4583,7 @@ function Ft({
         className: `tv-live tv-jv${Mt(D.bg)?" dark":""}`,
         style: {
             zIndex: 6,
-            background: "var(--tv-bg)",
+            background: D.bg,
             "--jv-bg": D.bg
         },
         children: [s.jsxs("div", {
@@ -4624,9 +4605,7 @@ function Ft({
                 children: [s.jsx("div", {
                     className: "ttl",
                     children: l.title || ((F = l.dest) == null ? void 0 : F.name)
-                }), s.jsxs("div", {
-                    className: "tv-s",
-                    children: ["旅行手账 · ", D.name]
+
                 })]
             }), s.jsx("button", {
                 className: "tv-chip",
@@ -4667,7 +4646,7 @@ function Ft({
             children: [s.jsxs("div", {
                 className: "tv-row",
                 children: [s.jsx("h3", {
-                    children: "手账模板"
+                    children: "TEMPLATE"
                 }), s.jsxs("span", {
                     className: "tv-s",
                     children: [y.length, " 套"]
@@ -4701,9 +4680,15 @@ function Ft({
                     padding: "12px 14px",
                     boxShadow: "0 0 0 .5px var(--tv-line)"
                 },
-                children: [s.jsx("div", {
-                    className: "tv-k",
-                    children: "AI 生成 · Direction"
+                children: [s.jsxs("div", {
+                    className:"tv-row",
+                    children:[s.jsx("span",{className:"tv-k",style:{color:"var(--tv-ink2)"},children:"DIRECTION"
+                    }), s.jsx("button", {
+                        className: "tv-chip on",
+                        disabled: !g.trim() && !f.busy,
+                        onClick: f.busy ? f.stop : A,
+                        children: f.busy ? "停止" : "生成"
+                    })]
                 }), s.jsx("textarea", {
                     className: "tv-area",
                     style: {
@@ -4713,20 +4698,6 @@ function Ft({
                     value: g,
                     onChange: u => p(u.target.value),
                     placeholder: "想要的方向，例如材质、色调、版式与氛围"
-                }), s.jsxs("div", {
-                    className: "tv-row",
-                    style: {
-                        marginTop: 8
-                    },
-                    children: [s.jsx("span", {
-                        className: "tv-s",
-                        children: "生成后保存为模板，可用于其他旅行"
-                    }), s.jsx("button", {
-                        className: "tv-chip on",
-                        disabled: !g.trim() && !f.busy,
-                        onClick: f.busy ? f.stop : A,
-                        children: f.busy ? "停止" : "生成"
-                    })]
                 })]
             })]
         })]
@@ -5932,12 +5903,7 @@ function Bt({
         }), s.jsx("div", {
             className: "tv-h",
             children: "护照"
-        }), s.jsxs("div", {
-            className: "tv-s",
-            children: ["与", X(t), "到访 ", s.jsx("b", {
-                className: "tn",
-                children: d.size
-            }), " 座城市 · ", os(a) === "我" ? "" : os(a)]
+
         }), s.jsxs("div", {
             className: "tv-card",
             style: {
@@ -5959,7 +5925,7 @@ function Bt({
                     gridTemplateColumns: "repeat(4, 1fr)",
                     gap: 14,
                     marginTop: 16,
-                    justifyItems: "center"
+                    justifyItems: "start"
                 },
                 children: [h.map((n, r) => s.jsx(gs, {
                     en: n.en,
@@ -5968,13 +5934,7 @@ function Bt({
                 }, r)), s.jsx(gs, {
                     empty: !0
                 })]
-            }), !h.length && s.jsx("div", {
-                className: "tv-s",
-                style: {
-                    marginTop: 14,
-                    lineHeight: 1.7
-                },
-                children: "抵达一座城市后，在旅途现场选择「盖章」，印章将留在这里。"
+            }), s.jsxs("div",{className:"tv-s passport-note",children:["与",X(t),"抵达 ",d.size," 座城市"]
             })]
         })]
     })
