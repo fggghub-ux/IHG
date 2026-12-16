@@ -19577,8 +19577,11 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 #msg-context-bubble-clone {
-    padding: 0 10px;
+    padding-block: 0;
     box-sizing: border-box;
+}
+#msg-context-bubble-clone:not(.msg-context-full-card) {
+    padding-inline: 10px;
 }
 #msg-context-bubble-clone[data-chat-type="char"]:has(> .msg-context-row-clone:not(.has-translation-overlay) > .chat-bubble:not(.im-card-bubble)) {
     padding-bottom: 7px;
@@ -19598,7 +19601,6 @@ button.moment-private-chat-bubble.has-translation {
 }
 #msg-context-bubble-clone.msg-context-full-card {
     max-width: 100%;
-    padding: 0;
 }
 #msg-context-bubble-clone.msg-context-full-card .msg-context-card-clone {
     max-width: 100% !important;
