@@ -5439,7 +5439,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         timestampToggleElement_911 &&
             ((timestampToggleElement_911.checked = !!friend_57.showTimestamp),
             timestampPositionBodyElement_912 &&
-                (timestampPositionBodyElement_912.style.display = 'flex'),
+                (timestampPositionBodyElement_912.style.display = friend_57.showTimestamp ? 'flex' : 'none'),
             timestampPositionSelectElement_913 &&
                 (timestampPositionSelectElement_913.value =
                     friend_57.timestampPosition || 'outside'));
@@ -5631,6 +5631,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             if (window.imData.currentSettingsFriend) {
                 const checked_12 = !!window.imData.currentSettingsFriend.showTimestamp;
                 const showTimestamp_3 = event_197.target.checked;
+                if (timestampPositionBodyElement) timestampPositionBodyElement.style.display = showTimestamp_3 ? 'flex' : 'none';
                 const value_200 = await commitSettingsFriendChange(
                         (value_201) => {
                             value_201.showTimestamp = showTimestamp_3;
@@ -5641,6 +5642,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                     );
                 if (!value_200) {
                     event_197.target.checked = checked_12;
+                    if (timestampPositionBodyElement) timestampPositionBodyElement.style.display = checked_12 ? 'flex' : 'none';
                     showToast_2('时间戳设置保存失败');
                     return;
                 }
