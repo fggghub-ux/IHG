@@ -2037,6 +2037,7 @@
 }
 
 .lovers-space-tab {
+    touch-action: manipulation;
     min-height: 44px;
     padding: 0;
     border-radius: 13px;
@@ -2053,9 +2054,6 @@
 .lovers-space-tab.active {
     background: var(--loves-accent);
     color: #fff !important;
-}
-.lovers-space-tab-indicator {
-    display: none;
 }
 
 .lovers-space-tab-content-area {
@@ -2877,9 +2875,6 @@
 }
 #lovers-space-view #lovers-space-fab[hidden] {
     display: none !important;
-}
-#lovers-space-view .lovers-space-tab-indicator {
-    display: none;
 }
 #lovers-savings-view .lovers-savings-hero {
     border: 1px solid var(--loves-line);
@@ -3733,6 +3728,7 @@
     cursor: pointer;
 }
 .lovers-char-switch-list {
+    overscroll-behavior-y: contain;
     min-height: 0;
     overflow-y: auto;
     display: flex;

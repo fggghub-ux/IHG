@@ -110,10 +110,11 @@
     transition:
         transform 0.16s ease-out,
         width 0.16s ease-out;
-    left: 4px;
+    left: 0;
 }
 
 .tk-nav-item {
+    touch-action: manipulation;
     display: flex;
     flex-direction: column;
     align-items: center;

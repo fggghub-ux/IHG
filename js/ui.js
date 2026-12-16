@@ -168,3 +168,34 @@ window.syncUIs = syncUIs;
 window.showToast = showToast;
 window.showBannerNotification = showBannerNotification;
 window.hideBannerNotification = hideBannerNotification;
+
+function bindTabIndicator(indicator, buttons) {
+  const parent = indicator?.parentElement;
+  if (!parent) return;
+  const items = Array.from(buttons).filter(Boolean),
+    positions = new Map();
+  let active = items.find(item => item.classList.contains("active")),
+    ready = false;
+  function move(button) {
+    active = button;
+    const rect = positions.get(button);
+    if (!rect?.width) return;
+    const width = rect.width + "px";
+    if (indicator.style.width !== width) indicator.style.width = width;
+    indicator.style.transform = "translate3d(" + rect.left + "px, 0, 0)", !ready && (ready = true, requestAnimationFrame(() => indicator.classList.add("is-ready")));
+  }
+  function measure() {
+    items.forEach(item => positions.set(item, {
+      left: item.offsetLeft,
+      width: item.offsetWidth
+    })), move(active);
+  }
+  if (typeof window.ResizeObserver === "function") {
+    const observer = new window.ResizeObserver(measure);
+    observer.observe(parent), items.forEach(item => observer.observe(item, {
+      box: "border-box"
+    }));
+  } else requestAnimationFrame(measure), window.addEventListener("resize", () => requestAnimationFrame(measure));
+  return move;
+}
+window.u2BindTabIndicator = bindTabIndicator;

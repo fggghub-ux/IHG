@@ -626,6 +626,8 @@
     let apk110New_36 = false;
     let value_19 = null;
     let enabled = false;
+    let suppressDesktopClick = false, sheetFromDesktop = false;
+    const imageReads = new Map(), dragHoldDelay = 150;
     let text_20 = 'all';
     document.addEventListener('DOMContentLoaded', handleDOMContentLoaded);
     function handleDOMContentLoaded() {
@@ -695,7 +697,7 @@
         inlineImageInput.id = 'home-edit-controls';
         inlineImageInput.className = 'home-edit-controls';
         inlineImageInput.innerHTML =
-            '<button type="button" class="home-edit-done-btn">Done</button>';
+            '<button type="button" class="home-edit-add-btn" aria-label="添加小组件"><span aria-hidden="true">+</span></button><button type="button" class="home-edit-done-btn" aria-label="Done"><span aria-hidden="true">×</span></button>';
         appEl.appendChild(inlineImageInput);
         sheetEl = document.getElementById('home-widget-sheet');
         !sheetEl &&
@@ -1427,8 +1429,9 @@
                 id: photoId,
             }));
     }
-    function renderHomeDesktop_2() {
-        let currentPageIndex = buildDefaultDesktopState();
+    function renderHomeDesktop_2({pageIndex} = {}) {
+        commitInlineEdit();
+        let currentPageIndex = pageIndex ?? buildDefaultDesktopState();
         let pagesChanged = false;
         if (!drag && !libraryDrag) {
             const { pages, activeIndex } = compactDesktopPages(desktopState.pages, currentPageIndex);
@@ -1456,7 +1459,7 @@
         });
         refreshDesktopNodeMetadata();
         handleAction_45(currentPageIndex);
-        renderWidgetLibrary();
+        if (sheetEl?.classList.contains("active")) renderWidgetLibrary();
         if (pagesChanged) handleAction_27({ silent: true });
     }
     function handleAction_44() {
@@ -1488,17 +1491,8 @@
             appEl_3.appendChild(inlineImageInput_4);
         }
         handleAction_46(max_342);
-        if (max_342 === 0) {
-            if (pagesContainer?.scrollLeft) pagesContainer.scrollLeft = 0;
-            return;
-        }
-        requestAnimationFrame(() => {
-            const clientWidth_345 = pagesContainer?.clientWidth;
-            if (!clientWidth_345) return;
-            const scrollLeft_2 = max_342 * clientWidth_345;
-            if (pagesContainer.scrollLeft !== scrollLeft_2)
-                pagesContainer.scrollLeft = scrollLeft_2;
-        });
+        const left = max_342 * pagesContainer.clientWidth;
+        if (pagesContainer.scrollLeft !== left) pagesContainer.scrollTo({left,behavior:"instant"});
     }
     function handleAction_46(value_347 = buildDefaultDesktopState()) {
         document
@@ -1702,7 +1696,6 @@
         return 1;
     }
     function handleAction_54() {
-        renderWidgetLibrary();
         sheetEl?.addEventListener('click', (event) => {
             if (event.target !== sheetEl) return;
             if (Date.now() - lastWidgetSheetOpenedAt < 400) {
@@ -1714,176 +1707,185 @@
         });
         sheetEl?.addEventListener('pointerdown', onWidgetLibraryPointerDown, true);
         sheetEl?.addEventListener('click', handleAction_71, true);
+        sheetEl?.addEventListener('keydown', event => {
+            if (!event.target.matches('input[enterkeyhint="done"]') || !isDoneKey(event)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.target.blur();
+        });
         sheetEl?.addEventListener('change', handleAction_72, true);
         pagesContainer?.addEventListener('scroll', () => handleAction_46(), {
             passive: true,
         });
     }
     function handleAction_55() {
-        appEl.addEventListener('pointerdown', handlePointerdown, true);
-        appEl.addEventListener('click', handleClick, true);
-        appEl.querySelector('.home-edit-done-btn')?.addEventListener('click', (event_394) => {
-            event_394.preventDefault();
-            event_394.stopPropagation();
-            handleAction_62();
-        });
-        window.addEventListener('message', handleMessage);
-    }
-    function handlePointerdown(pages_11) {
-        if (pages_11.button !== undefined && pages_11.button !== 0) return;
-        if (
-            pages_11.target.closest(
-                '.bottom-sheet-overlay, .app-view, .settings-view, .edit-view, .home-edit-controls',
-            )
-        )
-            return;
-        const closest_396 = pages_11.target.closest('.delete-widget-btn');
-        if (closest_396) return;
-        const widgets_10 = pages_11.target.closest('.desktop-draggable');
-        if (!widgets_10) {
-            if (enabled) handleAction_62();
-            return;
-        }
-        const entry_5 = describeNode(widgets_10);
-        if (!entry_5) return;
-        if (enabled) {
-            pages_11.preventDefault();
-            findPermanentWidgetPageIndex_7(pages_11, widgets_10, entry_5);
-            return;
-        }
-        findPermanentWidgetPageIndex_8(pages_11, widgets_10, entry_5);
-    }
-    function findPermanentWidgetPageIndex_8(apk119Value520, apk119Value521, apk119Value522, apk119Value523 = "desktop") {
-  handleAction_60(), value_19 = {
-    target: apk119Value521,
-    item: apk119Value522,
-    source: apk119Value523,
-    pointerId: apk119Value520.pointerId,
-    startX: apk119Value520.clientX,
-    startY: apk119Value520.clientY,
-    latestX: apk119Value520.clientX,
-    latestY: apk119Value520.clientY,
-    frameRect: apk119Value520.frameRect,
-    timer: setTimeout(() => {
-      if (!value_19) return;
-      const apk119Value524 = value_19;
-      value_19 = null, window.removeEventListener("pointermove", handlePointermove_2, true), window.removeEventListener("pointerup", handleAction_59, true), window.removeEventListener("pointercancel", handleAction_59, true), handleAction_61(), window.preventAppClick = true, (!navigator.hardwareConcurrency || navigator.hardwareConcurrency > 4) && navigator.vibrate?.(8), findPermanentWidgetPageIndex_7({
-        clientX: apk119Value524.latestX,
-        clientY: apk119Value524.latestY,
-        pointerId: apk119Value524.pointerId,
-        frameRect: apk119Value524.frameRect
-      }, apk119Value524.target, apk119Value524.item);
-    }, count_6)
-  }, apk119Value523 === "desktop" && (window.addEventListener("pointermove", handlePointermove_2, {
-    capture: true,
-    passive: true
-  }), window.addEventListener("pointerup", handleAction_59, {
-    capture: true,
-    passive: true
-  }), window.addEventListener("pointercancel", handleAction_59, {
-    capture: true,
-    passive: true
-  }));
-}
-    function handlePointermove_2(event_404) {
-        if (!value_19 || event_404.pointerId !== value_19.pointerId) return;
-        value_19.latestX = event_404.clientX;
-        value_19.latestY = event_404.clientY;
-        if (
-            Math.hypot(event_404.clientX - value_19.startX, event_404.clientY - value_19.startY) >
-            count_7
-        )
-            handleAction_60();
-    }
-    function handleAction_59(value_405) {
-        if (!value_19 || value_405.pointerId !== value_19.pointerId) return;
-        handleAction_60();
-    }
-    function handleAction_60() {
-        if (value_19?.timer) clearTimeout(value_19.timer);
-        value_19 = null;
-        window.removeEventListener('pointermove', handlePointermove_2, true);
-        window.removeEventListener('pointerup', handleAction_59, true);
-        window.removeEventListener('pointercancel', handleAction_59, true);
-    }
-    function handleAction_61() {
-        enabled = true;
-        window.isJiggleMode = true;
-        document.body.classList.add('home-desktop-editing');
-    }
-    function handleAction_62() {
-        handleAction_60();
-        if (drag)
-            endDrag(null, {
-                save: false,
-            });
-        enabled = false;
-        window.isJiggleMode = false;
-        document.body.classList.remove('home-desktop-editing');
-        setTimeout(() => {
-            window.preventAppClick = false;
-        }, 80);
-    }
-    function handleClick(event_406) {
-        const closest_407 = event_406.target.closest('.delete-widget-btn');
-        if (closest_407) {
-            event_406.preventDefault();
-            event_406.stopPropagation();
-            const closest_408 = closest_407.closest('[data-desktop-kind="widget"]');
-            if (closest_408)
-                removeHomeWidgetInstance_2(closest_408.dataset.desktopId || closest_408.id, {
-                    confirm: true,
-                });
-            return;
-        }
-        if (enabled && event_406.target.closest('.desktop-draggable')) {
-            event_406.preventDefault();
-            event_406.stopImmediatePropagation();
-            return;
-        }
-        window.preventAppClick &&
-            (event_406.preventDefault(),
-            event_406.stopImmediatePropagation(),
-            (window.preventAppClick = false));
-    }
-    function handleMessage(apk119Value530) {
-  const apk119Value531 = apk119Value530.data;
-  if (!apk119Value531 || apk119Value531.source !== "u2-html-widget" || typeof apk119Value531.id !== "string") return;
-  const apk119Value532 = document.getElementById(apk119Value531.id);
-  if (!apk119Value532 || !apk119Value532.classList.contains("html-widget")) return;
-  const apk119Value533 = apk119Value532.querySelector(".html-widget-frame");
-  if (!apk119Value533 || apk119Value530.source !== apk119Value533.contentWindow) return;
-  const apk119Value534 = drag?.["item"]?.["id"] === apk119Value531.id && drag.frameRect || value_19?.["item"]?.["id"] === apk119Value531.id && value_19.frameRect || apk119Value533.getBoundingClientRect(),
-    apk119Value535 = {
-      type: apk119Value531.type,
-      clientX: apk119Value534.left + Number(apk119Value531.x || 0),
-      clientY: apk119Value534.top + Number(apk119Value531.y || 0),
-      pointerId: apk119Value531.pointerId,
-      pointerType: apk119Value531.pointerType,
-      frameRect: apk119Value534,
-      preventDefault() {}
-    },
-    apk119Value536 = {
-      kind: "widget",
-      id: apk119Value531.id
+    appEl.addEventListener("pointerdown", handlePointerdown, true), appEl.addEventListener("click", handleClick, true), appEl.addEventListener("contextmenu", newValue443 => {
+      if ((value_19 || drag || enabled) && isDesktopTarget(newValue443.target) && !newValue443.target.closest(".home-inline-editing")) newValue443.preventDefault();
+    }), appEl.addEventListener("dragstart", newValue445 => {
+      if (enabled && newValue445.target.closest(".desktop-draggable")) newValue445.preventDefault();
+    }), appEl.querySelector(".home-edit-add-btn")?.addEventListener("click", () => {
+      commitInlineEdit(), openWidgetSheet({
+        fromDesktop: true
+      });
+    }), appEl.querySelector(".home-edit-done-btn")?.addEventListener("click", newValue447 => {
+      newValue447.preventDefault(), newValue447.stopPropagation(), handleAction_62();
+    }), window.addEventListener("message", handleMessage);
+  }
+  function isDesktopTarget(newValue450) {
+    return pagesContainer.contains(newValue450) || dockEl.contains(newValue450);
+  }
+  function handlePointerdown(newValue451) {
+    if (newValue451.button !== undefined && newValue451.button !== 0) return;
+    if (newValue451.isPrimary === false || drag) return;
+    if (value_19?.entered) handleAction_60();
+    if (value_19) return;
+    suppressDesktopClick = false;
+    if (!isDesktopTarget(newValue451.target) || newValue451.target.closest(".home-inline-editing")) return;
+    const newValue453 = newValue451.target.closest(".desktop-draggable"),
+      newValue454 = newValue453 && !newValue451.target.closest(".delete-widget-btn") ? describeNode(newValue453) : null;
+    if (enabled && !newValue453 && newValue451.pointerType !== "mouse") return;
+    if (!enabled && newValue451.target.closest(".delete-widget-btn")) return;
+    findPermanentWidgetPageIndex_8(newValue451, newValue453, newValue454);
+  }
+  function findPermanentWidgetPageIndex_8(newValue457, newValue458, newValue459, {
+    source = "desktop"
+  } = {}) {
+    if (value_19 || drag) return;
+    const newValue460 = value_19 = {
+      target: newValue458,
+      item: newValue459,
+      source: source,
+      pointerId: newValue457.pointerId,
+      startX: newValue457.clientX,
+      startY: newValue457.clientY,
+      frameRect: newValue457.frameRect,
+      startedInEditMode: enabled,
+      armed: false,
+      entered: false,
+      timer: null
     };
-  if (apk119Value531.type === "pointerdown") {
-    if (enabled) findPermanentWidgetPageIndex_7(apk119Value535, apk119Value532, apk119Value536);else findPermanentWidgetPageIndex_8(apk119Value535, apk119Value532, apk119Value536, "iframe");
-  } else {
-    if (apk119Value531.type === "pointermove") {
-      if (drag?.["item"]?.["id"] === apk119Value531.id) handlePointermove_3(apk119Value535);else {
-        if (value_19?.["item"]?.["id"] === apk119Value531.id) {
-          value_19.latestX = apk119Value535.clientX, value_19.latestY = apk119Value535.clientY;
-          if (Math.hypot(apk119Value535.clientX - value_19.startX, apk119Value535.clientY - value_19.startY) > count_7) handleAction_60();
-        }
+    (!enabled || newValue459) && (newValue460.timer = setTimeout(() => {
+      if (newValue460.startedInEditMode) {
+        newValue460.armed = true, newValue460.target.classList.add("desktop-drag-armed");
+        return;
       }
+      newValue460.entered = true, suppressDesktopClick = true, handleAction_61();
+    }, enabled ? dragHoldDelay : count_6)), window.addEventListener("pointermove", handlePointermove_2, {
+      capture: true,
+      passive: true
+    }), window.addEventListener("pointerup", handleAction_59, {
+      capture: true,
+      passive: true
+    }), window.addEventListener("pointercancel", handleAction_59, {
+      capture: true,
+      passive: true
+    }), window.addEventListener("blur", handleAction_60), window.addEventListener("pagehide", handleAction_60);
+  }
+  function handlePointermove_2(newValue464) {
+    const newValue465 = value_19;
+    if (!newValue465 || newValue464.pointerId !== newValue465.pointerId || newValue465.entered) return;
+    const newValue466 = newValue464.clientX - newValue465.startX,
+      newValue467 = newValue464.clientY - newValue465.startY;
+    if (Math.hypot(newValue466, newValue467) <= count_7) return;
+    if (enabled) suppressDesktopClick = true;
+    if (newValue465.armed) handleAction_60(), commitInlineEdit(), findPermanentWidgetPageIndex_7({
+      clientX: newValue465.startX,
+      clientY: newValue465.startY,
+      pointerId: newValue465.pointerId,
+      frameRect: newValue465.frameRect
+    }, newValue465.target, newValue465.item), handlePointermove_3(newValue464);else handleAction_60();
+  }
+  function handleAction_59(event) {
+    const press = value_19;
+    if (!press || event.pointerId !== press.pointerId) return;
+    if (enabled && event.type !== "pointercancel" && Math.hypot(event.clientX - press.startX,event.clientY - press.startY) > count_7) suppressDesktopClick = true;
+    handleAction_60();
+  }
+  function handleAction_60() {
+    if (value_19?.armed) value_19.target.classList.remove("desktop-drag-armed");
+    if (value_19?.timer) clearTimeout(value_19.timer);
+    value_19 = null, window.removeEventListener("pointermove", handlePointermove_2, true), window.removeEventListener("pointerup", handleAction_59, true), window.removeEventListener("pointercancel", handleAction_59, true), window.removeEventListener("blur", handleAction_60), window.removeEventListener("pagehide", handleAction_60);
+  }
+  function handleAction_61() {
+    enabled = true, window.isJiggleMode = true, document.body.classList.add("home-desktop-editing");
+  }
+  function handleAction_62() {
+    handleAction_60();
+    if (drag) endDrag(null, {
+      save: false
+    });
+    commitInlineEdit(), enabled = false, window.isJiggleMode = false, document.body.classList.remove("home-desktop-editing");
+  }
+  function handleClick(newValue489) {
+    if (!isDesktopTarget(newValue489.target)) return;
+    if (suppressDesktopClick && newValue489.detail !== 0) {
+      newValue489.preventDefault(), newValue489.stopImmediatePropagation(), suppressDesktopClick = false;
+      return;
+    }
+    const newValue490 = newValue489.target.closest(".delete-widget-btn");
+    if (newValue490) {
+      newValue489.preventDefault(), newValue489.stopPropagation();
+      const newValue491 = newValue490.closest("[data-desktop-kind=\"widget\"]");
+      if (newValue491) removeHomeWidgetInstance_2(newValue491.dataset.desktopId || newValue491.id, {
+        confirm: true
+      });
+      return;
+    }
+    if (!enabled || newValue489.target.closest(".home-inline-editing")) return;
+    const newValue492 = newValue489.target.closest(".desktop-draggable");
+    if (!newValue492) {
+      commitInlineEdit();
+      return;
+    }
+    newValue489.preventDefault(), newValue489.stopImmediatePropagation();
+    if (newValue492.dataset.desktopKind !== "widget") return;
+    const newValue493 = newValue492.dataset.desktopId,
+      newValue494 = handleAction_89(newValue489.target, newValue492);
+    if (newValue494) handleAction_4(newValue493, newValue494);else {
+      const newValue497 = handleAction_90(newValue489.target, newValue492);
+      if (newValue497) handleAction_92(newValue493, newValue497);
+    }
+  }
+  function handleMessage(newValue500) {
+    const newValue501 = newValue500.data;
+    if (!newValue501 || newValue501.source !== "u2-html-widget" || typeof newValue501.id !== "string") return;
+    const newValue502 = drag?.item?.id === newValue501.id && desktop119_143(newValue501, drag) ? drag : null,
+      newValue504 = value_19?.source === "iframe" && value_19.item?.id === newValue501.id && value_19.pointerId === newValue501.pointerId ? value_19 : null,
+      newValue505 = newValue502 || newValue504;
+    if (newValue501.type === "pointerdown") {
+      if (enabled || value_19 || drag) return;
     } else {
-      if (apk119Value531.type === "pointerup" || apk119Value531.type === "pointercancel") {
-        if (drag?.["item"]?.["id"] === apk119Value531.id) handleAction_98(apk119Value535);else handleAction_60();
+      if (!newValue505) return;
+    }
+    const newValue506 = document.getElementById(newValue501.id);
+    if (!newValue506 || !newValue506.classList.contains("html-widget")) return;
+    const newValue507 = newValue506.querySelector(".html-widget-frame");
+    if (!newValue507 || newValue500.source !== newValue507.contentWindow) return;
+    const newValue508 = newValue505?.frameRect || newValue507.getBoundingClientRect(),
+      newValue509 = {
+        type: newValue501.type,
+        clientX: newValue508.left + Number(newValue501.x || 0),
+        clientY: newValue508.top + Number(newValue501.y || 0),
+        pointerId: newValue501.pointerId,
+        pointerType: newValue501.pointerType,
+        frameRect: newValue508,
+        preventDefault() {}
+      };
+    if (newValue501.type === "pointerdown") findPermanentWidgetPageIndex_8(newValue509, newValue506, {
+      kind: "widget",
+      id: newValue501.id
+    }, {
+      source: "iframe"
+    });else {
+      if (newValue501.type === "pointermove") {
+        if (newValue505 === drag) handlePointermove_3(newValue509);else handlePointermove_2(newValue509);
+      } else {
+        if (newValue501.type === "pointerup" || newValue501.type === "pointercancel") {
+          if (newValue505 === drag) handleAction_98(newValue509);else handleAction_59(newValue509);
+        }
       }
     }
   }
-}
     function handleAction_65(value_413) {
         const value_414 = WIDGET_TYPES[value_413]?.defaultSize || [2, 2];
         return value_414[0] + ' x ' + value_414[1];
@@ -1994,7 +1996,7 @@
             </div>
             <em>settings</em>
             <div class="home-widget-instance-meta">
-                <label><span>Name</span><input class="home-widget-instance-name" type="text" maxlength="40" value="` +
+                <label><span>Name</span><input class="home-widget-instance-name" enterkeyhint="done" type="text" maxlength="40" value="` +
             handleAction_70(entry_8.name) +
             `"></label>
                 <button type="button" class="home-widget-instance-delete"><i class="fas fa-trash"></i><span>Delete</span></button>
@@ -2077,7 +2079,7 @@
         const closest_447 = event_445.target.closest('.home-widget-add-btn');
         if (closest_447) {
             event_445.preventDefault();
-            addHomeWidgetInstance_2(closest_447.dataset.templateId);
+            addHomeWidgetInstance_2(closest_447.dataset.templateId, {}, {fromSheet:true});
             return;
         }
         if (event_445.target.closest('.home-widget-import-btn')) {
@@ -2114,6 +2116,7 @@
                 );
             importHomeHtmlWidgetFile_2(_file_452, {
                 name: name_5,
+                fromSheet:true,
                 size: size_2,
             }).then((value_455) => {
                 if (value_455) closest_451?.remove();
@@ -2135,10 +2138,15 @@
         const closest_458 = event_456.target.closest('.home-widget-instance-card'),
             widgetId_459 = closest_458?.dataset.widgetId;
         if (!widgetId_459) return;
-        if (event_456.target.matches('.home-widget-instance-name'))
-            updateHomeWidgetInstanceMeta_2(widgetId_459, {
-                name: event_456.target.value,
-            });
+        if (!event_456.target.matches('.home-widget-instance-name')) return;
+        const widget = desktopState.widgets[widgetId_459];
+        if (!widget) return;
+        const name = event_456.target.value.trim() || WIDGET_TYPES[widget.type].label;
+        event_456.target.value = name;
+        if (name === widget.name) return;
+        updateHomeWidgetConfigFromPanel_3(widgetId_459, {name});
+        const title = closest_458.querySelector('.home-widget-library-copy strong');
+        if (title) title.textContent = name;
     }
     function handleAction_73(value_461) {
         const library_2 = document.getElementById('home-widget-library');
@@ -2167,7 +2175,7 @@
         element_467.innerHTML =
             `
             <strong>导入 HTML 小组件</strong>
-            <label><span>组件名称</span><input class="home-widget-import-name" maxlength="40" value="` +
+            <label><span>组件名称</span><input class="home-widget-import-name" enterkeyhint="done" maxlength="40" value="` +
             handleAction_70(value_468) +
             `"></label>
             <label><span>组件尺寸</span><select class="home-widget-import-size">` +
@@ -2203,7 +2211,13 @@
             window.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(16).slice(2);
         return 'home-widget-' + value_474 + '-' + value_475;
     }
-    function addHomeWidgetInstance_2(value_476, value_477 = {}) {
+    function renderAfterAddition(pageIndex, options) {
+        if (options.fromSheet && enabled && sheetFromDesktop && sheetEl?.classList.contains('active')) {
+            closeWidgetSheet();
+            renderHomeDesktop_2({pageIndex});
+        } else renderHomeDesktop_2();
+    }
+    function addHomeWidgetInstance_2(value_476, value_477 = {}, options = {}) {
         const handleAction_117_478 = handleAction_117(value_476);
         if (!handleAction_117_478) return null;
         const instanceId_2 = handleAction_77(handleAction_117_478.type),
@@ -2217,8 +2231,7 @@
             });
         return (
             (desktopState.widgets[instanceId_2] = handleAction_35_480),
-            normalizeDesktopState(instanceId_2, buildDefaultDesktopState()),
-            renderHomeDesktop_2(),
+            renderAfterAddition(normalizeDesktopState(instanceId_2, buildDefaultDesktopState()), options),
             handleAction_27({
                 silent: true,
             }),
@@ -2331,8 +2344,7 @@
                     size: value_503.size,
                     html: html_2,
                 })),
-                normalizeDesktopState(instanceId_3, buildDefaultDesktopState()),
-                renderHomeDesktop_2(),
+                renderAfterAddition(normalizeDesktopState(instanceId_3, buildDefaultDesktopState()), value_503),
                 handleAction_27({
                     silent: true,
                 }),
@@ -2351,7 +2363,7 @@
         if (value_507.confirm && !window.confirm('Resetting will clear everything. Continue?'))
             return false;
         return (
-            handleAction_62(),
+            commitInlineEdit(), desktop119_150(),
             (desktopState = handleAction_28(handleAction_84(value_18), value_18)),
             renderHomeDesktop_2(),
             (pagesContainer.scrollLeft = 0),
@@ -2522,6 +2534,10 @@
     function handleAction_89(source_3, widgetNode_2) {
         if (!source_3 || !widgetNode_2) return null;
         const handleAction_137_534 = getWidgetType(widgetNode_2);
+        const bio = source_3.closest('.custom-widget-bio');
+        if (bio && widgetNode_2.contains(bio)) return {element:bio,field:'profileBio'};
+        const caption = source_3.closest('.photo-widget-caption');
+        if (caption && widgetNode_2.contains(caption)) return {element:caption,field:'photoBody'};
         if (handleAction_137_534 === 'profile') {
             const name_2 = source_3.closest('.custom-widget-name');
             if (name_2 && widgetNode_2.contains(name_2))
@@ -2715,107 +2731,83 @@
         }
         return null;
     }
-    function handleAction_4(widgetId_3, widgetNode, info) {
-        if (!info?.element) return;
-        inlineTextEdit?.element &&
-            inlineTextEdit.element !== info.element &&
-            inlineTextEdit.element.blur();
-        const element_2 = info.element;
-        element_2.setAttribute('contenteditable', 'true');
-        element_2.setAttribute('spellcheck', 'false');
-        element_2.classList.add('home-inline-editing');
-        element_2.focus({
-            preventScroll: true,
+  function isDoneKey(newValue707) {
+    return !newValue707.isComposing && newValue707.keyCode !== 229 && (newValue707.key === "Enter" || newValue707.inputType === "insertParagraph" || newValue707.inputType === "insertLineBreak");
+  }
+  function handleAction_4(newValue708, {
+    element: newValue709,
+    field: newValue710
+  }) {
+    if (inlineTextEdit?.element === newValue709) return;
+    commitInlineEdit(), newValue709.setAttribute("contenteditable", "true"), newValue709.setAttribute("enterkeyhint", "done"), newValue709.setAttribute("spellcheck", "false"), newValue709.classList.add("home-inline-editing");
+    const newValue711 = () => {
+        newValue709.removeEventListener("blur", newValue711), newValue709.removeEventListener("keydown", newValue712), newValue709.removeEventListener("beforeinput", newValue713), newValue709.classList.remove("home-inline-editing"), newValue709.setAttribute("contenteditable", "false"), inlineTextEdit = null;
+        if (!desktopState.widgets[newValue708]) return;
+        const newValue714 = newValue709.textContent.trim() || DEFAULT_WIDGET_TEXT[newValue710] || "";
+        desktopState.widgets[newValue708].text?.[newValue710] !== newValue714 && updateHomeWidgetConfigFromPanel_3(newValue708, {
+          text: {
+            [newValue710]: newValue714
+          }
+        }, {
+          updatePreview: false
         });
-        selectElementText(element_2);
-        const commit_2 = () => {
-                element_2.removeEventListener('blur', commit_2);
-                element_2.removeEventListener('keydown', onKeyDown);
-                element_2.classList.remove('home-inline-editing');
-                element_2.setAttribute('contenteditable', 'false');
-                updateInlineWidgetText(
-                    widgetId_3,
-                    widgetNode,
-                    info.field,
-                    element_2.textContent.trim(),
-                );
-                inlineTextEdit = null;
-            },
-            onKeyDown = (event_49) => {
-                event_49.key === 'Enter' &&
-                    !event_49.isComposing &&
-                    event_49.keyCode !== 229 &&
-                    (event_49.preventDefault(), element_2.blur());
-                event_49.stopPropagation();
-            };
-        inlineTextEdit = {
-            element: element_2,
-            commit: commit_2,
-        };
-        element_2.addEventListener('blur', commit_2);
-        element_2.addEventListener('keydown', onKeyDown);
-    }
-    function selectElementText(element_3) {
-        const range = document.createRange();
-        range.selectNodeContents(element_3);
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-    }
-    function updateInlineWidgetText(value_568, value_569, field_2, value_2) {
-        const config_5 = handleAction_93(value_568, value_569);
-        config_5.text[field_2] = value_2 || DEFAULT_WIDGET_TEXT[field_2] || '';
-        desktopState.widgets[value_568] = config_5;
-        applyWidgetConfig(value_569, config_5);
-        renderWidgetLibrary();
-        handleAction_27({
-            silent: true,
-            flush: true,
+      },
+      newValue713 = newValue715 => {
+        if (!isDoneKey(newValue715)) return;
+        newValue715.preventDefault(), commitInlineEdit();
+      },
+      newValue712 = newValue716 => {
+        newValue713(newValue716), newValue716.stopPropagation();
+      };
+    inlineTextEdit = {
+      widgetId: newValue708,
+      element: newValue709,
+      commit: newValue711
+    }, newValue709.addEventListener("blur", newValue711), newValue709.addEventListener("keydown", newValue712), newValue709.addEventListener("beforeinput", newValue713), newValue709.focus({
+      preventScroll: true
+    }), selectElementText(newValue709);
+  }
+  function commitInlineEdit() {
+    if (!inlineTextEdit) return;
+    const newValue718 = inlineTextEdit;
+    newValue718.element.blur();
+    if (inlineTextEdit === newValue718) newValue718.commit();
+  }
+  function selectElementText(newValue719) {
+    const newValue720 = document.createRange();
+    newValue720.selectNodeContents(newValue719);
+    const newValue721 = window.getSelection();
+    newValue721?.removeAllRanges(), newValue721?.addRange(newValue720);
+  }
+  function handleAction_92(newValue722, {
+    field: newValue723
+  }) {
+    commitInlineEdit(), !inlineImageInput_5 && (inlineImageInput_5 = document.createElement("input"), inlineImageInput_5.type = "file", inlineImageInput_5.accept = "image/*", inlineImageInput_5.style.display = "none", appEl.appendChild(inlineImageInput_5)), inlineImageInput_5.onchange = async newValue724 => {
+      const newValue725 = newValue724.target.files && newValue724.target.files[0];
+      newValue724.target.value = "";
+      if (!newValue725) return;
+      const newValue726 = newValue722 + ":" + newValue723,
+        newValue727 = readWidgetImage(newValue725);
+      imageReads.set(newValue726, newValue727);
+      try {
+        const newValue729 = await newValue727;
+        if (imageReads.get(newValue726) !== newValue727 || !desktopState.widgets[newValue722]) return;
+        if (inlineTextEdit?.widgetId === newValue722) commitInlineEdit();
+        updateHomeWidgetConfigFromPanel_3(newValue722, {
+          images: {
+            [newValue723]: newValue729
+          }
+        }, {
+          updatePreview: sheetEl?.classList.contains("active") === true
         });
-    }
-    function handleAction_92(value_573, value_574, info_2) {
-        if (!info_2?.field) return;
-        !inlineImageInput_5 &&
-            ((inlineImageInput_5 = document.createElement('input')),
-            (inlineImageInput_5.type = 'file'),
-            (inlineImageInput_5.accept = 'image/*'),
-            (inlineImageInput_5.style.display = 'none'),
-            appEl.appendChild(inlineImageInput_5));
-        inlineImageInput_5.onchange = async (event_5) => {
-            const file = event_5.target.files && event_5.target.files[0];
-            event_5.target.value = '';
-            if (!file) return;
-            const imageData = await readWidgetImage(file),
-                config_6 = handleAction_93(value_573, value_574);
-            config_6.images[info_2.field] = imageData;
-            desktopState.widgets[value_573] = config_6;
-            applyWidgetConfig(value_574, config_6);
-            renderWidgetLibrary();
-            await handleAction_27({
-                silent: true,
-                flush: true,
-            });
-        };
-        inlineImageInput_5.click();
-    }
-    function handleAction_93(widgetId_4, widgetNode_4) {
-        const entry_10 = handleAction_117(widgetId_4),
-            type_2 =
-                desktopState.widgets[widgetId_4]?.type ||
-                entry_10?.type ||
-                getWidgetType(widgetNode_4),
-            current = desktopState.widgets[widgetId_4] || createDefaultWidgetConfig(type_2);
-        return {
-            ...createDefaultWidgetConfig(type_2),
-            ...current,
-            type: type_2,
-            text: {
-                ...DEFAULT_WIDGET_TEXT,
-                ...(current.text || {}),
-            },
-            images: mergeWidgetImagesWithDefaults(type_2, current.images),
-        };
-    }
+      } catch (newValue730) {
+        console.warn("[home_desktop] Failed to read widget image.", newValue730);
+        if (imageReads.get(newValue726) === newValue727) window.showToast?.("图片读取失败");
+      } finally {
+        if (imageReads.get(newValue726) === newValue727) imageReads["delete"](newValue726);
+      }
+    }, inlineImageInput_5.click();
+  }
     function findPermanentWidgetPageIndex_7(apk119Value715, apk119Value716, apk119Value717) {
   if (drag) endDrag(null, {
     save: false
@@ -2861,7 +2853,7 @@
   } catch (apk119Value726) {}
   window.addEventListener("pointermove", handlePointermove_3, {
     capture: true,
-    passive: false
+    passive: true
   }), window.addEventListener("pointerup", handleAction_98, {
     capture: true,
     passive: true
@@ -2886,7 +2878,7 @@ const _value2 = (() => {
 })();
 function handlePointermove_3(apk119Value728) {
   if (!drag || drag.ending || !desktop119_143(apk119Value728, drag)) return;
-  apk119Value728.preventDefault(), value_96 = {
+  value_96 = {
     x: apk119Value728.clientX,
     y: apk119Value728.clientY
   }, drag.didMove = true, desktop119_144();
@@ -2923,7 +2915,7 @@ function desktop119_147() {
   desktop119_160(drag), drag.candidateKey = "", handleAction_102(null), drag.geometryDirty = true, desktop119_144();
 }
 function desktop119_148(apk119Value735) {
-  if (drag && !drag.ending && desktop119_143(apk119Value735, drag)) desktop119_150();
+  if (drag && !drag.ending && apk119Value735.target === drag.target && desktop119_143(apk119Value735, drag)) desktop119_150();
 }
 function desktop119_149() {
   if (document.hidden) desktop119_150();
@@ -2967,10 +2959,8 @@ function finishDesktopDrag(apk119Value746, apk119Value747, apk119Value748) {
   if (drag !== apk119Value746) return;
   desktop119_160(apk119Value746), desktop119_165(), window.removeEventListener("blur", desktop119_150), window.removeEventListener("pagehide", desktop119_150), document.removeEventListener("visibilitychange", desktop119_149);
   if (apk119Value747 && apk119Value748) moveItemInState(apk119Value746.item, apk119Value747);
-  apk119Value746.ghost.remove(), apk119Value746.placeholder.remove(), apk119Value746.target.classList.remove("desktop-dragging-source"), document.body.classList.remove("home-desktop-dragging"), document.body.classList.remove("home-android-desktop-dragging"), apk119Value746.dropCache.clear(), drag = null, dropTargetsCache = null, renderHomeDesktop_2();
-  if (apk119Value747 && apk119Value748) handleAction_27({
-    silent: true
-  });
+  apk119Value746.ghost.remove(), apk119Value746.placeholder.remove(), apk119Value746.target.classList.remove("desktop-dragging-source"), document.body.classList.remove("home-desktop-dragging"), document.body.classList.remove("home-android-desktop-dragging"), apk119Value746.dropCache.clear(), drag = null, dropTargetsCache = null;
+  if (apk119Value747 && apk119Value748) { renderHomeDesktop_2(); handleAction_27({silent:true}); }
 }
 function handleAction_100(apk119Value749, apk119Value750) {
   if (!drag) return;
@@ -3589,7 +3579,8 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
         if (settingsView) closeViewSafe(settingsView);
         openWidgetSheet();
     }
-    function openWidgetSheet() {
+    function openWidgetSheet({fromDesktop = false} = {}) {
+        sheetFromDesktop = fromDesktop;
         lastWidgetSheetOpenedAt = Date.now();
         renderWidgetLibrary();
         const title_5 = document.getElementById('home-widget-sheet-title');
@@ -3597,6 +3588,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
         openViewSafe(sheetEl);
     }
     function closeWidgetSheet() {
+        sheetFromDesktop = false;
         closeViewSafe(sheetEl);
     }
     function setSheetDefaults(type_3) {
@@ -3624,7 +3616,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
             flush: true,
         });
     }
-    function updateHomeWidgetConfigFromPanel_3(widgetId_5, patch = {}) {
+    function updateHomeWidgetConfigFromPanel_3(widgetId_5, patch = {}, {updatePreview = true} = {}) {
         if (!widgetId_5 || !desktopState?.widgets) return null;
         const entry_14 = handleAction_117(widgetId_5),
             current_2 =
@@ -3649,6 +3641,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
         desktopState.widgets[widgetId_5] = next_3;
         const node_16 = widgetNodeCache.get(widgetId_5) || document.getElementById(widgetId_5);
         if (node_16) applyWidgetConfig(node_16, next_3);
+        if (updatePreview) {
         const previewCard = [...document.querySelectorAll('.home-widget-library-card')].find(
                 (card) => card.dataset.widgetId === widgetId_5,
             ),
@@ -3659,6 +3652,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
             preview_2
                 .querySelectorAll('[id]')
                 .forEach((value_846) => value_846.removeAttribute('id')));
+        }
         const flush_2 =
             Object.prototype.hasOwnProperty.call(patch, 'images') ||
             Object.prototype.hasOwnProperty.call(patch, 'text');

@@ -648,7 +648,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
         window.showCustomModal({
             type: 'prompt',
             title: 'STATUS',
-            isolateChatBackground: true,
+            autoFocus: false,
             defaultValue: getChatBackBadgeValue(),
             placeholder: '2991',
             confirmText: '确认',

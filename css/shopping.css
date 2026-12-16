@@ -512,6 +512,8 @@
 }
 
 .shopping-bottom-nav {
+    --shopping-nav-item-width: calc((100% - 16px) / 4);
+    --shopping-nav-active-scale: 1.05;
     position: absolute;
     left: 18px;
     right: 18px;
@@ -536,11 +538,11 @@
     top: 8px;
     bottom: 8px;
     left: 8px;
-    width: calc((100% - 16px) / 4);
+    width: var(--shopping-nav-item-width);
     border-radius: 999px;
     background: #111111;
 
-    transform: translateX(0);
+    transform: translateX(var(--shopping-nav-offset, 0%)) scaleX(var(--shopping-nav-active-scale));
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease;
 }
 
@@ -568,6 +570,7 @@
 }
 
 .shopping-nav-item.active {
+    transform: scale(var(--shopping-nav-active-scale));
     color: #ffffff;
 }
 

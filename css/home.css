@@ -378,17 +378,19 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 
 .delete-widget-btn::before {
-    content: '';
+    content: '−';
+    display: grid;
+    place-items: center;
     position: absolute;
     inset: 9px;
     border-radius: 50%;
-    background-color: rgba(255, 59, 48, 0.94);
+    color: #111;
+    font: 500 23px/1 system-ui, sans-serif;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
 }
-
-.delete-widget-btn i {
-    position: relative;
-    pointer-events: none;
-}
+.delete-widget-btn:active::before { background: #e5e5ea; }
+.delete-widget-btn i { display: none; }
 
 .delete-widget-btn:focus-visible {
     outline: 2px solid #fff;
@@ -1642,27 +1644,61 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 /* Dynamic desktop editing and widget instances */
 .home-edit-controls {
     position: absolute;
-    top: max(14px, env(safe-area-inset-top, 0px) + 10px);
-    right: max(16px, env(safe-area-inset-right, 0px) + 16px);
+    top: var(--safe-top);
+    left: calc(var(--safe-left) + 4px);
+    right: calc(var(--safe-right) + 4px);
     z-index: 690;
     display: none;
+    justify-content: space-between;
+    pointer-events: none;
 }
 
 .home-desktop-editing .home-edit-controls {
-    display: block;
+    display: flex;
 }
 
-.home-edit-done-btn {
-    min-width: 58px;
-    height: 34px;
+.home-desktop-editing #app:has(.bottom-sheet-overlay.active, .app-view.active, .settings-view.active, .edit-view.active) .home-edit-controls {
+    visibility: hidden;
+}
+
+.home-edit-controls button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: 17px;
-    background: #ffffff;
-    color: #007aff;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    box-shadow: 0 5px 16px rgba(0, 0, 0, 0.14);
+    background: transparent;
+    color: #111;
+    font: 500 23px/1 system-ui, sans-serif;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.home-edit-controls button > span {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+    pointer-events: none;
+}
+
+.home-edit-controls button:active > span {
+    background: #e5e5ea;
+}
+
+.home-statusbar-visible .home-edit-controls {
+    top: calc(var(--safe-top) + 23px);
+}
+
+.home-desktop-editing .desktop-draggable,
+.home-desktop-dragging .desktop-drag-ghost {
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .home-desktop-editing .desktop-draggable:not(.desktop-dragging-source) {

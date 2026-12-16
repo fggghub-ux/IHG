@@ -22,6 +22,8 @@
         readerFontSize: 18,
         readerLineHeight: 1.85,
         readerTheme: 'light',
+        readerBackgroundImage: '',
+        readerFontColor: '',
         rankingRange: 'week',
         togetherFloatSide: 'right',
         togetherFloatY: 1,
@@ -124,9 +126,25 @@
         return document.getElementById(id_2);
     }
     function handleAction_22() {
-  ['library-view', 'library-back-btn', "library-header-action", "library-main", "library-books-page", 'library-music-page', "library-overview-page", "library-book-upload-btn", "library-book-file-input", "library-book-count", "library-book-grid", "library-books-empty", "library-import-netease-btn", 'library-netease-account', "library-netease-avatar", "library-netease-name", 'library-netease-status', 'library-netease-sync-progress', 'library-netease-login-btn', "library-netease-refresh-btn", 'library-netease-logout-btn', 'library-add-track-btn', "library-music-add-btn", "library-playlist-count", "library-playlist-list", 'library-music-empty', "library-floating-nav", 'library-mini-player', "library-mini-open", "library-mini-art", "library-mini-title", 'library-mini-artist', "library-mini-mode", "library-mini-play", "library-mini-next", "library-mini-progress", 'library-reader-view', 'library-reader-back', 'library-reader-title', 'library-reader-progress-label', "library-reader-settings", "library-reader-toc-button", "library-reader-together", "library-reader-toc", "library-reader-toc-close", "library-reader-toc-list", "library-reader-scroll", "library-reader-content", "library-reader-loading", "library-reader-panel", "library-playlist-view", "library-reader-comment-action", "library-reader-comments-backdrop", 'library-reader-comments-close', "library-reader-comments-quote", 'library-reader-comments-list', "library-playlist-back", "library-playlist-delete", "library-playlist-cover", 'library-playlist-cover-edit', "library-playlist-cover-modal", "library-playlist-cover-form", 'library-playlist-cover-url', "library-playlist-cover-save", "library-playlist-cover-reset", "library-playlist-title", "library-playlist-meta", 'library-play-all', "library-track-list", "library-player-view", "library-player-close", "library-player-wash", "library-player-art", "library-player-title", "library-player-stage", "library-player-artist", "library-player-progress", "library-player-current", "library-player-duration", "library-player-prev", "library-player-play", "library-player-next", "library-player-mode", 'library-lyrics', "library-import-modal", "library-netease-login-modal", "library-netease-qr", "library-netease-qr-status", "library-netease-qr-message", "library-netease-qr-save", "library-netease-qr-check", 'library-netease-qr-retry', "library-import-form", "library-netease-input", "library-track-modal", "library-track-form", 'library-track-name', "library-track-artist", "library-track-url", "library-track-cover-url", "library-track-lyric-url", 'library-book-detail-modal', 'library-book-detail-cover', "library-book-detail-name", 'library-book-detail-author', 'library-book-detail-progress', 'library-book-detail-progress-bar', "library-book-detail-synopsis", "library-book-detail-start", 'library-book-detail-edit', "library-book-detail-delete", "library-book-detail-actions", 'library-book-edit-form', 'library-book-edit-title', "library-book-edit-author", 'library-book-edit-cover-url', "library-book-edit-synopsis", "library-book-edit-cancel", "library-char-picker-modal", 'library-char-picker-list', "library-char-picker-empty", 'library-today-reading', "library-today-listening", "library-week-total", "library-week-chart", "library-ranking-list"].forEach(apk120Value276 => {
+  ['library-reader-background-file', 'library-reader-background-upload', 'library-reader-background-reset', 'library-reader-background-form', 'library-reader-background-url', 'library-reader-background-apply', 'library-reader-font-color', 'library-reader-font-color-reset', 'library-view', 'library-back-btn', "library-header-action", "library-main", "library-books-page", 'library-music-page', "library-overview-page", "library-book-upload-btn", "library-book-file-input", "library-book-count", "library-book-grid", "library-books-empty", "library-import-netease-btn", 'library-netease-account', "library-netease-avatar", "library-netease-name", 'library-netease-status', 'library-netease-sync-progress', 'library-netease-login-btn', "library-netease-refresh-btn", 'library-netease-logout-btn', 'library-add-track-btn', "library-music-add-btn", "library-playlist-count", "library-playlist-list", 'library-music-empty', "library-floating-nav", 'library-mini-player', "library-mini-open", "library-mini-art", "library-mini-title", 'library-mini-artist', "library-mini-mode", "library-mini-play", "library-mini-next", "library-mini-progress", 'library-reader-view', 'library-reader-back', 'library-reader-title', 'library-reader-progress-label', "library-reader-settings", "library-reader-toc-button", "library-reader-together", "library-reader-toc", "library-reader-toc-close", "library-reader-toc-list", "library-reader-scroll", "library-reader-content", "library-reader-loading", "library-reader-panel", "library-playlist-view", "library-reader-comment-action", "library-reader-comments-backdrop", 'library-reader-comments-close', "library-reader-comments-quote", 'library-reader-comments-list', "library-playlist-back", "library-playlist-delete", "library-playlist-cover", 'library-playlist-cover-edit', "library-playlist-cover-modal", "library-playlist-cover-form", 'library-playlist-cover-url', "library-playlist-cover-save", "library-playlist-cover-reset", "library-playlist-title", "library-playlist-meta", 'library-play-all', "library-track-list", "library-player-view", "library-player-close", "library-player-wash", "library-player-art", "library-player-title", "library-player-stage", "library-player-artist", "library-player-progress", "library-player-current", "library-player-duration", "library-player-prev", "library-player-play", "library-player-next", "library-player-mode", 'library-lyrics', "library-import-modal", "library-netease-login-modal", "library-netease-qr", "library-netease-qr-status", "library-netease-qr-message", "library-netease-qr-save", "library-netease-qr-check", 'library-netease-qr-retry', "library-import-form", "library-netease-input", "library-track-modal", "library-track-form", 'library-track-name', "library-track-artist", "library-track-url", "library-track-cover-url", "library-track-lyric-url", 'library-book-detail-modal', 'library-book-detail-cover', "library-book-detail-name", 'library-book-detail-author', 'library-book-detail-progress', 'library-book-detail-progress-bar', "library-book-detail-synopsis", "library-book-detail-start", 'library-book-detail-edit', "library-book-detail-delete", "library-book-detail-actions", 'library-book-edit-form', 'library-book-edit-title', "library-book-edit-author", 'library-book-edit-cover-url', "library-book-edit-synopsis", "library-book-edit-cancel", "library-char-picker-modal", 'library-char-picker-list', "library-char-picker-empty", 'library-today-reading', "library-today-listening", "library-week-total", "library-week-chart", "library-ranking-list"].forEach(apk120Value276 => {
     dom[apk120Value276.replace(/^library-/, '').replace(/-/g, '_')] = $(apk120Value276);
   });
+    dom.reader_background_upload?.addEventListener("click", () => dom.reader_background_file.click()), dom.reader_background_file?.addEventListener("change", () => {
+      const newValue1465 = dom.reader_background_file.files?.[0];
+      dom.reader_background_file.value = "";
+      if (!newValue1465) return;
+      saveReaderBackground(() => window.readImageAsCompressedDataUrl(newValue1465, {
+        maxWidth: 1080,
+        maxHeight: 1920,
+        quality: 0.85
+      }), "无法读取这张图片");
+    }), dom.reader_background_form?.addEventListener("submit", newValue1466 => {
+      newValue1466.preventDefault();
+      const newValue1467 = safeHttpUrl(dom.reader_background_url.value);
+      if (!newValue1467) return toast("请输入 HTTP 或 HTTPS 图片链接");
+      saveReaderBackground(() => loadReaderImage(newValue1467), "图片链接无法加载");
+    }), dom.reader_background_reset?.addEventListener("click", () => saveReaderBackground(() => "")), dom.reader_font_color?.addEventListener("change", () => saveReaderColor(dom.reader_font_color.value)), dom.reader_font_color_reset?.addEventListener("click", () => saveReaderColor(""));
+
 }
     function storage() {
         if (!window.appStorage) throw new Error('App storage is unavailable.');
@@ -439,10 +457,18 @@
   if (!PLAYBACK_MODES.includes(state.preferences.playbackMode)) state.preferences.playbackMode = DEFAULT_PREFERENCES.playbackMode;
   state.neteaseAccount = apk120Value386 && typeof apk120Value386 === "object" ? apk120Value386 : null, state.neteaseSessionToken = String(apk120Value387 || ''), state.activeTab = TABS.includes(state.preferences.activeTab) ? state.preferences.activeTab : "books";
 }
-    async function savePreferences() {
-        state.preferences.activeTab = state.activeTab;
-        await storage().setSetting('libraryPreferences', state.preferences);
-    }
+    let preferenceQueue = Promise.resolve();
+  function savePreferences(change = {}) {
+    const pending = preferenceQueue.then(async () => {
+      const next = {
+        ...state.preferences,
+        activeTab: state.activeTab,
+        ...change
+      };
+      await storage().setSetting("libraryPreferences", next), Object.assign(state.preferences, change);
+    });
+    return preferenceQueue = pending["catch"](() => {}), pending;
+  }
     function setLibraryViewHidden(hidden_2) {
         if (!dom.view) return;
         hidden_2 && dom.view.contains(document.activeElement) && document.activeElement?.blur?.();
@@ -456,7 +482,7 @@
         setLibraryViewHidden(false);
     }
     function close_2() {
-        if (dom.reader_view.classList.contains('active')) closeReader();
+        if (dom.reader_view.classList.contains('active')) closeReader({restoreFocus:false});
         dom.playlist_view.classList.remove('active');
         dom.player_view.classList.remove('active');
         state.playerReturnToChatFriendId = null;
@@ -1014,7 +1040,7 @@
     function requestDeleteBook(book_5) {
         if (!book_5) return;
         const onConfirm_2 = async () => {
-            if (state.currentBook?.id === book_5.id) closeReader();
+            if (state.currentBook?.id === book_5.id) closeReader({restoreFocus:false});
             await storage().deleteLibraryBook(book_5.id);
             state.books = state.books.filter((item_4) => item_4.id !== book_5.id);
             if (state.detailBook?.id === book_5.id) {
@@ -1117,8 +1143,65 @@
         dom.reader_panel.querySelectorAll('[data-reader-theme]').forEach((button_3) => {
             button_3.classList.toggle('active', button_3.dataset.readerTheme === theme);
         });
+        applyReaderAppearance();
         invalidateReaderMetrics();
     }
+  function applyReaderAppearance() {
+    const background = safeImageSource(state.preferences.readerBackgroundImage),
+      fontColor = state.preferences.readerFontColor,
+      color = /^#[0-9a-f]{6}$/i.test(fontColor) ? fontColor : "";
+    dom.reader_view.style.setProperty("--reader-background-image", background ? "url(" + JSON.stringify(background) + ")" : "none"), dom.reader_view.style.setProperty("--reader-custom-text", color);
+    if (dom.reader_font_color) {
+      const themeColor = getComputedStyle(dom.reader_view).getPropertyValue("--reader-text").trim();
+      dom.reader_font_color.value = color || themeColor || "#2c302d";
+    }
+  }
+  function loadReaderImage(source) {
+    return new Promise((resolve, reject) => {
+      const image = new Image(),
+        timer = setTimeout(() => finish(false), 12000);
+      function finish(loaded) {
+        clearTimeout(timer), image.onload = null, image.onerror = null;
+        if (loaded) resolve(source);else reject(new Error("图片链接无法加载"));
+      }
+      image.onload = () => finish(image.naturalWidth > 0), image.onerror = () => finish(false), image.src = source;
+    });
+  }
+  async function saveReaderBackground(load, errorMessage) {
+    const {
+      reader_background_apply: newValue383,
+      reader_background_upload: newValue384,
+      reader_background_reset: newValue385
+    } = dom;
+    if (newValue383.disabled) return;
+    newValue383.disabled = newValue384.disabled = newValue385.disabled = true;
+    let newValue386 = errorMessage;
+    try {
+      const newValue387 = await load();
+      if (newValue387 && !safeImageSource(newValue387)) throw new Error("Invalid reader background");
+      newValue386 = "背景图片保存失败，请重试", await savePreferences({
+        readerBackgroundImage: newValue387
+      }), applyReaderAppearance(), dom.reader_background_url.value = safeHttpUrl(newValue387);
+    } catch (newValue388) {
+      console.error("[Library] Reader background update failed:", newValue388), toast(newValue386);
+    } finally {
+      newValue383.disabled = newValue384.disabled = newValue385.disabled = false;
+    }
+  }
+  async function saveReaderColor(color) {
+    const newValue391 = dom.reader_font_color;
+    if (newValue391.disabled) return;
+    newValue391.disabled = dom.reader_font_color_reset.disabled = true;
+    try {
+      await savePreferences({
+        readerFontColor: color
+      });
+    } catch (newValue392) {
+      console.error("[Library] Reader font color save failed:", newValue392), toast("字体颜色保存失败，请重试");
+    } finally {
+      applyReaderAppearance(), newValue391.disabled = dom.reader_font_color_reset.disabled = false;
+    }
+  }
     function clampReaderValue(value_8, min_2, max_2) {
         return Math.max(min_2, Math.min(max_2, value_8));
     }
@@ -2127,6 +2210,8 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
         handleAction_58();
         dom.reader_view.classList.add('active');
         dom.reader_view.setAttribute('aria-hidden', 'false');
+        dom.reader_view.removeAttribute('inert');
+        dom.reader_back.focus({ preventScroll: true });
         dom.reader_content.innerHTML = '';
         setReaderLoading(true);
         markReaderActivity();
@@ -2142,8 +2227,7 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
             console.error('[Library] Reader content load failed', error_6);
             if (requestId !== state.readerOpenRequestId) return;
             setReaderLoading(false);
-            dom.reader_view.classList.remove('active');
-            dom.reader_view.setAttribute('aria-hidden', 'true');
+            hideReaderView(book_11);
             state.currentBook = null;
             state.readerContent = null;
             toast(error_6?.message || '书籍打开失败');
@@ -2161,12 +2245,20 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
             seconds: seconds_4,
         });
     }
-    function closeReader() {
+  function hideReaderView(book, restoreFocus = true) {
+    if (restoreFocus) {
+      const card = book && Array.from(dom.book_grid.querySelectorAll("[data-book-id]")).find(item => item.dataset.bookId === String(book.id)),
+        target = card?.querySelector(".library-book-open") || dom.back_btn;
+      target.focus();
+    }
+    if (dom.reader_view.contains(document.activeElement)) document.activeElement.blur();
+    dom.reader_view.setAttribute("inert", ""), dom.reader_view.setAttribute("aria-hidden", "true"), dom.reader_view.classList.remove("active");
+  }
+    function closeReader({ restoreFocus = true } = {}) {
         state.readerOpenRequestId += 1;
         setReaderLoading(false);
         if (!state.currentBook) {
-            dom.reader_view.classList.remove('active');
-            dom.reader_view.setAttribute('aria-hidden', 'true');
+            hideReaderView(null, restoreFocus);
             return;
         }
         stopTogether();
@@ -2179,14 +2271,14 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
         handleAction_91()['catch'](console.error);
         dom.reader_panel.hidden = true;
         dom.reader_toc.hidden = true;
-        dom.reader_view.classList.remove('active');
-        dom.reader_view.setAttribute('aria-hidden', 'true');
+        const previousBook = state.currentBook;
         state.currentBook = null;
         state.readerContent = null;
         state.readerChunkIndex = 0;
         state.readerChunkStart = 0;
         state.readerChunkEnd = 0;
         renderBooks();
+        hideReaderView(previousBook, restoreFocus);
     }
     function isReaderActive() {
         return !!state.currentBook && dom.reader_view.classList.contains('active');
@@ -4858,7 +4950,7 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
     closeAllModals(), openReaderAsync(apk120Value1405);
   }), dom.book_detail_edit.addEventListener("click", () => setBookDetailEditing(!![])), dom.book_detail_delete.addEventListener("click", () => requestDeleteBook(state.detailBook)), dom.book_edit_cancel.addEventListener('click', () => {
     renderBookDetail(), setBookDetailEditing(![]);
-  }), dom.book_edit_form.addEventListener("submit", handleBook_edit_formSubmit), dom.reader_back.addEventListener("click", closeReader), dom.reader_comment_action.addEventListener('pointerdown', apk120Value1406 => apk120Value1406.preventDefault()), dom.reader_comment_action.addEventListener("click", handleReader_comment_actionClick), dom.reader_comments_close.addEventListener("click", handleReader_comments_closeClick), dom.reader_comments_backdrop.addEventListener("click", apk120Value1407 => {
+  }), dom.book_edit_form.addEventListener("submit", handleBook_edit_formSubmit), dom.reader_back.addEventListener("click", () => closeReader()), dom.reader_comment_action.addEventListener('pointerdown', apk120Value1406 => apk120Value1406.preventDefault()), dom.reader_comment_action.addEventListener("click", handleReader_comment_actionClick), dom.reader_comments_close.addEventListener("click", handleReader_comments_closeClick), dom.reader_comments_backdrop.addEventListener("click", apk120Value1407 => {
     if (apk120Value1407.target === dom.reader_comments_backdrop) handleReader_comments_closeClick();
   }), dom.reader_content.addEventListener("click", apk120Value1408 => {
     const apk120Value1409 = apk120Value1408.target.closest("[data-library-annotation-id]");
@@ -4889,6 +4981,7 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
     apk120Value1420.target.closest(".chat-call-btn, .chat-menu-btn") && (apk120Value1420.preventDefault(), apk120Value1420.stopImmediatePropagation(), toast("一起看模式下暂不支持电话和聊天设置"));
   }, !![]), dom.reader_settings.addEventListener("click", () => {
     dom.reader_toc.hidden = !![], dom.reader_panel.hidden = !dom.reader_panel.hidden;
+    if (!dom.reader_panel.hidden) dom.reader_background_url.value = safeHttpUrl(state.preferences.readerBackgroundImage);
   }), dom.reader_toc_button.addEventListener("click", () => {
     dom.reader_panel.hidden = !![], dom.reader_toc.hidden = !dom.reader_toc.hidden;
   }), dom.reader_toc_close.addEventListener("click", () => {
@@ -4902,8 +4995,9 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
   }), dom.reader_panel.addEventListener('click', apk120Value1425 => {
     const apk120Value1426 = apk120Value1425.target.closest("[data-reader-font]"),
       apk120Value1427 = apk120Value1425.target.closest("[data-reader-line]"),
-      apk120Value1428 = apk120Value1425.target.closest("[data-reader-theme]"),
-      apk120Value1429 = state.currentBook ? Number(state.currentBook.progress) || 0x0 : 0x0;
+      apk120Value1428 = apk120Value1425.target.closest("[data-reader-theme]");
+    if (!apk120Value1426 && !apk120Value1427 && !apk120Value1428) return;
+    const apk120Value1429 = state.currentBook ? Number(state.currentBook.progress) || 0x0 : 0x0;
     if (apk120Value1426) state.preferences.readerFontSize = (Number(state.preferences.readerFontSize) || 0x12) + Number(apk120Value1426.dataset.readerFont);
     if (apk120Value1427) state.preferences.readerLineHeight = (Number(state.preferences.readerLineHeight) || 1.85) + Number(apk120Value1427.dataset.readerLine) * 0.15;
     if (apk120Value1428) state.preferences.readerTheme = apk120Value1428.dataset.readerTheme;

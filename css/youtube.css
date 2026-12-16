@@ -514,6 +514,7 @@
 }
 
 .yt-nav-item {
+    touch-action: manipulation;
     position: relative;
     z-index: 1;
     display: flex;
@@ -3045,4 +3046,103 @@
 
 .youtube-view #profile-main-tabs {
     margin-inline: auto;
+}
+
+
+#yt-bubble-chat-view .yt-dm-actionable {
+    white-space: pre-wrap;
+    -webkit-touch-callout: none;
+    touch-action: pan-y;
+}
+
+@media (pointer: coarse) {
+    #yt-bubble-chat-view .yt-dm-actionable {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+}
+
+.yt-dm-message-actions {
+    position: absolute;
+    z-index: 12;
+    display: flex;
+    gap: 2px;
+    max-width: calc(100% - 16px);
+    padding: 4px;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .16);
+}
+
+.yt-dm-message-actions button,
+.yt-dm-toolbar button,
+.yt-dm-reply-preview button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: #f2f2f2;
+    color: #0f0f0f;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.yt-dm-message-actions button {
+    min-height: 44px;
+    background: transparent;
+}
+
+.yt-dm-message-actions button:hover,
+.yt-dm-message-actions button:focus-visible { background: #f2f2f2; }
+.yt-dm-message-actions [data-yt-dm-action="delete"] { color: #b42318; }
+.yt-dm-message-actions[hidden],
+.yt-dm-reply-preview[hidden] { display: none; }
+
+.yt-dm-toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.yt-dm-toolbar button:disabled { opacity: .45; cursor: default; }
+.yt-dm-toolbar button[aria-busy="true"] { opacity: .7; }
+.yt-dm-toolbar button[aria-busy="true"] i { animation: fa-spin 1s linear infinite; }
+
+.yt-dm-reply-preview,
+.yt-dm-bubble-quote {
+    min-width: 0;
+    border-inline-start: 2px solid currentColor;
+    background: rgba(0, 0, 0, .05);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.yt-dm-reply-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 7px;
+    padding: 4px 4px 4px 10px;
+    border-radius: 8px;
+    color: #3f3f3f;
+}
+
+.yt-dm-reply-preview > div { min-width: 0; }
+.yt-dm-reply-preview button { flex: none; min-width: 36px; background: transparent; }
+.yt-dm-bubble-quote { margin: 0 0 6px; padding: 3px 7px; }
+.yt-bubble-row.right .yt-dm-bubble-quote { background: rgba(255, 255, 255, .13); }
+.yt-dm-reply-preview :is(strong, span),
+.yt-dm-bubble-quote :is(strong, span) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

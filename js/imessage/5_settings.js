@@ -1215,7 +1215,11 @@
                                 : 'POP已关闭'
                             : 'POP关联失效'
                         : '';
-            xDmContextStatus.textContent = [value_295, value_297].filter(Boolean).join(' · ');
+            const tkMount = window.imApp.normalizeTikTokMemoryMount(memory_2.tiktokMount);
+            const tkStatus = window.imApp.getMountedTikTokChar?.(normalizedFriend)
+                ? tkMount.enabled ? 'TikTok已开启' : 'TikTok已关闭'
+                : tkMount.charId ? 'TikTok关联失效' : '';
+            xDmContextStatus.textContent = [value_295, value_297, tkStatus].filter(Boolean).join(' · ');
         }
         const scheduleStatus = document.getElementById('chat-memory-schedule-status');
         scheduleStatus && (scheduleStatus.textContent = schedule_2.enabled ? '开启' : '关闭');

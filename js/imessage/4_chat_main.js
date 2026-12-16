@@ -806,7 +806,8 @@
                                                         title: '编辑消息',
                                                         placeholder: '修改内容...',
                                                         multiline: true,
-                                                        textareaLabel: value_142 ? '默认语言' : '',
+                                                        textareaLabel: value_142 ? '默认语言' : (typeof message_138.replyTo === 'string' && message_138.replyTo.trim()) ? '正文' : '',
+                                                        quoteTextarea: (typeof message_138.replyTo === 'string' && message_138.replyTo.trim()) ? { defaultValue: message_138.replyTo } : null,
                                                         defaultValue: message_138.type === 'voice_message'
                                                             ? message_138.transcript || message_138.text || ''
                                                             : message_138.content || '',
@@ -828,6 +829,12 @@
                                                                 value_143 !== null &&
                                                                 value_143.trim() !== ''
                                                             ) {
+                                                                const applyQuote = message => {
+                                                                    if (typeof value_144.quoteValue !== 'string') return;
+                                                                    const quote = value_144.quoteValue.trim();
+                                                                    if (quote) message.replyTo = quote;
+                                                                    else { delete message.replyTo; delete message.replyToMessageId; }
+                                                                };
                                                                 const content_2 = value_143.trim(),
                                                                     value_146 = value_142
                                                                         ? String(
@@ -855,6 +862,7 @@
                                                                                       return;
                                                                                   if (message_149.type === "voice_message") window.imVoiceMessageAudio.applyTextEdit(message_149, content_2);
                                                                                   else message_149.content = content_2;
+                                                                            applyQuote(message_149);
                                                                                   value_142 &&
                                                                                       ((message_149.translation =
                                                                                           value_146),
@@ -880,20 +888,13 @@
                                                                                       return;
                                                                                   const result_151 =
                                                                                       value_150.messages.find(
-                                                                                          (
-                                                                                              message_152,
-                                                                                          ) =>
-                                                                                              String(
-                                                                                                  message_152.timestamp,
-                                                                                              ) ===
-                                                                                              String(
-                                                                                                  attribute_132,
-                                                                                              ),
+                                                                                          message_152 => attribute_135 ? String(message_152.id) === String(attribute_135) : String(message_152.timestamp) === String(attribute_132),
                                                                                       );
                                                                                   if (!result_151)
                                                                                       return;
                                                                                   if (result_151.type === "voice_message") window.imVoiceMessageAudio.applyTextEdit(result_151, content_2);
                                                                                   else result_151.content = content_2;
+                                                                            applyQuote(result_151);
                                                                                   value_142 &&
                                                                                       ((result_151.translation =
                                                                                           value_146),

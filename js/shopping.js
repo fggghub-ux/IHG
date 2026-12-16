@@ -28,6 +28,7 @@
             this.view = document.getElementById('shopping-view');
             this.panelsWrap = document.getElementById('shopping-panels');
             this.indicator = document.getElementById('shopping-nav-indicator');
+            this.panelsWidth = 0;
             this.closeBtn = document.getElementById('shopping-close-btn');
             this.tabs = ['food', 'mall', 'cart', 'me'];
             this.currentTab = 'food';
@@ -466,8 +467,15 @@
                     this.switchTab(item_2.dataset.tab || 'food');
                 });
             });
+            const measurePanels = () => { this.panelsWidth = this.panelsWrap.clientWidth; };
+            if (window.ResizeObserver) new ResizeObserver(measurePanels).observe(this.panelsWrap);
+            else {
+                requestAnimationFrame(measurePanels);
+                window.addEventListener('resize', () => requestAnimationFrame(measurePanels));
+            }
             const handlePanelsWrapScrollend = () => {
-                const width_2 = this.panelsWrap.clientWidth || 1,
+                if (!this.panelsWidth) return;
+                const width_2 = this.panelsWidth,
                     index_4 = Math.round(this.panelsWrap.scrollLeft / width_2),
                     tab_2 = this.tabs[Math.max(0, Math.min(this.tabs.length - 1, index_4))];
                 this.switchTab(tab_2, {
@@ -488,7 +496,6 @@
                           passive: true,
                       },
                   );
-            window.addEventListener('resize', () => this.updateIndicator());
             this.bindProductClicks();
             this.addToCartBtn &&
                 this.addToCartBtn.addEventListener('click', () => {
@@ -2152,48 +2159,31 @@
             document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ffffff');
         }
         ['switchTab'](tab_3, options_2 = {}) {
-            if (this.manualAddBtn)
-                this.manualAddBtn.hidden = !['food', 'mall'].includes(arguments[0]);
-            const currentTab_2 = this.tabs.includes(tab_3) ? tab_3 : 'food';
-            if (this.hasSelectedTab && this.currentTab === currentTab_2 && !options_2.force) return;
-            const shouldScroll = options_2.scroll !== false;
-            this.currentTab = currentTab_2;
-            this.hasSelectedTab = true;
-            if (currentTab_2 === 'me') this.syncProfile();
-            this.navItems?.forEach((element_288) => {
-                const value_289 = element_288.dataset.tab === currentTab_2;
-                element_288.classList.toggle('active', value_289);
-                element_288.setAttribute('aria-pressed', String(value_289));
-            });
-            this.panels?.forEach((element_290) => {
-                element_290.classList.toggle('active', element_290.dataset.tab === currentTab_2);
-            });
-            if (shouldScroll && this.panelsWrap) {
-                const index_6 = this.tabs.indexOf(currentTab_2);
-                this.panelsWrap.scrollTo({
-                    left: index_6 * this.panelsWrap.clientWidth,
-                    behavior: 'auto',
-                });
-            }
-            this.updateIndicator();
-        }
-        updateIndicator() {
-            if (!this.indicator || !this.navItems || !this.navItems.length) return;
-            const activeItem =
-                this.navItems.find((item) => item.dataset.tab === this.currentTab) ||
-                this.navItems[0];
-            const nav = activeItem.closest('.shopping-bottom-nav');
-            if (!nav) return;
-
-            const navRect = nav.getBoundingClientRect();
-            const itemRect = activeItem.getBoundingClientRect();
-            const navStyle = window.getComputedStyle(nav);
-            const inset = parseFloat(navStyle.paddingLeft) || 0;
-            const offset = itemRect.left - navRect.left - inset;
-
-            this.indicator.style.width = `${itemRect.width}px`;
-            this.indicator.style.transform = `translateX(${offset}px)`;
-        }
+            const currentTab = this.tabs.includes(tab_3) ? tab_3 : 'food';
+            if (this.hasSelectedTab && this.currentTab === currentTab && !options_2.force) return;
+            const index = this.tabs.indexOf(currentTab),
+              shouldScroll = options_2.scroll !== false;
+            this.currentTab = currentTab, this.hasSelectedTab = true;
+            shouldScroll && this.panelsWrap && (index === 0 || this.panelsWidth ? this.panelsWrap.scrollTo({
+              left: index * this.panelsWidth,
+              behavior: "auto"
+            }) : window.requestAnimationFrame(() => {
+              if (this.currentTab !== currentTab || !this.view.classList.contains("active")) return;
+              const width = this.panelsWidth || this.panelsWrap.clientWidth;
+              this.panelsWrap.scrollTo({
+                left: index * width,
+                behavior: "auto"
+              });
+            }));
+            if (this.manualAddBtn) this.manualAddBtn.hidden = !["food", "mall"].includes(currentTab);
+            if (currentTab === "me") this.syncProfile();
+            this.navItems?.forEach(item => {
+              const active = item.dataset.tab === currentTab;
+              item.classList.toggle("active", active), item.setAttribute("aria-pressed", String(active));
+            }), this.panels?.forEach(panel => {
+              panel.classList.toggle("active", panel.dataset.tab === currentTab);
+            }), this.indicator?.style.setProperty("--shopping-nav-offset", index * 100 + "%");
+          }
     }
 
     function initShoppingApp() {

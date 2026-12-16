@@ -2,6 +2,11 @@
     window.u2OnStorageReady ||
     ((callback) => document.addEventListener('DOMContentLoaded', callback))
 )(() => {
+  function removeLinkedChar(charId) {
+    const removed = window.tkGetChar(charId);
+    tkState.chars = tkState.chars.filter(char => String(char.id) !== String(charId));
+    if (removed) void window.imApp?.rememberRemovedTikTokAccounts?.([removed]);
+  }
     const followingBar = document.getElementById('tk-following-bar');
     const addCharBtn = document.getElementById('tk-chat-add-btn');
     const editCharSheet = document.getElementById('tk-edit-char-sheet');
@@ -629,7 +634,7 @@
         deleteCharBtn.addEventListener('click', () => {
             if (editingCharId) {
                 if (confirm('Delete this character?')) {
-                    tkState.chars = tkState.chars.filter((c_4) => c_4.id !== editingCharId);
+                    removeLinkedChar(editingCharId);
                     if (window.tkPersistState) window.tkPersistState();
                     window.tkRenderChat();
                     window.closeView(editCharSheet);
@@ -680,7 +685,7 @@
         btnBlock &&
             btnBlock.addEventListener('click', () => {
                 if (currentChatCharId && confirm('Block this user?')) {
-                    tkState.chars = tkState.chars.filter((c_5) => c_5.id !== currentChatCharId);
+                    removeLinkedChar(currentChatCharId);
                     tkState.dms = tkState.dms.filter((d_2) => d_2.charId !== currentChatCharId);
                     if (window.tkPersistState) window.tkPersistState();
                     window.closeView(chatSettingsSheet);
@@ -693,7 +698,7 @@
         btnDelete &&
             btnDelete.addEventListener('click', () => {
                 if (currentChatCharId && confirm('Remove this friend?')) {
-                    tkState.chars = tkState.chars.filter((c_6) => c_6.id !== currentChatCharId);
+                    removeLinkedChar(currentChatCharId);
                     tkState.dms = tkState.dms.filter((d_3) => d_3.charId !== currentChatCharId);
                     if (window.tkPersistState) window.tkPersistState();
                     window.closeView(chatSettingsSheet);
@@ -1696,9 +1701,10 @@
                 if (window.showToast) window.showToast('请在系统设置中配置 API');
                 return;
             }
-            isChatGenerating = true;
             const tkGetChar_210 = window.tkGetChar(currentChatCharId);
             if (!tkGetChar_210) return;
+            isChatGenerating = true;
+            const isCurrentDm = window.tkCaptureDataGuard("dms");
             let dm_7 = tkState.dms.find((value_223) => value_223.charId === currentChatCharId);
             !dm_7 &&
                 ((dm_7 = {
@@ -1790,29 +1796,32 @@
             window.userState &&
                 window.userState.persona &&
                 (text_221 = 'User的人设: ' + window.userState.persona + '\n');
-            const content_5 =
-                '\n' +
-                (value_217 ? 'System Depth Rules (Highest Priority):\n' + value_217 + '\n\n' : '') +
-                (value_218 ? 'Before Role Rules:\n' + value_218 + '\n\n' : '') +
-                (tkMountedWorldBookContext
-                    ? 'TikTok Mounted World Book:\n' + tkMountedWorldBookContext + '\n\n'
-                    : '') +
-                '你现在的身份是：' +
-                tkGetChar_210.name +
-                '\n你的人设是：' +
-                tkGetChar_210.persona +
-                '\n请扮演该角色，在 TikTok 的私信(DM)中与 User 开启沉浸式对话。' +
-                text_214 +
-                '\n\n要求：\n1. 一句一发，不要一大串。调用一次必须生成 3 到 6 条气泡回复。\n2. 如果 User 分享了视频，请务必读取视频内容和文案进行针对性玩梗、感叹或讨论（视频的作者不一定是user，读取视频创作者名字）。\n3. 这是一场真实的 TikTok 私信互动。如果对方人设是正常人，要有十足的"活人感"和短视频网感；如果对方人设是诈骗犯、推销员、杀猪盘或骚扰者，请淋漓尽致地展现他们的话术、生硬机翻或死缠烂打的套路。\n4. 绝对不要发emoji，也绝对不要使用句号结尾，保持短平快的发送习惯。禁止扮演user的身份发抖音和评论，你只能是除了user以外的人。\n5. 国际化翻译规则：回复可以使用符合角色国籍、人设和上下文的任意语言；如果 text 不是中文，必须填写 translationZh 作为自然中文翻译；如果 text 是中文，translationZh 必须是空字符串。\n6. 必须返回严格的 JSON 数组格式（不要带有 markdown 代码块标记），格式如下：\n[\n  { "text": "第一条回复内容", "translationZh": "" },\n  { "text": "foreign-language reply", "translationZh": "这条外语回复的中文翻译" },\n  { "text": "第三条回复内容", "translationZh": "" }\n]\n\n' +
-                text_220 +
-                '\n' +
-                text_221 +
-                '\n' +
-                text_213 +
-                '\n' +
-                (value_219 ? '\nAfter Role Rules:\n' + value_219 : '') +
-                '\n';
             try {
+                const mountedMessages = await window.imApp?.buildImessageContextForTikTok?.(tkGetChar_210);
+                const validThread = () => isCurrentDm() && window.tkGetChar(tkGetChar_210.id) === tkGetChar_210 && tkState.dms.includes(dm_7);
+                if (!validThread()) return;
+                const content_5 =
+                    '\n' +
+                    (value_217 ? 'System Depth Rules (Highest Priority):\n' + value_217 + '\n\n' : '') +
+                    (value_218 ? 'Before Role Rules:\n' + value_218 + '\n\n' : '') +
+                    (tkMountedWorldBookContext
+                        ? 'TikTok Mounted World Book:\n' + tkMountedWorldBookContext + '\n\n'
+                        : '') +
+                    '你现在的身份是：' +
+                    tkGetChar_210.name +
+                    '\n你的人设是：' +
+                    tkGetChar_210.persona +
+                    '\n请扮演该角色，在 TikTok 的私信(DM)中与 User 开启沉浸式对话。' +
+                    text_214 +
+                    '\n\n要求：\n1. 一句一发，不要一大串。调用一次必须生成 3 到 6 条气泡回复。\n2. 如果 User 分享了视频，请务必读取视频内容和文案进行针对性玩梗、感叹或讨论（视频的作者不一定是user，读取视频创作者名字）。\n3. 这是一场真实的 TikTok 私信互动。如果对方人设是正常人，要有十足的"活人感"和短视频网感；如果对方人设是诈骗犯、推销员、杀猪盘或骚扰者，请淋漓尽致地展现他们的话术、生硬机翻或死缠烂打的套路。\n4. 绝对不要发emoji，也绝对不要使用句号结尾，保持短平快的发送习惯。禁止扮演user的身份发抖音和评论，你只能是除了user以外的人。\n5. 国际化翻译规则：回复可以使用符合角色国籍、人设和上下文的任意语言；如果 text 不是中文，必须填写 translationZh 作为自然中文翻译；如果 text 是中文，translationZh 必须是空字符串。\n6. 必须返回严格的 JSON 数组格式（不要带有 markdown 代码块标记），格式如下：\n[\n  { "text": "第一条回复内容", "translationZh": "" },\n  { "text": "foreign-language reply", "translationZh": "这条外语回复的中文翻译" },\n  { "text": "第三条回复内容", "translationZh": "" }\n]\n\n' +
+                    text_220 +
+                    '\n' +
+                    text_221 +
+                    '\n' +
+                    (mountedMessages || '') + '\n' + text_213 +
+                    '\n' +
+                    (value_219 ? '\nAfter Role Rules:\n' + value_219 : '') +
+                    '\n';
                 const chatCompletionsEndpoint_230 = window.u2Api.resolveChatCompletionsEndpoint(
                     window.apiConfig.endpoint,
                 );
@@ -1899,6 +1908,7 @@
                 let count = 0;
                 items_234.forEach((message_5, value_241) => {
                     _value(() => {
+                        if (!validThread()) return;
                         dm_7.messages.push({
                             sender: 'char',
                             text: message_5.text,

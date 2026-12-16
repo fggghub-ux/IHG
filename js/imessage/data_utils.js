@@ -49,7 +49,7 @@
     }
     function _value(_value5) {
         return (
-            _value5?.type === 'char' &&
+            (_value5?.type === 'char' || _value5?.type === 'group') &&
             _value5.timeAware === false &&
             _value5.customTimeEnabled === true
         );

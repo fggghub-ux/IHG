@@ -2164,13 +2164,13 @@ button.group-private-chat-detail-bubble {
     background: rgba(0, 0, 0, 0.07);
     border-radius: 28px;
     z-index: 0;
-    transition:
-        transform 0.28s cubic-bezier(0.25, 0.1, 0.25, 1),
-        width 0.28s ease;
+
     pointer-events: none;
 }
 
+.line-nav-indicator.is-ready { transition: transform .28s cubic-bezier(.25,.1,.25,1), width .28s ease; }
 .line-nav-item {
+    touch-action: manipulation;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -18458,6 +18458,7 @@ button.moment-private-chat-bubble.has-translation {
     }
 }
 #chat-custom-time-row[hidden],
+#group-custom-time-row[hidden],
 .im-custom-time-overlay[hidden] { display: none !important; }
 .chat-timestamp-editable > span { cursor: pointer; touch-action: manipulation; }
 .chat-timestamp-editable > span:focus-visible { outline: 2px solid #007aff; outline-offset: 4px; }

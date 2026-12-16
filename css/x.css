@@ -50,17 +50,25 @@
     flex-direction: column;
     background: var(--x-bg);
     visibility: hidden;
-    transform: translate3d(100%, 0, 0);
-}
-
-.x-tab-content.active,
-.x-tab-content.is-leaving {
-    visibility: visible;
 }
 
 .x-tab-content.active {
-    transform: translate3d(0, 0, 0);
+    visibility: visible;
 }
+
+#x-view .x-tab-dismissed:not(.active) {
+    visibility: hidden;
+    transition: none;
+}
+
+#x-view.x-dm-profile-switch > :is(.x-dm-chat-view, .x-dm-profile-view) {
+    transition: none;
+}
+
+#x-view:has(> :is(.x-post-detail-view, .x-dm-chat-view, .x-dm-profile-view).active, > .x-fan-page:not([hidden])) > .x-bottom-nav-container {
+    display: none;
+}
+
 
 .x-app-header,
 .x-section-header {
@@ -148,6 +156,7 @@
     -webkit-overflow-scrolling: touch;
 }
 
+#x-topic-detail-view > .x-scroll-area { padding-bottom: calc(14px + var(--safe-bottom)); }
 .x-scroll-area::-webkit-scrollbar {
     display: none;
 }
@@ -884,6 +893,7 @@
 }
 
 .x-nav-item {
+    touch-action: manipulation;
     position: relative;
     z-index: 1;
     display: flex;
@@ -5168,7 +5178,6 @@ button.x-dm-translation-bubble {
 #x-view .x-dm-chat-input-wrapper input { padding-right: 16px; }
 .x-message-tools { position: absolute; inset: 0; z-index: 310; background: transparent; }
 .x-message-tools-panel { position: absolute; width: max-content; max-width: calc(100% - 24px); max-height: calc(100% - 24px); overflow: auto; background: var(--x-surface); color: var(--x-ink); border: 1px solid var(--x-soft-line); border-radius: 16px; padding: 5px; box-shadow: 0 6px 24px rgba(0,0,0,.14); box-sizing: border-box; }
-.x-message-tools button, .x-fan-page button, .x-fan-list-panel button, .x-fan-profile-entry { font: inherit; color: #0f1419; cursor: pointer; }
 .x-message-tools-actions { display: flex; gap: 2px; }
 .x-message-tools-actions button { display: flex; flex: 1 0 62px; flex-direction: column; align-items: center; gap: 7px; min-height: 60px; margin: 0; padding: 10px; border: 0; border-radius: 11px; background: transparent; font-size: 12px; }
 .x-message-tools-actions button i { font-size: 15px; }
@@ -5182,12 +5191,6 @@ button.x-dm-translation-bubble {
 .x-message-tools textarea, .x-fan-form input:not([type="checkbox"]), .x-fan-form textarea { box-sizing: border-box; width: 100%; font: inherit; font-weight: 400; font-size: 16px; color: #0f1419; background: #f6f8f9; border: 1px solid #dce2e5; border-radius: 10px; padding: 10px; resize: vertical; }
 #x-view .danger, .x-tools-error { color: #c92e45; }
 /* Fan groups share the X app's surfaces, typography and spacing. */
-.x-inbox-segments { display: flex; flex-shrink: 0; padding: 0 16px; gap: 24px; border-bottom: 1px solid var(--x-soft-line); background: var(--x-bg); }
-.x-inbox-segments button { position: relative; flex: 1; min-height: 46px; padding: 10px 0; border: 0; background: transparent; color: var(--x-muted); font: inherit; font-size: 14px; cursor: pointer; }
-.x-inbox-segments button.active { color: var(--x-ink); font-weight: 700; }
-.x-inbox-segments button.active::after { content: ''; position: absolute; bottom: 0; left: 25%; right: 25%; height: 3px; border-radius: 3px; background: var(--x-ink); }
-.x-inbox-segments button span { font-size: 11px; }
-.x-fan-list-panel { padding: 0 2px 24px; }
 .x-fan-list-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0 16px; }
 .x-fan-list-heading > strong { font-size: 16px; font-weight: 700; }
 #x-view .x-fan-list-heading button { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 34px; border: 0; border-radius: 18px; background: var(--x-ink); color: #fff; padding: 8px 12px; font-size: 12px; font-weight: 600; }
@@ -5204,7 +5207,6 @@ button.x-dm-translation-bubble {
 .x-fan-group-summary > small { font-size: 11px; line-height: 1.4; color: var(--x-muted); }
 .x-fan-chevron { flex-shrink: 0; color: var(--x-faint); font-size: 10px; }
 .x-fan-badge { flex-shrink: 0; min-width: 18px; background: var(--x-ink); color: #fff; padding: 2px 5px; border-radius: 12px; font-size: 10px; text-align: center; }
-.x-fan-profile-entry { display: block; width: 100%; background: var(--x-surface); border: 1px solid var(--x-soft-line); border-radius: 12px; padding: 12px; margin: 14px 0; text-align: left; }
 .x-fan-page { position: absolute; inset: 0; z-index: 90; background: var(--x-bg); display: flex; flex-direction: column; min-height: 0; color: var(--x-ink); }
 .x-fan-header { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; min-height: 58px; box-sizing: content-box; padding: calc(4px + var(--safe-top, 0px)) 14px 4px; border-bottom: 1px solid var(--x-soft-line); flex-shrink: 0; }
 .x-fan-header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: 16px; font-weight: 700; }
@@ -5231,9 +5233,7 @@ button.x-dm-translation-bubble {
 .x-fan-person-link > .x-avatar { flex-shrink: 0; }
 .x-fan-author { max-width: 100%; border: 0; background: transparent; color: inherit; padding: 0; font: inherit; text-align: inherit; cursor: pointer; }
 .x-fan-message > button.x-avatar { border: 0; padding: 0; background: transparent; overflow: hidden; }
-.x-fan-page button:disabled, .x-fan-profile-entry:disabled { cursor: default; opacity: .5; }
 .x-fan-page[hidden] { display: none; }
-.x-fan-profile-entry { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 360px) {
     .x-fan-body { padding-left: 12px; padding-right: 12px; }
     .x-fan-member-grid { gap: 16px 6px; }
@@ -5299,7 +5299,6 @@ button.x-dm-translation-bubble {
 .x-fan-post-card { width: 100%; background: var(--x-bg); border: 1px solid var(--x-soft-line); border-radius: 14px; padding: 12px; text-align: left; }
 .x-fan-post-card p { margin-bottom: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .x-fan-post-choice { display: block; width: 100%; text-align: left; padding: 14px; margin: 0 0 10px; border: 1px solid var(--x-soft-line); border-radius: 14px; background: var(--x-surface); }
-.x-fan-page button:focus-visible, .x-fan-list-panel button:focus-visible, .x-inbox-segments button:focus-visible { outline: 2px solid var(--x-muted); outline-offset: 2px; }
 .x-fan-group-row:active, .x-fan-management-links button:active, .x-fan-invite-row:active { background: var(--x-bg); }
 #x-view:has(.x-fan-page:not([hidden])), #x-view:has(.x-message-tools:not([hidden])), #x-view:has(#x-dm-chat-view.active) { overflow: clip; }
 
@@ -5316,3 +5315,10 @@ button.x-dm-translation-bubble {
 #x-view .x-chat-reply-preview > button { position: static; display: grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--x-muted); font: inherit; font-size: 21px; cursor: pointer; }
 .x-chat-reply-preview > button:focus-visible { outline: 2px solid var(--x-muted); outline-offset: 2px; }
 .x-dm-chat-bubble-row, .x-fan-message { -webkit-touch-callout: none; }
+.x-message-tools button, .x-fan-page button, .x-fan-list-dialog button { font: inherit; color: #0f1419; cursor: pointer; }
+.x-fan-list-overlay { position: absolute; inset: 0; z-index: 110; display: grid; place-items: center; box-sizing: border-box; padding: calc(16px + var(--safe-top, 0px)) 16px calc(16px + var(--safe-bottom, 0px)); background: rgba(0, 0, 0, .42); }
+.x-fan-list-dialog { display: flex; flex-direction: column; width: min(100%, 420px); max-height: min(100%, 520px); overflow: hidden; border-radius: 20px; background: var(--x-bg); color: var(--x-ink); }
+.x-fan-list-dialog .x-fan-header { padding: 10px 14px; }
+.x-fan-list-dialog-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; }
+.x-fan-page button:disabled { cursor: default; opacity: .5; }
+.x-fan-page button:focus-visible, .x-fan-list-dialog button:focus-visible { outline: 2px solid var(--x-muted); outline-offset: 2px; }

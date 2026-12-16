@@ -420,6 +420,7 @@ window.tkClearData = async function (_value23) {
     }
     try {
         if (_value23 !== 'dms') tkVideoAssetUrls.clear();
+        if (_value23 === 'all') await window.imApp?.rememberRemovedTikTokAccounts?.(_value25.chars);
         document.dispatchEvent(
             new CustomEvent('tk:data-cleared', {
                 detail: {
@@ -556,6 +557,30 @@ window.globalDataReadyPromise && typeof window.globalDataReadyPromise.then === '
     let count = 0;
     let enabled = false;
     let count_13 = 0;
+    const navParent = tkNavIndicator?.parentElement;
+    let navPositions = [];
+  function moveNavIndicator(index) {
+    const rect = navPositions[index];
+    if (!rect?.width) return;
+    const width = rect.width + "px";
+    if (tkNavIndicator.style.width !== width) tkNavIndicator.style.width = width;
+    tkNavIndicator.style.transform = "translateX(" + rect.left + "px)";
+  }
+  function measureNav() {
+    navPositions = Array.from(tkNavItems, item => ({
+      left: item.offsetLeft,
+      width: item.offsetWidth
+    })), moveNavIndicator(count);
+  }
+  if (navParent) {
+    if (typeof window.ResizeObserver === "function") {
+      const observer = new window.ResizeObserver(measureNav);
+      observer.observe(navParent), tkNavItems.forEach(item => observer.observe(item, {
+        box: "border-box"
+      }));
+    } else requestAnimationFrame(measureNav), window.addEventListener("resize", () => requestAnimationFrame(measureNav));
+  }
+
     function handleAction_14(currentTabIndex) {
         const targetId = tkNavItems[currentTabIndex]?.getAttribute('data-target'),
             value_20 = targetId && document.getElementById(targetId);
@@ -590,21 +615,9 @@ window.globalDataReadyPromise && typeof window.globalDataReadyPromise.then === '
         if (enabled && index === count && !value_29.force) return;
         count = index;
         enabled = true;
-        tkNavItems.forEach((nav, i) => {
-            if (i === index) nav.classList.add('active');
-            else nav.classList.remove('active');
-        });
-        if (tkNavIndicator) {
-            const targetItem = tkNavItems[index],
-                navRect = targetItem.parentElement.getBoundingClientRect(),
-                itemRect = targetItem.getBoundingClientRect(),
-                value_32 = itemRect.left - navRect.left - 4;
-            tkNavIndicator.style.width = itemRect.width + 'px';
-            tkNavIndicator.style.transform = 'translateX(' + value_32 + 'px)';
-        }
-        tkTabContents.forEach((element, value_33) => {
-            element.classList.toggle('active', value_33 === index);
-        });
+        tkTabContents.forEach((element, i) => element.classList.toggle('active', i === index));
+        tkNavItems.forEach((nav, i) => nav.classList.toggle('active', i === index));
+        moveNavIndicator(index);
         if (value_29.render === false) return;
         handleAction_15(index);
     }

@@ -641,6 +641,7 @@
         input_2.className = 'home-widget-text-input';
         input_2.dataset.textField = field_3.key;
         input_2.value = getWidgetTextValue(config_2, field_3.key);
+        input_2.enterKeyHint = field_3.multiline ? 'enter' : 'done';
         if (!field_3.multiline) input_2.type = 'text';
         if (field_3.multiline) input_2.rows = 2;
         return (label_4.appendChild(element_95), label_4.appendChild(input_2), label_4);
@@ -672,7 +673,7 @@
         input_3.dataset.imageField = field_4.key;
         const urlInput = document.createElement('input');
         return (
-            (urlInput.className = 'home-widget-image-url-input'),
+            (urlInput.enterKeyHint = 'done'), (urlInput.className = 'home-widget-image-url-input'),
             (urlInput.type = 'url'),
             (urlInput.inputMode = 'url'),
             (urlInput.placeholder = 'Image link URL'),

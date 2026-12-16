@@ -985,6 +985,7 @@ window.imApp.createDefaultMemory = function () {
     longTermEntries: [],
     cherishedEntries: [],
     relationships: [],
+    tiktokMount: {enabled: true, limit: 10, imessageLimit: 20, charId: ""},
     xDirectMessageMount: {
       enabled: true,
       limit: 10,
@@ -1213,6 +1214,15 @@ window.imApp.normalizeMemoryRecallLimits = function (chatCoreScopeValue289) {
   return {
     shortTerm: chatCoreScopeValue291(chatCoreScopeValue290.shortTerm, 30),
     longTerm: chatCoreScopeValue291(chatCoreScopeValue290.longTerm, 30)
+  };
+};
+window.imApp.normalizeTikTokMemoryMount = function (settings) {
+  const limit = (value, fallback) => Number.isFinite(Number(value)) && Number(value) > 0 ? Math.max(1, Math.min(50, Math.floor(Number(value)))) : fallback;
+  return {
+    enabled: settings?.enabled !== false,
+    limit: limit(settings?.limit, 10),
+    imessageLimit: limit(settings?.imessageLimit, 20),
+    charId: String(settings?.charId ?? "")
   };
 };
 window.imApp.normalizeYoutubeMemoryMount = function (value) {
@@ -1860,7 +1870,7 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   chatCoreScopeValue512.statusCssPrompt = chatCoreScopeValue513 ? "" : typeof chatCoreScopeValue512.statusCssPrompt === "string" ? chatCoreScopeValue512.statusCssPrompt : "";
   chatCoreScopeValue512.statusCssAppliedAt = chatCoreScopeValue513 ? 0 : Math.max(0, Number(chatCoreScopeValue512.statusCssAppliedAt) || 0);
   const chatCoreScopeValue521 = String(chatCoreScopeValue512.statusRenderMode || "").trim();
-  chatCoreScopeValue512.isPinned = !!chatCoreScopeValue512.isPinned, chatCoreScopeValue512.unreadCount = Math.max(0, Number(chatCoreScopeValue512.unreadCount) || 0), chatCoreScopeValue512.showTimestamp = !!chatCoreScopeValue512.showTimestamp, chatCoreScopeValue512.showEveryMessageAvatar = chatCoreScopeValue512.showEveryMessageAvatar === true, chatCoreScopeValue512.continuousBubbles = chatCoreScopeValue512.continuousBubbles !== false, chatCoreScopeValue512.replyStyle = chatCoreScopeValue512.replyStyle === "outside" || (chatCoreScopeValue512.type === "char" && !chatCoreScopeValue512.replyStyle) ? "outside" : "inside", chatCoreScopeValue512.timeAware = chatCoreScopeValue512.timeAware === true, chatCoreScopeValue512.customTimeEnabled = chatCoreScopeValue512.type === "char" && chatCoreScopeValue512.customTimeEnabled === true, chatCoreScopeValue512.customTimeAnchors = window.imDataUtils?.["normalizeChatTimeAnchors"]?.(chatCoreScopeValue512.customTimeAnchors) || [], chatCoreScopeValue512.autoReplyEnabled = chatCoreScopeValue512.autoReplyEnabled === true, chatCoreScopeValue512.awayReturnEnabled = chatCoreScopeValue512.type === "char" && chatCoreScopeValue512.awayReturnEnabled === true, chatCoreScopeValue512.awayActivity = chatCoreScopeValue512.type === "char" && chatCoreScopeValue512.awayActivity && typeof chatCoreScopeValue512.awayActivity === "object" ? window.imChat?.["awayActivity"] ? window.imChat.awayActivity.normalize(chatCoreScopeValue512.awayActivity) : chatCoreScopeValue512.awayActivity : null, chatCoreScopeValue512.autoReplyDelayEnabled = chatCoreScopeValue512.autoReplyDelayEnabled === true, chatCoreScopeValue512.autoReplyDelaySeconds = Number.isInteger(Number(chatCoreScopeValue512.autoReplyDelaySeconds)) && Number(chatCoreScopeValue512.autoReplyDelaySeconds) >= 1 && Number(chatCoreScopeValue512.autoReplyDelaySeconds) <= 3600 ? Number(chatCoreScopeValue512.autoReplyDelaySeconds) : 3, chatCoreScopeValue512.separateUserAvatarEnabled = chatCoreScopeValue512.separateUserAvatarEnabled === true, chatCoreScopeValue512.userAvatarsByAccount = chatCoreScopeValue512.userAvatarsByAccount && typeof chatCoreScopeValue512.userAvatarsByAccount === "object" && !Array.isArray(chatCoreScopeValue512.userAvatarsByAccount) ? chatCoreScopeValue512.userAvatarsByAccount : {}, chatCoreScopeValue512.locationProfile = window.imDataUtils?.["normalizeLocationProfile"] ? window.imDataUtils.normalizeLocationProfile(chatCoreScopeValue512.locationProfile) : {
+  chatCoreScopeValue512.isPinned = !!chatCoreScopeValue512.isPinned, chatCoreScopeValue512.unreadCount = Math.max(0, Number(chatCoreScopeValue512.unreadCount) || 0), chatCoreScopeValue512.showTimestamp = !!chatCoreScopeValue512.showTimestamp, chatCoreScopeValue512.showEveryMessageAvatar = chatCoreScopeValue512.showEveryMessageAvatar === true, chatCoreScopeValue512.continuousBubbles = chatCoreScopeValue512.continuousBubbles !== false, chatCoreScopeValue512.replyStyle = chatCoreScopeValue512.replyStyle === "outside" || (chatCoreScopeValue512.type === "char" && !chatCoreScopeValue512.replyStyle) ? "outside" : "inside", chatCoreScopeValue512.timeAware = chatCoreScopeValue512.timeAware === true, chatCoreScopeValue512.customTimeEnabled = (chatCoreScopeValue512.type === "char" || chatCoreScopeValue512.type === "group") && chatCoreScopeValue512.customTimeEnabled === true, chatCoreScopeValue512.customTimeAnchors = window.imDataUtils?.["normalizeChatTimeAnchors"]?.(chatCoreScopeValue512.customTimeAnchors) || [], chatCoreScopeValue512.autoReplyEnabled = chatCoreScopeValue512.autoReplyEnabled === true, chatCoreScopeValue512.awayReturnEnabled = chatCoreScopeValue512.type === "char" && chatCoreScopeValue512.awayReturnEnabled === true, chatCoreScopeValue512.awayActivity = chatCoreScopeValue512.type === "char" && chatCoreScopeValue512.awayActivity && typeof chatCoreScopeValue512.awayActivity === "object" ? window.imChat?.["awayActivity"] ? window.imChat.awayActivity.normalize(chatCoreScopeValue512.awayActivity) : chatCoreScopeValue512.awayActivity : null, chatCoreScopeValue512.autoReplyDelayEnabled = chatCoreScopeValue512.autoReplyDelayEnabled === true, chatCoreScopeValue512.autoReplyDelaySeconds = Number.isInteger(Number(chatCoreScopeValue512.autoReplyDelaySeconds)) && Number(chatCoreScopeValue512.autoReplyDelaySeconds) >= 1 && Number(chatCoreScopeValue512.autoReplyDelaySeconds) <= 3600 ? Number(chatCoreScopeValue512.autoReplyDelaySeconds) : 3, chatCoreScopeValue512.separateUserAvatarEnabled = chatCoreScopeValue512.separateUserAvatarEnabled === true, chatCoreScopeValue512.userAvatarsByAccount = chatCoreScopeValue512.userAvatarsByAccount && typeof chatCoreScopeValue512.userAvatarsByAccount === "object" && !Array.isArray(chatCoreScopeValue512.userAvatarsByAccount) ? chatCoreScopeValue512.userAvatarsByAccount : {}, chatCoreScopeValue512.locationProfile = window.imDataUtils?.["normalizeLocationProfile"] ? window.imDataUtils.normalizeLocationProfile(chatCoreScopeValue512.locationProfile) : {
     char: {
       country: "",
       city: "",
@@ -2165,6 +2175,7 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
     })) : chatCoreScopeValue525.cherishedEntries,
     relationships: Array.isArray(chatCoreScopeValue526.relationships) ? chatCoreScopeValue526.relationships : chatCoreScopeValue525.relationships,
     xDirectMessageMount: window.imApp.normalizeXDirectMessageMount(chatCoreScopeValue526.xDirectMessageMount),
+    tiktokMount: window.imApp.normalizeTikTokMemoryMount(chatCoreScopeValue526.tiktokMount),
     youtubeMount: window.imApp.normalizeYoutubeMemoryMount(chatCoreScopeValue526.youtubeMount),
     bstagePopMount: window.imApp.normalizeBstagePopMount(chatCoreScopeValue526.bstagePopMount),
     recallPresentation: chatCoreScopeValue529,
@@ -5060,6 +5071,8 @@ window.addEventListener("pagehide", () => {
     chatCoreScopeValue1604 = document.getElementById("modal-textarea-group"),
     chatCoreScopeValue1605 = document.getElementById("modal-textarea"),
     chatCoreScopeValue1606 = document.getElementById("modal-textarea-label"),
+    quoteGroup = document.getElementById("modal-quote-textarea-group"),
+    quoteInput = document.getElementById("modal-quote-textarea"),
     chatCoreScopeValue1607 = document.getElementById("modal-secondary-textarea-group"),
     chatCoreScopeValue1608 = document.getElementById("modal-secondary-textarea-label"),
     chatCoreScopeValue1609 = document.getElementById("modal-secondary-textarea"),
@@ -5221,8 +5234,8 @@ window.addEventListener("pagehide", () => {
   window.imApp.createSquareAvatarFromDataUrl = chatCoreScopeValue1658;
   function chatCoreScopeValue1659(chatCoreScopeValue1855) {
     if (!chatCoreScopeValue1597) return;
-    chatCoreScopeValue1597.dataset.keepBackground = String(chatCoreScopeValue1855.isolateChatBackground === true);
-    if (!chatCoreScopeValue1855.isolateChatBackground) {
+
+    if (chatCoreScopeValue1855.title !== "STATUS") {
       chatCoreScopeValue1597.classList.remove("im-chat-back-count-modal", "im-chats-status-modal");
       if (chatCoreScopeValue1602) chatCoreScopeValue1602.inputMode = "text";
     }
@@ -5277,6 +5290,8 @@ window.addEventListener("pagehide", () => {
       chatCoreScopeValue1602 && (chatCoreScopeValue1602.value = chatCoreScopeValue1859 ? "" : chatCoreScopeValue1855.defaultValue || "", chatCoreScopeValue1602.placeholder = chatCoreScopeValue1855.placeholder || "");
       chatCoreScopeValue1605 && (chatCoreScopeValue1605.value = chatCoreScopeValue1859 ? chatCoreScopeValue1855.defaultValue || "" : "", chatCoreScopeValue1605.placeholder = chatCoreScopeValue1855.placeholder || "");
       chatCoreScopeValue1606 && (chatCoreScopeValue1606.textContent = chatCoreScopeValue1855.textareaLabel || "", chatCoreScopeValue1606.style.display = chatCoreScopeValue1859 && chatCoreScopeValue1855.textareaLabel ? "block" : "none");
+      if (quoteGroup) quoteGroup.style.display = chatCoreScopeValue1855.quoteTextarea ? "block" : "none";
+      if (quoteInput) quoteInput.value = chatCoreScopeValue1855.quoteTextarea?.defaultValue || "";
       chatCoreScopeValue1607 && (chatCoreScopeValue1607.style.display = chatCoreScopeValue1860 ? "block" : "none");
       chatCoreScopeValue1608 && (chatCoreScopeValue1608.textContent = chatCoreScopeValue1860?.label || "翻译");
       chatCoreScopeValue1609 && (chatCoreScopeValue1609.value = chatCoreScopeValue1860?.defaultValue || "", chatCoreScopeValue1609.placeholder = chatCoreScopeValue1860?.placeholder || "");
@@ -5316,6 +5331,7 @@ window.addEventListener("pagehide", () => {
       chatCoreScopeValue1599.style.display = "block";
       chatCoreScopeValue1600.style.display = "none";
       if (chatCoreScopeValue1610) chatCoreScopeValue1610.style.display = "none";
+      if (quoteGroup) quoteGroup.style.display = "none";
       if (chatCoreScopeValue1607) chatCoreScopeValue1607.style.display = "none";
       if (chatCoreScopeValue1613) chatCoreScopeValue1613.style.display = "none";
       if (chatCoreScopeValue1627) chatCoreScopeValue1627.style.display = "none";
@@ -5353,6 +5369,7 @@ window.addEventListener("pagehide", () => {
       chatCoreScopeValue1871 = chatCoreScopeValue1604?.style.display === "block" ? chatCoreScopeValue1605?.value || "" : chatCoreScopeValue1602?.value || "";
     return {
       promptValue: chatCoreScopeValue1871,
+      quoteValue: quoteGroup?.style.display === "block" ? quoteInput?.value || "" : null,
       secondaryValue: chatCoreScopeValue1607?.style.display === "block" ? chatCoreScopeValue1609?.value || "" : null,
       toggleChecked: !!chatCoreScopeValue1612?.checked,
       referenceImage: chatCoreScopeValue1648?.char?.imageUrl || "",
@@ -6378,18 +6395,7 @@ window.addEventListener("pagehide", () => {
   let chatCoreScopeValue1755 = "iphone";
   let chatCoreScopeValue1756 = null;
   let chatCoreScopeValue1757 = null;
-  function chatCoreScopeValue1758(chatCoreScopeValue2089) {
-    if (!chatCoreScopeValue2089 || !chatCoreScopeValue1712) return;
-    const chatCoreScopeValue2090 = chatCoreScopeValue2089.parentElement.getBoundingClientRect(),
-      chatCoreScopeValue2091 = chatCoreScopeValue2089.getBoundingClientRect(),
-      chatCoreScopeValue2092 = chatCoreScopeValue2091.left - chatCoreScopeValue2090.left,
-      chatCoreScopeValue2093 = chatCoreScopeValue2091.width;
-    chatCoreScopeValue1712.style.width = chatCoreScopeValue2093 + "px";
-    chatCoreScopeValue1712.style.transform = `translateX(${chatCoreScopeValue2092}px)`;
-  }
-  setTimeout(() => {
-    if (chatCoreScopeValue1709 && chatCoreScopeValue1709.classList.contains("active")) chatCoreScopeValue1758(chatCoreScopeValue1709);
-  }, 100);
+  const chatCoreScopeValue1758 = window.u2BindTabIndicator(chatCoreScopeValue1712, [chatCoreScopeValue1709, chatCoreScopeValue1710]);
   function chatCoreScopeValue1759() {
     const chatCoreScopeValue2094 = Array.isArray(window.imData?.friends) ? window.imData.friends : [];
     return chatCoreScopeValue2094.filter(chatCoreScopeValue2095 => chatCoreScopeValue2095 && chatCoreScopeValue2095.type !== "group" && chatCoreScopeValue2095.type !== "npc" && chatCoreScopeValue2095.type !== "official");
@@ -7087,6 +7093,11 @@ window.addEventListener("pagehide", () => {
         chatCoreScopeValue2317 = Boolean(chatCoreScopeValue2314.teamId && chatCoreScopeValue2314.memberId && !chatCoreScopeValue2316),
         chatCoreScopeValue2318 = chatCoreScopeValue2315.find(chatCoreScopeValue2323 => chatCoreScopeValue2323.sourceFriendId === String(chatCoreScopeValue2291.id)),
         chatCoreScopeValue2319 = chatCoreScopeValue2318 ? [chatCoreScopeValue2318, ...chatCoreScopeValue2315.filter(chatCoreScopeValue2324 => chatCoreScopeValue2324 !== chatCoreScopeValue2318)] : chatCoreScopeValue2315;
+      const tkMount = window.imApp.normalizeTikTokMemoryMount(chatCoreScopeValue2291.memory?.tiktokMount),
+        tkAccount = window.imApp.getMountedTikTokChar?.(chatCoreScopeValue2291),
+        tkCandidates = window.imApp.getTikTokMemoryMountCandidates?.(chatCoreScopeValue2291) || [],
+        showTkPicker = tkCandidates.length > 1 || !tkAccount && tkCandidates.length > 0,
+        tkName = account => [account.name || "Char", account.handle && "@" + String(account.handle).replace(/^@/, "")].filter(Boolean).join(" · ");
       const youtubeMount = window.imApp.normalizeYoutubeMemoryMount(chatCoreScopeValue2291.memory?.youtubeMount);
       const youtubeChannel = window.imApp.getMountedYoutubeChannel?.(chatCoreScopeValue2291);
       const youtubeLabel = youtubeChannel
@@ -7117,6 +7128,7 @@ window.addEventListener("pagehide", () => {
                         <label class="memory-social-setting">iMessage 参考条数 <input id="memory-youtube-imessage-limit" type="number" min="1" max="50" step="1" value="${youtubeMount.imessageLimit}" aria-label="YouTube 私信参考单聊条数"> <span>条</span></label>
                         ${youtubeChannel ? "" : '<div class="memory-social-note">请先在 YouTube 中从 iMessage 导入该 Char 并创建频道。</div>'}
                     </section>
+                    ` + "<section class=\"memory-social-card\">\n                        <div class=\"memory-social-row\">\n                            <span class=\"memory-social-mark\"><i class=\"fab fa-tiktok\"></i></span>\n                            <span class=\"memory-social-main\"><strong>TikTok</strong><small>" + (tkAccount ? chatCoreScopeValue1760(tkName(tkAccount)) : tkMount.charId ? "关联已失效" : "未关联 Char") + "</small></span>\n                            <input id=\"memory-tiktok-enabled\" type=\"checkbox\" aria-label=\"开启 TikTok 记忆互通\" " + (tkMount.enabled ? "checked" : "") + " " + (tkAccount ? "" : "disabled") + ">\n                        </div>\n                        <div class=\"memory-social-detail\">双向参考同一 Char 的 TikTok 私信与 iMessage 单聊。</div>\n                        " + (showTkPicker ? "<label class=\"memory-social-select-label\" for=\"memory-tiktok-select\">关联 Char</label>\n                        <select id=\"memory-tiktok-select\" aria-label=\"选择 TikTok Char\">\n                            <option value=\"\" disabled " + (tkAccount ? "" : "selected") + ">请选择 Char</option>\n                            " + tkCandidates.map(option => "<option value=\"" + chatCoreScopeValue1760(option.id) + "\" " + (option === tkAccount ? "selected" : "") + ">" + chatCoreScopeValue1760(tkName(option)) + "</option>").join("") + "\n                        </select>" : "") + "\n                        <label class=\"memory-social-setting\">TikTok 私信参考条数 <input id=\"memory-tiktok-limit\" type=\"number\" min=\"1\" max=\"50\" step=\"1\" value=\"" + tkMount.limit + "\" aria-label=\"TikTok 私信参考条数\"> <span>条</span></label>\n                        <label class=\"memory-social-setting\">iMessage 参考条数 <input id=\"memory-tiktok-imessage-limit\" type=\"number\" min=\"1\" max=\"50\" step=\"1\" value=\"" + tkMount.imessageLimit + "\" aria-label=\"TikTok 私信参考单聊条数\"> <span>条</span></label>\n                        " + (tkCandidates.length === 0 ? "<div class=\"memory-social-note\">请先在 TikTok 中从 iMessage 导入该 Char。</div>" : "") + "\n                    </section>" + `
                     <section class="memory-social-card">
                         <div class="memory-social-row">
                             <span class="memory-social-mark memory-social-mark-pop">P</span>
@@ -7183,6 +7195,38 @@ window.addEventListener("pagehide", () => {
       chatCoreScopeValue1717.querySelector("#memory-youtube-enabled")?.addEventListener("change", event => saveYoutubeMount({ enabled: event.target.checked }));
       chatCoreScopeValue1717.querySelector("#memory-youtube-limit")?.addEventListener("change", event => saveYoutubeMount({ limit: event.target.value }));
       chatCoreScopeValue1717.querySelector("#memory-youtube-imessage-limit")?.addEventListener("change", event => saveYoutubeMount({ imessageLimit: event.target.value }));
+      const saveTkMount = async newValue2402 => {
+        const newValue2403 = await window.imApp.commitScopedFriendChange(chatCoreScopeValue2290, newValue2404 => {
+          const newValue2405 = window.imApp.normalizeTikTokMemoryMount(newValue2404.memory?.tiktokMount);
+          newValue2404.memory = newValue2404.memory || window.imApp.createDefaultMemory(), newValue2404.memory.tiktokMount = window.imApp.normalizeTikTokMemoryMount({
+            ...newValue2405,
+            charId: newValue2405.charId || tkAccount?.id,
+            ...newValue2402
+          });
+        }, {
+          silent: true,
+          syncActive: true,
+          syncSettings: true,
+          metaOnly: true
+        });
+        if (!newValue2403) window.showToast?.("TikTok 记忆互通设置保存失败");
+        if (newValue2403) window.dispatchEvent(new CustomEvent("u2:memory-entries-updated", {
+          detail: {
+            friendId: String(chatCoreScopeValue2290.id),
+            action: "tiktok-mount"
+          }
+        }));
+        chatCoreScopeValue1755 === "x-dm" && String(chatCoreScopeValue1764()?.id) === String(chatCoreScopeValue2290.id) && chatCoreScopeValue1783("x-dm");
+      };
+      chatCoreScopeValue1717.querySelector("#memory-tiktok-select")?.addEventListener("change", newValue2406 => saveTkMount({
+        charId: newValue2406.target.value
+      })), chatCoreScopeValue1717.querySelector("#memory-tiktok-enabled")?.addEventListener("change", newValue2407 => saveTkMount({
+        enabled: newValue2407.target.checked
+      })), chatCoreScopeValue1717.querySelector("#memory-tiktok-limit")?.addEventListener("change", newValue2408 => saveTkMount({
+        limit: newValue2408.target.value
+      })), chatCoreScopeValue1717.querySelector("#memory-tiktok-imessage-limit")?.addEventListener("change", newValue2409 => saveTkMount({
+        imessageLimit: newValue2409.target.value
+      }));
       const chatCoreScopeValue2321 = async chatCoreScopeValue2332 => {
         const chatCoreScopeValue2333 = await window.imApp.commitScopedFriendChange(chatCoreScopeValue2290, chatCoreScopeValue2334 => {
           chatCoreScopeValue2334.memory = window.imApp.normalizeFriendData(chatCoreScopeValue2334).memory;
@@ -7444,10 +7488,10 @@ window.addEventListener("pagehide", () => {
       chatCoreScopeValue1715.style.display = "flex";
       chatCoreScopeValue1715.style.flexDirection = "column";
       chatCoreScopeValue1715.setAttribute("aria-hidden", "false");
-      if (window.imApp.updateChatsView) window.imApp.updateChatsView();
     }
     chatCoreScopeValue1710.classList.add("active");
     chatCoreScopeValue1758(chatCoreScopeValue1710);
+    if (chatCoreScopeValue1715) window.imApp.updateChatsView?.();
     if (window.imApp.updateChatsUnreadBadges) window.imApp.updateChatsUnreadBadges();
   });
   window.imApp.hideAllTabs = chatCoreScopeValue1784;

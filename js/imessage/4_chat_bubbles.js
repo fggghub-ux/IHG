@@ -4068,8 +4068,7 @@ if (msg_10.type === "group_announcement") {
         value_608_2 &&
             (text_619 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.15); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (friend_26?.type === 'group' || usesOutsideQuote(friend_26)
-                    ? escapeHtml(String(value_608_2)) : value_608_2) +
+                escapeHtml(String(value_608_2)) +
                 '</div>');
         text_619 += value_224;
         value_609_2 &&
@@ -4233,8 +4232,7 @@ if (msg_10.type === "group_announcement") {
         value_628 &&
             (text_642 +=
                 '<div class="msg-reply-quote" style="font-size: 13px; color: rgba(0,0,0,0.6); background: rgba(0,0,0,0.05); padding: 8px 12px; border-radius: 14px; margin-bottom: 8px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' +
-                (friend_27?.type === 'group' || usesOutsideQuote(friend_27)
-                    ? escapeHtml(String(value_628)) : value_628) +
+                escapeHtml(String(value_628)) +
                 '</div>');
         text_642 += value_243;
         !isSingleText &&

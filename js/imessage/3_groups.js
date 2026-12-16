@@ -2,6 +2,12 @@
     window.u2OnStorageReady ||
     ((callback) => document.addEventListener('DOMContentLoaded', callback))
 )(() => {
+    const customTimeRow = document.getElementById('group-custom-time-row');
+    const customTimeToggle = document.getElementById('group-custom-time-toggle');
+    function syncGroupTimeRow() {
+        if (customTimeRow) customTimeRow.hidden = groupTimeAwareToggle?.checked !== false;
+    }
+    document.getElementById('group-time-aware-toggle')?.addEventListener('change', syncGroupTimeRow);
     const { openView: openView_3, closeView: closeView_2, showToast: showToast_2 } = window,
         createGroupSheet = document.getElementById('create-group-sheet'),
         groupPrivateChatDetailModal_2 = document.getElementById('group-details-sheet'),
@@ -940,6 +946,8 @@
         groupContextLimitInput && (groupContextLimitInput.value = value_3);
         groupTimeAwareToggle &&
             (groupTimeAwareToggle.checked = currentViewingGroup.timeAware === true);
+        if (customTimeToggle) customTimeToggle.checked = currentViewingGroup.customTimeEnabled === true;
+        syncGroupTimeRow();
         document.getElementById('group-show-receipts').checked = currentViewingGroup.showGroupReceipts === true;
         if (groupThoughtStatusToggle) groupThoughtStatusToggle.checked = currentViewingGroup.thoughtStatusEnabled !== false;
         apk110New_29 &&
@@ -2374,6 +2382,7 @@
         confirmGroupContextBtn.addEventListener('click', async () => {
             if (!currentViewingGroup) return;
             const enabled_2 = !!(groupContextEnabledToggle && groupContextEnabledToggle.checked),
+                customTimeEnabled = customTimeToggle?.checked ?? currentViewingGroup.customTimeEnabled === true,
                 timeAware_2 = groupTimeAwareToggle
                     ? !!groupTimeAwareToggle.checked
                     : currentViewingGroup.timeAware === true,
@@ -2402,6 +2411,7 @@
                     targetGroup_7.memory.context.enabled = enabled_2;
                     targetGroup_7.memory.context.limit = limit_2;
                     targetGroup_7.timeAware = timeAware_2;
+                    targetGroup_7.customTimeEnabled = customTimeEnabled;
                     targetGroup_7.thoughtStatusEnabled = groupThoughtStatusToggle ? groupThoughtStatusToggle.checked : targetGroup_7.thoughtStatusEnabled !== false;
                     targetGroup_7.showGroupTitles = apk110New_567;
                     targetGroup_7.autoExpandTranslation = autoExpandTranslation_2;

@@ -848,7 +848,7 @@ window.lovesApp = {
                 const result_175 = this.getTopFriends().find(
                     (value_176) => String(value_176.id) === closest_174.dataset.lovesCharId,
                 );
-                result_175 && (this.closeCharSwitch(), this.enterLovesSpace(result_175));
+                if (result_175) this.selectCharFromSwitch(result_175);
             });
         document.getElementById('lovers-space-invite-btn')?.addEventListener('click', () => {
             const currentChar = this.getCurrentChar();
@@ -3869,6 +3869,8 @@ Char 已存：` +
         if (typeof window.openView === 'function') window.openView(this.view);
         else this.view.classList.add('active');
         this.refreshSelectedChar();
+        const scrollArea = this.view.querySelector('.lovers-space-scrollable');
+        if (scrollArea) scrollArea.scrollTop = 0;
     },
     scanForAcceptance: function () {
         const friends_2 = window.imData?.friends || [];
@@ -4061,21 +4063,38 @@ Char 已存：` +
         });
     },
     openCharSwitch: function () {
-        const sharedSavingsBtn_7 = document.getElementById('lovers-char-switch-overlay');
-        if (!sharedSavingsBtn_7) return;
-        this.renderCharSwitch();
-        sharedSavingsBtn_7.inert = false;
-        sharedSavingsBtn_7.setAttribute('aria-hidden', 'false');
-        sharedSavingsBtn_7.classList.add('active');
-        sharedSavingsBtn_7.querySelector('.lovers-char-switch-row[aria-current="true"]')?.focus();
+      const overlay = document.getElementById("lovers-char-switch-overlay");
+      if (!overlay) return;
+      this.renderCharSwitch(), overlay.inert = false, overlay.setAttribute("aria-hidden", "false"), overlay.classList.add("active");
+      const list = document.getElementById("lovers-char-switch-list"),
+        current = list?.querySelector(".lovers-char-switch-row[aria-current=\"true\"]");
+      if (current) {
+        const rowRect = current.getBoundingClientRect(),
+          listRect = list.getBoundingClientRect();
+        if (rowRect.top < listRect.top) list.scrollTop += rowRect.top - listRect.top;else {
+          if (rowRect.bottom > listRect.bottom) list.scrollTop += rowRect.bottom - listRect.bottom;
+        }
+      }
+      (current || document.getElementById("lovers-char-switch-close"))?.focus({
+        preventScroll: true
+      });
     },
-    closeCharSwitch: function () {
-        const sharedSavingsBtn_8 = document.getElementById('lovers-char-switch-overlay');
-        if (!sharedSavingsBtn_8) return;
-        sharedSavingsBtn_8.classList.remove('active');
-        sharedSavingsBtn_8.inert = true;
-        sharedSavingsBtn_8.setAttribute('aria-hidden', 'true');
-        document.getElementById('lovers-space-avatar-switch')?.focus();
+    closeCharSwitch: function (restoreFocus = true) {
+      const overlay = document.getElementById("lovers-char-switch-overlay");
+      if (!overlay?.classList.contains("active")) return;
+      if (restoreFocus) document.getElementById("lovers-space-avatar-switch")?.focus({
+        preventScroll: true
+      });else {
+        if (overlay.contains(document.activeElement)) document.activeElement.blur();
+      }
+      overlay.classList.remove("active"), overlay.inert = true, overlay.setAttribute("aria-hidden", "true");
+    },
+    selectCharFromSwitch: function (friend) {
+      this.closeCharSwitch();
+      if (String(friend.id) === String(this.currentFriend?.id)) return;
+      this.enterLovesSpace(friend);
+      const area = this.view?.querySelector(".lovers-space-scrollable");
+      if (area) area.scrollTop = 0;
     },
     renderRelationshipState: function (value_566) {
         const value_567 = !!value_566?.hasLovesSpace;
@@ -4184,7 +4203,11 @@ Char 已存：` +
         window.showToast &&
             window.showToast('Invitation sent to ' + (friend_17.nickname || friend_17.realname) + ' ！');
         if (String(this.currentFriend?.id || '') === String(friend_17.id))
+        {
             this.renderRelationshipState(friend_17);
+            const label = document.querySelector('#lovers-char-switch-overlay.active [aria-current="true"] small');
+            if (label) label.textContent = friend_17.hasLovesSpace ? '已建立关系' : '等待接受邀请';
+        }
     },
     getWeiboRandomAvatar: function (_value5) {
         const _value6 = encodeURIComponent('weibo_alt_' + (_value5?.id || 'friend'));
@@ -4850,10 +4873,6 @@ Char 已存：` +
             this.currentFriend = value_706;
             this.rememberChar(value_706);
             this.renderRelationshipState(value_706);
-            spaceView.querySelector('.lovers-space-scrollable')?.scrollTo?.({
-                top: 0,
-                behavior: 'instant',
-            });
             const loversSpaceUserAvatarElement = document.getElementById(
                     'lovers-space-user-avatar',
                 ),
@@ -4940,7 +4959,6 @@ Char 已存：` +
             this.bindFabClick();
             this.renderLovesMoments();
             const tabs_2 = spaceView.querySelectorAll('.lovers-space-tab'),
-                indicator = document.getElementById('lovers-space-tab-indicator'),
                 panels = spaceView.querySelectorAll('.lovers-space-panel'),
                 tabsContainer = spaceView.querySelector('.lovers-space-tabs-container');
             tabsContainer &&
@@ -4948,6 +4966,10 @@ Char 已存：` +
                 ((tabsContainer.dataset.bound = 'true'),
                 tabs_2.forEach((value_716) => {
                     value_716.addEventListener('click', (event_717) => {
+                        spaceView.querySelector('.lovers-space-scrollable')?.scrollTo?.({
+                            top: 0,
+                            behavior: 'instant',
+                        });
                         tabs_2.forEach((t) => {
                             t.classList.remove('active');
                             t.setAttribute('aria-selected', 'false');
@@ -4958,31 +4980,14 @@ Char 已存：` +
                         const target_3 = event_717.currentTarget;
                         target_3.classList.add('active');
                         target_3.setAttribute('aria-selected', 'true');
-                        const offsetLeft_719 = target_3.offsetLeft,
-                            offsetWidth_720 = target_3.offsetWidth;
-                        indicator &&
-                            (indicator.style.left =
-                                offsetLeft_719 + (offsetWidth_720 - 30) / 2 + 'px');
                         const tabName = target_3.getAttribute('data-tab'),
                             panel = document.getElementById('lovers-panel-' + tabName);
                         panel && panel.classList.add('active');
                         document
                             .getElementById('lovers-space-fab')
                             ?.toggleAttribute('hidden', tabName !== 'moments');
-                        spaceView.querySelector('.lovers-space-scrollable')?.scrollTo?.({
-                            top: 0,
-                            behavior: 'instant',
-                        });
                     });
                 }));
-            tabs_2.length > 0 &&
-                indicator &&
-                setTimeout(() => {
-                    const value_723 = tabs_2[0],
-                        offsetLeft_724 = value_723.offsetLeft,
-                        offsetWidth_725 = value_723.offsetWidth;
-                    indicator.style.left = offsetLeft_724 + (offsetWidth_725 - 30) / 2 + 'px';
-                }, 10);
         }
     },
     openFriendComputer: function (currentFriend_4) {
@@ -6654,7 +6659,7 @@ openFriendPhone: function (phoneValue1) {
     },
     close: function () {
         if (this.view) {
-            this.closeCharSwitch();
+            this.closeCharSwitch(false);
             if (window.closeView) window.closeView(this.view);
             else this.view.classList.remove('active');
             const lovesDetailAreaElement_1122 = document.getElementById('loves-detail-area');

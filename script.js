@@ -173,8 +173,7 @@
             dragRAF = null,
             pendingScrollLeft = null,
             indicatorSettleTimer = null,
-            pageWidth = Math.max(1, pagesContainer.clientWidth),
-            activeIndicatorPage = -1;
+            pageWidth = Math.max(1, pagesContainer.clientWidth);
         function refreshPageWidth(width_2 = pagesContainer.clientWidth) {
             if (Number.isFinite(width_2) && width_2 > 0) pageWidth = width_2;
         }
@@ -198,9 +197,7 @@
                 getMaxHomePageIndex(),
                 Math.max(0, Math.round(pagesContainer.scrollLeft / pageWidth)),
             );
-            if (pageIndex_2 === activeIndicatorPage) return;
-            activeIndicatorPage = pageIndex_2;
-            updateHomePageIndicators(pageIndex_2);
+            if (!pagesContainer.children[pageIndex_2]?.classList.contains('is-current')) updateHomePageIndicators(pageIndex_2);
         }
         function finishMouseDrag() {
             if (!isDown) return;
@@ -212,6 +209,7 @@
         }
         pagesContainer.addEventListener('mousedown', (e) => {
             if (
+                e.sourceCapabilities?.firesTouchEvents ||
                 window.isJiggleMode ||
                 window.preventAppClick ||
                 e.target.closest('.bottom-sheet-overlay')

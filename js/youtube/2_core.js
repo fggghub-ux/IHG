@@ -805,6 +805,7 @@ const ytView = document.getElementById("youtube-view"),
   backBtn = document.getElementById("yt-back-btn"),
   navItems = document.querySelectorAll(".yt-nav-item"),
   navIndicator = document.getElementById("yt-nav-indicator"),
+  updateNavIndicator = window.u2BindTabIndicator(navIndicator, navItems),
   tabContents = document.querySelectorAll(".yt-tab-content"),
   subsList = document.getElementById("yt-subs-list"),
   liveSection = document.getElementById("yt-live-section"),
@@ -882,11 +883,7 @@ dockIconYt && ytView && dockIconYt.addEventListener("click", scopeValue333 => {
   syncYtProfile();
   setYtIOSAppScrollLock(true);
   if (window.openView) window.openView(ytView);else ytView.classList.add("active");
-  resetYtManagedContainerScroll(), requestAnimationFrame(() => {
-    if (newScope353 !== navSwitchToken || !ytView.classList.contains("active")) return;
-    const scopeValue334 = document.querySelector(".yt-nav-item.active");
-    if (scopeValue334) updateNavIndicator(scopeValue334);
-  }), requestAnimationFrame(() => setTimeout(() => {
+  resetYtManagedContainerScroll(), requestAnimationFrame(() => setTimeout(() => {
     if (newScope353 !== navSwitchToken || !ytView.classList.contains("active")) return;
     document.getElementById("yt-home-tab")?.["classList"]["contains"]("active") && (renderSubscriptions(), renderVideos());
     if (document.getElementById("yt-messages-tab")?.["classList"]["contains"]("active")) renderMessagesList();
@@ -1219,18 +1216,6 @@ function renderMessagesList() {
     }), msgListContainer.appendChild(scopeValue366);
   });
 }
-function updateNavIndicator(scopeValue397) {
-  if (!scopeValue397 || !navIndicator) return;
-  const scopeValue398 = scopeValue397.offsetWidth;
-  if (!scopeValue398) return;
-  navIndicator.style.width = scopeValue398 + "px";
-  navIndicator.style.transform = "translate3d(" + scopeValue397.offsetLeft + "px, 0, 0)";
-  !navIndicator.classList.contains("is-ready") && requestAnimationFrame(() => navIndicator.classList.add("is-ready"));
-}
-setTimeout(() => {
-  const scopeValue399 = document.querySelector(".yt-nav-item.active");
-  if (scopeValue399) updateNavIndicator(scopeValue399);
-}, 100);
 const ytCreateSheet = document.getElementById("yt-create-sheet"),
   ytNavPlusBtn = document.getElementById("yt-nav-plus-btn");
 if (ytNavPlusBtn && ytCreateSheet) {
@@ -1264,7 +1249,6 @@ navItems.forEach(scopeValue405 => {
     if (scopeValue405.classList.contains("yt-nav-item-center")) return;
     if (scopeValue405.classList.contains("active")) return;
     const scopeValue406 = ++navSwitchToken;
-    updateNavIndicator(scopeValue405);
     navItems.forEach(scopeValue408 => scopeValue408.classList.remove("active"));
     scopeValue405.classList.add("active");
     const scopeValue407 = scopeValue405.getAttribute("data-target");
@@ -1272,6 +1256,7 @@ navItems.forEach(scopeValue405 => {
       scopeValue409.classList.remove("yt-tab-enter");
       scopeValue409.id === scopeValue407 ? (scopeValue409.classList.add("active"), scopeValue409.classList.add("yt-tab-enter")) : scopeValue409.classList.remove("active");
     });
+    updateNavIndicator?.(scopeValue405);
     if (scopeValue407 === "yt-messages-tab" || scopeValue407 === "yt-home-tab") {
       const scopeValue410 = scopeValue407 === "yt-messages-tab" && msgListContainer?.["childElementCount"] ? 190 : 0;
       requestAnimationFrame(() => setTimeout(() => {
@@ -1280,10 +1265,6 @@ navItems.forEach(scopeValue405 => {
       }, scopeValue410));
     }
   });
-});
-window.addEventListener("resize", () => {
-  const scopeValue411 = document.querySelector(".yt-nav-item.active");
-  if (scopeValue411) updateNavIndicator(scopeValue411);
 });
 function renderSubscriptions() {
   if (!subsList) return;
