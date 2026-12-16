@@ -21,6 +21,7 @@
             content="auto"
             data-android="https://ceshi2-7s6.pages.dev"
         />
+        <link rel="preload" as="script" href="js/lock_screen_layout.js?v=2" fetchpriority="high" />
         <!-- Prepare iMessage Home images before its first open. -->
         <link rel="preload" as="image" href="assets/default-user-avatar.jpg" fetchpriority="high" />
         <link rel="preload" as="image" href="assets/imessage/home-cover-default.jpg" fetchpriority="high" />
@@ -109,6 +110,10 @@
                 padding-bottom: max(calc(var(--lock-bottom) + 16px), var(--lock-shortcuts-bottom, 5.75vh));
                 background: var(--lock-wallpaper);
                 touch-action: none;
+            }
+            #startup-lock[data-lock-pending] .startup-lock-wake > * { display: none; }
+            #startup-lock .startup-lock-wake :is(.startup-lock-music, .startup-lock-actions) {
+                animation-delay: 0s;
             }
             .startup-lock-clock {
                 flex: 0 0 auto;
@@ -596,7 +601,7 @@
         <link rel="stylesheet" href="css/lock_screen_editor.css?v=2">
     </head>
     <body>
-        <div id="startup-lock" role="dialog" aria-modal="true" aria-label="Lock Screen">
+        <div id="startup-lock" data-lock-pending role="dialog" aria-modal="true" aria-label="Lock Screen">
             <section class="startup-lock-wake">
                 <div class="startup-lock-clock">
                     <div class="startup-lock-clock-content">
@@ -1061,6 +1066,7 @@
                 });
                 updateClock();
                 refreshWallpaper();
+                root.removeAttribute('data-lock-pending');
                 window.addEventListener('u2:lock-battery-change', refreshLayoutData);
 
                 window.u2StartupLock = {
