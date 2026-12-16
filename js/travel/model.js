@@ -214,7 +214,7 @@ function FHe(e, t = {}) {
     const n = {
         ...e
     };
-    if (t.title && (n.title = ks(t.title, 20)), t.dest && (n.dest = {
+    if (t.dest && (n.dest = {
             ...e.dest,
             ...KC(t.dest),
             name: ks(t.dest.name, 20) || e.dest.name
@@ -636,6 +636,9 @@ function _2t(e, t = Date.now()) {
     return Vhe(kO(t), e.startDate)
 }
 
+function copyPlan(plan) {
+    return typeof structuredClone === 'function' ? structuredClone(plan) : JSON.parse(JSON.stringify(plan));
+}
 function KHe(e, t, n = "me", o = Date.now()) {
     var h;
     const a = e.plan,
@@ -741,7 +744,7 @@ function KHe(e, t, n = "me", o = Date.now()) {
                 by: n,
                 at: o,
                 desc: "行程延长一天，返程顺延",
-                before: a,
+                before: copyPlan(a),
                 prevDays: e.days
             };
         return {
@@ -762,7 +765,7 @@ function KHe(e, t, n = "me", o = Date.now()) {
         at: o,
         desc: c,
         why: ks(t.note || t.why, 60),
-        before: a
+        before: copyPlan(a)
     };
     return {
         trip: {
@@ -781,7 +784,7 @@ function E2t(e, t, n = Date.now()) {
     const o = (e.log || []).find(a => a.id === t);
     return !o || o.undone || !o.before ? e : {
         ...e,
-        plan: o.before,
+        plan: copyPlan(o.before),
         ...o.prevDays ? {
             days: o.prevDays
         } : null,
@@ -1180,8 +1183,7 @@ function gCt(e) {
     })).filter(n => n.name)
 }
 const rH = `{
- "title":"<a short name for this trip, 4–8 Chinese characters, plain>",
- "dest":{"name":"<city>","en":"<CITY>","country":"<country>","lat":0,"lng":0,"look":"<the one word that best fits how this place looks: ${aH.join("|")}>"},
+ "dest":{"name":"<real destination name in Chinese, keep the specific place, no tagline>","en":"<CITY>","country":"<country>","lat":0,"lng":0,"look":"<the one word that best fits how this place looks: ${aH.join("|")}>"},
  "origin":{"name":"<city you set out from>","en":"<CITY>","lat":0,"lng":0},
  "days":[{"day":1,"items":[{"time":"HH:MM","title":"<stop or activity>","kind":"sight|meal|shop|free","place":"<place name>","lat":0,"lng":0,"note":"<practical note, short>","quote":"<optional: one line from you about it, only where you have something of your own to say>"}]}],
  "stays":[{"name":"<real or plausible place to stay>","area":"<area · walking distance>","price":<per night>,"room":"<room type>","breakfast":"<breakfast>","desc":"<one line>","quote":"<why you picked it, your voice>","pick":"<what you say to her if she chooses this one>","lat":0,"lng":0}],
@@ -1533,7 +1535,7 @@ function SCt(e){let t=String(e||"");const n={plan:[],photo:[],book:[],buy:[],tim
 function NCt(e,{item:t,day:n,rand:o=Math.random,p:a=.12}={}){if((e.events||[]).some(l=>l.day===n))return null;const i=WJe.filter(l=>l.when(t));if(!i.length||o()>=a)return null;const r=i[Math.floor(o()*i.length)];return{id:`ev${Date.now().toString(36)}`,k:r.k,title:r.title,line:r.line,day:n,itemId:(t==null?void 0:t.id)||null,at:Date.now()}}
 function T2t(e,{day:t,fromTime:n,toTime:o,itemId:a=null}){var d;const i=Xo(o);if(i==null)return o;const r=Xo(n)??0,l=rw(e,t).filter(u=>u.status!=="cancelled"&&u.id!==a&&(Xo(u.time)??0)>r).sort((u,h)=>(Xo(u.time)??0)-(Xo(h.time)??0))[0];if(!l||(((d=e.scenes)==null?void 0:d[`${t}:${l.id}`])||[]).length)return o;const c=Xo(l.time)??0;return i>c?wf(c):o}
 function GJe(e,t,{day:n}={}){var i;const o=String(t.op||"").toLowerCase();if(!["cancel","delay","replace","add","extend","end_day","extend_trip","restore"].includes(o))return null;let a=t.target?String(t.target):"";if(a&&!Jhe(e,a)){const r=a.replace(/[「」]/g,""),l=(((i=e.plan)==null?void 0:i.days)||[]).flatMap(c=>c.items).find(c=>c.title===r||c.title.includes(r)||r.includes(c.title));a=(l==null?void 0:l.id)||""}return["cancel","delay","replace","extend"].includes(o)&&!a?null:{op:o,target:a,day:Number(t.day)||n,time:t.time,title:Lr(t.title,30),kind:t.kind,place:Lr(t.place,30),lat:Number(t.lat)||void 0,lng:Number(t.lng)||void 0,minutes:Number(t.minutes)||void 0,note:Lr(t.why,60)}}
-function jCt({herName:e="her"}={}){return["=== WHAT YOU CAN DO ON THIS TRIP ===",`This trip belongs to both of you. You have the same say over it as ${e}: you can change the plan, take photos, book places and buy things on your own, and it takes effect at once (she can undo it). Each is a tag on its own line at the very end of the passage; the prose shows you doing it.`,"- Change the plan (ids are in the itinerary below):",'  `<plan>{"op":"cancel|delay|replace|add|extend|end_day|extend_trip","target":"<item id>","day":<n>,"time":"HH:MM","title":"<new item>","kind":"sight|meal|shop|free|stay","place":"<place>","lat":<approx>,"lng":<approx>,"minutes":<n>,"why":"<short>"}</plan>`',"  delay = move an item to time; replace = swap it for title/place; add = new item on day at time; extend = stay longer where you are (minutes), later items shift; end_day = drop the rest of today; extend_trip = one more day, the return moves back. A new place carries approximate real coordinates when you know them: the route and the road book are redrawn from the stops.",'- Take a photo (of her, of yourself, of both, or of the view): `<photo>{"of":"her|you|both|view","desc":"<what is in the frame, concrete>"}</photo>`','- Book a table: `<book>{"name":"<restaurant>","day":<n>,"time":"HH:MM","seat":"<seat>","note":"<note for the restaurant>"}</book>` (it is added to the plan and her wallet)','- Buy something: `<buy>{"item":"<thing>","price":<CNY>,"for":"her|you|both","secret":true|false,"card":"<words on the card, if it is a gift>"}</buy>` (secret: she only finds it in the journal after the trip)',"- Boundaries: a tag is the only way these happen. When you do one of these in the prose (including when she asks for one and you go along with it), the tag must be there or it did not happen. Do not write a tag the prose does not show. Spending is real money from the trip budget.","- A pet name or joke keeps its meaning inside a tag too: it still means the person, never a literal thing.","- What the world around you does (a delay, a closure, the weather turning) reaches this passage as SOMETHING HAPPENS NOW when it happens; without it, tickets and bookings run as booked. What the two of you choose to do is yours to change with the tags above."].join(`
+function jCt({herName:e="her"}={}){return["=== WHAT YOU CAN DO ON THIS TRIP ===",`This trip belongs to both of you. You have the same say over it as ${e}: you can change the plan, book places and buy things on your own, and it takes effect at once (she can undo it). Each is a tag on its own line at the very end of the passage; the prose shows you doing it.`,"- Change the plan (ids are in the itinerary below):",'  `<plan>{"op":"cancel|delay|replace|add|extend|end_day|extend_trip","target":"<item id>","day":<n>,"time":"HH:MM","title":"<new item>","kind":"sight|meal|shop|free|stay","place":"<place>","lat":<approx>,"lng":<approx>,"minutes":<n>,"why":"<short>"}</plan>`',"  delay = move an item to time; replace = swap it for title/place; add = new item on day at time; extend = stay longer where you are (minutes), later items shift; end_day = drop the rest of today; extend_trip = one more day, the return moves back. A new place carries approximate real coordinates when you know them: the route and the road book are redrawn from the stops.",'- Never photograph the user, including in a joint photo, in narration or via a tag unless the user explicitly asks you to photograph them. For a photo: `<photo>{"of":"her|you|both|view","desc":"<what is in the frame, concrete>"}</photo>`','- Book a table: `<book>{"name":"<restaurant>","day":<n>,"time":"HH:MM","seat":"<seat>","note":"<note for the restaurant>"}</book>` (it is added to the plan and her wallet)','- Buy something: `<buy>{"item":"<thing>","price":<CNY>,"for":"her|you|both","secret":true|false,"card":"<words on the card, if it is a gift>"}</buy>` (secret: she only finds it in the journal after the trip)',"- Boundaries: a tag is the only way these happen. When you do one of these in the prose (including when she asks for one and you go along with it), the tag must be there or it did not happen. Do not write a tag the prose does not show. Spending is real money from the trip budget.","- A pet name or joke keeps its meaning inside a tag too: it still means the person, never a literal thing.","- What the world around you does (a delay, a closure, the weather turning) reaches this passage as SOMETHING HAPPENS NOW when it happens; without it, tickets and bookings run as booked. What the two of you choose to do is yours to change with the tags above."].join(`
 `)}
 function $Ct(e,{segKey:t,item:n,day:o,gapAfter:a=null,herName:i="her",event:r=null,now:l=Date.now(),opening:c=!1,bridgeTo:d=null}={}){var f,y,g,w,v;Xv(e,l);const u=((f=e.transport)==null?void 0:f.mode)==="drive"?ZHe(e):null,h=["=== THE TRIP ===",e.timeMode==="virtual"?`- ${e.title||"Trip"}: ${((y=e.origin)==null?void 0:y.name)||""} → ${((g=e.dest)==null?void 0:g.name)||""}, ${e.days} days on its own clock. Day ${o} of the trip now.`:`- ${e.title||"Trip"}: ${((w=e.origin)==null?void 0:w.name)||""} → ${((v=e.dest)==null?void 0:v.name)||""}, ${e.days} days from ${e.startDate}. Day ${o} now (${WU(HU(e,o))}).`,n?`- This passage: 「${n.title}」 (${Khe[n.kind]||n.kind}, planned ${n.time}${n.note?`; ${n.note}`:""}).`:`- This passage: free time between stops${a?`, after 「${a.title}」`:""}; nothing is planned for it.`,(n==null?void 0:n.kind)==="transit"||(n==null?void 0:n.kind)==="ret"?"- You are on the way: the journey itself is the scene (the seats, the window, the road, the waiting).":"",(n==null?void 0:n.kind)==="stay"&&/夜晚|回到/.test(n.title+n.note)?"- It is the night at the place you are staying.":"",e.timeMode==="virtual"?"- The trip runs on its own clock; the real time and date do not apply. Time moves with what happens.":"",(()=>{var x;const k=e.timeMode==="virtual"?qHe(e,{day:o,fromTime:((x=e.clock)==null?void 0:x.day)===o?e.clock.time:n==null?void 0:n.time,itemId:n==null?void 0:n.id}):null;return k?`- Next on the plan today: 「${k.title}」 at ${k.time}. This passage ends before it unless you two change the plan here.`:""})(),"","=== ITINERARY (current; ids for <plan>) ===",HO(e),u&&u.legs.length?`
 === ROAD BOOK (driving) ===

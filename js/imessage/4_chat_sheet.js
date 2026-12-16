@@ -1291,15 +1291,33 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     ? orderedPrompts
                     : moveOfflineRecapBeforeFormatRules(orderedPrompts);
             };
-        window.imApp.travelWriting = friend => {
+        window.imApp.travelWriting = (friend, settings = {}) => {
             const current = window.imData.friends?.find(f => String(f.id) === String(friend.id)) || friend;
             const source = window.imData.offlinePromptsInitialized ? window.imData.offlinePrompts : current.offlinePrompts;
             const prompts = Array.isArray(source) && source.length ? normalizeOfflinePrompts(source) : createOfflineDefaultPrompts();
             const identity = getOfflineIdentityContext(current, window.getUserState?.() || window.userState || {});
             const excluded = new Set(['data_zone','memory_system','chat_history','offline_recap_haru','barrage_comments','player_choices','format_rules']);
+            const overrides = [];
+            if (settings.customStyle && settings.style?.trim()) {
+                excluded.add('style_baimiao');
+                excluded.add('style_creative_guidance');
+                overrides.push(settings.style.trim());
+            }
+            if (settings.customLength && Number(settings.length) > 0) {
+                excluded.add('length_words');
+                overrides.push('本轮正文约 ' + Number(settings.length) + ' 字，段落之间保留一个空行。');
+            }
+            const views = ['perspective_first','perspective_second','perspective_third'];
+            const view = views[settings.perspective - 1];
+            if (view) {
+                views.forEach(id => excluded.add(id));
+                overrides.push((prompts.find(p => p.id === view && p.content) ||
+                    createOfflineDefaultPrompts().find(p => p.id === view)).content);
+            }
             return prompts
                 .filter(p => (p.enabled || p.alwaysEnabled) && !excluded.has(p.id) && !value_15(p))
-                .map(p => replaceOfflinePromptVariables(p.content,identity)).filter(Boolean).join('\n\n');
+                .map(p => p.content).concat(overrides)
+                .map(content => replaceOfflinePromptVariables(content,identity)).filter(Boolean).join('\n\n');
         };
     function createAttachmentSheet_2(page) {
         if (window.imData.attachmentSheet) {

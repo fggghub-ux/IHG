@@ -1,4 +1,4 @@
-import {Scene,Album} from "./parts.js?v=2";
+import {Scene,Album} from "./parts.js?v=3";
 import {
     r as w,
     j as s,
@@ -44,7 +44,7 @@ import {
     lV as Xs,
     lW as Pe,
     lX as We
-} from "./model.js?v=2";
+} from "./model.js?v=3";
 import {
     u as Y,
     A as V,
@@ -63,7 +63,7 @@ import {
     h as gs,
     j as Ge,
     k as Je
-} from "./parts.js?v=2";
+} from "./parts.js?v=3";
 import {
     genSuggest as Xe,
     genPrepTalk as Ze,
@@ -71,7 +71,7 @@ import {
     genAdjust as ce,
     genJournal as st,
     genTemplate as et
-} from "./generate.js?v=2";
+} from "./generate.js?v=3";
 import {
     toastHook as hs,
     useTask as is,
@@ -87,7 +87,7 @@ import {
     DiarySwitch,
     issuePictures,
     Back
-} from "./host.js?v=2";
+} from "./host.js?v=3";
 
 function at({
     char: e,
@@ -628,7 +628,7 @@ function it({
                 children: ["Departure · ", ((P = js) == null ? void 0 : P[l]) || ""]
             }), s.jsx("b", {
                 className: "tn",
-                children: (i == null ? void 0 : i.code) || e.title || ((R = e.dest) == null ? void 0 : R.name)
+                children: (i == null ? void 0 : i.code) || tripLabel(e)
             })]
         }), s.jsxs("div", {
             className: "tv-depart-route",
@@ -907,7 +907,7 @@ function ht({
     say: d
 }) {
     const {
-        putTrip: n
+        putTrip: n, state: seatState
     } = Y(), r = as(e);
     if (!r) return s.jsx("div", {
         className: "tv-empty",
@@ -968,10 +968,7 @@ function ht({
                         "aria-label": R ? `${C}${$}${A==="me"?` · ${h}`:A==="char"?` · ${a}`:""}` : void 0,
                         children: R && (A === "char" ? s.jsx(V, {
                             char: t
-                        }) : A === "me" ? s.jsx("span", {
-                            className: "tv-av",
-                            children: "我"
-                        }) : s.jsxs("span", {
+                        }) : A === "me" ? s.jsx(V, {me: seatState.me}) : s.jsxs("span", {
                             className: "tn",
                             children: [C, $]
                         }))
@@ -1011,13 +1008,6 @@ function ht({
                 onClick: () => D(C),
                 children: $
             }, C))
-        }), s.jsxs("div", {
-            className: "tv-s",
-            style: {
-                marginTop: 8,
-                lineHeight: 1.7
-            },
-            children: ["点你们的座位可以互换。", g.row, g.col, " 靠窗，", p.row, p.col, " 挨着它。"]
         })]
     })
 }
@@ -2147,14 +2137,6 @@ function gt({
                     char: t
                 })
             })]
-        }), !l && s.jsx("div", {
-            className: "tv-s",
-            style: {
-                marginTop: 14,
-                lineHeight: 1.7,
-                textAlign: "center"
-            },
-            children: "去程、座位和行李已经发生，只能回看；返程、住宿和每天的行程还可以改。"
         })]
     })
 }
@@ -2315,10 +2297,10 @@ function ft({
                 })]
             }), s.jsx("div", {
                 className: "tv-h",
-                children: e.title || ((Ys = e.dest) == null ? void 0 : Ys.name) || "未命名的旅行"
+                children: tripLabel(e) || "未命名的旅行"
             }), s.jsxs("div", {
                 className: "tv-s tn",
-                children: [e.timeMode === "real" ? `${E(e.startDate)} — ${E(ts(e.startDate,e.days-1))}` : "虚拟时间", " · ", e.days, " 天 · ", Ls[e.pace] || "", (Us = e.origin) != null && Us.name ? ` · ${e.origin.name}出发` : ""]
+                children: [e.timeMode === "real" ? `${E(e.startDate)} — ${E(ts(e.startDate,e.days-1))}` : "虚拟时间", (Us = e.origin) != null && Us.name ? ` · ${e.origin.name}出发` : ""]
             }), e.invite && s.jsx(yt, {
                 trip: e,
                 name: _,
@@ -2469,7 +2451,7 @@ function ft({
         }), s.jsx(ge, {
             open: W,
             onClose: () => z(!1),
-            title: e.title || ((Vs = e.dest) == null ? void 0 : Vs.name),
+            title: tripLabel(e),
             actions: [...x ? [{
                 label: "重新生成行程",
                 onClick: Hs
@@ -2499,12 +2481,12 @@ function ft({
             open: u,
             onClose: () => M(!1),
             title: "旅行名称",
-            value: e.title || "",
+            value: tripLabel(e) || "",
             placeholder: ((Gs = e.dest) == null ? void 0 : Gs.name) || "名称",
             maxLength: 16,
             confirmLabel: "保存",
             onSave: L => v(e.id, {
-                title: L
+                title: L, customTitle: true
             })
         }), s.jsx(Js, {
             open: b,
@@ -4467,7 +4449,7 @@ function At({
             children: "手账"
 
         }), !e.length && s.jsx("div", {
-            className: "tv-s",
+            className: "tv-s tr-journal-empty",
             children: "还没有完成的旅行。到家后，手账会出现在这里。"
         }), s.jsx("div", {
             style: {
@@ -4506,7 +4488,7 @@ function At({
                                 marginTop: 6,
                                 lineHeight: 1.25
                             },
-                            children: d.title || ((i = d.dest) == null ? void 0 : i.name)
+                            children: tripLabel(d)
                         })]
                     }), s.jsxs("div", {
                         className: "nm",
@@ -4604,7 +4586,7 @@ function Ft({
                 },
                 children: [s.jsx("div", {
                     className: "ttl",
-                    children: l.title || ((F = l.dest) == null ? void 0 : F.name)
+                    children: tripLabel(l)
 
                 })]
             }), s.jsx("button", {
@@ -4625,7 +4607,7 @@ function Ft({
                 char: t
             }), s.jsxs("div", {
                 style: {
-                    padding: "16px 18px calc(var(--sab, 0px) + 28px)"
+                    padding: "8px 18px calc(var(--sab, 0px) + 28px)"
                 },
                 children: [!S.postcard && s.jsx("button", {
                     className: "tv-btn",
@@ -4891,7 +4873,7 @@ function Wt({
             background: t.bg,
             color: t.ink,
             fontFamily: K[t.font],
-            padding: "18px 18px 26px",
+            padding: "18px 18px 12px",
             "--j-ink2": t.ink2,
             "--j-paper": t.paper,
             "--j-r": `${t.radius}px`,
@@ -5058,7 +5040,7 @@ function Wt({
                     marginTop: 6,
                     fontFamily: K[t.titleFont]
                 },
-                children: e.title || ((C = e.dest) == null ? void 0 : C.name)
+                children: tripLabel(e)
             }), s.jsxs("div", {
                 style: {
                     fontSize: 11.5,
@@ -5132,7 +5114,7 @@ function Wt({
                     marginTop: 8,
                     color: t.ink2
                 },
-                children: [e.title || "", " —— ", (A = e.dest) == null ? void 0 : A.name, e.days, "日"]
+                children: [tripLabel(e), " · ", e.days, "日"]
             }), s.jsx("div", {
                 style: {
                     height: .5,
@@ -5216,7 +5198,7 @@ function Wt({
                 marginTop: 6,
                 fontFamily: K[t.titleFont]
             },
-            children: e.title || ((u = e.dest) == null ? void 0 : u.name)
+            children: tripLabel(e)
         }), s.jsx("div", {
             style: {
                 position: "relative",
@@ -5267,7 +5249,7 @@ function Wt({
                 marginTop: 6,
                 fontFamily: K[t.titleFont]
             },
-            children: e.title || ((T = e.dest) == null ? void 0 : T.name)
+            children: tripLabel(e)
         }), s.jsx("div", {
             className: "tv-row",
             style: {
@@ -5419,10 +5401,7 @@ function Jt({
                     alignItems: "center",
                     gap: 8
                 },
-                children: [s.jsx("span", {
-                    className: "tv-s",
-                    children: X(v)
-                }), s.jsxs("span", {
+                children: [s.jsxs("span", {
                     className: "tv-avs",
                     children: [s.jsx(V, {
                         char: v
@@ -5626,7 +5605,7 @@ function zt({
                             marginTop: 4,
                             lineHeight: 1.25
                         },
-                        children: a.title || ((z = a.dest) == null ? void 0 : z.name) || "未命名的旅行"
+                        children: tripLabel(a) || "未命名的旅行"
                     })]
                 })]
             }), s.jsxs("div", {
@@ -5714,7 +5693,7 @@ function zt({
                         }), s.jsxs("div", {
                             children: [s.jsx("div", {
                                 className: "ti",
-                                children: u.title || ((M = u.dest) == null ? void 0 : M.name) || "未命名的旅行"
+                                children: tripLabel(u) || "未命名的旅行"
                             }), s.jsxs("div", {
                                 className: "ty",
                                 children: [(b = u.dest) == null ? void 0 : b.name, " · ", u.days, " 天"]
@@ -5745,7 +5724,7 @@ function zt({
                 en: u.en,
                 name: u.name,
                 date: u.date
-            }, M)), s.jsx(gs, {
+            }, M)), !f.length && s.jsx(gs, {
                 empty: !0
             })]
         }), h.length > 0 && s.jsxs(s.Fragment, {
@@ -5766,21 +5745,21 @@ function zt({
                     var M, b;
                     return s.jsxs("button", {
                         className: "tv-seg",
-                        onClick: () => l(u),
+                        onClick: () => o(u),
                         children: [s.jsx("span", {
                             className: "tm tn",
                             children: E(u.startDate)
                         }), s.jsxs("div", {
                             children: [s.jsx("div", {
                                 className: "ti",
-                                children: u.title || ((M = u.dest) == null ? void 0 : M.name)
+                                children: tripLabel(u)
                             }), s.jsxs("div", {
                                 className: "ty",
                                 children: [(b = u.dest) == null ? void 0 : b.name, " · ", u.days, " 天"]
                             })]
                         }), s.jsx("span", {
                             className: "go",
-                            children: "手账 ›"
+                            children: "行程 ›"
                         })]
                     }, u.id)
                 })
@@ -5866,7 +5845,7 @@ function Et({
                         }), s.jsxs("div", {
                             children: [s.jsx("div", {
                                 className: "ti",
-                                children: i.title || ((l = i.dest) == null ? void 0 : l.name) || "未命名的旅行"
+                                children: tripLabel(i) || "未命名的旅行"
                             }), s.jsxs("div", {
                                 className: "ty",
                                 children: [(v = i.dest) == null ? void 0 : v.name, " · ", i.days, " 天 · ", i.timeMode === "virtual" ? "虚拟时间" : `${E(i.startDate)} — ${E(ts(i.startDate,i.days-1))}`]
@@ -5891,7 +5870,7 @@ function Bt({
             var o;
             return {
                 ...r,
-                trip: n.title || ((o = n.dest) == null ? void 0 : o.name)
+                trip: tripLabel(n)
             }
         })),
         d = new Set(h.map(n => n.name));
@@ -5931,7 +5910,7 @@ function Bt({
                     en: n.en,
                     name: n.name,
                     date: n.date
-                }, r)), s.jsx(gs, {
+                }, r)), !h.length && s.jsx(gs, {
                     empty: !0
                 })]
             }), s.jsxs("div",{className:"tv-s passport-note",children:["与",X(t),"抵达 ",d.size," 座城市"]
@@ -6052,3 +6031,10 @@ export {
     Jt as
     default
 };
+
+function tripLabel(trip) {
+    const place = trip.dest?.name;
+    if (!place || trip.customTitle) return trip.title || place;
+    const suffix = trip.title?.startsWith(place) && trip.title.slice(place.length).match(/^[湖岛山湾]/);
+    return suffix ? place + suffix[0] : place;
+}

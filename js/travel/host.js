@@ -77,17 +77,30 @@ export async function loadTravel() {
     await Promise.all(characters.map(async c => {
         if (!c.avatar && c.avatarAssetId) c.avatar = await window.appStorage.getAssetUrl(c.avatarAssetId).catch(() => '');
     }));
-    const self = window.userState || {};
+    const self = window.getUserState?.() || window.userState || {};
     const travel = window.appStorage.readDomain('travel', {}) || {};
+    let recovered = false;
+    for (const trip of travel.trips || []) {
+        for (const entries of Object.values(trip.scenes || {})) {
+            for (const row of entries || []) {
+                if (row.kind !== 'stamp' || !row.stamp?.name || row.undone) continue;
+                trip.stamps ||= [];
+                if (trip.stamps.some(mark=>mark.name === row.stamp.name)) continue;
+                trip.stamps.push({...row.stamp});
+                recovered = true;
+            }
+        }
+    }
     snapshot = {
         characters,
         me: {
             name: self.name,
-            avatar: self.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL
+            avatar: self.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL || 'assets/default-user-avatar.jpg'
         },
         travel
     };
-    notify();
+    if (recovered) patch({travel});
+    else notify();
 }
 export function cancelTasks() {
     revision++;
@@ -322,8 +335,8 @@ export function Rename({
             onChange: e => set(e.target.value)
         }));
 }
-import {writeDiary} from './generate.js?v=2';
-import {picturePrompt,lV as preferences} from './model.js?v=2';
+import {writeDiary} from './generate.js?v=3';
+import {picturePrompt,lV as preferences} from './model.js?v=3';
 export function DiarySwitch({name,trip}) {
     const {state}=useTravel(),job=useTask('diary-'+trip.id);
     const [open,set]=useState(false);

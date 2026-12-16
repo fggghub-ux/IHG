@@ -15,22 +15,32 @@
         const id = ++token;
         const view = document.getElementById('travel-view');
         clearTimeout(timer);
+        root?.unmount();
+        root = null;
+        const shell = document.createElement('div');
+        shell.className='tv';
+        shell.innerHTML='<div class="tv-top"><button class="tv-round" aria-label="返回">‹</button></div><div class="tv-scroll"><div class="tv-k">TRAVEL</div><div class="tv-h">旅行</div><div class="tv-empty"><span class="tv-spin"></span></div></div>';
+        shell.querySelector('button').onclick=close;
+        view.replaceChildren(shell);
+        view.inert = false;
+        view.setAttribute('aria-hidden','false');
+        view.classList.add('active');
         try {
             const [react, app, adapter] = await Promise.all([
-                import('./travel/react.js'), import('./travel/index.js?v=2'), import('./travel/host.js?v=2')
+                import('./travel/react.js'), import('./travel/index.js?v=3'), import('./travel/host.js?v=3')
             ]);
             if(id !== token)return;
             host = adapter;
-            root?.unmount();
-            root = null;
+            if (!window.appStorage && document.readyState === 'loading')
+                await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+            if(id !== token)return;
             await host.loadTravel();
             if(id !== token)return;
             root = react.c.createRoot(view);
             root.render(react.r.createElement(app.default, {launch,onBack:close,onOpenChat:chat}));
-            view.inert = false;
-            view.setAttribute('aria-hidden','false');
-            view.classList.add('active');
         } catch (error) {
+            if(id !== token)return;
+            close();
             console.error(error);
             window.showToast?.('旅行加载失败，请重试');
         }
@@ -90,13 +100,13 @@
     }
     async function receive(friend,action,runId){
         const m=pending(friend);
-        const adapter=await import('./travel/host.js?v=2');
+        const adapter=await import('./travel/host.js?v=3');
         if(action.kind==='travel_reply'){
             if(m?.role!=='user'||action.tripId!==m.tripId||typeof action.accept!=='boolean')return;
             return respond(friend,m,action.accept,action.message,runId);
         }
         if(m||!action.destination?.trim?.())return;
-        const model=await import('./travel/model.js?v=2');
+        const model=await import('./travel/model.js?v=3');
         const trip=model.ln({charId:String(friend.id),dest:{name:action.destination.trim()},days:Math.round(+action.days)||3});
         trip.invite={from:'char',status:'pending',note:action.message};
         trip.status='invited';
@@ -105,7 +115,7 @@
         return card;
     }
     async function respond(friend,m,accept,note,runId){
-        const adapter=await import('./travel/host.js?v=2');
+        const adapter=await import('./travel/host.js?v=3');
         const trip=await adapter.invitedTrip(m.tripId,friend.id);
         if(!trip||trip.invite?.status!=='pending')throw Error('此邀请已失效');
         const status=accept?'accepted':'rejected';
@@ -120,13 +130,16 @@
         row.dataset.timestamp=time;
         const card=document.createElement('div');
         card.className='travel-invite';
-        const add=(tag,value,click)=>{
+        const footer=document.createElement('div');
+        footer.className='travel-ticket-foot';
+        const add=(tag,value,click,parent=card)=>{
             const el=document.createElement(tag);
             el.textContent=value;
             if(click)el.onclick=event=>{event.stopPropagation();click().catch(error=>window.showToast(error.message))};
-            card.append(el);
+            (tag==='button'?footer:parent).append(el);
         };
-        add('small',m.type==='travel_invite'?'TRAVEL   ·   旅行邀请':m.inviteStatus==='accepted'?'TRAVEL   ·   接受邀请':'TRAVEL   ·   已婉拒');
+        add('small','TRAVEL',null,footer);
+        if(m.type==='travel_reply' && m.inviteStatus==='rejected')add('small','已婉拒',null,footer);
         add('strong',m.destination);
         add('small',(m.startDate||'虚拟时间')+'  ·  '+m.days+' 天');
         if(m.note)add('p',m.note);
@@ -139,6 +152,7 @@
         }else if(m.inviteStatus!=='rejected'){
             add('button',m.inviteStatus==='accepted'?'查看旅行 ›':'等待回应 ›',()=>open({charId:String(friend.id),tripId:m.tripId}));
         }
+        card.append(footer);
         row.append(card);
         container.append(row);
     }

@@ -10,7 +10,7 @@ import {
     qd as design,
     qe as parse,
     ek as clean
-} from './model.js?v=2';
+} from './model.js?v=3';
 
 function worldBooks(ids, trigger, position) {
     const bound = new Set((ids || []).map(String));
@@ -171,7 +171,7 @@ export async function generateScene(state,char,trip,scene,ability,signal){
     const user=window.userState||state.me;
     const language=window.imDataUtils?.getChatLanguageName?.(char.language)||char.language||'Chinese';
     const entries=history(trip).slice(-60).map(m=>({role:m.who==='char'?'assistant':'user',content:m.who==='note'?'[旅途记录] '+m.text:m.text}));
-    const style=window.imApp?.travelWriting?.(char)||'';
+    const style=window.imApp?.travelWriting?.(char,state.travel.sceneWriting?.[char.id])||'';
     const books=worldBooks([...state.travel.boundWorldBookIds||[],...char.boundBooks||[]],[char.persona,scene,...entries.map(m=>m.content)].join('\n'));
     const system=[style,'Char: '+char.name+' '+(char.persona||char.signature||''),'User: '+user.name+' '+(user.persona||''),char.relationship,books,scene,ability,
         '按现场情节续写。正文使用 '+language+'，对白用「」标记，内心独白用星号标记。仅返回 JSON 对象 {"content":"正文与实际触发的旅行标签","translationZh":"非中文正文的简体中文翻译，中文时留空"}。旅行标签只放在 content 末尾。'].filter(Boolean).join('\n\n');

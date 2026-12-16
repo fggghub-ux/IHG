@@ -26,10 +26,10 @@ import {
     ek as Zs,
     lP as tt,
     ne as Je
-} from "./model.js?v=2";
+} from "./model.js?v=3";
 import {
     genConsult as ct
-} from "./generate.js?v=2";
+} from "./generate.js?v=3";
 import {
     nameOf as xe,
     useTravel as Os,
@@ -38,7 +38,7 @@ import {
     ImageView as Le,
     Actions as As,
     upload
-} from "./host.js?v=2";
+} from "./host.js?v=3";
 
 function J() {
     const {
@@ -594,17 +594,29 @@ function _t(s) {
     return w.useCallback((a, l = "") => {
         const r = String(a || "").trim();
         if (!(!r || !(s != null && s.id))) {
-            t(s.id, o => ({
+            let repeated = false;
+            t(s.id, o => {
+                const preparing = !["ongoing", "done"].includes(o.status);
+                const text = r.slice(0, 160), why = String(l).slice(0, 40);
+                const key = JSON.stringify([why,text]);
+                const seen = o.prepResponses || [];
+                if (preparing && (seen.includes(key) || o.talk?.some(m => m.act && m.text === text && m.why === why))) {
+                    repeated = true;
+                    return {};
+                }
+                return {
+                ...(preparing ? {prepResponses: [...seen,key]} : {}),
                 talk: [...o.talk || [], {
                     at: Date.now(),
-                    text: r.slice(0, 160),
-                    why: String(l).slice(0, 40),
+                    text, why,
                     act: !0,
                     ...o.prepStep && !["ongoing", "done"].includes(o.status) ? {
                         step: o.prepStep
                     } : null
                 }].slice(-40)
-            }));
+                };
+            });
+            if (repeated) return;
             try {
                 window.dispatchEvent(new CustomEvent("travel:say", {
                     detail: {
@@ -636,7 +648,7 @@ function Kt({
         }
     }, [s.id]), a ? e.jsx(xs, {
         children: e.jsxs("button", {
-            className: "tv-say",
+            className: "tv-scene-notice",
             onClick: () => l(null),
             children: [e.jsx(bt, {
                 char: t
@@ -872,7 +884,7 @@ function wt({
             },
             value: R,
             onChange: S => Y(S.target.value),
-            placeholder: "原因（可选）"
+            placeholder: "原因"
         }), e.jsx("button", {
             className: "tv-btn",
             style: {
@@ -893,9 +905,9 @@ export {
     bt as A, jt as I, wt as P, Lt as R, Kt as S, ps as T, zt as V, _t as a, re as c, Ht as d, xs as e, Pe as f, ke as g, Nt as h, gt as j, Wt as k, J as u
 }
 
-import {picturePrompt as ds,readScene as Ze,sceneEvent as Vs,sceneTime as et,sceneChange as st,abilities as Xs,sceneContext as Gs,prose as nt,dialogue as at} from './model.js?v=2';
-import {generateScene} from './generate.js?v=2';
-import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=2';
+import {picturePrompt as ds,readScene as Ze,sceneEvent as Vs,sceneTime as et,sceneChange as st,abilities as Xs,sceneContext as Gs,prose as nt,dialogue as at} from './model.js?v=3';
+import {generateScene} from './generate.js?v=3';
+import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=3';
 function Vt({
     trip: s,
     char: t,
@@ -907,6 +919,7 @@ function Vt({
     const {
         state: o,
         putTrip: c,
+        update: updateTravel
     } = J();
     const f = Te(),
         v = a.day,
@@ -1285,7 +1298,7 @@ function Vt({
             c(s.id, O => ({
                 stamps: [...O.stamps || [], u]
             })), ie("stamp", `she stamped her passport: ${n}`, {
-                stamp: u
+                stamp: {...u}
             })
         },
         Is = () => {
@@ -1345,15 +1358,20 @@ function Vt({
         _e = p.filter(n => !n.hidden);
 
     const [rewrite,ask]=w.useState(null);
+    const [removal,requestRemoval]=w.useState(null);
+    const [settings,showSettings]=w.useState(false);
     return e.jsxs('div',{className:'tv-live tr-scene',children:[
         e.jsxs('header',{children:[
             e.jsxs('div',{className:'scene-heading',children:[
                 e.jsx('button',{'aria-label':'返回',onClick:l,children:e.jsx(Pe,{size:22})}),
                 e.jsx('strong',{children:G}),
-                e.jsx('span',{'aria-hidden':true,className:'scene-cross'})
+                e.jsx('button',{'aria-label':'现场设置',className:'scene-cross',onClick:()=>showSettings(true)})
             ]}),
             e.jsxs('div',{className:'scene-time',children:[e.jsx('span',{children:'Time'}),te(s,v).slice(5).replace('-','.'),' ',S||'—',e.jsx('i',{'aria-hidden':true})]})
         ]}),
+        e.jsx(Confirm,{open:!!removal,onClose:()=>requestRemoval(null),title:'删除',message:'确定要删除这段内容吗？',confirm:{label:'确定',onClick:()=>ks(removal)}}),
+        settings && e.jsx(SceneSettings,{value:o.travel.sceneWriting?.[t.id],close:()=>showSettings(false),
+            save:value=>updateTravel(tv=>({sceneWriting:{...tv.sceneWriting,[t.id]:value}}))}),
         e.jsx(Confirm,{open:!!rewrite,onClose:()=>ask(null),title:'重写',message:'确定要重写这段内容吗？',confirm:{label:'确定',onClick:()=>Ss(rewrite)}}),
         e.jsxs("div",{
             className: "tv-livebody",
@@ -1396,7 +1414,7 @@ function Vt({
                     className: "tv-entry",
                     children: [e.jsxs("div", {
                         className: "tm tn",
-                        children: [n.time, n.who === "me" ? " · 你" : "", " · 编辑"]
+                        children: [n.time, n.who === "me" ? " · u" : "", " · 编辑"]
                     }), e.jsx("textarea", {
                         className: "tv-area tv-edit",
                         autoFocus: !0,
@@ -1457,7 +1475,7 @@ function Vt({
                             children: "重写"
                         }), e.jsx("button", {
                             className: "del",
-                            onClick: () => ks(n),
+                            onClick: () => requestRemoval(n),
                             children: "删除"
                         })]
                     })]
@@ -1675,10 +1693,10 @@ function It({
     if (s.who === "me") {
         const i = at(s.text);
         return e.jsxs("div", {
-            className: "tv-entry",
+            className: "tv-entry tr-user-entry",
             children: [e.jsxs("div", {
                 className: "tm tn",
-                children: [s.time, " · 你"]
+                children: [s.time, " · u"]
             }), i.map((m, p) => m.kind === "act" ? e.jsx("p", {
                 children: m.text
             }, p) : e.jsx("div", {
@@ -2238,7 +2256,7 @@ function Ft({
             },
             value: m,
             onChange: g => p(g.target.value),
-            placeholder: "附卡（可选，返程后在手账中开启）"
+            placeholder: "附卡"
         }), e.jsx("button", {
             className: "tv-btn",
             style: {
@@ -2377,3 +2395,29 @@ function Ut({
 }
 
 export {Vt as Scene,Ut as Album};
+
+import {ShopSheet as WritingSheet} from './host.js?v=3';
+function SceneSettings({value={},close,save}) {
+    const h = w.createElement;
+    const [draft,setDraft] = w.useState(value);
+    const change = (k,v) => setDraft(old=>({...old,[k]:v}));
+    const options = (key,labels) => h('div',{className:'tv-seg2'},...labels.map((label,i)=>
+        h('button',{type:'button',key:label,className:(draft[key]||0)===i?'on':'',
+            'aria-pressed':(draft[key]||0)===i,onClick:()=>change(key,i)},label)));
+    return h(WritingSheet,{title:'现场设置',open:true,onClose:close},
+        h('form',{className:'scene-settings',onSubmit:event=>{
+            event.preventDefault();
+            if(draft.customStyle && !draft.style?.trim())return window.showToast?.('请填写文风');
+            save(draft);
+            close();
+        }},
+        h('h4',null,'文风'),options('customStyle',['沿用线下设置','自定义']),
+        draft.customStyle ? h('textarea',{'aria-label':'自定义文风',required:true,rows:4,className:'tv-area',
+            value:draft.style||'',onChange:event=>change('style',event.target.value)}) : null,
+        h('h4',null,'字数'),h('div',{className:'scene-length'},
+            options('customLength',['沿用线下','自定义字数']),
+            h('input',{type:'number',min:1,step:1,inputMode:'numeric','aria-label':'字数',required:!!draft.customLength,
+                disabled:!draft.customLength,value:draft.length||'',onChange:event=>change('length',event.target.value)})),
+        h('h4',null,'视角'),options('perspective',['沿用线下','第一人称','第二人称','第三人称']),
+        h('button',{className:'tv-btn',type:'submit'},'Done')));
+}

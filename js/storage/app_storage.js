@@ -2615,6 +2615,12 @@
       locationAddressTranslation: scopeValue1097("locationAddressTranslation", "addressTranslation", scopeValue1091.locationAddress || scopeValue1091.address ? "" : scopeValue1096.translation, 160)
     };
   }
+  function travelMessageFields(message) {
+    if (!["travel_invite", "travel_reply"].includes(message.type)) return {};
+    const {tripId, destination, startDate, days, note} = message;
+    return {tripId, destination, startDate, days, note,
+      ...(message.inviteStatus === "rejected" ? {inviteStatus: "rejected"} : {})};
+  }
   function scopeValue171(scopeValue1104, scopeValue1105, scopeValue1106) {
     const scopeValue1107 = scopeValue1105 || {};
     const scopeValue1108 = scopeValue167(scopeValue1107, scopeValue1106);
@@ -2718,6 +2724,7 @@
       contactActionStatus: ["idle", "added", "request_pending", "request_accepted", "request_rejected"].includes(scopeValue1107.contactActionStatus) ? scopeValue1107.contactActionStatus : "idle",
       contactRequestId: typeof scopeValue1107.contactRequestId === "string" ? scopeValue1107.contactRequestId : "",
       inviteStatus: ["pending", "accepted", "declined", "superseded"].includes(scopeValue1107.inviteStatus) ? scopeValue1107.inviteStatus : "",
+      ...travelMessageFields(scopeValue1107),
       acceptedAt: Math.max(0, Number(scopeValue1107.acceptedAt) || 0),
       respondedAt: Math.max(0, Number(scopeValue1107.respondedAt) || 0),
       summary: typeof scopeValue1107.summary === "string" ? scopeValue1107.summary : "",
@@ -2947,6 +2954,7 @@
       contactActionStatus: ["idle", "added", "request_pending", "request_accepted", "request_rejected"].includes(scopeValue1137.contactActionStatus) ? scopeValue1137.contactActionStatus : "idle",
       contactRequestId: scopeValue1137.contactRequestId || "",
       inviteStatus: ["pending", "accepted", "declined", "superseded"].includes(scopeValue1137.inviteStatus) ? scopeValue1137.inviteStatus : "",
+      ...travelMessageFields(scopeValue1137),
       acceptedAt: Math.max(0, Number(scopeValue1137.acceptedAt) || 0),
       respondedAt: Math.max(0, Number(scopeValue1137.respondedAt) || 0),
       summary: scopeValue1137.summary || "",
@@ -5254,7 +5262,7 @@
   function scopeValue248(scopeValue1705) {
     const scopeValue1706 = /^(?:image|voice|voice_message|audio|video|sticker|file)$/i.test(String(scopeValue1705.type || ""));
     const scopeValue1707 = ["id", "order", "role", "type", "timestamp", "content", "text", "transcript", "translation", "replyTo", "senderName", "speaker", "dateText", "title", "description", "statusText", "noticeKind", "familyCardSpend", "familyCardId", "familyCardStatus", "paymentAction", "previousLimit", "shopGift", "giftName", "giftValue", "giftDescription", "giftStatus", "giftPaymentMethod", "remarkChange", "offlineMode", "offlineScene", "offlineAction", "offlineSessionId", "endedAt", "duration", "callMessages", "summary", "rawSummary", "requestStatus", "memoryRequestId", "memoryPayload", "decidedAt", "excludedFromContext", "deliveryStatus", "locationName", "locationAddress", "locationNameTranslation", "locationAddressTranslation", "stickerName", "contactName", "contactRealName", "payKind", "amount", "status", "payload", "invitationText", "place", "inviteStatus", "respondedAt"];
-    const scopeValue1708 = {};
+    const scopeValue1708 = travelMessageFields(scopeValue1705);
     for (const scopeValue1709 of scopeValue1707) {
       if (!Object.prototype.hasOwnProperty.call(scopeValue1705, scopeValue1709)) continue;
       const scopeValue1710 = scopeValue1705[scopeValue1709];
