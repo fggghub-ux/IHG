@@ -2623,6 +2623,55 @@ Generate replies and thoughts grounded in this exact public Moment topic.`,
             });
         }
     }
+    const momentMinute = 60000;
+    const momentHour = 60 * momentMinute;
+    const momentDay = 24 * momentHour;
+    let momentTimeTimer;
+
+    function momentPublishedAt(value) {
+        if (value == null || String(value).trim() === '') return NaN;
+        const numeric = Number(value);
+        return Number.isFinite(numeric) ? numeric : Date.parse(value);
+    }
+
+    function momentAge(publishedAt, now) {
+        const elapsed = Math.max(0, now - publishedAt);
+        if (elapsed < momentHour) {
+            const minutes = Math.max(1, Math.floor(elapsed / momentMinute));
+            return { label: minutes + ' min ago', next: publishedAt + (minutes + 1) * momentMinute };
+        }
+        if (elapsed < momentDay) {
+            const hours = Math.floor(elapsed / momentHour);
+            return { label: hours + (hours === 1 ? ' hr ago' : ' hrs ago'), next: publishedAt + (hours + 1) * momentHour };
+        }
+        const days = Math.floor(elapsed / momentDay);
+        return { label: days === 1 ? 'Yesterday' : days + ' days ago', next: publishedAt + (days + 1) * momentDay };
+    }
+
+    function refreshMomentTimes() {
+        clearTimeout(momentTimeTimer);
+        if (document.hidden || !momentsContent?.classList.contains('active')) return;
+        const now = Date.now();
+        let nextUpdate = Infinity;
+        for (const node of momentsContent.querySelectorAll('#moments-list .moment-time[data-published-at]')) {
+            const { label, next } = momentAge(Number(node.dataset.publishedAt), now);
+            if (node.textContent !== label) node.textContent = label;
+            nextUpdate = Math.min(nextUpdate, next);
+        }
+        if (Number.isFinite(nextUpdate)) {
+            momentTimeTimer = setTimeout(refreshMomentTimes, Math.min(momentDay, nextUpdate - now));
+        }
+    }
+
+    const momentTimeList = document.getElementById('moments-list');
+    if (momentsContent && momentTimeList) {
+        const observer = new MutationObserver(refreshMomentTimes);
+        observer.observe(momentTimeList, { childList: true });
+        observer.observe(momentsContent, { attributeFilter: ['class'] });
+        document.addEventListener('visibilitychange', refreshMomentTimes);
+        window.addEventListener('pageshow', refreshMomentTimes);
+    }
+
     function createMomentElement(m_3) {
         const item_8 = document.createElement('div');
         item_8.className = 'moment-item';
@@ -2702,7 +2751,7 @@ Generate replies and thoughts grounded in this exact public Moment topic.`,
         const currentMyName = getCurrentMomentsIdentity().name || 'Me',
             hasLiked = m_3.likes && m_3.likes.includes(currentMyName),
             likeText = hasLiked ? '取消' : '赞',
-            value_532 = window.imApp.formatTime ? window.imApp.formatTime(m_3.time) : '',
+            publishedAt = momentPublishedAt(m_3.time),
             momentTranslation = String(m_3.translation || '').trim(),
             value_534 = momentTranslation
                 ? '<div class="moment-translation">' +
@@ -2731,8 +2780,8 @@ Generate replies and thoughts grounded in this exact public Moment topic.`,
             text_525 +
             `
                 <div class="moment-footer">
-                    <div class="moment-time-actions"><span class="moment-time">` +
-            escapeMomentHtml(value_532) +
+                    <div class="moment-time-actions"><span class="moment-time"${Number.isFinite(publishedAt) ? ` data-published-at="${publishedAt}"` : ''}>` +
+            (Number.isFinite(publishedAt) ? momentAge(publishedAt, Date.now()).label : '') +
             '</span>' +
             translationButtonHtml +
             `</div>
@@ -2932,6 +2981,8 @@ Generate replies and thoughts grounded in this exact public Moment topic.`,
                 .map(
                     (value_583) =>
                         value_583.id +
+                        ':' +
+                        value_583.time +
                         ':' +
                         value_583.text?.slice(0, 20) +
                         ':' +
