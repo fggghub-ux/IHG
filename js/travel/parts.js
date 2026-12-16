@@ -482,23 +482,39 @@ function xs({
     })
 }
 
-function re({
-    open: s,
-    onClose: t,
-    children: a
-}) {
-    return s ? e.jsxs(xs, {
-        children: [e.jsx("div", {
-            className: "tv-scrim",
-            onClick: t
-        }), e.jsxs("div", {
-            className: "tv-sheet",
-            role: "dialog",
-            children: [e.jsx("div", {
-                className: "grab"
-            }), a]
-        })]
-    }) : null
+function re({open, onClose, children}) {
+    const [mounted, setMounted] = w.useState(open);
+    const [active, setActive] = w.useState(false);
+    w.useEffect(() => {
+        if (!open) {
+            setActive(false);
+            if (!mounted) return;
+            const timeout = setTimeout(() => setMounted(false), 360);
+            return () => clearTimeout(timeout);
+        }
+        if (!mounted) {
+            setMounted(true);
+            return;
+        }
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => setActive(true));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [open, mounted]);
+    if (!mounted) return null;
+    return e.jsx(xs, {
+        children: e.jsx("div", {
+            className: "bottom-sheet-overlay tv-scrim" + (active ? " active" : ""),
+            onClick: event => {
+                if (event.target === event.currentTarget) onClose();
+            },
+            children: e.jsxs("div", {
+                className: "bottom-sheet tv-sheet",
+                role: "dialog",
+                children: [e.jsx("div", {className: "grab"}), children]
+            })
+        })
+    });
 }
 
 function ke({
@@ -1370,8 +1386,9 @@ function Vt({
             e.jsxs('div',{className:'scene-time',children:[e.jsx('span',{children:'Time'}),te(s,v).slice(5).replace('-','.'),' ',S||'—',e.jsx('i',{'aria-hidden':true})]})
         ]}),
         e.jsx(Confirm,{open:!!removal,onClose:()=>requestRemoval(null),title:'删除',message:'确定要删除这段内容吗？',confirm:{label:'确定',onClick:()=>ks(removal)}}),
-        settings && e.jsx(SceneSettings,{value:o.travel.sceneWriting?.[t.id],close:()=>showSettings(false),
-            save:value=>updateTravel(tv=>({sceneWriting:{...tv.sceneWriting,[t.id]:value}}))}),
+        e.jsx(WritingSheet,{title:'现场设置',open:settings,onClose:()=>showSettings(false),
+            children:e.jsx(SceneSettings,{value:o.travel.sceneWriting?.[t.id],close:()=>showSettings(false),
+            save:value=>updateTravel(tv=>({sceneWriting:{...tv.sceneWriting,[t.id]:value}}))})}),
         e.jsx(Confirm,{open:!!rewrite,onClose:()=>ask(null),title:'重写',message:'确定要重写这段内容吗？',confirm:{label:'确定',onClick:()=>Ss(rewrite)}}),
         e.jsxs("div",{
             className: "tv-livebody",
@@ -2404,8 +2421,7 @@ function SceneSettings({value={},close,save}) {
     const options = (key,labels) => h('div',{className:'tv-seg2'},...labels.map((label,i)=>
         h('button',{type:'button',key:label,className:(draft[key]||0)===i?'on':'',
             'aria-pressed':(draft[key]||0)===i,onClick:()=>change(key,i)},label)));
-    return h(WritingSheet,{title:'现场设置',open:true,onClose:close},
-        h('form',{className:'scene-settings',onSubmit:event=>{
+    return h('form',{className:'scene-settings',onSubmit:event=>{
             event.preventDefault();
             if(draft.customStyle && !draft.style?.trim())return window.showToast?.('请填写文风');
             save(draft);
@@ -2419,5 +2435,5 @@ function SceneSettings({value={},close,save}) {
             h('input',{type:'number',min:1,step:1,inputMode:'numeric','aria-label':'字数',required:!!draft.customLength,
                 disabled:!draft.customLength,value:draft.length||'',onChange:event=>change('length',event.target.value)})),
         h('h4',null,'视角'),options('perspective',['沿用线下','第一人称','第二人称','第三人称']),
-        h('button',{className:'tv-btn',type:'submit'},'Done')));
+        h('button',{className:'tv-btn',type:'submit'},'Done'));
 }

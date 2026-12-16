@@ -166,6 +166,8 @@
 .tv-send:disabled{opacity:.3}
 .tv-scrim{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(20,20,20,.28);z-index:30}
 .tv-sheet{position:absolute;left:0;right:0;bottom:0;max-height:min(86%,calc(var(--vv-height, 100vh) - var(--sat, 0px) - 12px));overflow-y:auto;border-radius:24px 24px 0 0;background:#fff;box-shadow:0 -10px 30px -18px #00000059;padding:10px 18px calc(var(--sab, 0px) + 22px);z-index:31}
+.tv .bottom-sheet-overlay.tv-scrim{z-index:31}
+.tv .bottom-sheet.tv-sheet{display:block}
 .tv-sheet .grab{width:36px;height:4px;border-radius:2px;background:#d8d8d4;margin:0 auto 14px}
 .tv-sheet h3{margin:0;font-size:16px;font-weight:600}
 :is(.tv-mode,.tv-seg2){display:flex;border-radius:999px;background:var(--tv-fill);padding:2px}
@@ -665,7 +667,9 @@ to{transform:none}
 .tv :is(.tv-input,.tv-area,.tr-modal input),.tv :is(.tv-input,.tv-area,.tr-modal input)::placeholder{color:#85858b}
 .tv .tv-seg.done .ti{color:#38383c}
 .tv .tv-seg.now .tm{color:var(--tv-ink)}
-.tv .tv-field>span:first-child,.tv :is(input,textarea)::placeholder,.tv .tv-field .tv-s,.tv .itinerary .tv-tabs button:not(.on){color:var(--tv-ink3);opacity:1}
+.tv .itinerary .tv-tabs button:not(.on){color:var(--tv-ink3);opacity:1}
+.tv .tv-field>span:first-child,.tv .tv-field .tv-s,.tv .tv-field :is(input,textarea)::placeholder{color:#505056;opacity:1}
+.tv :is(input,textarea)::placeholder{color:var(--tv-ink3);opacity:1}
 .tv .passport-note{font-size:13px;line-height:1.4;margin-top:14px;color:#85858e}
 .tv-jv .tv-livebody [style*="--j-ink2"]{font-weight:400;line-height:normal}
 .tv-jv .tv-livebody [style*="--j-ink2"] :where(div,span,b,small){font-family:inherit!important}

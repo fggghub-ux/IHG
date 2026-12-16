@@ -1969,21 +1969,20 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             row_5?.classList?.contains('unblock-request-row')
         )
             return;
+        const bubble = row_5.querySelector('.chat-bubble') || row_5.querySelector('.sticker-message-wrap, .travel-invite');
+        if (!bubble) return;
         contextMenuSession++;
         if (navigator.vibrate) navigator.vibrate(50);
         window.imData.currentActiveRow = row_5;
         row_5.classList.add('message-active');
-        const bubble =
-            row_5.querySelector('.chat-bubble') || row_5.querySelector('.sticker-message-wrap');
-        if (!bubble) return;
         const value_160 = document.getElementById('app') || document.body,
             screenRect_2 = value_160.getBoundingClientRect(),
             sourceBubbleRect = bubble.getBoundingClientRect(),
             isUserRow = row_5.classList.contains('user-row'),
             menuWidth = Math.min(screenRect_2.width - 32, 300),
-            retainsCardAppearance = bubble.matches('.im-contact-card-bubble, .im-file-card'),
+            retainsCardAppearance = bubble.matches('.im-contact-card-bubble, .im-file-card, .travel-invite'),
             isCardBubble =
-                bubble.classList.contains('im-card-bubble') ||
+                bubble.matches('.im-card-bubble, .travel-invite') ||
                 !!bubble.querySelector(
                     '.chat-link-card, .chat-fake-link-card, .cash-transfer-card, .family-invitation-card, .voice-call-record-card',
                 ),

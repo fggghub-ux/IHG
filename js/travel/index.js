@@ -1,4 +1,4 @@
-import {Scene,Album} from "./parts.js?v=3";
+import {Scene,Album} from "./parts.js?v=5";
 import {
     r as w,
     j as s,
@@ -63,7 +63,7 @@ import {
     h as gs,
     j as Ge,
     k as Je
-} from "./parts.js?v=3";
+} from "./parts.js?v=5";
 import {
     genSuggest as Xe,
     genPrepTalk as Ze,

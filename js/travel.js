@@ -3,7 +3,7 @@
     let modules;
     function loadModules() {
         return modules ||= Promise.all([
-            import('./travel/react.js'), import('./travel/index.js?v=3'), import('./travel/host.js?v=3')
+            import('./travel/react.js'), import('./travel/index.js?v=5'), import('./travel/host.js?v=3')
         ]).catch(error => { modules = null; throw error; });
     }
     loadModules().catch(() => {});
@@ -192,7 +192,7 @@
         const add=(tag,value,click,parent=card)=>{
             const el=document.createElement(tag);
             el.textContent=value;
-            if(click)el.onclick=event=>{event.stopPropagation();click().catch(error=>window.showToast(error.message))};
+            if(click)el.onclick=event=>{event.stopPropagation();if(Date.now() < window.imData?.suppressCardClickUntil)return;click().catch(error=>window.showToast(error.message))};
             (tag==='button'?footer:parent).append(el);
         };
         add('small','TRAVEL',null,footer);
