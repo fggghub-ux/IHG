@@ -14996,9 +14996,8 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 /* Built-in message layout choices for character chats. */
-.active-chat-interface.im-chat-single.separate-bubbles .chat-row.has-prev { margin-top: 4px; }
-.active-chat-interface.im-chat-single.separate-bubbles .chat-row:is(.user-row, .ai-row) .chat-bubble:not(.im-card-bubble) {
-    border-radius: 20px !important;
+.im-chat-char.separate-bubbles .ins-chat-messages .chat-row.has-prev:not(.im-quoted-row):has(.chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)) {
+    margin-top: 9px;
 }
 .active-chat-interface.im-chat-char .ins-chat-messages .chat-row.im-quoted-row[data-quote-author] {
     display: grid;
@@ -19239,6 +19238,7 @@ button.moment-private-chat-bubble.has-translation {
     mask-composite: add;
 }
 .im-chat-char .chat-row:not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+.im-chat-char.separate-bubbles .chat-row:not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
 #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
     content: '';
     position: absolute;
@@ -19258,10 +19258,12 @@ button.moment-private-chat-bubble.has-translation {
 }
 @supports (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, hline to min(19.5px, 100% - 17.5px), curve by 1px 1px with 0 0 / 1px 1px, close)) {
     :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row):not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+    :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]).separate-bubbles .chat-row:is(.ai-row, .user-row):not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
     #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone:is(.ai-row, .user-row):not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
         background: transparent;
     }
     .im-chat-char .chat-row:not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+    .im-chat-char.separate-bubbles .chat-row:not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
     #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
         width: 100%;
         height: calc(100% + 7px);
