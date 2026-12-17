@@ -1612,7 +1612,7 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                 'position:absolute;inset:0;z-index:90;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;';
             element_392.innerHTML = `
                 <div style="width:min(100%,360px);background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.24);">
-                    <div class="location-composer-map location-map-art" style="height:136px;position:relative;overflow:hidden;" aria-hidden="true"><span class="location-map-marker"></span></div>
+                    <div class="location-composer-map location-map-art" aria-hidden="true"><span class="location-map-label"></span></div>
                     <div style="padding:18px;display:flex;flex-direction:column;gap:12px;">
                         <div style="font-size:18px;font-weight:800;color:#242424;">发送位置</div>
                         <input class="location-composer-name" maxlength="80" placeholder="地点名（必填）" style="height:44px;border:1px solid #cecece;border-radius:12px;background:#fafafa;color:#242424;padding:0 12px;font-size:15px;outline:none;box-sizing:border-box;">
@@ -1628,6 +1628,10 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
             const locationComposerAddressElement = element_392.querySelector(
                         '.location-composer-address',
                     );
+            const mapLabel = element_392.querySelector('.location-map-label');
+            textarea.addEventListener('input', () => {
+                mapLabel.textContent = textarea.value.trim();
+            });
             const value_393 = () => element_392.remove();
             element_392.addEventListener('click', (event_394) => {
                 if (

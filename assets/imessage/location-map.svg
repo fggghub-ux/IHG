@@ -1,1 +1,52 @@
-<svg xmlns='http://www.w3.org/2000/svg' width='236' height='200' viewBox='0 0 236 200'><rect width='236' height='200' fill='#f2ede4'/><path d='M-10,-10 L160,-10 C140,25 90,45 60,50 C20,55 -10,80 -10,95 Z' fill='#bfe4a3' opacity='.88'/><path d='M-10,140 C45,135 85,145 92,170 C96,192 65,210 -10,210 Z' fill='#bfe4a3' opacity='.88'/><path d='M-10,95 C45,90 120,95 155,40 C170,15 175,-10 195,-10 L225,-10 C215,25 195,58 175,82 C145,118 70,128 -10,140 Z' fill='#7bc9fb'/><g fill='#ded9cd'><rect x='15' y='18' width='22' height='16' rx='2'/><rect x='48' y='15' width='26' height='18' rx='2'/><rect x='90' y='12' width='30' height='20' rx='2'/><rect x='190' y='95' width='28' height='18' rx='2'/><rect x='195' y='125' width='32' height='20' rx='2'/><rect x='140' y='145' width='35' height='22' rx='2'/><rect x='105' y='165' width='30' height='18' rx='2'/><rect x='150' y='172' width='35' height='20' rx='2'/></g><g stroke='#d0cac0' stroke-width='7.5' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M-10,35 C50,35 125,25 175,-10'/><path d='M-10,155 C70,145 150,140 246,180'/><path d='M175,85 C185,115 190,160 205,210'/></g><g stroke='#ffffff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'><path d='M-10,35 C50,35 125,25 175,-10'/><path d='M-10,155 C70,145 150,140 246,180'/><path d='M175,85 C185,115 190,160 205,210'/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="sea" x2=".5" y2="1">
+      <stop stop-color="#344c9c"/><stop offset="1" stop-color="#1c3067"/>
+    </linearGradient>
+    <linearGradient id="pin" x2="0" y2="1">
+      <stop stop-color="#a5ffa2"/><stop offset="1" stop-color="#397a48"/>
+    </linearGradient>
+    <linearGradient id="shop" x2="0" y2="1">
+      <stop stop-color="#eceff7"/><stop offset="1" stop-color="#797f8c"/>
+    </linearGradient>
+    <linearGradient id="bed" x2="0" y2="1">
+      <stop stop-color="#c69bdc"/><stop offset="1" stop-color="#6b4389"/>
+    </linearGradient>
+    <pattern id="blocks" width="92" height="68" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+      <path d="M0 1H92M2 0V68M2 24H57V0M30 24V68M30 49H92M76 49V68" stroke="#667689" stroke-width="1.6" fill="none"/>
+    </pattern>
+    <clipPath id="land">
+      <path d="M0 0H640V259L601 258 543 271 505 285 470 285 401 308 342 316 263 355 231 358 211 392 169 413 161 398 148 399 150 427 126 438 103 435 91 453 54 447 0 468Z"/>
+    </clipPath>
+  </defs>
+  <rect width="640" height="640" fill="url(#sea)"/>
+  <path d="M0 488L39 474 77 511 46 560 21 566 0 544ZM75 617L101 598 135 640H97Z" fill="#115859"/>
+  <path d="M153 418Q267 549 133 582L98 588M168 417Q282 556 139 590L102 599" fill="none" stroke="#31487e" stroke-width="2"/>
+  <g clip-path="url(#land)">
+    <rect width="640" height="480" fill="#3a465b"/>
+    <path fill="#105859" d="M19 0H201L174 23 92 41 63 119 0 102ZM0 132L59 147 105 186 57 213 0 244ZM0 354L47 368 86 440 22 466ZM207 0H364L320 85 259 127 288 40ZM354 188L437 151 494 176 470 199 386 205ZM471 0L543 76 528 116 472 83ZM547 0H640V97L604 75 579 37 548 49ZM602 140L640 166V263L501 303 456 269 532 264ZM79 276L127 261 172 303 139 327 101 313ZM136 141L168 104 191 142 161 158ZM250 246L297 224 316 256 282 290ZM0 288L43 280 36 328 0 332ZM334 316L412 262 435 275 480 247 526 272 383 326ZM137 375L226 315 254 358 192 410Z"/>
+    <path fill="url(#blocks)" opacity=".62" d="M0 0H158L126 157 230 222 154 357 0 446ZM203 261L378 205 519 175 557 264 231 375ZM414 0H640V147L506 123Z"/>
+    <path fill="#244372" d="M358 0L399 54 380 122 321 169 301 143 346 36ZM640 30L607 95 598 135 621 175 640 133ZM144 402L110 353 147 316 198 290 211 314 153 339 168 377Z"/>
+    <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <path stroke="#616f82" stroke-width="2" d="M0 77L82 122 189 52 259 78 274 148M52 0Q101 124 64 187T154 246L187 273 236 238M181 0L196 137 138 178 94 239 39 251 0 231M255 0L234 67 169 86 209 165 253 199 322 181M0 298L145 371 152 421M117 0L148 67 202 42 278 53 327 12M459 0L438 119 507 159 577 83 640 95M484 55L628 246M287 333L275 249 365 216 397 284M92 408L73 334 115 278 134 201M64 324L150 267 198 207 269 214 291 165"/>
+      <path stroke="#8b9bb9" stroke-width="5" d="M17 0L20 98 43 115 59 143 56 159 42 166 0 165M0 211L21 223 67 207 123 210Q167 194 202 246L241 236 319 223 402 186 454 184 529 126Q550 120 568 142L585 164 614 178 640 116M135 0Q134 26 145 51C150 77 123 90 132 124L152 193Q157 225 106 251C76 260 92 278 67 296C53 312 91 321 75 359Q53 393 0 422M131 155L166 151 189 155 207 149 235 164 267 154 303 172Q342 188 359 161L402 130 422 86 419 28 437 0M202 246Q196 269 214 309L202 346 143 349 111 366M204 246Q240 237 240 213C239 194 277 194 293 167L294 131 340 21 366 0 453 37 534 75Q549 89 558 134M201 346L277 341 366 310 410 295 468 277 506 275 563 250 614 178M0 406L46 433 133 433"/>
+    </g>
+  </g>
+  <g stroke="#172338" stroke-width="5" opacity=".55" fill="#101629">
+    <circle cx="132" cy="348" r="30"/><circle cx="256" cy="310" r="30"/><circle cx="319" cy="316" r="18"/>
+  </g>
+  <g stroke="#283044" stroke-width="3">
+    <circle cx="132" cy="343" r="30" fill="url(#shop)"/><circle cx="132" cy="388" r="4" fill="#afb6c4"/>
+    <circle cx="256" cy="305" r="30" fill="url(#pin)"/><circle cx="256" cy="351" r="4" fill="#6abf72"/>
+    <circle cx="319" cy="311" r="18" fill="url(#bed)"/>
+  </g>
+  <path fill="#26272b" transform="translate(118 326) scale(.07)" d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/>
+  <circle cx="256" cy="299" r="8" fill="#16351e"/>
+  <path fill="#16351e" d="M254 309H258L257 321H255Z"/>
+  <path fill="#312139" d="M308 305H310V312H313V307H325Q330 307 330 312V318H328V315H310V318H308Z"/>
+  <g font-family="Arial,sans-serif" font-size="20" font-weight="bold" stroke="#182138" stroke-width="5" stroke-linejoin="round" paint-order="stroke">
+    <text x="132" y="418" text-anchor="middle" fill="#f4f4f7">Apple Store</text>
+    <text x="342" y="318" fill="#d9a9ec">Hotel</text>
+    <text x="306" y="515" text-anchor="middle" fill="#698bbd" stroke="#203569">Strait</text>
+  </g>
+</svg>

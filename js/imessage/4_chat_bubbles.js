@@ -4812,7 +4812,6 @@ if (msg_10.type === "group_announcement") {
             return card;
         });
         const cardOrder = cards.slice();
-        const stackSide = summary.classList.contains('is-user') ? -1 : 1;
 
         let suppressClickUntil = 0;
         const stackMotion = {
@@ -4827,8 +4826,8 @@ if (msg_10.type === "group_announcement") {
                     card.style.opacity = depth < 3 ? '1' : '0';
                     if (depth === 0) card.style.transform = 'translateX(0) rotate(0deg) scale(1)';
                     else {
-                        const offset = stackSide * (8 + (depth - 1) * 7);
-                        const rotation = stackSide * 2.2 * Math.min(depth, 3);
+                        const offset = 8 + (depth - 1) * 7;
+                        const rotation = 2.2 * Math.min(depth, 3);
                         const scale = Math.max(.82, 1 - .055 * depth);
                         card.style.transform = `translateX(${offset}px) rotate(${rotation}deg) scale(${scale})`;
                     }
@@ -4859,12 +4858,12 @@ if (msg_10.type === "group_announcement") {
                 current.style.transform = `translateX(${x}px) rotate(${rotation}deg) scale(${scale})`;
                 current.style.zIndex = progress < .5 ? '110' : '98';
                 if (next) {
-                    next.style.transform = `translateX(${stackSide * (8 * (1 - progress))}px) rotate(${stackSide * (2.2 * (1 - progress))}deg) scale(${.945 + .055 * progress})`;
+                    next.style.transform = `translateX(${8 * (1 - progress)}px) rotate(${2.2 * (1 - progress)}deg) scale(${.945 + .055 * progress})`;
                     next.style.opacity = '1';
                     next.style.zIndex = '105';
                 }
                 if (third) {
-                    third.style.transform = `translateX(${stackSide * (15 - 7 * progress)}px) rotate(${stackSide * (4.4 - 2.2 * progress)}deg) scale(${.89 + .055 * progress})`;
+                    third.style.transform = `translateX(${15 - 7 * progress}px) rotate(${4.4 - 2.2 * progress}deg) scale(${.89 + .055 * progress})`;
                     third.style.opacity = '1';
                 }
             },
@@ -5892,7 +5891,6 @@ if (msg_10.type === "group_announcement") {
                     <button type="button" class="location-detail-close" aria-label="关闭"><i class="fas fa-times"></i></button>
                 </div>
                 <div class="location-detail-map location-map-art" aria-hidden="true">
-                    <span class="location-map-marker"></span>
                     <span class="location-map-label">` + escapeHtml(value_486) + `</span>
                 </div>
                 <div class="location-detail-copy">
@@ -5992,7 +5990,6 @@ if (msg_10.type === "group_announcement") {
                 escapeHtml(value_506) +
                 `">
                 <div class="location-message-map location-map-art" aria-hidden="true">
-                    <span class="location-map-marker"></span>
                     <span class="location-map-label">` + escapeHtml(value_506) + `</span>
                 </div>
                 <div class="location-message-copy">
