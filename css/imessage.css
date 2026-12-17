@@ -19759,16 +19759,22 @@ button.moment-private-chat-bubble.has-translation {
 
 .im-chat-single.im-chat-char {
     --im-turn-margin: 7px;
+    --im-bar-top: max(57px, env(safe-area-inset-top, 0px));
     --im-bar-bottom: max(27px, env(safe-area-inset-bottom, 0px));
     --im-bar-side: max(27px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --im-chat-input-space: calc(40px + var(--im-bar-bottom));
+}
+@media (orientation: portrait) {
+    .app-android-phone .im-chat-single.im-chat-char {
+        --im-bar-top: max(42px, env(safe-area-inset-top, 0px));
+    }
 }
 .im-chat-single.im-chat-char .chat-row.user-row + .chat-row.user-row.has-prev,
 .im-chat-single.im-chat-char .chat-row.ai-row + .chat-row.ai-row.has-prev {
     margin-top: 1px;
 }
 .im-chat-single.im-chat-char .chat-sticky-container.is-friend {
-    padding-bottom: 0;
+    padding: var(--im-bar-top) 0 0;
     background: transparent;
     border: 0;
 }
@@ -19784,14 +19790,11 @@ button.moment-private-chat-bubble.has-translation {
     -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
     mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
 }
-.app-ipad-layout .im-chat-single.im-chat-char .chat-sticky-container.is-friend {
-    padding-top: max(57px, env(safe-area-inset-top, 0px));
-}
-.app-ipad-layout .im-chat-single.im-chat-char .im-chat-top-bar {
+.im-chat-single.im-chat-char .im-chat-top-bar {
     min-height: 90px;
 }
-.app-ipad-layout .im-chat-single.im-chat-char .ins-chat-messages {
-    padding-top: max(151px, calc(94px + env(safe-area-inset-top, 0px)));
+.im-chat-single.im-chat-char .ins-chat-messages {
+    padding-top: calc(var(--im-bar-top) + 94px);
 }
 .im-chat-single.im-chat-char :is(.im-chat-back-btn, .im-chat-icon-btn, .im-chat-title-wrap, .ins-input-icon),
 .im-chat-single.im-chat-char .ins-chat-input-wrapper::before {
@@ -19807,7 +19810,7 @@ button.moment-private-chat-bubble.has-translation {
         inset 0 0 6px rgba(255,255,255,.48),
         0 1px 3px rgba(0,0,0,.035);
 }
-.app-ipad-layout .im-chat-single.im-chat-char :is(.im-chat-header-main, .im-chat-back-btn, .im-chat-actions, .im-chat-back-restore-hotspot) {
+.im-chat-single.im-chat-char :is(.im-chat-header-main, .im-chat-back-btn, .im-chat-actions, .im-chat-back-restore-hotspot) {
     top: 0;
 }
 .im-chat-single.im-chat-char :is(.im-chat-back-btn:not(.has-count), .im-chat-icon-btn) {
@@ -19927,6 +19930,7 @@ button.moment-private-chat-bubble.has-translation {
 }
 @media (orientation: landscape) and (max-height: 500px) {
     .im-chat-single.im-chat-char {
+        --im-bar-top: max(8px, env(safe-area-inset-top, 0px));
         --im-bar-bottom: max(8px, env(safe-area-inset-bottom, 0px));
     }
 }
