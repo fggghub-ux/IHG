@@ -12,7 +12,7 @@
     z-index: 150;
     display: flex;
     flex-direction: column;
-    padding-top: var(--safe-top); /* 移除写死的 44px 顶栏距离，适配主界面 */
+    padding-top: var(--safe-top);
     transform: translateX(100%);
     visibility: hidden;
     contain: layout paint style;

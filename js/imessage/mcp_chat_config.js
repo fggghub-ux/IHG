@@ -123,5 +123,4 @@
             return handleAction_7();
         },
     };
-    console.log('[MCP Config] Module loaded');
 })();

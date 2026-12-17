@@ -622,9 +622,7 @@
   let isWtGenerating = false;
   window.tkTriggerWtApi = async function (event_104) {
     event_104 && (event_104.stopPropagation(), event_104.type === "touchend" && event_104.cancelable && event_104.preventDefault());
-    console.log("[一起看] 触发 API 调用逻辑");
     if (isWtGenerating) {
-      console.log("[一起看] 拦截: 正在生成中");
       if (window.showToast) window.showToast("Replying...");
       return;
     }
@@ -648,7 +646,7 @@
       if (window.showToast) window.showToast("请在系统设置中配置 API");
       return;
     }
-    console.log("[一起看] 准备调用 API, Char:", char_12.name), isWtGenerating = true;
+    isWtGenerating = true;
     if (window.showToast) window.showToast("Preparing Interaction...");
     let currentVideo = null;
     try {

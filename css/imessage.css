@@ -28,7 +28,7 @@
     height: 100%;
     background-color: #fff;
     display: flex;
-    /* display: none; Removed to allow transition from .app-view */
+
     flex-direction: column;
     z-index: 200;
     padding-top: 0 !important; /* Override .app-view padding */
@@ -6792,7 +6792,7 @@ button.group-private-chat-detail-bubble {
     font-size: 14px;
 }
 
-/* 占位文本样式，后续可以根据实际内容替换 */
+
 .offline-chat-placeholder {
     color: #8e8e93;
     text-align: center;
@@ -8621,8 +8621,8 @@ input:checked + .slider:before {
     background: rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: column;
-    align-items: stretch; /* 修改为 stretch 以便内部元素控制宽度 */
-    padding: 0; /* 移除外层 padding */
+    align-items: stretch;
+    padding: 0;
 }
 
 #moment-detail-overlay .bottom-sheet > * {
@@ -8902,7 +8902,7 @@ input:checked + .slider:before {
     flex-shrink: 0;
 }
 
-/* Pinned Bubble Style - CHANGED to text only */
+
 .pinned-bubble {
     font-size: 24px;
     font-weight: 600;

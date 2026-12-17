@@ -3695,12 +3695,6 @@
         "Authorization": "Bearer " + localValue1927.apiKey,
         "X-U2-Silent-Errors": "1"
       };
-      console.log("[iMessage API] request start", {
-        "endpoint": localValue1926,
-        "model": localValue1927.model || "",
-        "messageCount": Array.isArray(localValue1928) ? localValue1928.length : 0,
-        "timeoutMs": localValue1929
-      });
       const localValue1937 = localValue2.sFygH(typeof globalThis.u2Api?.["fetchChatCompletion"], "function"),
         localValue1938 = localValue1937 ? globalThis.u2Api.fetchChatCompletion : fetch,
         localValue1939 = {
@@ -3778,8 +3772,7 @@
     const localValue1966 = new AbortController();
     let localValue1967 = "",
       localValue1968 = null;
-    const localValue1969 = Date.now(),
-      localValue1970 = () => localValue1966.abort(),
+    const localValue1970 = () => localValue1966.abort(),
       localValue1971 = () => {
         globalThis.u2ApiConsole?.markTimeout(localValue1966.signal);
         localValue1967 = "response", localValue1966.abort();
@@ -3837,10 +3830,7 @@
         localValue1984.cause = localValue1983;
         throw localValue115("ApiResponseError", "API returned invalid JSON", localValue1984);
       }
-      return console.log("[iMessage API] response completed", {
-        "endpointHost": localValue116(localValue1960),
-        "durationMs": localValue2.PxVRu(Date.now(), localValue1969)
-      }), localValue1980;
+      return localValue1980;
     } catch (localValue1985) {
       if (localValue1967 && (localValue1985?.["name"] === "AbortError" || localValue1966.signal.aborted)) throw localValue115("TimeoutError", "API request timed out during " + localValue1967, {
         "timeoutPhase": localValue1967,
@@ -3866,17 +3856,9 @@
       if (localValue1995 <= 0) throw localValue115("TimeoutError", "API request exceeded the total deadline", {
         "timeoutPhase": "total"
       });
-      const localValue1996 = {
-        ...localValue1991
-      };
-      localValue1996.attempt = localValue1993, console.log("[iMessage API] chat attempt start", localValue1996);
       try {
         const localValue1997 = await localValue120(localValue1986, localValue1987, localValue1988, localValue1989, localValue1995, localValue1990);
-        return console.log("[iMessage API] chat attempt succeeded", {
-          ...localValue1991,
-          "attempt": localValue1993,
-          "durationMs": Date.now() - localValue1994
-        }), localValue1997;
+        return localValue1997;
       } catch (localValue1998) {
         const localValue1999 = localValue1993 < localValue114 && !localValue1989?.["signal"]?.["aborted"] && localValue118(localValue1998);
         console.warn("[iMessage API] chat attempt failed", {
@@ -5950,9 +5932,7 @@
           return localValue3068 === localValue3069;
         },
         "nCRPx": "linked-msg"
-      },
-      localValue2773 = {};
-    localValue2773.friend = localValue2768, localValue2773.btnEl = localValue2770, localValue2773.source = localValue2771.source || "manual", console.log("handleAiReply invoked", localValue2773);
+      };
     if (localValue2768?.["type"] === "official" && window.u2OfficialAccounts?.["generate"]) return window.u2OfficialAccounts.generate(localValue2768, localValue2769, {
       "source": localValue2771.source || "manual",
       "triggerButton": localValue2770 || null
@@ -6978,7 +6958,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         "firstMessageId": null,
         "lastMessageId": null
       };
-      localValue3204.requestMessageCount = localValue3203.length, localValue3204.requestCharacterCount = localValue117(localValue3203), localValue3204.createdAt = Date.now(), localValue20(localValue2768, localValue3204), console.debug("[iMessage] request context trace", localValue3204);
+      localValue3204.requestMessageCount = localValue3203.length, localValue3204.requestCharacterCount = localValue117(localValue3203), localValue3204.createdAt = Date.now(), localValue20(localValue2768, localValue3204);
       if (localValue2768.type === "official") {
         if (localValue2777 && localValue2777.parentNode) localValue2777.remove();
         if (localValue2770) localValue2770.style.opacity = "1";
@@ -7061,12 +7041,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           "recordedAt": Date.now()
         }));
         if (!localValue2792()) return;
-        localValue3208 = localValue108(localValue3631), localValue3209 = localValue109(localValue3631), console.log("[iMessage API] response received", {
-          "hasChoices": Array.isArray(localValue3631?.["choices"]),
-          "contentLength": typeof localValue3208 === "string" ? localValue3208.length : 0,
-          "finishReason": localValue3209 || "unknown",
-          "regenerateAttempt": localValue3623
-        });
+        localValue3208 = localValue108(localValue3631), localValue3209 = localValue109(localValue3631);
         if (!localValue3208 || typeof localValue3208 !== "string") throw new Error("API 返回内容为空或格式不兼容: " + JSON.stringify(localValue3631).slice(0, 500));
         localValue3210 = localValue3132 && localValue3623 === 0 ? localValue129(localValue3132.previousReplyForSimilarity || localValue3132.previousReply, localValue3208) : null;
         if (!localValue3210?.["tooSimilar"]) break;

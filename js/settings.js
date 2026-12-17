@@ -4804,8 +4804,7 @@
         newScope1300(scopeValue1290), newScope1298 && scopeValue1290.querySelectorAll(scopeValue1286 ? "*" : ":not(" + addedValue113 + ")").forEach(newScope1300);
       });
       if (!newScope1299.size) return false;
-      const newScope1301 = window.u2Perf ? performance.now() : 0,
-        scopeValue1293 = document.getElementById("theme-font-scale-style")?.["sheet"],
+      const scopeValue1293 = document.getElementById("theme-font-scale-style")?.["sheet"],
         scopeValue1294 = !!scopeValue1293?.["disabled"],
         newScope1304 = [];
       if (scopeValue1293) scopeValue1293.disabled = true;
@@ -4822,7 +4821,6 @@
       newScope1304.forEach(([newScope1311, newScope1312]) => {
         newScope1311.setAttribute("data-theme-font-base-size", fontScaleCaptureVersion + ":" + newScope1312), scopeValue316.add(newScope1312);
       });
-      if (window.u2Perf) window.u2Perf.sample("theme-font-capture", performance.now() - newScope1301);
       return scopeValue316.size !== newScope1305;
     }
     function scopeValue349() {

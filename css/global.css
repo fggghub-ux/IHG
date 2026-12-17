@@ -669,7 +669,7 @@ textarea,
 
     border-top-left-radius: 20px;
     border-top-right-radius: 20px;
-    padding: 10px 16px 0; /* 移除写死的底部40px间距，让内容去避让安全区 */
+    padding: 10px 16px 0;
     transform: translateY(100%);
     transition: transform 0.35s cubic-bezier(0.17, 0.84, 0.44, 1);
     max-height: 85%;

@@ -11,12 +11,6 @@
             passive: false,
         },
     );
-    function isStandalone() {
-        return (
-            ('standalone' in window.navigator && window.navigator.standalone) ||
-            window.matchMedia('(display-mode: standalone)').matches
-        );
-    }
     window.openView =
         window.openView ||
         function (viewElement) {
@@ -278,9 +272,4 @@
             });
         updateVisiblePageIndicator();
     }
-    document.addEventListener('DOMContentLoaded', () => {
-        isStandalone()
-            ? console.log('App is running in Standalone (Fullscreen) mode.')
-            : console.log('App is running in Browser mode.');
-    });
 })();

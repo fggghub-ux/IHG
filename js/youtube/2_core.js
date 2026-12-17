@@ -841,16 +841,13 @@ const ytListRenderSnapshots = new WeakMap();
 function renderYtList(newScope335, newScope336, newScope337) {
   const newScope338 = ytListRenderSnapshots.get(newScope335);
   if (newScope338 && newScope338.firstChild === newScope335.firstChild && newScope338.childCount === newScope335.childElementCount && newScope338.signature.length === newScope336.length && newScope336.every((newScope340, newScope341) => Object.is(newScope340, newScope338.signature[newScope341]))) {
-    window.u2Perf?.["sample"]("youtube-list-reused", 0);
     return;
   }
-  const newScope339 = window.u2Perf ? performance.now() : 0;
   newScope337(), ytListRenderSnapshots.set(newScope335, {
     signature: newScope336,
     firstChild: newScope335.firstChild,
     childCount: newScope335.childElementCount
   });
-  if (window.u2Perf) window.u2Perf.sample("youtube-list-render", performance.now() - newScope339);
 }
 function getYtMessageListSignature() {
   const newScope342 = [currentMsgFilter];

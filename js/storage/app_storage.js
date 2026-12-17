@@ -7896,7 +7896,6 @@
     }
   }
   async function scopeValue310() {
-    window.u2Perf?.mark("storage-start");
     scopeValue37 = scopeValue304();
     await scopeValue279();
     await scopeValue281();

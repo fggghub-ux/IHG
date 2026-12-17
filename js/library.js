@@ -11,7 +11,7 @@
     const text_8 = 'libraryNeteaseAccount';
     const source_6 = 'netease_account';
     const count_10 = 18000;
-    const BOOK_WORKER_URL = 'js/library_book_worker.js?v=20260715-reader-worker-v1';
+    const BOOK_WORKER_URL = 'js/library_book_worker.js?v=20261217-9';
     const READER_CHUNK_TARGET_CHARS = 16000;
     const count_13 = 3;
     const TABS = ['books', 'music', 'overview'];
@@ -4002,20 +4002,7 @@ User 刚刚在你们正在共读的小说中选中了下面一段，并查看了
                     error_15.code = 'NETEASE_EMPTY_RESPONSE';
                     throw error_15;
                 }
-                return (
-                    console.info(
-                        '[Library] NetEase playlist ' +
-                            playlistId_6 +
-                            ': attempt ' +
-                            attempt +
-                            '/' +
-                            NETEASE_PLAYLIST_MAX_ATTEMPTS +
-                            ', ' +
-                            rows.length +
-                            ' rows',
-                    ),
-                    rows
-                );
+                return rows;
             } catch (value_1031) {
                 value_1022 = value_1031;
                 const retryable = isRetryableNetEasePlaylistError(value_1031);

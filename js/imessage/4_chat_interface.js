@@ -1816,7 +1816,6 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 const handleClick_4 = (event_235) => {
                     if (event_235 && typeof event_235.preventDefault === 'function')
                         event_235.preventDefault();
-                    console.log('Mic button clicked!');
                     const currentFriend = window.imData.currentActiveFriend || friend_6;
                     if (window.imChat?.stopGeneration?.(currentFriend)) return;
                     if (window.imChat && window.imChat.handleAiReply)

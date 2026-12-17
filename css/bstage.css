@@ -19,7 +19,7 @@
     margin: 0;
     padding: 0;
     border: none;
-    outline: 1px solid #000; /* Fix potential white edge lines */
+    outline: 1px solid #000;
 }
 
 #bstage-view.bstage-view {
@@ -805,7 +805,7 @@
 
 /* Translation Styles */
 .bstage-trans-divider {
-    /* Removed divider styles */
+
     display: none;
 }
 
@@ -893,7 +893,7 @@
     background-color: transparent; /* Transparent for floating look */
     color: #fff;
     border-bottom: none;
-    z-index: 2000; /* Increased significantly to fix click issues over bg */
+    z-index: 2000;
     padding: 10px 16px;
     margin-top: 0;
     position: absolute; /* Floating */
@@ -926,7 +926,7 @@
     background-color: rgba(0, 0, 0, 0.4);
 
     padding: 6px 16px;
-    border-radius: 50px; /* Capsule shape - Updated to 50px */
+    border-radius: 50px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     pointer-events: auto;
     z-index: 2001;
@@ -998,7 +998,7 @@
     font-family: inherit; /* Don't change font */
 }
 
-/* New Status Text */
+/* Status Text */
 .bstage-msg-status-text {
     font-size: 10px;
     color: #888; /* Gray */
@@ -1733,7 +1733,7 @@
     border: 1px solid #eee;
 }
 
-/* Day Mode Fixes */
+
 .bstage-chat-view.light-mode .bstage-chat-date {
     background-color: #f2f2f7;
     color: #666;
@@ -1895,7 +1895,7 @@
 }
 
 .bstage-video-player-placeholder.has-cover {
-    background-image: none; /* Removed pattern if it has actual cover, applied via JS inline style */
+    background-image: none;
 }
 
 .bstage-video-content-bubble {

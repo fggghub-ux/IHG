@@ -13,7 +13,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    /* 优化：调整 top padding，使顶栏整体下移，避开刘海屏 */
+
     padding: max(10px, var(--safe-top)) 16px 10px;
     position: absolute;
     top: 0;
@@ -21,7 +21,7 @@
     width: 100%;
     background-color: #ffffff;
     z-index: 100; /* 提高整个头部的层级 */
-    /* Removed border-bottom */
+
     /* 为了不影响外层布局，这里不使用 absolute */
 }
 
@@ -161,7 +161,7 @@
     display: flex;
     align-items: center;
     padding: 12px 0 12px 16px;
-    /* Removed border-bottom */
+
 }
 
 .yt-subscriptions-scroll {
@@ -240,7 +240,7 @@
     gap: 10px;
     padding: 12px 16px;
     overflow-x: auto;
-    /* Removed border-bottom */
+
 }
 
 .yt-filter-bubble {
@@ -297,7 +297,7 @@
 .yt-live-badge {
     position: absolute;
     top: 10px; /* 改为左上角或右上角靠上 */
-    left: 10px; /* 原来是 bottom: 8px; right: 8px */
+    left: 10px;
     background-color: #cc0000;
     color: #fff;
     padding: 2px 6px;
@@ -1105,7 +1105,7 @@
 
     padding: 8px;
     display: none;
-    flex-direction: row; /*Changed to row for horizontal layout*/
+    flex-direction: row;
     flex-wrap: nowrap; /*Prevent wrapping*/
     gap: 8px;
     z-index: 100;
@@ -1642,7 +1642,7 @@
     background-color: #f0f0f0;
 }
 
-/* 图标容器样式调整 */
+
 #yt-create-sheet .yt-create-bubble-btn div:first-child {
     width: 40px !important;
     height: 40px !important;
@@ -1650,7 +1650,7 @@
     /* 去掉阴影，更扁平 */
 }
 
-/* 文字样式调整 */
+
 #yt-create-sheet .yt-create-bubble-btn span {
     font-size: 16px !important;
     font-weight: 500;
@@ -1676,7 +1676,7 @@
     transform: scale(0.95);
 }
 
-/* SC Custom Input Fix */
+
 #yt-sc-custom-amount {
     box-sizing: border-box;
     min-width: 0; /* Prevents flex item from overflowing */
@@ -1935,7 +1935,7 @@
     word-break: break-word;
     position: relative;
     max-width: 100%;
-    /* 移除阴影保证干净高级 */
+
 }
 
 .yt-bubble-row.left .yt-bubble-msg {

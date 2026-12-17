@@ -795,7 +795,6 @@ window.lovesApp = {
         this.bindLauncherButton();
         this.initialized = true;
         this.startRealTimeJobs();
-        console.log('Loves app initialized');
     },
     bindAndroidInputFocusScope: function () {
         if (!window.mobileInputCompat?.registerFocusScope) return;
@@ -1417,7 +1416,7 @@ window.lovesApp = {
         return (
             '<img class="lovers-mood-icon" src="assets/loves/moods/' +
             value_36 +
-            '.png?v=20261005-v3-flutter" alt="" draggable="false">'
+            '.png?v=20261217-9" alt="" draggable="false">'
         );
     },
     getMoodPendingKey: function (value_39, value_40) {
