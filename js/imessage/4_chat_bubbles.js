@@ -4779,8 +4779,8 @@ if (msg_10.type === "group_announcement") {
         const downloadIconSvg = `<svg class="photo-batch-download-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>`;
         summary.innerHTML = `
             <div class="photo-batch-content">
-                <div class="photo-batch-label">${gridIconSvg}<span>${count} photos</span></div>
-                <div class="photo-batch-stack" aria-label="${count} photos"></div>
+                <div class="photo-batch-label">${gridIconSvg}<span>${count} Photos</span></div>
+                <div class="photo-batch-stack" aria-label="${count} Photos"></div>
             </div>
             <button type="button" class="photo-batch-toggle" aria-label="展开图片" aria-expanded="false">
                 ${downloadIconSvg}
@@ -4812,6 +4812,7 @@ if (msg_10.type === "group_announcement") {
             return card;
         });
         const cardOrder = cards.slice();
+        const stackSide = summary.classList.contains('is-user') ? -1 : 1;
 
         let suppressClickUntil = 0;
         const stackMotion = {
@@ -4826,8 +4827,8 @@ if (msg_10.type === "group_announcement") {
                     card.style.opacity = depth < 3 ? '1' : '0';
                     if (depth === 0) card.style.transform = 'translateX(0) rotate(0deg) scale(1)';
                     else {
-                        const offset = 8 + (depth - 1) * 7;
-                        const rotation = 2.2 * Math.min(depth, 3);
+                        const offset = stackSide * (8 + (depth - 1) * 7);
+                        const rotation = stackSide * 2.2 * Math.min(depth, 3);
                         const scale = Math.max(.82, 1 - .055 * depth);
                         card.style.transform = `translateX(${offset}px) rotate(${rotation}deg) scale(${scale})`;
                     }
@@ -4858,12 +4859,12 @@ if (msg_10.type === "group_announcement") {
                 current.style.transform = `translateX(${x}px) rotate(${rotation}deg) scale(${scale})`;
                 current.style.zIndex = progress < .5 ? '110' : '98';
                 if (next) {
-                    next.style.transform = `translateX(${8 * (1 - progress)}px) rotate(${2.2 * (1 - progress)}deg) scale(${.945 + .055 * progress})`;
+                    next.style.transform = `translateX(${stackSide * (8 * (1 - progress))}px) rotate(${stackSide * (2.2 * (1 - progress))}deg) scale(${.945 + .055 * progress})`;
                     next.style.opacity = '1';
                     next.style.zIndex = '105';
                 }
                 if (third) {
-                    third.style.transform = `translateX(${15 - 7 * progress}px) rotate(${4.4 - 2.2 * progress}deg) scale(${.89 + .055 * progress})`;
+                    third.style.transform = `translateX(${stackSide * (15 - 7 * progress)}px) rotate(${stackSide * (4.4 - 2.2 * progress)}deg) scale(${.89 + .055 * progress})`;
                     third.style.opacity = '1';
                 }
             },
@@ -5268,7 +5269,7 @@ if (msg_10.type === "group_announcement") {
         } else {
             const appleLogoSvg = `<svg class="cash-apple-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-3.04 2.48-4.5 2.59-4.57-1.42-2.08-3.63-2.36-4.42-2.39-1.86-.2-3.67 1.11-4.62 1.11-.97 0-2.43-1.09-4.01-1.06-2.03.03-3.93 1.21-4.97 3.05-2.14 3.7-.54 9.14 1.5 12.13 1.02 1.46 2.2 3.09 3.78 3.03 1.54-.06 2.12-.97 3.98-.97 1.84 0 2.39.97 4 .93 1.66-.03 2.71-1.47 3.69-2.95 1.18-1.67 1.65-3.32 1.67-3.4-.04-.01-3.16-1.2-3.19-4.81ZM14 3.61A5.37 5.37 0 0 0 15.23 0a5.46 5.46 0 0 0-3.53 1.72 5.09 5.09 0 0 0-1.26 3.47A4.52 4.52 0 0 0 14 3.61Z"></path></svg>`;
             const amountText = `$${amount.toFixed(2).replace(/\.00$/, '')}`;
-            const amountSize = Math.min(36, 180 / (amountText.length - (amountText.includes('.') ? .5 : 0)));
+            const amountSize = Math.min(friend.type === 'group' ? 28 : 36, 180 / (amountText.length - (amountText.includes('.') ? .5 : 0)));
             const groupParties = friend.type === 'group'
                 ? `<div class="cash-parties">${escapeHtml(parties.payerName)} transferred to ${escapeHtml(parties.payeeName)}</div>`
                 : '';
