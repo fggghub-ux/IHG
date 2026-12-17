@@ -33,6 +33,9 @@
         <meta name="format-detection" content="telephone=no, email=no, address=no" />
 
         <script>
+            if (/Android/i.test(navigator.userAgent) && (navigator.userAgentData?.mobile ?? /Mobile/i.test(navigator.userAgent))) {
+                document.documentElement.classList.add('app-android-phone');
+            }
             if (location.protocol !== 'file:') {
                 const manifestLink = document.createElement('link');
                 manifestLink.rel = 'manifest';
@@ -1165,7 +1168,7 @@
         <link rel="stylesheet" href="css/worldbook.css?v=20261217-9" />
         <link rel="stylesheet" href="css/app_guide_modal.css?v=20261217-9" />
         <link rel="stylesheet" href="css/online_prompts.css?v=20261217-9" />
-        <link rel="stylesheet" href="css/imessage.css?v=20261218-4" />
+        <link rel="stylesheet" href="css/imessage.css?v=20261218-5" />
         <link id="group-chat-styles" rel="stylesheet" href="css/imessage_group.css?v=20261217-9" />
         <link rel="stylesheet" href="css/offline-feed.css?v=20261217-9">
         <link rel="stylesheet" href="css/pay.css?v=20261217-9" />
