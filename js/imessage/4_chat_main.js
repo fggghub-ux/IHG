@@ -74,12 +74,18 @@
   }
   if (chatsContent) {
     const featureValue145 = 350,
-      featureValue147 = 10;
+      featureValue147 = 6;
     let featureValue148 = null,
       featureValue149 = null,
       featureValue150 = 0;
     const featureValue151 = () => {
-                if (window.imData.longPressTimer) clearTimeout(window.imData.longPressTimer);
+        const drag = featureValue148;
+        if (drag?.offset) {
+          drag.row.style.removeProperty('translate');
+          drag.row.animate?.([{ translate: drag.offset + 'px' }, { translate: '0px' }],
+            { duration: 180, easing: 'ease-out' });
+        }
+        if (window.imData.longPressTimer) clearTimeout(window.imData.longPressTimer);
         window.imData.longPressTimer = null, featureValue148 = null;
       },
       featureValue152 = featureValue153 => featureValue153.touches?.[0] || featureValue153.changedTouches?.[0] || featureValue153,
@@ -104,12 +110,18 @@
         if (e_2.type === "touchstart") featureValue150 = Date.now();
         if (e_2.type === "mousedown" && Date.now() - featureValue150 < 700) return;
         const row = e_2.target.closest?.(".chat-row");
-                if (!row || row.classList.contains('unblock-request-row')) return;
+        if (!row || row.classList.contains('unblock-request-row')) return;
         const featureValue157 = featureValue152(e_2);
         if (!featureValue157) return;
         const featureValue159 = featureValue145,
           featureValue160 = window.performance?.now(),
           featureValue161 = {
+            row,
+            direction: row.matches('.user-row, .ai-row') &&
+              ['char', 'group'].includes(window.imData.currentActiveFriend?.type) &&
+              row.closest('.active-chat-interface .ins-chat-messages') &&
+              featureValue157.clientX > 24 && !e_2.target.closest('input, textarea, [contenteditable="true"]')
+              ? (row.matches('.user-row') ? -1 : 1) : 0,
             pointerId: e_2.pointerId,
             x: featureValue157.clientX,
             y: featureValue157.clientY
@@ -128,11 +140,32 @@
         if (!featureValue148 || value_25.pointerId != null && value_25.pointerId !== featureValue148.pointerId) return;
         if (value_25.touches?.length > 1) return featureValue151();
         const featureValue162 = featureValue152(value_25);
-        if (!featureValue162 || Math.abs(featureValue162.clientX - featureValue148.x) > featureValue147 || Math.abs(featureValue162.clientY - featureValue148.y) > featureValue147) featureValue151();
+        const drag = featureValue148;
+        if (!featureValue162 || window.imData.batchSelectMode) return featureValue151();
+        const dx = featureValue162.clientX - drag.x;
+        const dy = featureValue162.clientY - drag.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > featureValue147) {
+          clearTimeout(window.imData.longPressTimer);
+          window.imData.longPressTimer = null;
+          if (!drag.direction) return featureValue151();
+        }
+        if (!drag.horizontal) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
+          if (Math.abs(dx) <= Math.abs(dy) * 1.8) return featureValue151();
+          drag.horizontal = true;
+        }
+        drag.offset = drag.direction * Math.min(80, Math.max(0, drag.direction * dx - 10));
+        if (drag.offset) drag.row.style.translate = drag.offset + 'px';
+        else drag.row.style.removeProperty('translate');
       },
-      movePress = e_3 => {
-        if (featureValue148 && e_3.pointerId != null && e_3.pointerId !== featureValue148.pointerId) return;
+      movePress = event => {
+        const drag = featureValue148;
+        if (!drag || (event.pointerId != null && event.pointerId !== drag.pointerId)) return;
         featureValue151();
+        if (!drag.horizontal || !['pointerup', 'mouseup', 'touchend'].includes(event.type)) return;
+        featureValue149 = { id: drag.pointerId };
+        if (Math.abs(drag.offset) > 64 && !window.imData.batchSelectMode &&
+            handleAction_9()?.contains(drag.row)) prepareReply(drag.row, false);
       };
     window.PointerEvent ? (window.addEventListener("pointerdown", featureValue154, {
       capture: true,
@@ -166,6 +199,41 @@
         chatsContent.addEventListener('contextmenu', (event_29) => {
             event_29.target.closest('.chat-row') && event_29.preventDefault();
         });
+    let quoteRequest = 0;
+    chatsContent.addEventListener('click', async event => {
+        const quote = event.target.closest('.msg-reply-quote, .group-reply');
+        if (!quote || window.imData.batchSelectMode) return;
+        const row = quote.closest('.chat-row');
+        const page = handleAction_9();
+        const friend = window.imData.currentActiveFriend;
+        if (!page?.contains(row) || !['char', 'group'].includes(friend?.type)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const request = ++quoteRequest;
+        const message = window.imChat.getContextMenuMessage(row, friend);
+        if (!message?.replyTo) return;
+        const current = () => request === quoteRequest && page === handleAction_9() && page.contains(row);
+        try {
+            const resolve = chat => message.replyToMessageId
+                ? { id: message.replyToMessageId }
+                : window.imChat.findQuotedMessage(chat, message, message.replyTo);
+            const reveal = chat => {
+                const source = resolve(chat);
+                return source && window.imChat.revealChatMessage(chat.id, { id: source.id, timestamp: source.timestamp });
+            };
+            const result = reveal(friend);
+            if (result?.ok) return;
+            if ((!result || result.reason === 'missing') && !friend.messagesLoaded) {
+                await window.imApp.ensureFriendMessagesLoaded(friend, { requireComplete: true });
+                if (!current()) return;
+                const full = window.imApp.getFriendById(friend.id);
+                if (full && reveal(full)?.ok) return;
+            }
+            window.showToast?.('原消息已不存在或无法定位');
+        } catch (error) {
+            if (current()) window.showToast?.('聊天记录读取失败，请重试');
+        }
+    }, true);
     chatsContent.addEventListener("click", async e_4 => {
             const selection = window.getSelection();
             if (selection && selection.toString().trim().length > 0) return;
@@ -200,8 +268,7 @@
             '.active-chat-interface[style*="display: flex"], .active-chat-interface[style*="display:flex"]',
         );
     }
-  function prepareReplyFromCurrentContextRow() {
-        const row_3 = window.imData.currentActiveRow;
+  function prepareReply(row_3, focus) {
         if (!row_3) return false;
     const messageId_2 = String(row_3.getAttribute("data-message-id") || "").trim(),
       messageTimestamp = String(row_3.getAttribute("data-timestamp") || "").trim(),
@@ -233,7 +300,7 @@
             previewContainer &&
                 previewText &&
                 ((previewText.textContent = text_2), (previewContainer.style.display = 'block'));
-            input && input.focus();
+            if (focus) input?.focus();
         }
     return true;
   }
@@ -297,7 +364,7 @@ timestamp: row.getAttribute('data-timestamp')
           return;
         }
         if (action === "reply") {
-          e_7.preventDefault(), e_7.stopPropagation(), prepareReplyFromCurrentContextRow(), window.imChat.closeContextMenu();
+          e_7.preventDefault(), e_7.stopPropagation(), prepareReply(window.imData.currentActiveRow, true), window.imChat.closeContextMenu();
           return;
         }
                 if (action === 'select') {

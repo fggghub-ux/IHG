@@ -12255,14 +12255,20 @@ button.moment-private-chat-bubble.has-translation {
     padding: 0 1px;
 }
 
+:is(.im-chat-char, .im-chat-group) .ins-chat-messages .chat-row:is(.user-row, .ai-row) {
+    touch-action: pan-y pinch-zoom;
+}
+:is(.im-chat-char, .im-chat-group) .ins-chat-messages :is(.msg-reply-quote, .group-reply) {
+    cursor: pointer;
+}
 .chat-row.chat-search-target {
-    animation: chat-search-target-pulse 2.2s ease-out;
+    animation: chat-search-target-pulse 1.4s ease-out;
 }
 
 @keyframes chat-search-target-pulse {
-    0%,
-    24% {
-        background: rgba(255, 214, 10, 0.3);
+    0% {
+        background: rgba(128, 128, 128, 0.12);
+        background: color-mix(in oklab, #101010 12%, transparent);
     }
     100% {
         background: transparent;

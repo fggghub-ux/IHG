@@ -3964,7 +3964,7 @@ if (msg_10.type === "group_announcement") {
     function findQuotedMessage(friend, message, text) {
         const history = friend.messages || [];
         if (message?.replyToMessageId)
-            return history.find(item => item.id === message.replyToMessageId);
+            return history.find(item => String(item.id) === String(message.replyToMessageId));
         const position = message?.id ? history.findIndex(item => item.id === message.id) : -1;
         const quote = String(text).trim();
         for (let i = (position < 0 ? history.length : position) - 1; i >= 0; i--) {
@@ -3975,6 +3975,7 @@ if (msg_10.type === "group_announcement") {
                 .some(value => typeof value === 'string' && value.trim() === quote)) return item;
         }
     }
+    window.imChat.findQuotedMessage = findQuotedMessage;
     function usesOutsideQuote(friend) {
         return friend?.type === 'official' ||
             (friend?.type === 'char' && friend.replyStyle !== 'inside');
@@ -6717,6 +6718,7 @@ if (msg_10.type === "group_announcement") {
   window.imChat.findMessageRow = handleAction_66;
     window.imChat.removeMessageFromContainer = removeMessageFromContainer_3;
     window.imChat.rerenderChatContainer = rerenderChatContainer_2;
+    window.imChat.releaseChatFollowing = container => renderMessageContextByFriend_3.get(container)?.releaseFollowing();
     window.imChat.renderChatHistory = renderChatHistory_2;
     window.imChat.isChatHistoryRenderCurrent = isChatHistoryRenderCurrent_3;
     window.imChat.followOnlineChatBottom = followOnlineChatBottom_2;

@@ -8566,6 +8566,10 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         localValue3837.type === "group" && localValue3836?.["id"] != null && (localValue3852.speakerMemberId = localValue3836.id);
         localValue2772.HjcTE(localValue3837.type, "group") && localValue3824.thought && (localValue3852.thought = localValue3824.thought);
         localValue3828 && (localValue3852.translation = localValue3828, localValue3852.showTranslation = localValue3837.autoExpandTranslation === true);
+        if (localValue3852.replyTo && ['char', 'group'].includes(localValue3837.type)) {
+          const source = window.imChat.findQuotedMessage(localValue3837, localValue3852, localValue3852.replyTo);
+          if (source?.id) localValue3852.replyToMessageId = source.id;
+        }
         localValue3271(localValue3852);
         const localValue3853 = localValue3264(),
           localValue3854 = localValue5(localValue2768.id) || localValue2768,

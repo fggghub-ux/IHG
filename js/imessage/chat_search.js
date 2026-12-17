@@ -226,7 +226,7 @@
       scopeValue69 = String(scopeValue65?.timestamp || scopeValue66.timestamp || "");
     if (scopeValue68) {
       const scopeValue70 = scopeValue67.find(scopeValue71 => String(scopeValue71.getAttribute("data-message-id") || "") === scopeValue68);
-      if (scopeValue70) return scopeValue70;
+      return scopeValue70 || null;
     }
     if (scopeValue69) return scopeValue67.find(scopeValue72 => String(scopeValue72.getAttribute("data-timestamp") || "") === scopeValue69) || null;
     return null;
@@ -238,7 +238,7 @@
       scale = scopeValue73.offsetHeight && scopeValue75.height / scopeValue73.offsetHeight || 1,
       scopeValue77 = (scopeValue76.top - scopeValue75.top) / scale,
       scopeValue78 = scopeValue73.scrollTop + scopeValue77 - Math.max(0, (scopeValue73.clientHeight - scopeValue76.height / scale) / 2);
-    scopeValue73.scrollTop = Math.max(0, scopeValue78);
+    scopeValue73.scrollTo({ top: Math.max(0, scopeValue78), behavior: 'smooth' });
   }
   function scopeValue14(scopeValue79, scopeValue80 = {}) {
     const scopeValue81 = scopeValue0.imApp?.getFriendById ? scopeValue0.imApp.getFriendById(scopeValue79) : typeof scopeValue79 === "object" ? scopeValue79 : null;
@@ -257,25 +257,36 @@
       ok: false,
       reason: "view"
     };
-    const scopeValue85 = Number(scopeValue84._imHistoryState?.visibleStartIndex),
-      scopeValue86 = Number(scopeValue84._imHistoryState?.visibleEndIndex),
-      scopeValue87 = scopeValue84.scrollTop;
-    scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
-      startIndex: Math.max(0, scopeValue82 - 4),
-      endIndex: Math.min(scopeValue81.messages.length, scopeValue82 + 61),
-      scroll: false
-    });
-    const scopeValue88 = scopeValue81.messages[scopeValue82],
+    const scopeValue88 = scopeValue81.messages[scopeValue82];
+    let scopeValue89 = scopeValue12(scopeValue84, scopeValue88, scopeValue80);
+    if (!scopeValue89) {
+      const previous = scopeValue84._imHistoryState;
+      const top = scopeValue84.scrollTop;
+      scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
+        startIndex: Math.max(0, scopeValue82 - 4),
+        endIndex: Math.min(scopeValue81.messages.length, scopeValue82 + 61),
+        scroll: false
+      });
       scopeValue89 = scopeValue12(scopeValue84, scopeValue88, scopeValue80);
-    if (!scopeValue89) return scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
-      startIndex: Number.isFinite(scopeValue85) ? scopeValue85 : undefined,
-      endIndex: Number.isFinite(scopeValue86) ? scopeValue86 : undefined,
-      scroll: false
-    }), scopeValue84.scrollTop = scopeValue87, {
-      ok: false,
-      reason: "row"
-    };
-    return scopeValue84.querySelectorAll(".chat-search-target").forEach(scopeValue90 => scopeValue90.classList.remove("chat-search-target")), scopeValue89.classList.add("chat-search-target"), scopeValue13(scopeValue84, scopeValue89), scopeValue0.setTimeout(() => scopeValue89.classList.remove("chat-search-target"), 2200), {
+      if (!scopeValue89) {
+        scopeValue2.renderChatHistory(scopeValue81, scopeValue84, {
+          startIndex: previous?.visibleStartIndex,
+          endIndex: previous?.visibleEndIndex,
+          scroll: false
+        });
+        scopeValue84.scrollTop = top;
+        return { ok: false, reason: "row" };
+      }
+    }
+    scopeValue84.querySelectorAll(".chat-search-target").forEach(row => {
+      clearTimeout(row._highlightTimer);
+      row.classList.remove("chat-search-target");
+    });
+    scopeValue2.releaseChatFollowing?.(scopeValue84);
+    scopeValue13(scopeValue84, scopeValue89);
+    scopeValue89.classList.add("chat-search-target");
+    scopeValue89._highlightTimer = scopeValue0.setTimeout(() => scopeValue89.classList.remove("chat-search-target"), 1600);
+    return {
       ok: true,
       friend: scopeValue81,
       message: scopeValue88,
