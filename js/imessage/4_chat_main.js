@@ -118,6 +118,7 @@
           featureValue161 = {
             row,
             direction: row.matches('.user-row, .ai-row') &&
+              !row.querySelector('.album-image-message-bubble') &&
               ['char', 'group'].includes(window.imData.currentActiveFriend?.type) &&
               row.closest('.active-chat-interface .ins-chat-messages') &&
               featureValue157.clientX > 24 && !e_2.target.closest('input, textarea, [contenteditable="true"]')
