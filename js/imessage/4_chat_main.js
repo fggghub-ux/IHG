@@ -313,12 +313,12 @@
     }
     function openReactionDialog(apply) {
         const dialog = document.createElement('dialog');
-        dialog.className = 'im-emoji-dialog pay-transfer-in-container pay-bank-dialog';
+        dialog.className = 'im-emoji-dialog';
         dialog.setAttribute('aria-labelledby', 'im-emoji-title');
-        dialog.innerHTML = '<form><div class="pay-transfer-in-header">' +
+        dialog.innerHTML = '<form><div class="im-emoji-header">' +
             '<h2 id="im-emoji-title">Emoji</h2><button type="button" aria-label="关闭"><i class="fas fa-times"></i></button></div>' +
-            '<label class="pay-transfer-in-field"><div><input aria-label="Emoji" placeholder="e.g. 🤍" autocomplete="off" spellcheck="false"></div></label>' +
-            '<div class="pay-transfer-in-actions"><button type="button">cancel</button><button type="submit" disabled>Add</button></div></form>';
+            '<label class="im-emoji-field"><input aria-label="Emoji" placeholder="e.g. 🤍" autocomplete="off" spellcheck="false"></label>' +
+            '<div class="im-emoji-actions"><button type="button">cancel</button><button type="submit" disabled>Add</button></div></form>';
         const input = dialog.querySelector('input');
         const add = dialog.querySelector('[type="submit"]');
         let accepted = '';
