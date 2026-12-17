@@ -5221,7 +5221,7 @@ if (msg_10.type === "group_announcement") {
 
         const amount = Number(msg.amount) || 0;
         const description = msg.description || '转账';
-        handleAction_23(msg, friend);
+        const parties = handleAction_23(msg, friend);
 
         const isOfficialReceipt =
             msg.targetName === 'Payment' ||
@@ -5269,10 +5269,14 @@ if (msg_10.type === "group_announcement") {
             const appleLogoSvg = `<svg class="cash-apple-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-3.04 2.48-4.5 2.59-4.57-1.42-2.08-3.63-2.36-4.42-2.39-1.86-.2-3.67 1.11-4.62 1.11-.97 0-2.43-1.09-4.01-1.06-2.03.03-3.93 1.21-4.97 3.05-2.14 3.7-.54 9.14 1.5 12.13 1.02 1.46 2.2 3.09 3.78 3.03 1.54-.06 2.12-.97 3.98-.97 1.84 0 2.39.97 4 .93 1.66-.03 2.71-1.47 3.69-2.95 1.18-1.67 1.65-3.32 1.67-3.4-.04-.01-3.16-1.2-3.19-4.81ZM14 3.61A5.37 5.37 0 0 0 15.23 0a5.46 5.46 0 0 0-3.53 1.72 5.09 5.09 0 0 0-1.26 3.47A4.52 4.52 0 0 0 14 3.61Z"></path></svg>`;
             const amountText = `$${amount.toFixed(2).replace(/\.00$/, '')}`;
             const amountSize = Math.min(36, 180 / (amountText.length - (amountText.includes('.') ? .5 : 0)));
+            const groupParties = friend.type === 'group'
+                ? `<div class="cash-parties">${escapeHtml(parties.payerName)} transferred to ${escapeHtml(parties.payeeName)}</div>`
+                : '';
             const contentHtml = `
                 <div class="cash-transfer-card im-card-content">
                     <div class="cash-brand">${appleLogoSvg}<span>Cash</span></div>
                     <div class="cash-amount" style="font-size:${amountSize}cqw" data-amount="${amountText}">${amountText}</div>
+                    ${groupParties}
                 </div>
             `;
 
