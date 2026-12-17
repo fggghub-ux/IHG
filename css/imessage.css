@@ -19799,7 +19799,7 @@ button.moment-private-chat-bubble.has-translation {
 }
 @media (orientation: portrait) {
     .app-android-phone .im-chat-single.im-chat-char {
-        --im-bar-top: max(18px, env(safe-area-inset-top, 0px));
+        --im-bar-top: max(30px, env(safe-area-inset-top, 0px));
     }
 }
 .im-chat-single.im-chat-char .chat-row.user-row + .chat-row.user-row.has-prev,
