@@ -3008,12 +3008,16 @@ if (msg_10.type === "group_announcement") {
     function buildLovesInvitationCardHtml(status) {
         const received = status === 'received';
         const invitationStatus = received ? 'received' : 'pending';
-        const bowSvg =
-            '<svg class="gift-message-bow" viewBox="0 0 52 58" fill="none" aria-hidden="true"><path d="M25.8 27.5C16 16.1 7.4 15.1 5 20.3c-2.8 6.2 7.5 11.3 20.8 7.2Zm.4 0C36 16.1 44.6 15.1 47 20.3c2.8 6.2-7.5 11.3-20.8 7.2ZM26 27.5V56M13 31l13-3.5L7.5 48M39 31l-13-3.5L44.5 48M26 27.5V3" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const appleLogoSvg = `<svg class="loves-invitation-apple-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 12.54c-.03-3.04 2.48-4.5 2.59-4.57-1.42-2.08-3.63-2.36-4.42-2.39-1.86-.2-3.67 1.11-4.62 1.11-.97 0-2.43-1.09-4.01-1.06-2.03.03-3.93 1.21-4.97 3.05-2.14 3.7-.54 9.14 1.5 12.13 1.02 1.46 2.2 3.09 3.78 3.03 1.54-.06 2.12-.97 3.98-.97 1.84 0 2.39.97 4 .93 1.66-.03 2.71-1.47 3.69-2.95 1.18-1.67 1.65-3.32 1.67-3.4-.04-.01-3.16-1.2-3.19-4.81ZM14 3.61A5.37 5.37 0 0 0 15.23 0a5.46 5.46 0 0 0-3.53 1.72 5.09 5.09 0 0 0-1.26 3.47A4.52 4.52 0 0 0 14 3.61Z"></path></svg>`;
         return `
-            <div class="gift-message-card im-card-content loves-invitation-card${received ? ' is-received' : ''}" data-loves-invitation="${invitationStatus}">
-                <div class="gift-message-main">${bowSvg}<div class="gift-message-copy"><div class="gift-message-title">Lover Invitation</div>${received ? '<div class="gift-message-status">Received</div>' : ''}</div></div>
-                <div class="gift-message-footer">Lover</div>
+            <div class="loves-invitation-card im-card-content" data-loves-invitation="${invitationStatus}">
+                <div class="loves-invitation-top">
+                    <div class="loves-invitation-brand">${appleLogoSvg}<span>Lover</span></div>
+                </div>
+                <div class="loves-invitation-bottom">
+                    <div class="loves-invitation-title">Invitation</div>
+                    ${received ? '<div class="loves-invitation-status">Received</div>' : ''}
+                </div>
             </div>`;
     }
     window.imChat.buildLovesInvitationCardHtml = buildLovesInvitationCardHtml;
@@ -3045,7 +3049,7 @@ if (msg_10.type === "group_announcement") {
             hasPrev,
             msg,
         );
-        row.innerHTML = `<div class="chat-checkbox-wrapper" style="display:${window.imData.batchSelectMode ? 'flex' : 'none'};width:40px;justify-content:center;align-items:flex-end;padding-bottom:10px;flex-shrink:0;"><i class="far fa-circle chat-checkbox" data-timestamp="${timestamp}" style="color:#c7c7cc;font-size:22px;"></i></div><div style="flex:1;display:flex;flex-direction:column;min-width:0;">${headerHtml}<div style="display:flex;justify-content:${isUser ? 'flex-end' : 'flex-start'};align-items:flex-end;width:100%;"><div class="chat-bubble ${isUser ? 'user-bubble' : 'ai-bubble'} im-card-bubble gift-message-bubble${invitationStatus ? ' loves-invitation-bubble' : ''}">${card}</div></div></div>`;
+        row.innerHTML = `<div class="chat-checkbox-wrapper" style="display:${window.imData.batchSelectMode ? 'flex' : 'none'};width:40px;justify-content:center;align-items:flex-end;padding-bottom:10px;flex-shrink:0;"><i class="far fa-circle chat-checkbox" data-timestamp="${timestamp}" style="color:#c7c7cc;font-size:22px;"></i></div><div style="flex:1;display:flex;flex-direction:column;min-width:0;">${headerHtml}<div style="display:flex;justify-content:${isUser ? 'flex-end' : 'flex-start'};align-items:flex-end;width:100%;"><div class="chat-bubble ${isUser ? 'user-bubble' : 'ai-bubble'} im-card-bubble ${invitationStatus ? 'loves-invitation-bubble' : 'gift-message-bubble'}">${card}</div></div></div>`;
         const cardEl = row.querySelector('.gift-message-card');
         if (!invitationStatus) cardEl?.addEventListener('click', (event) => {
             event.preventDefault();

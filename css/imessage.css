@@ -17869,43 +17869,76 @@ button.moment-private-chat-bubble.has-translation {
     cursor: pointer;
 }
 
-/* Lover invitations retain their compact card presentation. */
 .chat-row .chat-bubble.loves-invitation-bubble {
-    width: 213px !important;
-    min-width: 213px !important;
-    max-width: 213px !important;
     padding: 0 !important;
+    border-radius: 16px !important;
     background: transparent !important;
-    overflow: visible !important;
-}
-
-.loves-invitation-card {
-    position: relative;
-    width: 213px;
-    height: 85px;
-    box-sizing: border-box;
     overflow: visible;
-    border-radius: 8px;
-    background: linear-gradient(135deg, #3159a9 0%, #23478f 100%);
-    color: rgba(255,255,255,.92);
-    box-shadow: 0 3px 9px rgba(29,65,135,.16);
-    cursor: pointer;
+    width: 226px !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+.loves-invitation-bubble .loves-invitation-card {
+  width: 100%;
+  min-height: 0;
+  color: #111;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  height: 96px;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+
+
+  background-color: #e5e5eb;
+  background-image:
+
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath fill='%23ffffff' opacity='0.75' d='M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #ffffff 0%, #f4f4f7 35%, #d9d9df 100%);
+  background-size: 132px 176px, auto;
+  background-position: right 0px top -4px, 0 0;
+  background-repeat: no-repeat, no-repeat;
+
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.09), inset 0 1px 1.5px rgba(255, 255, 255, 0.8);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.loves-invitation-bubble .loves-invitation-card:active { transform: scale(0.97); }
+
+.loves-invitation-bubble .loves-invitation-card,
+.loves-invitation-bubble .loves-invitation-card * {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif !important;
+}
+.loves-invitation-bubble .loves-invitation-top { display: block; margin: 0; }
+.loves-invitation-bubble .loves-invitation-brand {
+    position: absolute; left: 14px; top: 12px; height: 20px;
+    display: flex; align-items: center; gap: 3px;
+    font-size: 17px; font-weight: 700; letter-spacing: -0.3px; line-height: 1;
+}
+.loves-invitation-bubble .loves-invitation-apple-mark {
+    width: 14px; height: 16px; flex: 0 0 14px; color: #8e8e93;
+}
+.loves-invitation-bubble .loves-invitation-bottom {
+    position: absolute; left: 14px; right: 14px; bottom: 12px;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 5px;
+}
+.loves-invitation-bubble .loves-invitation-title {
+    margin: 0; min-width: 0; flex: 1 1 auto; color: #111; font-size: 25px;
+    font-weight: 700; letter-spacing: -0.6px; line-height: 1; white-space: nowrap;
+}
+.loves-invitation-bubble .loves-invitation-status {
+    overflow: hidden; text-overflow: ellipsis;
+    position: static; display: block; flex: 0 0 auto; max-width: none;
+    margin: 0; padding: 3.5px 10px; border-radius: 999px;
+    border: 1px solid rgba(142, 142, 147, 0.2);
+    font-size: 11px; font-weight: 600; line-height: 1.2;
+    color: #8e8e93; background: rgba(142, 142, 147, 0.12); opacity: 1;
+    white-space: nowrap;
 }
 
-.loves-invitation-card.is-received { background: linear-gradient(135deg, #798db9 0%, #657ba8 100%); }
-.loves-invitation-card::after { content:''; position:absolute; top:19px; width:0; height:0; background:none; transform:none; z-index:0; }
-.user-row .loves-invitation-card::after { right:-10px; border-top:8px solid transparent; border-bottom:8px solid transparent; border-left:10px solid #23478f; }
-.ai-row .loves-invitation-card::after { left:-10px; border-top:8px solid transparent; border-bottom:8px solid transparent; border-right:10px solid #3159a9; }
-.user-row .loves-invitation-card.is-received::after { border-left-color:#657ba8; }
-.ai-row .loves-invitation-card.is-received::after { border-right-color:#798db9; }
-.loves-invitation-card .gift-message-main { position:relative; z-index:1; height:64px; display:flex; align-items:center; gap:12px; padding:8px 13px 5px; box-sizing:border-box; }
-.loves-invitation-card .gift-message-bow { width:40px; height:46px; flex:0 0 40px; color:#f7ecd0; }
-.loves-invitation-card .gift-message-copy { min-width:0; flex:1; }
-.loves-invitation-card .gift-message-title { font-size:14px; font-weight:650; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.loves-invitation-card .gift-message-status { margin-top:4px; font-size:11px; color:rgba(255,255,255,.78); }
-.loves-invitation-card .gift-message-footer { position:relative; z-index:1; height:21px; padding:3px 13px 0; box-sizing:border-box; border-top:1px solid rgba(255,255,255,.16); font-size:10px; color:rgba(255,255,255,.68); }
-
-.chat-row .chat-bubble.gift-message-bubble:not(.loves-invitation-bubble) {
+.chat-row .chat-bubble.gift-message-bubble {
     width: 220px !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -17916,7 +17949,7 @@ button.moment-private-chat-bubble.has-translation {
     overflow: visible !important;
 }
 
-.gift-message-card:not(.loves-invitation-card) {
+.gift-message-card {
   width: 220px;
   max-width: 100%;
   height: 138px;
@@ -17943,11 +17976,11 @@ button.moment-private-chat-bubble.has-translation {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
-.gift-message-card:not(.loves-invitation-card):active {
+.gift-message-card:active {
   transform: scale(0.97);
 }
 
-.gift-message-card:not(.loves-invitation-card)::before {
+.gift-message-card::before {
   content: "";
   display: block;
   position: absolute;
@@ -17965,7 +17998,7 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 /* Real text also keeps the existing Copy action usable. */
-.gift-message-card:not(.loves-invitation-card) .gift-message-label {
+.gift-message-card .gift-message-label {
   display: block;
   position: absolute;
   left: 0;
@@ -19695,7 +19728,7 @@ button.moment-private-chat-bubble.has-translation {
     padding-bottom: 5px;
 }
 #msg-context-bubble-clone .photo-batch-summary,
-#msg-context-bubble-clone .gift-message-card:not(.loves-invitation-card) {
+#msg-context-bubble-clone .gift-message-card {
     margin-block: 0;
 }
 #msg-context-bubble-clone .photo-batch-summary:not(.is-expanded) .photo-batch-stack {
@@ -20115,11 +20148,11 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 /* These fixed-size cards need their full width inside the message preview. */
-#msg-context-bubble-clone:has(.cash-transfer-card, .gift-message-card:not(.loves-invitation-card)) {
+#msg-context-bubble-clone:has(.cash-transfer-card, .gift-message-card, .loves-invitation-card) {
     width: max-content;
     max-width: 100% !important;
 }
-#msg-context-bubble-clone:has(.cash-transfer-card, .gift-message-card:not(.loves-invitation-card)) .msg-context-row-clone {
+#msg-context-bubble-clone:has(.cash-transfer-card, .gift-message-card, .loves-invitation-card) .msg-context-row-clone {
     width: max-content;
     max-width: none;
     padding: 0 !important;
