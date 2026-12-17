@@ -19166,7 +19166,6 @@ button.moment-private-chat-bubble.has-translation {
     max-width: 77%;
     font-size: 15px;
 }
-.im-chat-char .im-quoted-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
 .im-chat-char .chat-bubble.im-text-bubble-shell,
 #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble.im-text-bubble-shell {
     padding: calc(8px * var(--theme-font-scale, 1)) calc(12px * var(--theme-font-scale, 1));
@@ -19286,7 +19285,6 @@ button.moment-private-chat-bubble.has-translation {
 .im-chat-translation-overlay .im-chat-translation-timestamp {
     display: none;
 }
-.im-chat-char .im-quoted-row:is(.has-prev, .has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
 .im-chat-char .chat-row:is(.has-prev, .has-next) .chat-bubble.im-text-bubble-shell {
     border-radius: 22px;
 }
@@ -19300,7 +19298,7 @@ button.moment-private-chat-bubble.has-translation {
     --im-tail-side: left;
     --im-bubble-fill: #e9e9ea;
 }
-:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row):not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     position: relative;
     box-sizing: border-box;
     padding: calc(7px * var(--theme-font-scale, 1)) calc(14px * var(--theme-font-scale, 1));
@@ -19316,16 +19314,11 @@ button.moment-private-chat-bubble.has-translation {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
-.im-chat-char .chat-row.im-quoted-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
-    --im-tail-mask: linear-gradient(transparent, transparent);
-}
-.im-chat-char .chat-row.im-quoted-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
 .im-chat-char .chat-row:not(.has-next) .chat-bubble.im-text-bubble-shell,
 #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone:is(.user-row, .ai-row) .chat-bubble.im-text-bubble-shell {
     isolation: isolate;
     background-color: transparent;
 }
-.im-chat-char .chat-row.im-quoted-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
 .im-chat-char .chat-row:not(.has-next) .chat-bubble.im-text-bubble-shell::before,
 #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble.im-text-bubble-shell::before {
     content: '';
@@ -19347,8 +19340,8 @@ button.moment-private-chat-bubble.has-translation {
     -webkit-mask-composite: source-over;
     mask-composite: add;
 }
-.im-chat-char .chat-row:not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
-.im-chat-char.separate-bubbles .chat-row:not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+.im-chat-char .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+.im-chat-char.separate-bubbles .chat-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
 #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
     content: '';
     position: absolute;
@@ -19361,19 +19354,19 @@ button.moment-private-chat-bubble.has-translation {
     background: var(--im-bubble-fill);
     clip-path: path("M4 0H17.5V14C15.9 14 13.78 18.58 9.36 20.08C8.6 20.35 7.95 20.54 7.65 20.18C7.35 19.82 7.61 19.39 8.12 18.72C10.15 16.25 10.27 13.802 7.88 11.54C6.38 10.12 4.62 8.616 3.165 6.538Z");
 }
-:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row.user-row:not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
+:is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row.user-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
     left: auto;
     right: 0;
     transform: scaleX(-1);
 }
 @supports (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, hline to min(19.5px, 100% - 17.5px), curve by 1px 1px with 0 0 / 1px 1px, close)) {
-    :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row):not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
-    :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]).separate-bubbles .chat-row:is(.ai-row, .user-row):not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
-    #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone:is(.ai-row, .user-row):not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+    :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+    :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]).separate-bubbles .chat-row:is(.ai-row, .user-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+    #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone:is(.ai-row, .user-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
         background: transparent;
     }
-    .im-chat-char .chat-row:not(.im-quoted-row):not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
-    .im-chat-char.separate-bubbles .chat-row:not(.im-quoted-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+    .im-chat-char .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
+    .im-chat-char.separate-bubbles .chat-row .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
     #msg-context-bubble-clone[data-chat-type="char"] .msg-context-row-clone .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
         width: 100%;
         height: calc(100% + 7px);
