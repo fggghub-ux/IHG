@@ -2034,6 +2034,8 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   chatCoreScopeValue512.onlineApiEnabled = chatCoreScopeValue512.onlineApiEnabled === true;
   chatCoreScopeValue512.onlineApiPresetId = String(chatCoreScopeValue512.onlineApiPresetId || "").trim();
   chatCoreScopeValue512.offlineEpisodeMode = chatCoreScopeValue512.offlineEpisodeMode === true;
+  chatCoreScopeValue512.offlineMountPrivateContext = chatCoreScopeValue513 && chatCoreScopeValue512.offlineMountPrivateContext === true;
+  chatCoreScopeValue512.offlineMountPrivateMemory = chatCoreScopeValue513 && chatCoreScopeValue512.offlineMountPrivateMemory === true;
   chatCoreScopeValue512.offlineAutoImageGeneration = !chatCoreScopeValue513 && chatCoreScopeValue512.offlineAutoImageGeneration === true;
   chatCoreScopeValue512.offlineRequestReasoning = true;
   chatCoreScopeValue512.offlineMaxResponseTokens = 30000;

@@ -7055,7 +7055,6 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     count_1309 += 1;
                 }
                 return mounted
-                    .map(({ isOffline: isOffline_3, ...message_29 }) => message_29)
                     .filter((message_30) => message_30.content);
             };
         const value_295 = async () => {
@@ -7094,6 +7093,9 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                           userName_7,
                       );
                 await value_295();
+                const privateMounts = !episodeMode_2 && activeFriend_59.type === 'group' &&
+                    (activeFriend_59.offlineMountPrivateContext || activeFriend_59.offlineMountPrivateMemory)
+                    ? await getPrivateMounts(activeFriend_59, identityContext_3, historyMessages_2) : null;
                 const value_353_1337 = value_353_2({
                     activeFriend: activeFriend_59,
                     currentUserState: currentUserState_5,
@@ -7102,11 +7104,11 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     identityContext: identityContext_3,
                     historyMessages: historyMessages_2,
                     worldBookContexts: worldBookContexts_2,
-                    crossGroupMemoryContext: value_451,
+                    crossGroupMemoryContext: value_451, privateMounts,
                     episodeMode: episodeMode_2,
                 });
                 await value_295();
-                const value_1338 = episodeMode_2 ? '' : value_355_2(activeFriend_59, join_1334);
+                const value_1338 = episodeMode_2 ? '' : [value_355_2(activeFriend_59, join_1334), privateMounts?.memory].filter(Boolean).join('\n\n');
                 await value_295();
                 const globalOfflinePrompts = ensureGlobalOfflinePrompts(activeFriend_59),
                     enabled_1339 = true,
@@ -9683,6 +9685,143 @@ Char: ` +
 </cross_group_memories>`
                     : '';
             };
+        const readMemberPrivateChat = async (mountValue5, mountValue6, mountValue7, mountValue8) => {
+        const mountValue9 = window.imApp,
+          mountValue10 = 20,
+          mountValue11 = [],
+          mountValue12 = new Set(),
+          mountValue13 = mountValue9.normalizeFriendData({
+            ...mountValue5,
+            messages: []
+          }),
+          mountValue14 = mountValue15 => {
+            for (let mountValue16 = mountValue15.length - 1; mountValue16 >= 0 && mountValue11.length < mountValue10; mountValue16--) {
+              const mountValue17 = mountValue15[mountValue16];
+              if (!mountValue17) continue;
+              const mountValue18 = String(mountValue17.id ?? "");
+              if (mountValue18 && mountValue12.has(mountValue18)) continue;
+              if (mountValue18) mountValue12.add(mountValue18);
+              const mountValue19 = String(mountValue17.userIdentity?.accountId || ""),
+                mountValue20 = mountValue17.role === "user";
+              if (!mountValue20 && mountValue17.role !== "assistant" && mountValue17.role !== "char" || mountValue17.excludedFromContext === true || mountValue17.hidden === true || mountValue17.isHidden === true || mountValue19 && mountValue19 !== mountValue8 || ["thought", "cot", "tool", "tool_call", "tool_result", "hidden_action"].includes(mountValue17.type)) continue;
+              const mountValue21 = mountValue9.formatMessageForApiContext(mountValue17, mountValue13, {
+                userName: mountValue6,
+                friendIsNormalized: true
+              });
+              if (!mountValue21 || mountValue21.role === "system") continue;
+              const mountValue22 = String(mountValue21.content || mountValue17.text || "").trim();
+              if (!mountValue22) continue;
+              const mountValue23 = mountValue17.timestamp ? "[" + value_348(mountValue17.timestamp) + "] " : "";
+              mountValue11.push("" + mountValue23 + escapeSheetHtml(mountValue20 ? mountValue6 : mountValue7) + "：" + escapeSheetHtml(mountValue22));
+            }
+          };
+        try {
+          const mountValue24 = await mountValue9.ensureFriendRecentMessagesLoaded(mountValue5, {
+            limit: 60
+          });
+          mountValue14(Array.isArray(mountValue24) ? mountValue24 : []);
+          const mountValue25 = mountValue9.getFriendRecentMessageWindow(mountValue5);
+          let mountValue26 = mountValue25?.hasMore && mountValue25.oldestOrder != null ? mountValue25.oldestOrder : NaN;
+          while (mountValue11.length < mountValue10 && Number.isFinite(mountValue26) && window.imStorage?.loadRecentMessagesByFriendId) {
+            const mountValue27 = await window.imStorage.loadRecentMessagesByFriendId(mountValue5.id, {
+              limit: 60,
+              beforeOrder: mountValue26
+            });
+            mountValue14(Array.isArray(mountValue27?.messages) ? mountValue27.messages : []), mountValue26 = mountValue27?.hasMore && mountValue27.oldestOrder != null && mountValue27.oldestOrder < mountValue26 ? mountValue27.oldestOrder : NaN;
+          }
+        } catch (mountValue28) {
+          console.warn("[iMessage] Failed to read private chat context for offline group", mountValue28);
+        }
+        return mountValue11.reverse().join("\n");
+      },
+      getPrivateMounts = async (mountValue29, mountValue30, mountValue31) => {
+        const mountValue32 = window.imApp,
+          mountValue33 = mountValue32.getCharUserIdentity().accountId,
+          mountValue34 = mountValue31.slice().reverse().find(mountValue35 => mountValue35.isOffline && mountValue35.role === "user" && String(mountValue35.content).trim())?.content || "",
+          mountValue36 = await Promise.all(mountValue30.groupMembers.map(async mountValue37 => {
+            const mountValue38 = mountValue32.getFriendById(mountValue37.id);
+            if (mountValue38?.type !== "char" || mountValue38.isOfficial || mountValue32.getCharUserIdentity(mountValue38).accountId !== mountValue33) return null;
+            const mountValue39 = mountValue37.nickname || mountValue37.realName || mountValue38.nickname || mountValue38.realName || "Char",
+              mountValue40 = "member_id=\"" + escapeSheetHtml(mountValue38.id) + "\" member=\"" + escapeSheetHtml(mountValue39) + "\"",
+              [mountValue41, mountValue42] = await Promise.all([mountValue29.offlineMountPrivateContext === true ? readMemberPrivateChat(mountValue38, mountValue30.userName, mountValue39, mountValue33) : "", mountValue29.offlineMountPrivateMemory === true ? window.imChat.resolveMemoryRecallWithExternal({
+                ...mountValue38,
+                messages: []
+              }, mountValue34) : null]),
+              mountValue43 = (mountValue42?.shortTermEntries || []).map(mountValue44 => "<short_term_memory degree=\"" + escapeSheetHtml(mountValue44.degree) + "\">" + escapeSheetHtml([mountValue44.time || mountValue44.createdAt, mountValue44.title, mountValue44.event || mountValue44.content || mountValue44.detail, mountValue44.memoryPoints].filter(Boolean).join(" · ")) + "</short_term_memory>"),
+              mountValue45 = (mountValue42?.longTermEntries || []).map(mountValue46 => "<long_term_memory>" + escapeSheetHtml([mountValue46.time || mountValue46.createdAt, mountValue46.title, mountValue46.content || mountValue46.detail || mountValue46.reason].filter(Boolean).join(" · ")) + "</long_term_memory>");
+            return {
+              context: mountValue41 ? "<member_private_context " + mountValue40 + ">\n" + mountValue41 + "\n</member_private_context>" : "",
+              memory: mountValue43.length || mountValue45.length ? "<member_private_memory " + mountValue40 + ">\n" + [...mountValue43, ...mountValue45].join("\n") + "\n</member_private_memory>" : ""
+            };
+          })),
+          mountValue47 = (mountValue48, mountValue49, mountValue50) => {
+            const mountValue51 = mountValue36.map(mountValue52 => mountValue52?.[mountValue48]).filter(Boolean).join("\n");
+            return mountValue51 ? "<" + mountValue49 + ">\n" + mountValue50 + "\n" + mountValue51 + "\n</" + mountValue49 + ">" : "";
+          };
+        return {
+          context: mountValue47("context", "group_member_private_chats", "仅对应 member_id 的角色能引用自己与 U 的私聊。这些对话发生在私聊中，其他成员默认不知情，不能把它当作群聊或线下现场发生过的事。"),
+          memory: mountValue47("memory", "group_member_private_memories", "仅对应 member_id 的角色能引用自己的短期和长期记忆。其他成员默认不知情。按记忆权重和时间使用，已遗忘的内容只可作为模糊印象。")
+        };
+      };
+        const renderPrivateMounts = (mountValue53, mountValue54) => {
+        const mountValue55 = [{
+          key: "offlineMountPrivateContext",
+          title: "挂载角色私聊上下文",
+          icon: "fa-comments",
+          description: "每个 Char 与 U 最近 20 条私聊",
+          warning: "开启后会把每个 Char 与 U 最近最多 20 条私聊加入线下提示词，增加输入 token。能力较弱的模型可能串角色，或把私聊内容误当成群聊里发生的事。"
+        }, {
+          key: "offlineMountPrivateMemory",
+          title: "挂载角色私聊记忆",
+          icon: "fa-brain",
+          description: "每个 Char 的短期召回和常驻长期记忆",
+          warning: "开启后会把每个 Char 的短期召回和常驻长期记忆加入线下提示词，增加输入 token。能力较弱的模型可能串角色、记错时间或混淆记忆。"
+        }];
+        mountValue55.forEach(({
+          key: mountValue56,
+          title: mountValue57,
+          icon: mountValue58,
+          description: mountValue59,
+          warning: mountValue60
+        }) => {
+          const mountValue61 = document.createElement("div");
+          mountValue61.className = "offline-settings-streaming", mountValue61.innerHTML = "\n                    <div class=\"offline-settings-worldbook-main\">\n                        <i class=\"fas " + mountValue58 + "\" aria-hidden=\"true\"></i>\n                        <span><strong>" + mountValue57 + "</strong><small>" + mountValue59 + (mountValue54.offlineEpisodeMode === true ? " · 番外模式下暂停" : "") + "</small></span>\n                    </div>\n                    <label class=\"toggle-switch\">\n                        <input type=\"checkbox\" aria-label=\"" + mountValue57 + "\" data-offline-private-mount=\"" + mountValue56 + "\">\n                        <span class=\"slider\"></span>\n                    </label>\n                ";
+          const mountValue62 = mountValue61.querySelector("input"),
+            mountValue63 = () => (window.imApp.getFriendById(mountValue54.id) || mountValue54)[mountValue56] === true;
+          mountValue62.checked = mountValue63();
+          const mountValue64 = async mountValue65 => {
+            if (!mountValue61.isConnected || String(window.imData.currentActiveFriend?.id) !== String(mountValue54.id)) return;
+            mountValue62.disabled = true;
+            try {
+              const mountValue66 = await window.imApp.commitFriendMetaPatch(mountValue54.id, {
+                [mountValue56]: mountValue65
+              }, {
+                silent: true
+              });
+              if (!mountValue66) throw new Error("Failed to save group offline private mount");
+            } catch (mountValue67) {
+              window.showToast?.(mountValue57 + "设置保存失败");
+            } finally {
+              mountValue62.checked = mountValue63(), mountValue62.disabled = false;
+            }
+          };
+          mountValue62.addEventListener("change", () => {
+            if (!mountValue62.checked) {
+              void mountValue64(false);
+              return;
+            }
+            mountValue62.checked = false;
+            const mountValue68 = mountValue60 + "确定开启吗？";
+            if (window.showCustomModal) window.showCustomModal({
+              title: mountValue57,
+              message: mountValue68,
+              confirmText: "确认开启",
+              cancelText: "取消",
+              onConfirm: () => mountValue64(true)
+            });else window.confirm?.(mountValue68) && void mountValue64(true);
+          }), mountValue53.appendChild(mountValue61);
+        });
+      };
         const value_353_2 = ({
                 activeFriend: contact_757,
                 currentUserState: currentUserState_6,
@@ -9691,7 +9830,7 @@ Char: ` +
                 identityContext: identityContext_6,
                 historyMessages: historyMessages_3,
                 worldBookContexts: worldBookContexts_3,
-                crossGroupMemoryContext: crossGroupMemoryContext_2,
+                crossGroupMemoryContext: crossGroupMemoryContext_2, privateMounts,
                 episodeMode: episodeMode_3,
             }) => {
                 const userPersona_2 = identityContext_6?.userPersona || 'A normal user',
@@ -9719,7 +9858,7 @@ Members:
                               ? groupMembers_3.map(
                                     (contact_779, value_780) =>
                                         '- Member ' +
-                                        (value_780 + 1) +
+                                        (value_780 + 1) + (privateMounts?.context || privateMounts?.memory ? ' (ID: ' + escapeSheetHtml(contact_779.id) + ')' : '') +
                                         `
   True Name: ` +
                                         (contact_779.realName ||
@@ -9783,7 +9922,7 @@ Persona: ` +
                     `
 
 ` +
-                    (crossGroupMemoryContext_2 || '') +
+                    [crossGroupMemoryContext_2, privateMounts?.context].filter(Boolean).join('\n\n') +
                     `
 
 <recent_context source="` +
@@ -10615,6 +10754,7 @@ Persona: ` +
             streamToggle.append(streamCheckbox, element_818);
             streamRow.appendChild(streamToggle);
             listEl.appendChild(streamRow);
+            if (activeFriend_46.type === 'group') renderPrivateMounts(listEl, activeFriend_46);
             if (activeFriend_46.type === 'char') {
                 const autoImageRow = document.createElement('div');
                 autoImageRow.className = 'offline-settings-streaming offline-settings-auto-image';

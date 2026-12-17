@@ -1061,6 +1061,21 @@
       }, "x-fan-member-management");
       if (newValue79(newValue518, "members", newValue519)) newValue170();
     }
+    function fanValue716(fanValue717, fanValue718) {
+      const fanValue719 = fanValue717.members.length ? fanValue717.completedTriggers.length % fanValue717.members.length : 0,
+        fanValue720 = new Map();
+      if (newValue73(fanValue717, newValue28(fanValue717))) fanValue720.set(newValue28(fanValue717), {
+        id: newValue28(fanValue717),
+        joinedAt: fanValue717.createdAt || 0
+      });
+      const fanValue721 = fanValue718.slice().reverse().map(fanValue722 => newValue34(fanValue717, fanValue722.memberId)).filter(fanValue723 => fanValue723 && newValue73(fanValue717, fanValue723.id)).slice(0, 12);
+      for (const fanValue724 of fanValue721) if (!fanValue720.has(fanValue724.id)) fanValue720.set(fanValue724.id, fanValue724);
+      for (let fanValue725 = 0; fanValue725 < fanValue717.members.length && fanValue720.size < 24; fanValue725++) {
+        const fanValue726 = fanValue717.members[(fanValue719 + fanValue725) % fanValue717.members.length];
+        if (!fanValue720.has(fanValue726.id) && newValue73(fanValue717, fanValue726.id)) fanValue720.set(fanValue726.id, fanValue726);
+      }
+      return [...fanValue720.values()];
+    }
     function newValue522(newValue523, newValue524, newValue525) {
       const newValue526 = new Set(newValue525.map(newValue527 => newValue527.id)),
         newValue528 = [];
@@ -1079,19 +1094,7 @@
             imageSource: newValue536.imageSource
           }))
         } : null,
-        newValue537 = newValue2().xData,
-        newValue538 = newValue523.members.length ? newValue523.completedTriggers.length % newValue523.members.length : 0,
-        newValue539 = new Map();
-      if (newValue73(newValue523, newValue28(newValue523))) newValue539.set(newValue28(newValue523), {
-        id: newValue28(newValue523),
-        joinedAt: newValue523.createdAt || 0
-      });
-      const newValue540 = newValue528.slice().reverse().map(newValue541 => newValue34(newValue523, newValue541.memberId)).filter(newValue542 => newValue542 && newValue73(newValue523, newValue542.id)).slice(0, 12);
-      for (const newValue543 of newValue540) if (!newValue539.has(newValue543.id)) newValue539.set(newValue543.id, newValue543);
-      for (let newValue544 = 0; newValue544 < newValue523.members.length && newValue539.size < 24; newValue544++) {
-        const newValue545 = newValue523.members[(newValue538 + newValue544) % newValue523.members.length];
-        if (!newValue539.has(newValue545.id) && newValue73(newValue523, newValue545.id)) newValue539.set(newValue545.id, newValue545);
-      }
+        newValue537 = newValue2().xData;
       return {
         groupId: newValue523.id,
         name: newValue523.name,
@@ -1109,7 +1112,7 @@
         referencedPosts: newValue530.map(newValue534),
         ownerId: newValue28(newValue523),
         totalMembers: newValue35(newValue523),
-        members: [...newValue539.values()].map(newValue546 => {
+        members: fanValue716(newValue523, newValue528).map(newValue546 => {
           const newValue547 = newValue57(newValue546.id);
           return {
             id: newValue546.id,
@@ -1282,7 +1285,7 @@
         }
       });
     }
-    function newValue589(newValue593, newValue594, newValue595, newValue596 = [], newValue597 = null) {
+    function newValue589(newValue593, newValue594, newValue595, newValue596 = [], newValue597 = null, fanValue727 = false) {
       const newValue598 = newValue50(newValue593);
       if (!newValue598 || newValue598.completedTriggers.includes(newValue595.key)) return null;
       const newValue599 = newValue595.type === "reroll",
@@ -1333,7 +1336,7 @@
       }
       if (newValue597 && (newValue615.size < 2 || newValue615.size > 5 || [...newValue615.values()].some(newValue626 => newValue626 < 2 || newValue626 > 5))) throw new Error("群聊回复需有 2–5 位成员各发 2–5 条消息");
       const newValue627 = newValue73(newValue598, newValue28(newValue598)) || newValue598.members.some(newValue628 => newValue73(newValue598, newValue628.id));
-      if ((newValue595.type === "receive" || newValue599 || newValue595.type === "post" && newValue627) && !newValue616.length) return null;
+      if ((newValue595.type === "receive" || newValue599 || newValue595.type === "post" && newValue627 && !fanValue727) && !newValue616.length) return null;
       if (!newValue599 && (newValue595.type === "recruit" || newValue595.type === "post")) for (const newValue629 of newValue594.applications.slice(0, newValue595.type === "recruit" ? 5 : 3)) {
         const newValue630 = newValue243(newValue629, newValue604, newValue605);
         if (!newValue630 || newValue630.id === newValue28(newValue598) || newValue34(newValue598, newValue630.id) || newValue606.some(newValue631 => newValue631.memberId === newValue630.id)) continue;
@@ -1346,7 +1349,7 @@
           createdAt: newValue601
         });
       }
-      if (newValue595.type === "recruit" && newValue606.length === newValue598.applications.length) return null;
+      if ((newValue595.type === "recruit" || fanValue727 && !newValue616.length) && newValue606.length === newValue598.applications.length) return null;
       const newValue633 = newValue616,
         newValue634 = new Map();
       for (const newValue635 of newValue596) newValue634.set(newValue635.memberId, (newValue634.get(newValue635.memberId) || 0) - 1);
@@ -1408,11 +1411,101 @@
       }), newValue163();
     }
     function newValue663(newValue664) {
-      return Promise.all(newValue27().filter(newValue665 => newValue30(newValue665)).map(newValue666 => newValue447(newValue666.id, {
-        type: "post",
-        postId: newValue664,
-        key: "post:" + newValue664
-      })));
+      const fanValue728 = {
+          type: "post",
+          postId: newValue664,
+          key: "post:" + newValue664
+        },
+        fanValue729 = new Map(),
+        fanValue730 = newValue27().filter(fanValue731 => newValue30(fanValue731) && !fanValue731.completedTriggers.includes(fanValue728.key)).map(fanValue732 => {
+          fanValue729.set(fanValue732.id, fanValue732.version || 0);
+          const fanValue733 = fanValue716(fanValue732, fanValue732.messages.slice(-40)).slice(0, 3).map(({
+            id: fanValue734
+          }) => {
+            const {
+              name: fanValue735,
+              handle: fanValue736,
+              persona: fanValue737,
+              bio: fanValue738
+            } = newValue57(fanValue734);
+            return {
+              id: fanValue734,
+              name: fanValue735,
+              handle: fanValue736,
+              persona: fanValue737,
+              bio: fanValue738,
+              role: newValue70(fanValue732, fanValue734) || "成员"
+            };
+          });
+          return {
+            groupId: fanValue732.id,
+            name: fanValue732.name,
+            members: fanValue733,
+            candidates: newValue140(fanValue732).map(({
+              authorId: fanValue739,
+              name: fanValue740,
+              handle: fanValue741,
+              bio: fanValue742
+            }) => ({
+              authorId: fanValue739,
+              name: fanValue740,
+              handle: fanValue741,
+              bio: fanValue742
+            })),
+            applicantIds: fanValue732.applications.map(fanValue743 => fanValue743.memberId)
+          };
+        });
+      return {
+        trigger: fanValue728,
+        contexts: fanValue730,
+        versions: fanValue729,
+        epoch: newValue86
+      };
+    }
+    async function fanValue744(fanValue745, fanValue746, fanValue747) {
+      const fanValue748 = new Map();
+      for (const fanValue749 of fanValue746) {
+        if (typeof fanValue749?.groupId !== "string") continue;
+        fanValue748.set(fanValue749.groupId, fanValue748.has(fanValue749.groupId) ? null : fanValue749);
+      }
+      const fanValue750 = {
+        messages: 0,
+        applications: 0,
+        completeGroups: 0
+      };
+      for (const fanValue751 of fanValue745.contexts) {
+        if (!fanValue747() || fanValue745.epoch !== newValue86) break;
+        const fanValue752 = newValue50(fanValue751.groupId),
+          fanValue753 = fanValue748.get(fanValue751.groupId);
+        if (!newValue30(fanValue752) || (fanValue752.version || 0) !== fanValue745.versions.get(fanValue751.groupId) || !fanValue753) continue;
+        const fanValue754 = new Set(fanValue751.members.map(fanValue755 => fanValue755.id)),
+          fanValue756 = new Map(),
+          fanValue757 = (Array.isArray(fanValue753.messages) ? fanValue753.messages : []).filter(fanValue758 => {
+            if (!fanValue754.has(fanValue758?.memberId) || !newValue21(fanValue758.text) || (fanValue756.get(fanValue758.memberId) || 0) >= 3) return false;
+            return fanValue756.set(fanValue758.memberId, (fanValue756.get(fanValue758.memberId) || 0) + 1), true;
+          }).map(fanValue759 => ({
+            memberId: fanValue759.memberId,
+            text: fanValue759.text,
+            translation: fanValue759.translation
+          })),
+          fanValue760 = (Array.isArray(fanValue753.applications) ? fanValue753.applications : []).filter(fanValue761 => fanValue761 && typeof fanValue761 === "object");
+        if (!fanValue757.length && !fanValue760.length) continue;
+        const fanValue762 = newValue2(),
+          fanValue763 = newValue589(fanValue752.id, {
+            messages: fanValue757,
+            applications: fanValue760
+          }, fanValue745.trigger, [], null, true);
+        if (!fanValue763) continue;
+        if (await newValue17("x-fan-activity")) {
+          const fanValue764 = fanValue763.after.messages.length - fanValue752.messages.length,
+            fanValue765 = fanValue763.after.applications.length - fanValue752.applications.length;
+          fanValue750.messages += fanValue764, fanValue750.applications += fanValue765;
+          if (fanValue765 && (fanValue764 || !fanValue751.members.length)) fanValue750.completeGroups++;
+        } else {
+          if (fanValue747() && fanValue745.epoch === newValue86) newValue590(fanValue752.id, fanValue762, fanValue763);
+        }
+      }
+      return newValue163(), fanValue750;
     }
     function newValue667(newValue668) {
       const newValue669 = newValue668.comments.flatMap(newValue670 => [newValue670, ...(newValue670.replies || [])]);
@@ -1621,7 +1714,8 @@
       openDetails: newValue167,
       openManagement: newValue168,
       generate: newValue447,
-      published: newValue663,
+      preparePublished: newValue663,
+      applyPublished: fanValue744,
       replyTurn: newValue360,
       applyActivity: newValue589,
       scorePublicComments: newValue667,

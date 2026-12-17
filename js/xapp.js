@@ -2078,14 +2078,6 @@
             })),
             createdAt: Date.now()
           },
-          scopeValue1180 = scopeValue1179.images.map(scopeValue1185 => ({
-            id: String(scopeValue1185.id || ""),
-            url: String(scopeValue1185.url || ""),
-            mimeType: String(scopeValue1185.mimeType || ""),
-            imageSource: String(scopeValue1185.imageSource || ""),
-            text: scopeValue1185.text,
-            vision: scopeValue1185.vision
-          })),
           scopeValue1181 = scopeValue359([scopeValue1179]);
         if (scopeValue1177 && scopeValue1181.length) scopeValue364(scopeValue1177);
         if (scopeValue1181.length) {
@@ -2100,9 +2092,7 @@
           if (!newScope1198()) return;
           scopeValue345();
           if (typeof window.showToast === "function") window.showToast("帖子已发布，正在生成互动");
-          scopeValue589(scopeValue1181[0].id, {
-            imageSources: scopeValue1180
-          });
+          void scopeValue589(scopeValue1181[0].id);
         }
       } catch (newScope1222) {
         if (!newScope1198()) return;
@@ -6677,36 +6667,17 @@
     function newScope596(newScope2888, newScope2889 = scopeValue280()) {
       return (newScope2889.xGeneratedPosts || []).find(newScope2890 => String(newScope2890.id) === String(newScope2888)) || scopeValue81[newScope2888] || {};
     }
-    function newScope597(newScope2891, newScope2892, scopeValue2639) {
-      scopeValue286(newScope2894 => {
-        newScope2894.xGeneratedPosts = (newScope2894.xGeneratedPosts || []).map(newScope2895 => {
-          if (String(newScope2895?.id) !== String(newScope2891)) return newScope2895;
-          return {
-            ...newScope2895,
-            images: (Array.isArray(newScope2895.images) ? newScope2895.images : []).map(newScope2896 => String(newScope2896?.id) === String(newScope2892) ? {
-              ...newScope2896,
-              text: scopeValue223(newScope2896.text) || scopeValue223(scopeValue2639.summary),
-              vision: {
-                ...scopeValue2639
-              }
-            } : newScope2896)
-          };
-        });
-      });
-    }
     function scopeValue582(scopeValue2643) {
-      if (!scopeValue2643 || typeof scopeValue2643 !== "object") return null;
-      if (scopeValue2643.status !== "ready") return {
-        status: String(scopeValue2643.status || "unknown")
-      };
+      if (scopeValue2643?.status !== "ready") return null;
+      const publishValue3378 = publishValue3379 => Array.isArray(publishValue3379) ? publishValue3379.map(publishValue3380 => scopeValue223(publishValue3380)).filter(Boolean) : [];
       return {
         status: "ready",
         summary: scopeValue223(scopeValue2643.summary),
-        visibleText: Array.isArray(scopeValue2643.visibleText) ? scopeValue2643.visibleText.map(scopeValue2644 => scopeValue223(scopeValue2644)).filter(Boolean) : [],
-        subjects: Array.isArray(scopeValue2643.subjects) ? scopeValue2643.subjects.map(scopeValue2645 => scopeValue223(scopeValue2645)).filter(Boolean) : [],
+        visibleText: publishValue3378(scopeValue2643.visibleText),
+        subjects: publishValue3378(scopeValue2643.subjects),
         scene: scopeValue223(scopeValue2643.scene),
         mood: scopeValue223(scopeValue2643.mood),
-        notableDetails: Array.isArray(scopeValue2643.notableDetails) ? scopeValue2643.notableDetails.map(scopeValue2646 => scopeValue223(scopeValue2646)).filter(Boolean) : []
+        notableDetails: publishValue3378(scopeValue2643.notableDetails)
       };
     }
     async function scopeValue583(scopeValue2647, scopeValue2648 = null) {
@@ -6747,33 +6718,10 @@
         analyzedAt: Date.now()
       };
     }
-    async function newScope600(newScope2911, newScope2912 = [], newScope2913 = scopeValue280().activeXPlayerAccountId) {
-      const newScope2914 = scopeValue260(newScope596(newScope2911)),
-        newScope2915 = (Array.isArray(newScope2912) ? newScope2912 : []).filter(newScope2916 => {
-          if (!newScope2916?.id || !newScope2916?.url || newScope2916.imageSource === "placeholder") return false;
-          const newScope2917 = newScope2914.find(newScope2918 => String(newScope2918.id) === String(newScope2916.id));
-          return !scopeValue223(newScope2916.text) && !scopeValue223(newScope2917?.text) && newScope2916.vision?.status !== "ready" && newScope2917?.vision?.status !== "ready";
-        }).slice(0, 4);
-      for (const newScope2919 of newScope2915) {
-        if (newScope2913 !== scopeValue280().activeXPlayerAccountId) return;
-        try {
-          const newScope2920 = await scopeValue583(newScope2919);
-          if (newScope2913 !== scopeValue280().activeXPlayerAccountId) return;
-          newScope597(newScope2911, newScope2919.id, newScope2920), await scopeValue287("x-post-image-vision");
-        } catch (newScope2921) {
-          if (newScope2913 !== scopeValue280().activeXPlayerAccountId) return;
-          console.warn("[X] Post image understanding failed", newScope2921), newScope597(newScope2911, newScope2919.id, {
-            status: "failed",
-            reason: "analysis-failed",
-            analyzedAt: Date.now()
-          }), await scopeValue287("x-post-image-vision-failed");
-        }
-      }
-    }
-    function scopeValue584(scopeValue2656, newScope2923 = null) {
+    function scopeValue584(scopeValue2656) {
       const newScope2924 = scopeValue280(),
         scopeValue2658 = newScope596(scopeValue2656, newScope2924),
-        newScope2926 = newScope2923 || scopeValue392(scopeValue2656, newScope2924),
+        newScope2926 = scopeValue392(scopeValue2656, newScope2924),
         scopeValue2660 = (newScope2926.comments || []).slice(0, 25).map(newScope2929 => ({
           id: newScope2929.id,
           authorId: newScope2929.authorId,
@@ -6820,6 +6768,7 @@
     }
     async function scopeValue585(scopeValue2666, scopeValue2667 = {}) {
       const scopeValue2668 = scopeValue2667.includePrivateMessages !== false,
+        publishValue3381 = scopeValue2667.fanContexts || [],
         scopeValue2669 = scopeValue584(scopeValue2666),
         scopeValue2670 = JSON.stringify(scopeValue2669),
         scopeValue2671 = scopeValue246(scopeValue2669.post.text + " " + scopeValue2669.post.topicTag + " " + scopeValue87.persona + " " + scopeValue2670),
@@ -6829,7 +6778,7 @@
           name: newScope2947.name,
           handle: newScope2947.handle
         })),
-        newValue3049 = scopeValue2667.singleRequest && scopeValue247(newScope596(scopeValue2666)) ? scopeValue552() : [],
+        newValue3049 = scopeValue247(newScope596(scopeValue2666)) ? scopeValue552() : [],
         newValue3050 = new Map(newValue3049.map(newValue3051 => [String(newValue3051.id), {
           authorId: String(newValue3051.id),
           name: newValue3051.name,
@@ -6886,6 +6835,7 @@
           } : {}),
           ...(newValue3050.size ? {
             charInteractions: [{
+              id: "new:unique-label",
               authorId: "",
               action: "comment|reply",
               text: "",
@@ -6893,10 +6843,29 @@
               targetCommentId: "",
               targetReplyId: ""
             }]
+          } : {}),
+          ...(publishValue3381.length ? {
+            fanGroups: [{
+              groupId: "",
+              messages: [{
+                memberId: "",
+                text: "",
+                translation: ""
+              }],
+              applications: [{
+                authorId: "",
+                name: "",
+                handle: "",
+                bio: "",
+                translation: "",
+                persona: "",
+                reason: ""
+              }]
+            }]
           } : {})
         }),
-        newValue3057 = newValue3050.size ? "\n- Put optional reserved Char participation only in charInteractions, using the exact authorId from the participant list. Use each persona only to decide that Char's action. Omit Chars who have no concrete new contribution. Each Char can write at most one action and at most one top-level comment across the whole post.\n- Do not repeat a Char's public history or reply to themselves. A Char reply may reference an existing thread by its exact IDs or a new comment or reply from this response. For new public comments and replies, assign distinct IDs starting with \"new:\" and copy those IDs into the corresponding target fields. Never invent a target or expose private information.\n- Char participants and their public comment history: " + JSON.stringify([...newValue3050.values()]) : "",
-        scopeValue2673 = "Return strict JSON only in this shape: " + newValue3056 + ".\nGenerate engagement for this exact X post.\nMinimum requirements:\n- comments, nested replies and threadReplies combined MUST contain at least 10 generated comment objects from other accounts.\n- Never write a comment, nested reply or threadReply as any reserved Char, including aliases of their ID, name or handle: " + JSON.stringify(scopeValue2672) + "." + newValue3057 + "\n- Use threadReplies to continue existing discussions when there is something new to say. Copy targetCommentId from the root comment's id and optionally targetReplyId from a reply inside that root; leave targetReplyId empty to reply to the root. Never invent target IDs. Use comments only for new top-level comments and their nested replies.\n- Do not repeat or paraphrase an account's earlier opinions. Vary the actual contributions, not just their wording.\n- Comments and replies must react to concrete details from the post, image descriptions, topic, existing comments, User persona, or Worldbook.\n- Use each image's text as the author's optional description. When a ready vision object is present, ground visual claims in it and use the author's description as supplied context. Do not invent unseen details.\n- Images with imageSource:\"placeholder\" have no actual photograph. React only to their supplied descriptions; never claim to see or analyze a real photo for these entries.\n" + (scopeValue2668 ? "- privateMessages MUST contain at least 2 new stranger private-message conversations.\n- Each privateMessages[].messages MUST contain 2 to 5 incoming message objects, and every message is authored by that stranger.\n- Private messages must be prompted by this specific User post and must not reuse existing DM contacts." : "- Do not include privateMessages or any private-message content.") + "\n- Never generate content authored by the current User. The User is context only.\n- Every generated author must be a non-User identity.\n- Every user-facing text object must include translation. If the original text is Simplified Chinese, translation must be \"\".\n- Do not include markdown, explanations, or text outside JSON.\n" + (scopeValue2667.retryReason ? "Retry reason: " + scopeValue2667.retryReason : "") + "\n\nUser profile/persona:\n" + JSON.stringify(scopeValue2669.user) + "\n\nPost context:\n" + scopeValue2670 + "\n\nWorldbook:\n" + (scopeValue2671 || "None"),
+        publishValue3382 = newValue3050.size ? "\n- Put optional reserved Char participation only in charInteractions, using the exact authorId from the participant list. Use each persona only to decide that Char's action. All Chars may skip. Each Char can write at most one action and at most one top-level comment across the whole post.\n- Do not repeat a Char's public history or reply to themselves. A Char reply may reference an existing thread by its exact IDs, a new ordinary comment or reply, or an earlier Char action from this response. For new public comments and replies, including Char actions, assign distinct IDs starting with \"new:\" and copy those IDs into the corresponding target fields. Never invent a target or expose private information.\n- Char participants and their public comment history: " + JSON.stringify([...newValue3050.values()]) : "",
+        scopeValue2673 = "Return strict JSON only in this shape: " + newValue3056 + ".\nGenerate engagement for this exact X post.\nMinimum requirements:\n- comments, nested replies and threadReplies combined MUST contain at least 10 generated comment objects from other accounts.\n- Never write a comment, nested reply or threadReply as any reserved Char, including aliases of their ID, name or handle: " + JSON.stringify(scopeValue2672) + "." + publishValue3382 + "\n- Use threadReplies to continue existing discussions when there is something new to say. Copy targetCommentId from the root comment's id and optionally targetReplyId from a reply inside that root; leave targetReplyId empty to reply to the root. Never invent target IDs. Use comments only for new top-level comments and their nested replies.\n- Do not repeat or paraphrase an account's earlier opinions. Vary the actual contributions, not just their wording.\n- Comments and replies must react to concrete details from the post, image descriptions, topic, existing comments, User persona, or Worldbook.\n- Use each image's text as the author's optional description. When a ready vision object is present, ground visual claims in it and use the author's description as supplied context. Do not invent unseen details.\n- Images with imageSource:\"placeholder\" have no actual photograph. React only to their supplied descriptions; never claim to see or analyze a real photo for these entries.\n" + (scopeValue2668 ? "- privateMessages MUST contain at least 2 new stranger private-message conversations.\n- Each privateMessages[].messages MUST contain 2 to 5 incoming message objects, and every message is authored by that stranger.\n- Private messages must be prompted by this specific User post and must not reuse existing DM contacts." : "- Do not include privateMessages or any private-message content.") + "\n" + (publishValue3381.length ? "- Return one fanGroups entry per supplied group, using its exact groupId. Generate 1–3 short messages per chosen eligible member (at most 8 per group), using exact member IDs. If no members can speak, use an empty messages array. Keep each conversation in its own group and react to the current post. Add 1–3 distinct pending applications per group from suitable candidates or new fans. Current members and existing applicants may not apply. Never change membership.\n- Fan groups and allowed speakers: " + JSON.stringify(publishValue3381) : "") + "\n- Never generate content authored by the current User. The User is context only.\n- Every generated author must be a non-User identity.\n- Every user-facing text object must include translation. If the original text is Simplified Chinese, translation must be \"\".\n- Do not include markdown, explanations, or text outside JSON.\n\nUser profile/persona:\n" + JSON.stringify(scopeValue2669.user) + "\n\nPost context:\n" + scopeValue2670 + "\n\nWorldbook:\n" + (scopeValue2671 || "None"),
         scopeValue2674 = await scopeValue242([{
           role: "system",
           content: "Generate strict JSON for fictional X post engagement. Output JSON only."
@@ -6905,11 +6874,16 @@
           content: scopeValue2673
         }], {
           temperature: 0.9,
-          traceSource: scopeValue2667.singleRequest ? "X › 帖子设置 › Advance post" : "X › 帖子",
-          tracePurpose: scopeValue2667.singleRequest ? "推进当前帖子的评论互动" : "生成帖子互动"
+          cancelOnAccountSwitch: scopeValue2668,
+          ...(scopeValue2668 ? {
+            maxOutputTokens: Math.min(12000, 4096 + publishValue3381.length * 900)
+          } : {}),
+          traceSource: scopeValue2668 ? "X › 帖子" : "X › 帖子设置 › Advance post",
+          tracePurpose: scopeValue2668 ? "生成发帖后的全部互动" : "推进当前帖子的评论互动"
         }),
-        scopeValue2675 = scopeValue243(scopeValue2674),
-        newScope2944 = scopeValue575(scopeValue392(scopeValue2666).comments),
+        scopeValue2675 = scopeValue243(scopeValue2674);
+      if (!scopeValue2675 || typeof scopeValue2675 !== "object" || Array.isArray(scopeValue2675) || !["comments", "threadReplies", "charInteractions", "privateMessages", "dmConversations", "dms", "fanGroups"].some(publishValue3383 => Array.isArray(scopeValue2675[publishValue3383]))) throw new Error("互动接口返回格式无效");
+      const newScope2944 = scopeValue575(scopeValue392(scopeValue2666).comments),
         newValue3062 = newValue3050.size ? new Map() : undefined,
         newScope2945 = scopeValue578({
           comments: (Array.isArray(scopeValue2675?.comments) ? scopeValue2675.comments : []).map(newScope591).filter(Boolean)
@@ -6937,7 +6911,13 @@
           const newValue3076 = newValue3073.action === "reply" ? newValue3069(newValue3073.targetCommentId) : "",
             newValue3077 = newValue3073.action === "reply" ? newValue3069(newValue3073.targetReplyId) : "";
           if (newValue3073.action === "reply" && (!newValue3076 || newValue3077 === null)) return [];
+          const {
+            id: publishValue3384
+          } = scopeValue577({
+            id: scopeValue223(newValue3073.id)
+          }, newScope2944, newValue3062);
           return [{
+            id: publishValue3384,
             authorId: newValue3074,
             action: newValue3073.action,
             text: newValue3075,
@@ -6954,121 +6934,8 @@
           type: "post",
           postId: scopeValue2666,
           postSnapshot: scopeValue2669.post
-        }) : []
-      };
-    }
-    async function scopeValue586(scopeValue2676, scopeValue2677, newScope2954) {
-      const newScope2955 = newScope596(scopeValue2676);
-      if (!scopeValue247(newScope2955)) return [];
-      const newScope2956 = scopeValue552();
-      let newScope2957 = [];
-      for (let newScope2958 = 0; newScope2958 < newScope2956.length; newScope2958 += 3) {
-        scopeValue560(scopeValue2677);
-        const newScope2959 = newScope594(scopeValue2676, newScope2954.comments, {
-            ...newScope2954,
-            charInteractions: newScope2957
-          }),
-          newScope2960 = scopeValue584(scopeValue2676, newScope2959.thread),
-          newScope2961 = await Promise.all(newScope2956.slice(newScope2958, newScope2958 + 3).map(async newScope2962 => {
-            const newScope2963 = scopeValue246(newScope2960.post.text + " " + newScope2962.persona, scopeValue245(newScope2962)),
-              newScope2964 = newScope2959.thread.comments.flatMap(newScope2965 => [newScope2965, ...(newScope2965.replies || [])].filter(newScope2966 => newScope592(newScope2966) === String(newScope2962.id)).map(newScope2967 => ({
-                id: newScope2967.id,
-                rootCommentId: newScope2965.id,
-                text: newScope2967.text,
-                replyToId: newScope2967.replyToId || ""
-              })));
-            for (let newScope2968 = 0; newScope2968 < 2; newScope2968 += 1) {
-              scopeValue560(scopeValue2677);
-              try {
-                const newScope2969 = await scopeValue561(newScope2962, {
-                  accountId: scopeValue2677,
-                  mount: {
-                    charPersona: true,
-                    singleChat: newScope2962.imessageContextMount?.enabled === true,
-                    limit: scopeValue415(newScope2962.imessageContextMount).limit
-                  }
-                });
-                scopeValue560(scopeValue2677);
-                const newScope2970 = await scopeValue242([{
-                  role: "system",
-                  content: "Decide whether this exact existing Char would naturally join this public X discussion. Participation is optional. Return strict JSON only."
-                }, {
-                  role: "user",
-                  content: "Return {\"action\":\"skip|comment|reply\",\"text\":\"\",\"translation\":\"\",\"targetCommentId\":\"\",\"targetReplyId\":\"\"}.\nChoose exactly one action, based on this Char's persona, relationship, the post and the conversation's meaning. Being an added Char or receiving a generation request is never a reason to comment. All Chars may skip; there is no participation quota.\n- skip: use when this Char has no concrete, natural reason to speak, has already expressed this view, or would merely rephrase an earlier comment. Leave text and target IDs empty.\n- comment: optionally write one new top-level comment, only if this Char has no existing top-level comment on this post and has something specific and new to contribute.\n- reply: respond to a specific comment or reply, including other Chars, ordinary accounts or User. Copy its root id into targetCommentId, and its reply id into targetReplyId when addressing a nested reply (otherwise empty). Never invent IDs. Do not respond to yourself or add another consecutive message by yourself in the same thread.\nWrite at most one message. Existing and staged comments below are read-only context. Check ALL of this Char's own history below; do not repeat or paraphrase it, even when using a different target. Continuing a discussion requires a new detail, question or meaningful response, not another reaction to the post as a whole. If no such contribution exists, choose skip.\nKeep this exact Char's identity, persona, relationship and speaking style. Do not expose private conversation, invent another author, or write as User. Translation must be Simplified Chinese for a non-Chinese original, otherwise empty.\nAuthor identity: " + JSON.stringify({
-                    authorId: newScope2962.id,
-                    name: newScope2962.name,
-                    handle: newScope2962.handle,
-                    bio: newScope2962.bio
-                  }) + "\nOwn history on this post: " + JSON.stringify(newScope2964) + "\nPost context: " + JSON.stringify(newScope2960) + "\n" + newScope2969 + "\nWorldbook:\n" + (newScope2963 || "None")
-                }], {
-                  temperature: 0.8,
-                  traceSource: "X › 帖子",
-                  tracePurpose: "生成角色互动"
-                });
-                scopeValue560(scopeValue2677);
-                if (!scopeValue552().some(newScope2972 => String(newScope2972.id) === String(newScope2962.id))) return null;
-                const newScope2971 = scopeValue243(newScope2970);
-                if (!["comment", "reply"].includes(newScope2971?.action) || !scopeValue223(newScope2971?.text)) return null;
-                return {
-                  id: scopeValue228("char-interaction"),
-                  authorId: String(newScope2962.id),
-                  action: newScope2971.action,
-                  text: scopeValue223(newScope2971.text),
-                  translation: scopeValue257(newScope2971, newScope2971.text),
-                  targetCommentId: scopeValue223(newScope2971.targetCommentId),
-                  targetReplyId: scopeValue223(newScope2971.targetReplyId)
-                };
-              } catch (newScope2973) {
-                scopeValue560(scopeValue2677);
-                if (newScope2968 === 1) console.warn("[X] Optional Char participation failed", newScope2962.id, newScope2973);
-              }
-            }
-            return null;
-          }));
-        scopeValue560(scopeValue2677), newScope2957 = newScope594(scopeValue2676, newScope2954.comments, {
-          ...newScope2954,
-          charInteractions: [...newScope2957, ...newScope2961.filter(Boolean)]
-        }).charInteractions;
-      }
-      return scopeValue560(scopeValue2677), newScope2957;
-    }
-    async function newScope604(newScope2974, newScope2975 = {}) {
-      const newScope2976 = scopeValue280().activeXPlayerAccountId,
-        scopeValue2678 = Number(newScope2975.minCommentItems) || 10,
-        scopeValue2679 = newScope2975.includePrivateMessages === false ? 0 : Number(newScope2975.minPrivateMessages) || 2;
-      let scopeValue2680 = "",
-        scopeValue2681 = null,
-        newScope2981 = null;
-      const newValue3110 = newScope2975.singleRequest ? 1 : 2;
-      for (let newValue3111 = 0; newValue3111 < newValue3110; newValue3111 += 1) {
-        try {
-          const scopeValue2683 = await scopeValue585(newScope2974, {
-            ...newScope2975,
-            retryReason: scopeValue2680
-          });
-          scopeValue560(newScope2976);
-          const scopeValue2684 = newScope594(newScope2974, scopeValue2683.comments, {
-              threadReplies: scopeValue2683.threadReplies
-            }).addedCount,
-            scopeValue2685 = scopeValue2683.privateMessages.length;
-          if (scopeValue2684 >= scopeValue2678 && scopeValue2685 >= scopeValue2679) {
-            newScope2981 = scopeValue2683;
-            break;
-          }
-          scopeValue2680 = "Previous response produced " + scopeValue2684 + " comment/reply objects and " + scopeValue2685 + " private-message conversations; minimums are " + scopeValue2678 + " comments/replies and " + scopeValue2679 + " private-message conversations.";
-          scopeValue2681 = new Error(scopeValue2680);
-        } catch (scopeValue2686) {
-          scopeValue560(newScope2976);
-          scopeValue2681 = scopeValue2686;
-          scopeValue2680 = "Previous response failed validation: " + (scopeValue2686?.message || scopeValue2686);
-        }
-      }
-      if (!newScope2981) throw scopeValue2681 || new Error("Post interaction generation failed");
-      if (newScope2975.singleRequest) return newScope2981;
-      const scopeValue2689 = await scopeValue586(newScope2974, newScope2976, newScope2981);
-      return {
-        ...newScope2981,
-        charInteractions: scopeValue2689
+        }) : [],
+        fanGroups: publishValue3381.length && Array.isArray(scopeValue2675.fanGroups) ? scopeValue2675.fanGroups : []
       };
     }
     function scopeValue587(scopeValue2687, newScope2989 = [], newScope2990 = {}) {
@@ -7087,39 +6954,54 @@
       return scopeValue2693;
     }
     function scopeValue588(scopeValue2696 = []) {
-      const scopeValue2697 = (Array.isArray(scopeValue2696) ? scopeValue2696 : []).filter(scopeValue2698 => scopeValue2698 && scopeValue450(scopeValue2698));
+      const publishValue3385 = scopeValue280().xDirectMessages || [],
+        publishValue3386 = new Set(publishValue3385.map(publishValue3387 => String(publishValue3387.id))),
+        publishValue3388 = new Set(publishValue3385.map(publishValue3389 => scopeValue265(publishValue3389.handle, publishValue3389.name))),
+        scopeValue2697 = (Array.isArray(scopeValue2696) ? scopeValue2696 : []).filter(publishValue3390 => {
+          if (!publishValue3390 || !scopeValue450(publishValue3390)) return false;
+          const publishValue3391 = String(publishValue3390.id),
+            publishValue3392 = scopeValue265(publishValue3390.handle, publishValue3390.name);
+          if (publishValue3386.has(publishValue3391) || publishValue3388.has(publishValue3392)) return false;
+          return publishValue3386.add(publishValue3391), publishValue3388.add(publishValue3392), true;
+        });
       if (!scopeValue2697.length) return 0;
       return scopeValue286(scopeValue2699 => {
         scopeValue2699.xDirectMessages = [...scopeValue2697, ...(scopeValue2699.xDirectMessages || [])];
       }), scopeValue434(), scopeValue2697.length;
     }
-    async function scopeValue589(scopeValue2700, scopeValue2701 = {}) {
-      void addedValue142?.published(scopeValue2700);
+    async function scopeValue589(publishValue3393) {
       const scopeValue2702 = scopeValue280().activeXPlayerAccountId,
-        scopeValue2703 = scopeValue2702 + ":" + (scopeValue2700 || "");
-      if (!scopeValue2703 || scopeValue148.has(scopeValue2703)) return;
+        publishValue3394 = scopeValue212,
+        publishValue3395 = () => scopeValue2702 === scopeValue280().activeXPlayerAccountId && publishValue3394 === scopeValue212 && scopeValue280().xGeneratedPosts.some(publishValue3396 => String(publishValue3396.id) === String(publishValue3393) && scopeValue247(publishValue3396)),
+        scopeValue2703 = publishValue3394 + ":" + scopeValue2702 + ":" + publishValue3393;
+      if (!publishValue3393 || scopeValue148.has(scopeValue2703) || !publishValue3395()) return;
       scopeValue148.add(scopeValue2703);
       try {
-        try {
-          await newScope600(scopeValue2700, scopeValue2701.imageSources);
-        } catch (scopeValue2707) {
-          console.warn("[X] Post image understanding persistence failed", scopeValue2707);
+        const publishValue3397 = addedValue142?.preparePublished(publishValue3393),
+          publishValue3398 = await scopeValue585(publishValue3393, {
+            includePrivateMessages: true,
+            fanContexts: publishValue3397?.contexts
+          });
+        if (!publishValue3395()) return;
+        const publishValue3399 = newScope594(publishValue3393, publishValue3398.comments, {
+            threadReplies: publishValue3398.threadReplies
+          }).addedCount,
+          publishValue3400 = scopeValue587(publishValue3393, publishValue3398.comments, publishValue3398),
+          publishValue3401 = scopeValue588(publishValue3398.privateMessages);
+        if ((publishValue3400 || publishValue3401) && !(await scopeValue287("x-post-publish-interactions"))) {
+          if (publishValue3395()) window.showToast?.("帖子已发布，评论或私信暂未保存");
+          return;
         }
-        if (scopeValue2702 !== scopeValue280().activeXPlayerAccountId) return;
-        const scopeValue2704 = await newScope604(scopeValue2700, {
-          includePrivateMessages: true,
-          minCommentItems: 10,
-          minPrivateMessages: 2
-        });
-        if (scopeValue2702 !== scopeValue280().activeXPlayerAccountId) return;
-        const scopeValue2705 = scopeValue587(scopeValue2700, scopeValue2704.comments, scopeValue2704),
-          scopeValue2706 = scopeValue588(scopeValue2704.privateMessages);
-        await scopeValue287("x-post-publish-interactions"), typeof window.showToast === "function" && window.showToast("Generated " + scopeValue2705 + " replies and " + scopeValue2706 + " DMs");
+        if (!publishValue3395()) return;
+        const publishValue3402 = publishValue3397?.contexts.length ? await addedValue142.applyPublished(publishValue3397, publishValue3398.fanGroups, publishValue3395) : null;
+        if (!publishValue3395()) return;
+        const publishValue3403 = publishValue3402 ? "、" + publishValue3402.messages + " 条粉丝群消息、" + publishValue3402.applications + " 份入群申请" : "",
+          publishValue3404 = publishValue3400 + " 条评论和回复、" + publishValue3401 + " 个私信会话" + publishValue3403,
+          publishValue3405 = publishValue3399 >= 10 && publishValue3401 >= 2 && (!publishValue3402 || publishValue3402.completeGroups === publishValue3397.contexts.length);
+        window.showToast?.((publishValue3405 ? "互动已生成" : "本次互动生成数量不足") + "，共 " + publishValue3404);
       } catch (scopeValue2708) {
         console.error("[X] Post publish interaction generation failed", scopeValue2708);
-        if (scopeValue2702 === scopeValue280().activeXPlayerAccountId) window.showToast?.("帖子已发布，互动生成失败：" + (scopeValue2708?.message || "请重试"));
-      } finally {
-        scopeValue148["delete"](scopeValue2703);
+        if (publishValue3395()) window.showToast?.("帖子已发布，互动生成失败");
       }
     }
     async function scopeValue590(newValue3139) {
@@ -7138,12 +7020,10 @@
       if (scopeValue2711) scopeValue2711.textContent = "Generating...";
       if (typeof window.showToast === "function") window.showToast("Generating post engagement...");
       try {
-        const scopeValue2713 = await newScope604(scopeValue2709, {
-          includePrivateMessages: false,
-          minCommentItems: 10,
-          singleRequest: true
-        });
+        const scopeValue2713 = await scopeValue585(scopeValue2709, {includePrivateMessages: false});
         if (newScope3007 !== scopeValue280().activeXPlayerAccountId) return;
+        const generatedCount = newScope594(scopeValue2709, scopeValue2713.comments, {threadReplies: scopeValue2713.threadReplies}).addedCount;
+        if (generatedCount < 10) throw new Error("Only " + generatedCount + " comment/reply objects were returned");
         let addedCount = 0;
         const saved = await persistAdvanceResult(String(newScope3007), state => {
           const result = newScope594(scopeValue2709, scopeValue2713.comments, scopeValue2713);

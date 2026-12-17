@@ -2581,6 +2581,7 @@
     }
     return localValue1501;
   }
+  localValue4.resolveMemoryRecallWithExternal = localValue52;
   async function localValue53() {
     if (window.scheduler?.["yield"]) {
       await window.scheduler["yield"]();

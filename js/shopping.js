@@ -112,8 +112,73 @@
                 scroll: false,
             });
             this.renderCart();
+            this.initializeStaticProducts();
+            for (const id of ['shopping-delete-product-btn','shopping-food-delete-product-btn']) {
+                const trigger = document.getElementById(id);
+                trigger?.addEventListener('click', () => this.deleteCurrentProduct());
+                trigger?.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        trigger.click();
+                    }
+                });
+            }
             this.loadGeneratedProducts();
             this.loadManualProducts();
+        }
+        ["initializeStaticProducts"]() {
+          let itemValue8 = [];
+          try {
+            const itemValue9 = durableStorage.getItem("shopping_deleted_static"),
+              itemValue10 = itemValue9 ? JSON.parse(itemValue9) : [];
+            if (Array.isArray(itemValue10)) itemValue8 = itemValue10;
+          } catch (itemValue11) {
+            console.error("Failed to load deleted static products", itemValue11);
+          }
+          for (const [itemValue12, itemValue13, itemValue14] of [["food", this.foodListContainer, ".shopping-food-card"], ["mall", this.productListContainer, ".shopping-product-card"]]) {
+            itemValue13?.querySelectorAll(itemValue14).forEach((itemValue15, itemValue16) => {
+              itemValue15.dataset.shoppingSource = "static", itemValue15.dataset.shoppingIndex = String(itemValue16);
+              const itemValue17 = itemValue15.dataset.shoppingStaticId || itemValue12 + ":" + itemValue16;
+              if (itemValue8.includes(itemValue17) || itemValue8.includes(itemValue12 + ":" + itemValue16)) itemValue15.remove();
+            });
+          }
+        }
+        ["deleteCurrentProduct"]() {
+          const card = this.currentProductCard,
+            source = card?.dataset.shoppingSource,
+            index = Number(card?.dataset.shoppingIndex),
+            tab = card?.classList.contains("shopping-food-card") ? "food" : "mall";
+          if (!card || !["static", "generated", "manual"].includes(source) || !Number.isInteger(index) || index < 0) return false;
+          if (!window.confirm("确定删除「" + (this.currentProduct?.name || "该商品") + "」吗？购物车和已有订单不会受到影响。")) return false;
+          try {
+            if (source === "static") {
+              const itemValue18 = "shopping_deleted_static",
+                itemValue19 = durableStorage.getItem(itemValue18),
+                itemValue20 = itemValue19 ? JSON.parse(itemValue19) : [],
+                deleted = Array.isArray(itemValue20) ? itemValue20 : [],
+                staticId = card.dataset.shoppingStaticId || tab + ":" + index;
+              if (!deleted.includes(staticId)) deleted.push(staticId);
+              durableStorage.setItem(itemValue18, JSON.stringify(deleted));
+            } else {
+              const itemValue21 = "shopping_" + source + "_" + tab,
+                itemValue22 = durableStorage.getItem(itemValue21),
+                products = itemValue22 ? JSON.parse(itemValue22) : null;
+              if (!Array.isArray(products) || index >= products.length) throw new Error("商品记录不存在");
+              if (String(products[index]?.name || "") !== String(this.currentProduct?.name || "")) throw new Error("商品记录已变化");
+              products.splice(index, 1), durableStorage.setItem(itemValue21, JSON.stringify(products));
+            }
+          } catch (itemValue23) {
+            return console.error("Failed to delete product", itemValue23), window.showToast ? window.showToast("删除失败，请重试") : alert("删除失败，请重试"), false;
+          }
+          card.remove();
+          if (source !== "static") {
+            const itemValue24 = tab === "food" ? this.foodListContainer : this.productListContainer;
+            itemValue24?.querySelectorAll("[data-shopping-source=\"" + source + "\"]").forEach(itemValue25 => {
+              const itemValue26 = Number(itemValue25.dataset.shoppingIndex);
+              if (itemValue26 > index) itemValue25.dataset.shoppingIndex = String(itemValue26 - 1);
+            });
+          }
+          return this.closeDetail(), this.currentProduct = null, this.currentProductCard = null, window.showToast?.("商品已删除"), true;
         }
         loadManualProducts() {
             for (const tab of ['food', 'mall']) {
@@ -811,8 +876,11 @@
 
             if (!container) return;
 
-            productsData.forEach((p) => {
+            const startIndex = container.querySelectorAll('[data-shopping-source="' + source + '"]').length;
+            productsData.forEach((p, index) => {
                 const article = document.createElement('article');
+                article.dataset.shoppingSource = source;
+                article.dataset.shoppingIndex = String(startIndex + index);
                 if (source === 'manual') article.dataset.shoppingManual = 'true';
                 else article.dataset.shoppingGenerated = 'true';
 
@@ -944,7 +1012,7 @@
                     const mediaImage = media
                         ? window.getComputedStyle(media, '::after').backgroundImage
                         : 'none';
-                    this.openDetail({ name, price, desc, iconHtml, mediaBg, mediaImage }, isFood);
+                    this.openDetail({ name, price, desc, iconHtml, mediaBg, mediaImage }, isFood, product);
                 });
             });
         }
@@ -1721,7 +1789,8 @@
             element.style.backgroundRepeat = 'no-repeat';
         }
 
-        openDetail(product, isFood = false) {
+        openDetail(product, isFood = false, card = null) {
+            this.currentProductCard = card;
             product.isFood = isFood;
             this.currentProduct = product;
 

@@ -1650,8 +1650,7 @@
     word-break: break-word;
 }
 
-.tk-dm-translatable-bubble[style*='background: #111'] .tk-dm-translation,
-.tk-dm-translatable-bubble[style*='background:#111'] .tk-dm-translation {
+.tk-dm-row.is-self .tk-dm-translation {
     border-top-color: rgba(255, 255, 255, 0.22);
     color: rgba(255, 255, 255, 0.72);
 }
@@ -1777,12 +1776,159 @@
     top: 0 !important;
 }
 
-/* Override Chat Row gaps for TK DM */
-#tk-dm-messages-container .chat-row {
-    margin-top: 1px !important; /* Force tight gap for consecutive messages */
+.tk-dm-row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: end;
+    gap: 6px;
+    margin: 2px 0;
 }
-#tk-dm-messages-container .chat-row:not(.has-prev) {
-    margin-top: 5px !important; /* Slight separation when the sender changes */
+
+.tk-dm-row:not(.has-prev) { margin-top: 7px; }
+.tk-dm-row.is-self { justify-content: flex-end; }
+
+.tk-dm-row-avatar {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #f0f0f0;
+    color: #999;
+}
+
+.tk-dm-row-avatar.is-placeholder { visibility: hidden; }
+.tk-dm-row-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.tk-dm-bubble {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 76%;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: #f0f0f0;
+    color: #111;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.tk-dm-row.is-self .tk-dm-bubble { background: #111; color: #fff; }
+.tk-dm-row .tk-dm-bubble.is-video { padding: 0; background: transparent; }
+
+.tk-dm-video-card {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(150px, 100%);
+    min-width: min(150px, 100%);
+    height: 220px;
+    padding: 8px;
+    overflow: hidden;
+    border: 1px solid #f0f0f0;
+    border-radius: 16px;
+    background: #fff center / cover no-repeat;
+    color: #111;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tk-dm-bubble.is-video { width: 150px; }
+.tk-dm-video-caption {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: #111;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.tk-dm-video-author {
+    position: absolute;
+    inset: auto 0 0;
+    overflow: hidden;
+    padding: 8px;
+    background: #fffc;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#tk-dm-reroll-btn,
+#tk-dm-reply-cancel {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #111;
+    font: inherit;
+    cursor: pointer;
+}
+
+#tk-dm-reroll-btn { font-size: 20px; }
+#tk-dm-reroll-btn:disabled { opacity: 0.35; cursor: default; }
+
+.tk-dm-message-actions {
+    position: absolute;
+    z-index: 110;
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: #222;
+    box-shadow: 0 4px 16px #0003;
+}
+
+.tk-dm-message-actions[hidden], .tk-dm-reply-draft[hidden] { display: none; }
+
+.tk-dm-message-actions button {
+    min-height: 38px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+    color: white;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tk-dm-reply-draft {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px 0 15px;
+}
+
+.tk-dm-reply-draft > .tk-dm-quote { flex: 1; min-width: 0; margin: 0; }
+.tk-dm-quote {
+    display: block;
+    margin: 0 0 5px;
+    padding: 4px 8px;
+    border-inline-start: 2px solid currentColor;
+    border-radius: 4px;
+    background: #8882;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.tk-dm-quote > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Force text-shadow and box-shadow removal across video views */
@@ -1953,6 +2099,9 @@
 }
 
 .tk-dm-profile-intro {
+    flex-shrink: 0;
+    box-sizing: border-box;
+
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -2164,14 +2313,19 @@
     margin-top: 20px;
 }
 
-#tk-dm-chat-view .tk-dm-input-area {
-    border-top: 1px solid #f1f1f2 !important;
-    min-width: 0;
-    max-width: 100%;
+.tk-dm-composer {
+    flex-shrink: 0;
+    z-index: 100;
+    border-top: 1px solid #f1f1f2;
+    background: #fff;
 }
 
-#tk-dm-chat-view .tk-dm-camera-btn {
-    flex: 0 0 32px;
+#tk-dm-chat-view .tk-dm-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px max(12px, env(safe-area-inset-bottom, 0px)) 8px;
+    min-width: 0;
 }
 
 #tk-dm-chat-view .tk-dm-input-shell {
@@ -2287,6 +2441,12 @@
 }
 
 #tk-dm-messages-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 0 15px 12px;
     padding-top: calc(var(--tk-top-offset) + 12px) !important;
 }
 
@@ -2613,3 +2773,65 @@
 .tk-settings-shop-sheet .tk-settings-row-destructive .tk-settings-row-title {
     color: #ff3b30;
 }
+
+.tk-message-nav-icon {
+    position: relative;
+}
+
+.tk-dm-unread-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #fe2c55;
+}
+
+.tk-dm-unread-dot[hidden] {
+    display: none;
+}
+
+#tk-dm-nav-unread {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+#tk-home-search-btn {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+#tk-home-search-btn:disabled,
+.tk-magic-btn-large:disabled,
+.tk-search-generate-content .sheet-action:disabled,
+.tk-comment-advance-btn:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+#tk-home-search-btn:disabled i {
+    cursor: default;
+}
+
+.tk-dm-thread-unread {
+    margin-inline: 8px 12px;
+}
+
+.tk-comment-advance-btn {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: #f0f0f0;
+    color: #111;
+    font-size: 14px;
+    cursor: pointer;
+}
+

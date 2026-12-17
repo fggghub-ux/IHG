@@ -457,6 +457,7 @@ window.tkLoadStateFromStore = function () {
     return (Object.assign(tkState, nextState_2), invalidateTkTabRenders(), tkState);
 };
 function refreshTkUiAfterHydration() {
+    window.tkSyncDmUnreadIndicator?.();
     const tkView_2 = document.getElementById('tiktok-view');
     if (!tkView_2 || !tkView_2.classList.contains('active')) return;
     const id_10 = tkView_2.querySelector('.tk-tab-content.active')?.id;
@@ -542,6 +543,8 @@ window.globalDataReadyPromise && typeof window.globalDataReadyPromise.then === '
     const closeTkApp = () => {
         window.closeView(document.getElementById('tk-search-generate-sheet'));
         window.tkCloseImageGeneration?.();
+        const chat = document.getElementById('tk-dm-chat-view');
+        if (chat?.classList.contains('active')) window.closeView(chat);
         window.closeView(tkView);
         window.closeView(document.getElementById('tk-video-detail-sheet'));
         window.closeView(document.getElementById('tk-edit-profile-sheet'));

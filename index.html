@@ -1175,7 +1175,7 @@
         />
         <link
             rel="stylesheet"
-            href="css/tiktok.css?v=20260721-mobile-input-layout-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&gift-update=20261024-v1"
+            href="css/tiktok.css?v=20260721-mobile-input-layout-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&rev=20261217-1"
         />
         <link
             rel="stylesheet"
@@ -16993,9 +16993,9 @@
                                 <div class="tk-topbar-tab" style="color: #111;">Following</div>
                                 <div class="tk-topbar-tab active" style="color: #111;">For You</div>
                             </div>
-                            <div class="tk-topbar-right">
+                            <button type="button" id="tk-home-search-btn" aria-label="搜索生成视频" class="tk-topbar-right">
                                 <i class="fas fa-search" style="color: #111;"></i>
-                            </div>
+                            </button>
                         </div>
 
                         <!-- Video Feed Area -->
@@ -17006,10 +17006,10 @@
                         >
                             <!-- Videos will be injected here -->
                             <div class="tk-empty-feed">
-                                <div class="tk-magic-btn-large" id="tk-api-generate-btn">
+                                <button type="button" class="tk-magic-btn-large" id="tk-api-generate-btn">
                                     <i class="fas fa-magic"></i>
                                     <span>Generate Content</span>
-                                </div>
+                                </button>
                                 <p style="color: #999; font-size: 13px; margin-top: 10px;"
                                     >Click to Generate TikTok Video</p
                                 >
@@ -17360,7 +17360,10 @@
                             <span>Home</span>
                         </div>
                         <div class="tk-nav-item" data-target="tk-chat-tab">
-                            <i class="fas fa-comment-dots"></i>
+                            <span class="tk-message-nav-icon">
+                                <i class="fas fa-comment-dots" aria-hidden="true"></i>
+                                <span id="tk-dm-nav-unread" class="tk-dm-unread-dot" role="img" aria-label="有未读私信" hidden></span>
+                            </span>
                             <span>Inbox</span>
                         </div>
                         <div class="tk-nav-item" data-target="tk-profile-tab">
@@ -17394,7 +17397,9 @@
                                 class="tk-comment-input-area"
                                 style="padding: 10px 16px; border-top: 1px solid #f0f0f0; display: flex; align-items: center; gap: 10px; background: #fff;"
                             >
-                                <div class="tk-avatar-small"><i class="fas fa-user"></i></div>
+                                <button type="button" class="tk-comment-advance-btn" id="tk-comment-advance-btn" aria-label="推进评论区" title="推进评论区" disabled>
+                                    <i class="fas fa-forward" aria-hidden="true"></i>
+                                </button>
                                 <input
                                     type="text"
                                     id="tk-comment-input"
@@ -17993,65 +17998,40 @@
                     </div>
 
                     <!-- Chat Messages Area -->
-                    <div
-                        style="flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 90px; display: flex; flex-direction: column; background: #fff;"
-                        id="tk-dm-messages-container"
-                    >
-                        <!-- Messages dynamically injected -->
+                <div id="tk-dm-messages-container">
+                    
+                </div>
+
+                
+                <div class="tk-dm-message-actions" id="tk-dm-message-actions" role="group" aria-label="消息操作" hidden>
+                    <button type="button" data-tk-dm-action="edit">编辑</button>
+                    <button type="button" data-tk-dm-action="delete">删除</button>
+                    <button type="button" data-tk-dm-action="reply">回复</button>
+                </div>
+                <div class="tk-dm-composer">
+                    <div class="tk-dm-reply-draft" id="tk-dm-reply-draft" hidden>
+                        <div class="tk-dm-quote" id="tk-dm-reply-preview"></div>
+                        <button type="button" id="tk-dm-reply-cancel" aria-label="取消引用"><i class="fas fa-times" aria-hidden="true"></i></button>
                     </div>
-
-                    <!-- Input Area (TikTok Style) -->
-                    <div
-                        class="tk-dm-input-area"
-                        style="padding: 10px 15px 15px; background: #fff; border-top: 1px solid #f0f0f0; display: flex; align-items: center; gap: 10px; position: absolute; bottom: 0; left: 0; width: 100%; box-sizing: border-box; z-index: 100;"
-                    >
-                        <div
-                            class="tk-dm-camera-btn"
-                            style="width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; color: #111; font-size: 20px; cursor: pointer;"
-                            ><i class="fas fa-camera"></i
-                        ></div>
-                        <div
-                            class="tk-dm-input-shell"
-                            style="flex: 1; display: flex; align-items: center; background: #f1f1f2; border-radius: 20px; padding: 5px 15px; position: relative;"
-                        >
-                            <input
-                                type="text"
-                                class="tk-dm-message-input"
-                                id="tk-dm-chat-input"
-                                placeholder="Message..."
-                                style="flex: 1; background: transparent; border: none; padding: 8px 0; font-size: 15px; outline: none; color: #111;"
-                            />
-                            <i
-                                class="far fa-smile tk-dm-emoji-btn"
-                                style="color: #111; font-size: 20px; cursor: pointer; margin-left: 10px;"
-                            ></i>
+                    <div class="tk-dm-input-area">
+                        <button type="button" id="tk-dm-reroll-btn" aria-label="重回" title="重回上一轮回复" disabled><i class="fas fa-camera" aria-hidden="true"></i></button>
+                        <div class="tk-dm-input-shell" style="flex: 1; display: flex; align-items: center; background: #f1f1f2; border-radius: 20px; padding: 5px 15px; position: relative;">
+                            <input type="text" class="tk-dm-message-input" id="tk-dm-chat-input" placeholder="Message..." style="flex: 1; background: transparent; border: none; padding: 8px 0; font-size: 15px; outline: none; color: #111;">
+                            <i class="far fa-smile tk-dm-emoji-btn" style="color: #111; font-size: 20px; cursor: pointer; margin-left: 10px;"></i>
                         </div>
-
-                        <!-- Right Actions Container (Mic / Send / Plus) -->
-                        <div
-                            style="display: flex; align-items: center; gap: 15px; transition: all 0.3s;"
-                            id="tk-dm-actions-right"
-                        >
-                            <i
-                                class="fas fa-microphone"
-                                id="tk-dm-mic-btn"
-                                style="color: #111; font-size: 20px; cursor: pointer;"
-                            ></i>
-                            <i
-                                class="fas fa-plus-circle"
-                                id="tk-dm-plus-btn"
-                                style="color: #111; font-size: 20px; cursor: pointer;"
-                            ></i>
-
-                            <!-- Send Button (Hidden initially, shown when typing) -->
-                            <div
-                                id="tk-dm-chat-send"
-                                style="display: none; width: 32px; height: 32px; border-radius: 50%; background: #ff4b4b; justify-content: center; align-items: center; color: #fff; cursor: pointer; transition: transform 0.2s;"
-                            >
+                    
+                        
+                        <div style="display: flex; align-items: center; gap: 15px; transition: all 0.3s;" id="tk-dm-actions-right">
+                            <i class="fas fa-microphone" id="tk-dm-mic-btn" style="color: #111; font-size: 20px; cursor: pointer;"></i>
+                            <i class="fas fa-plus-circle" id="tk-dm-plus-btn" style="color: #111; font-size: 20px; cursor: pointer;"></i>
+                        
+                            
+                            <div id="tk-dm-chat-send" style="display: none; width: 32px; height: 32px; border-radius: 50%; background: #ff4b4b; justify-content: center; align-items: center; color: #fff; cursor: pointer; transition: transform 0.2s;">
                                 <i class="fas fa-arrow-up" style="font-size: 16px;"></i>
                             </div>
                         </div>
                     </div>
+                </div>
                 </div>
 
                 <div
@@ -18669,7 +18649,7 @@
                                     </div>
                                     <div style="background: #f7f7f5; padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #111;">Visit</div>
                                 </div>
-                                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #8e8e93; padding-top: 15px; border-top: 1px solid #f0f0f0;">
+                                <div id="shopping-delete-product-btn" role="button" tabindex="0" style="cursor: pointer; display: flex; justify-content: space-between; font-size: 12px; color: #8e8e93; padding-top: 15px; border-top: 1px solid #f0f0f0;">
                                     <span>Description 4.9</span>
                                     <span>Service 4.9</span>
                                     <span>Logistics 4.9</span>
@@ -18813,7 +18793,7 @@
                                     <div id="shopping-food-detail-price" style="font-size: 26px; font-weight: 800; color: #111;">
                                         <span style="font-size: 16px;">$</span>32
                                     </div>
-                                    <div style="display: flex; align-items: center; gap: 8px; background: #f7f7f5; padding: 4px 10px; border-radius: 12px; color: #111; font-size: 12px; font-weight: 600;">
+                                    <div id="shopping-food-delete-product-btn" role="button" tabindex="0" style="cursor: pointer; display: flex; align-items: center; gap: 8px; background: #f7f7f5; padding: 4px 10px; border-radius: 12px; color: #111; font-size: 12px; font-weight: 600;">
                                         <i class="fas fa-star"></i> Recommend
                                     </div>
                                 </div>
@@ -21509,7 +21489,7 @@
 <script src="js/config_presets.js"></script>
 <script src="js/image_generation_support.js"></script>
         <script src="js/chat_mentions.js"></script>
-<script src="js/imessage/2_core.js?v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-ui=20261024-v3&chat-defaults=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&moments-nav=20261123-v1&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=4&status-x=3"></script>
+<script src="js/imessage/2_core.js?v=20261007-107-r1&shop-moments=20261010-v1&apk-ui=111-rebuild-20261016&ui-fixes=20261018&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-ui=20261024-v3&chat-defaults=20261025-v1&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&apk120=20261030-v1&moments-nav=20261123-v1&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=4&status-x=3&rev=20261217-1"></script>
         <script src="js/imessage/tiktok_memory.js"></script>
         <script src="js/imessage/youtube_memory.js"></script>
         <script src="js/imessage/reset_content.js"></script>
@@ -21538,18 +21518,18 @@
         <script src="js/imessage/chat_search.js?v=20260718-chat-history-search-v2&keyboard-guard=20260801-v1&startup-queue=20260804-v1&location-timezone=20260825-v1&location-translation=20260825-v1&history-index=20260907-v1&group-chat-search=20260924-v3&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-ui=20261203"></script>
         <script src="js/imessage/chat_favorites.js?v=20260723-chat-favorites-v3&startup-queue=20260804-v1&repair=20261003&chat-ui=20261024-v2&apk-sync=119-selective-20261026"></script>
         <script src="js/imessage/tts.js?v=20261007-107-r1&apk-sync=111-selective&voice-ui=20261103-v1&v-update=20261123"></script>
-        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=1&group-status-x=1&lock-notifications=1&travel-ui=2"></script>
+        <script src="js/imessage/4_chat_ai.js?v=20261007-107-r1&settings=20261010-r1&chat-ui=20261024-v2&apk-sync=119-selective-20261026&apk120=20261030-v1&family-ui=20261103-v1&group-response-rollback=20261108-v1&time-interval=3600000&time-scope=all&v-update=20261123&v-ui=20261203&status-story=3&status-instagram=1&group-status-x=1&lock-notifications=1&travel-ui=2&rev=20261217-1"></script>
         <script src="js/imessage/offline_regex.js?v=20260705-offline-regex-v1&html-template=20260822-v3&offline-text-replacement=20260913-v1&repair=20261003"></script>
         <script src="js/imessage/offline_reasoning.js?v=20260718-offline-cot-v1&custom-cot=20260823-v1&repair=20261003"></script>
         <script src="js/imessage/offline_summary_errors.js?v=20260907-detailed-errors-v1&repair=20261003"></script>
         <script src="js/imessage/offline_response.js?v=20261025-v3"></script>
-        <script src="js/imessage/4_chat_sheet.js?travel-scene=3&v=20261007-107-r1&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&offline-ui=20261025-v4&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&location-ui=20261103-v2&invite-ui=20261103-v1&stickers-ui=20261123-v1&v-update=20261123&v-ui=20261203&travel-ui=2"></script>
+        <script src="js/imessage/4_chat_sheet.js?travel-scene=3&v=20261007-107-r1&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&offline-ui=20261025-v4&apk-sync=119-selective-20261026&ui-fix=20261026-1&apk120=20261030-v1&location-ui=20261103-v2&invite-ui=20261103-v1&stickers-ui=20261123-v1&v-update=20261123&v-ui=20261203&travel-ui=2&rev=20261217-1"></script>
         <script src="js/imessage/4_chat_file.js?v=119&card-menu=20261122-v1&ui=20261122-v2"></script>
         <script src="js/imessage/4_chat_link.js?v=20260726-light-link-theatre-v1&api=20260803-unified-v1&startup-queue=20260804-v1&group-identity-css-v1&picsum-cdn=20260815-v1&api-error-dialog=20260923-v1&repair=20261003&apk-sync=119-selective-20261026&v-update=20261123"></script>
         <script src="js/imessage/4_chat_list.js?chat-runtime-performance=20260803-v1&startup-queue=20260804-v1&theme-surfaces=20260814-v1&imessage-performance=20260825-v2&mobile-latest=20260825-v1&mobile-performance=20260825-v1&official=20260827-v1&history-index=20260907-v1&chat-observer-lifecycle=20260920-v1&group-chat-search=20260924-v1&repair=20261003&settings=20261010-r1&apk-sync=111-selective&home-avatar-migration=20261023-v1&chats-migration=20261023-v1&ui-fixes=20261024-v1&gift-update=20261024-v1&chat-repair=20261024-v3&chats-return-nav=20261025-v1&group-ui=1&v-ui=20261203"></script>
         <script src="js/imessage/4_chat_interface.js?travel-card=5&v=20261007-107-r1&settings=20261010-r1&apk-ui=111-rebuild-20261016&chat-ui=20261024-v2&chats-return-nav=20261025-v1&apk-sync=119-selective-20261026&repair=20261101-local-ui-v1&voice-ui=20261103-v1&family-ui=20261103-v1&card-menu=20261122-v1&ui=20261122-v2&moments-nav=20261123-v1&v-update=20261123&translation-style=20261125&group-ui=1&v-ui=20261203&status-paging=1&group-status-x=1"></script>
         <script src="js/imessage/4_chat_voice_call.js?v=20261009-restored-repairs&apk-sync=111-selective&v-update=20261123&v-ui=20261203"></script>
-        <script src="js/imessage/video_call.js?v=20261020-ipad-call-keyboard&apk-sync=111-selective&v-update=20261123"></script>
+        <script src="js/imessage/video_call.js?v=20261020-ipad-call-keyboard&apk-sync=111-selective&v-update=20261123&rev=20261217-1"></script>
         <script src="js/imessage/4_chat_main.js?v=20261007-107-r1&apk-sync=119-selective-20261026&voice-ui=20261103-v1&translation-style=20261125&v-ui=20261203"></script>
         <script src="js/imessage/online_prompt_settings.js?v=20260905-v6&repair=20261003&apk-sync=117-selective-20261022"></script>
         <script src="js/imessage/5_settings.js?v=20261009-original-layout-clear&apk-sync=118-selective-20261022&ui-fixes=20261024-v1&chat-ui=20261024-v2&chat-defaults=20261025-v1&apk120=20261030-v1&v-update=20261123&translation-style=20261125&v-ui=20261203&status-delete=1&chat-theme=20261216-1"></script>
@@ -21578,12 +21558,12 @@
         <script src="js/imessage/mcp_chat_config.js?v=20260901-mobile-mcp-v3&mcp-tool-history=20260906-v1&repair=20261003"></script>
         <script src="js/library.js?v=20260911-netease-android-v1&player-performance=20260817-v1&open-performance=20260801-v1&vendor-lazy=20260803-v1&startup-queue=20260804-v1&reader-comments=20260817-v3&reader-selection=20260819-v1&reader-touch-compat=20260830-v1&netease-pagination=20260912-v1&together-listening-invite=20260916-v1&api-error-dialog=20260923-v1&repair=20261003&apk-sync=119-selective-20261026&apk120=20261030-v1&v-update=20261123"></script>
         <script src="js/loves.js?loves-ui=20261024-v1&v=20261007-107-r1&cphone=20261010-r2&chat-ui=20261024-v2&apk-sync=119-selective-20261026&v-update=20261123&cphone-lock=1"></script>
-        <script src="js/tiktok/2_core.js?v=20260712-tiktok-feed-cleanup-v1&open-performance=20260801-v1&startup-queue=20260804-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&home-avatar-migration=20261023-v1"></script>
+        <script src="js/tiktok/2_core.js?v=20260712-tiktok-feed-cleanup-v1&open-performance=20260801-v1&startup-queue=20260804-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&home-avatar-migration=20261023-v1&rev=20261217-1"></script>
         <script src="js/cphone_call.js?v=119&ui-fix=20261026-1"></script>
         <script src="js/cphone_lock.js?v=3"></script>
         <script src="js/cphone.js?v=20261007-107-r1&cphone=20261010-r2&apk-sync=119-selective-20261026&v-update=20261123&messages-navigation=1&lock=2&calendar=1&batteries=2&desktop=2"></script>
-        <script src="js/tiktok/3_home.js?v=20261007-107-r1&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
-        <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
+        <script src="js/tiktok/3_home.js?v=20261007-107-r1&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123&rev=20261217-1"></script>
+        <script src="js/tiktok/4_chat.js?v=20260712-tiktok-polish-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123&rev=20261217-1"></script>
         <script src="js/tiktok/5_profile.js?v=20260712-tiktok-polish-v1&performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&fluidity=20260927-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=118-selective-20261022&tk-repair=20261022-v1&ui-fixes=20261024-v1&v-update=20261123"></script>
         <script src="js/tiktok/6_image_generation.js?apk-sync=118-selective-20261022&tk-repair=20261022-v1&v-update=20261123"></script>
         <script src="js/youtube/2_core.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v2&ihg=20260929-106-r1&repair=20261003&home-avatar-migration=20261023-v1&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123&v-ui=20261203-2"></script>
@@ -21596,10 +21576,10 @@
         <script src="js/youtube/8_user_live.js?v=20260717-char-lottery-consistency-v18&worldbook=20260729-global-bound-only-v2&api=20260803-unified-v1&api-error-dialog=20260923-v1&perf=20260927-v1&ihg=20260929-106-r1&repair=20261003&chat-ui=20261024-v2&chat-repair=20261024-v3&v-update=20261123"></script>
         <script src="js/netflix_game_core.js?v=20260811-character-relations-v3&repair=20261003"></script>
         <script src="js/netflix.js?v=20260928-story-hub-direct-v3&open-performance=20260801-v1&api=20260803-unified-v1&startup-queue=20260804-v1&api-error-dialog=20260923-v1&ihg=20260929-106-r1&repair=20261003&apk-sync=113-selective-20261022&v-update=20261123"></script>
-        <script src="js/shopping.js?v=20260710-storage-ready-v1&performance=20260801-v2&api=20260803-unified-v1&startup-queue=20260804-v1&shop-fixes=20260820-v2&api-error-dialog=20260923-v1&layout=20260923-gallery-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&apk-sync=113-selective-20261022&apk-patch=20261022-1&gift-update=20261024-v1&v-update=20261123"></script>
+        <script src="js/shopping.js?v=20260710-storage-ready-v1&performance=20260801-v2&api=20260803-unified-v1&startup-queue=20260804-v1&shop-fixes=20260820-v2&api-error-dialog=20260923-v1&layout=20260923-gallery-v1&tabs=20260928-v1&ihg=20260929-106-r1&repair=20261003&shop-moments=20261010-v1&apk-sync=113-selective-20261022&apk-patch=20261022-1&gift-update=20261024-v1&v-update=20261123&rev=20261217-1"></script>
         <script src="js/x_message_tools.js"></script>
-        <script src="js/x_fan_groups.js"></script>
-        <script src="js/xapp.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-update=20261123&v-ui=20261203"></script>
+        <script src="js/x_fan_groups.js?rev=20261217-1"></script>
+        <script src="js/xapp.js?v=20261007-107-r1&apk-sync=119-selective-20261026&v-update=20261123&v-ui=20261203&rev=20261217-1"></script>
         <script src="js/custom_app_template_source.js?v=20260830-custom-apps-v6-user-profile&repair=20261003"></script>
         <script src="js/custom_app_runtime.js?v=20260830-custom-apps-v13-icon-only-same-origin&repair=20261003&v-update=20261123"></script>
         <script src="js/appstore.js?v=20260830-app-details-v7-profile-permission&repair=20261003&v-ui=20261203"></script>
