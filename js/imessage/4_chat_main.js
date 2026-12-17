@@ -304,6 +304,63 @@
         }
     return true;
   }
+    const reactionActions = { '❤️': 'heart', '👍': 'up', '👎': 'down', '哈哈': 'laugh', '‼️': '', '❓': 'custom' };
+    let emojiPattern;
+    try {
+        emojiPattern = new RegExp('^\\p{RGI_Emoji}$', 'v');
+    } catch {
+        emojiPattern = /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
+    }
+    function openReactionDialog(apply) {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'im-emoji-dialog pay-transfer-in-container pay-bank-dialog';
+        dialog.setAttribute('aria-labelledby', 'im-emoji-title');
+        dialog.innerHTML = '<form><div class="pay-transfer-in-header">' +
+            '<h2 id="im-emoji-title">Emoji</h2><button type="button" aria-label="关闭"><i class="fas fa-times"></i></button></div>' +
+            '<label class="pay-transfer-in-field"><div><input aria-label="Emoji" placeholder="e.g. 🤍" autocomplete="off" spellcheck="false"></div></label>' +
+            '<div class="pay-transfer-in-actions"><button type="button">cancel</button><button type="submit" disabled>Add</button></div></form>';
+        const input = dialog.querySelector('input');
+        const add = dialog.querySelector('[type="submit"]');
+        let accepted = '';
+        function validate() {
+            const value = input.value.trim();
+            if (!value || emojiPattern.test(value)) accepted = value;
+            input.value = accepted;
+            add.disabled = !accepted;
+        }
+        input.oninput = event => { if (!event.isComposing) validate(); };
+        input.oncompositionend = validate;
+        dialog.querySelectorAll('[type="button"]').forEach(button => button.onclick = () => dialog.close());
+        dialog.querySelector('form').onsubmit = event => {
+            event.preventDefault();
+            validate();
+            if (!accepted) return;
+            dialog.close();
+            apply(accepted);
+        };
+        dialog.onclose = () => dialog.remove();
+        document.body.append(dialog);
+        dialog.showModal();
+    }
+    function selectReaction(button) {
+        const { currentActiveRow: row, currentActiveFriend: friend } = window.imData;
+        const message = window.imChat.getContextMenuMessage(row, friend);
+        const action = reactionActions[button.dataset.emoji];
+        window.imChat.closeContextMenu();
+        if (!message || action === undefined) return;
+        const ref = { id: message.id || row.dataset.messageId, timestamp: message.timestamp || row.dataset.timestamp };
+        async function apply(value) {
+            if ((message.bubbleReaction || '') === value) return;
+            const saved = await window.imApp.updateFriendMessage(friend.id, ref, target => {
+                if (value) target.bubbleReaction = value;
+                else delete target.bubbleReaction;
+            }, { silent: true }).catch(() => false);
+            if (!saved) return window.showToast?.('贴图保存失败');
+            window.imChat.renderBubbleReaction(row, value);
+        }
+        if (action === 'custom') openReactionDialog(apply);
+        else apply(action);
+    }
   if (msgContextMenu) {
     msgContextMenu.addEventListener("click", async e_7 => {
       if (!window.imData.currentActiveRow) return;
@@ -856,48 +913,8 @@ timestamp: row.getAttribute('data-timestamp')
                 window.imChat.closeContextMenu();
         return;
       }
-            const reaction = e_7.target.closest('.msg-reaction');
-            if (reaction) {
-                const innerHTML_2_2 = reaction.innerHTML;
-                if (window.imData.currentActiveRow) {
-                    const bubble_5 = window.imData.currentActiveRow.querySelector('.chat-bubble');
-                    if (bubble_5) {
-                        const existingReaction = bubble_5.querySelector('.bubble-reaction-icon');
-                        existingReaction && existingReaction.remove();
-                        const reactionBadge = document.createElement('div');
-                        reactionBadge.className = 'bubble-reaction-icon';
-                        reactionBadge.innerHTML = innerHTML_2_2;
-                        reactionBadge.style.position = 'absolute';
-                        reactionBadge.style.bottom = '-8px';
-                        reactionBadge.style.left = '-8px';
-                        reactionBadge.style.width = '24px';
-                        reactionBadge.style.height = '24px';
-                        reactionBadge.style.backgroundColor = '#f2f2f7';
-                        reactionBadge.style.border = '2px solid #ffffff';
-                        reactionBadge.style.borderRadius = '50%';
-                        reactionBadge.style.display = 'flex';
-                        reactionBadge.style.justifyContent = 'center';
-                        reactionBadge.style.alignItems = 'center';
-                        reactionBadge.style.fontSize = '12px';
-                        reactionBadge.style.color = '#8e8e93';
-                        reactionBadge.style.zIndex = '10';
-                        reactionBadge.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
-                        bubble_5.style.position = 'relative';
-                        window.imData.currentActiveRow.classList.contains('user-row') &&
-                            ((reactionBadge.style.left = 'auto'),
-                            (reactionBadge.style.right = '-8px'));
-                        reactionBadge.textContent.includes('HA') &&
-                            ((reactionBadge.style.fontSize = '8px'),
-                            (reactionBadge.style.fontWeight = '900'),
-                            (reactionBadge.style.lineHeight = '0.9'),
-                            (reactionBadge.style.letterSpacing = '-0.5px'),
-                            (reactionBadge.style.fontFamily = 'sans-serif'));
-                        bubble_5.appendChild(reactionBadge);
-                    }
-                }
-                window.imChat.closeContextMenu();
-                return;
-            }
+      const reaction = e_7.target.closest('.msg-reaction');
+      if (reaction) selectReaction(reaction);
     });
   }
     window.imApp.updateChatsView = window.imChat.updateChatsView;

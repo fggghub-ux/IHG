@@ -498,6 +498,27 @@
         }
         return null;
     }
+    const reactionIcons = {
+        heart: '<span class="im-reaction-heart"></span>',
+        up: '<i class="fas fa-thumbs-up"></i>',
+        down: '<i class="fas fa-thumbs-down"></i>',
+        laugh: '<span class="im-reaction-laugh"></span>',
+    };
+    function renderBubbleReaction(row, value) {
+        const bubble = row.querySelector('.chat-bubble, .sticker-message-wrap, .travel-invite');
+        if (!bubble) return;
+        bubble.querySelector(':scope > .im-reaction')?.remove();
+        bubble.classList.toggle('im-reaction-host', !!value);
+        if (!value) return;
+        const badge = document.createElement('span');
+        badge.className = 'im-reaction';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML = '<svg viewBox="-2 -2 108 123"><path d="M83 76 A46.5 46.5 0 1 0 63 90 A13.6 13.6 0 1 0 83 76Z"/><circle cx="95" cy="111" r="6.7"/></svg>';
+        if (Object.hasOwn(reactionIcons, value)) badge.insertAdjacentHTML('beforeend', reactionIcons[value]);
+        else badge.dataset.emoji = value;
+        bubble.append(badge);
+    }
+    window.imChat.renderBubbleReaction = renderBubbleReaction;
   function handleAction_19(message_4, friend_5, value_127) {
         syncGroupUserAvatarState_3(friend_5, value_127);
         const messageId_2 = String(message_4?.id || ''),
@@ -516,6 +537,7 @@
         friendId: friend_5?.id,
         historyToken: featureValue1224
       }), decorateMessageRowAvatar(row_3, friend_5, message_4); if (friend_5.type === 'group') decorateGroupMessage(row_3, friend_5, message_4);
+            if (message_4.bubbleReaction) renderBubbleReaction(row_3, message_4.bubbleReaction);
             if (message_4.deliveryStatus === 'blocked' && !row_3.querySelector('.chat-delivery-failed')) {
                 const failure = document.createElement('span');
                 failure.className = 'chat-delivery-failed is-char';
