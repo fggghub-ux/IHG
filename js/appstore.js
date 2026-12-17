@@ -1,5 +1,5 @@
 (function () {
-    'use strict';
+  'use strict';
 
     const text = 'appstore',
         schemaVersion_2 = 1,
@@ -319,15 +319,16 @@
             handleAction_26();
         }
     }
-    function handleAction_33(value_97) {
+  function handleAction_33(value_97) {
         if (value_97 === 'ai')
             return '<span><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>使用已配置的 AI 模型</span>';
         if (value_97 === 'characters')
             return '<span><i class="fas fa-user" aria-hidden="true"></i>读取角色基础资料</span>';
         if (value_97 === 'profile')
             return '<span><i class="fas fa-id-card" aria-hidden="true"></i>读取 User 名字与人设</span>';
-        return '';
-    }
+    if (value_97 === "context") return "<span><i class=\"fas fa-comments\" aria-hidden=\"true\"></i>读取角色的近期单聊文字</span>";
+    return "";
+  }
     function handleAction_34(element_98, value_99) {
         if (!element_98) return;
         const string = String(value_99 || '🎮'),

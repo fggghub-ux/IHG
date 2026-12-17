@@ -1,66 +1,53 @@
-(
-    window.u2OnStorageReady ||
-    ((callback) => document.addEventListener('DOMContentLoaded', callback))
-)(() => {
-    let currentCardId_3 = 'bank_1',
-        currentFilter = 'all',
-        outgoingFamilyCards_2 = [],
-        appliedFamilyGrants = [],
-        cards_2 = [
-            {
-                id: 'bank_1',
-                type: 'bank',
-                name: 'AMERICAN EXPRESS',
+(window.u2OnStorageReady || (callback => document.addEventListener("DOMContentLoaded", callback)))(() => {
+  let currentCardId_3 = null,
+    currentFilter = "all",
+    outgoingFamilyCards_2 = [],
+    appliedFamilyGrants = [],
+    pendingIncome = [], cards_2;
+  const featureValue214 = () => [{
+      id: "bank_1",
+      type: "bank",
+      name: "AMERICAN EXPRESS",
                 icon: 'fas fa-university',
-                cardType: '',
+      cardType: "",
                 number: '**** **** **** 9898',
-                balance: 10000,
-                logo: '27',
-                styleClass: '',
-                transactions: [],
-            },
-            {
-                id: 'bank_2',
-                type: 'bank',
-                name: 'J.P. Morgan',
-                icon: 'fas fa-globe',
-                cardType: '',
+      balance: 10000,
+      logo: "27",
+      styleClass: "",
+      transactions: []
+    }, {
+      id: "bank_2",
+      type: "bank",
+      name: "J.P. Morgan",
+      icon: "fas fa-globe",
+      cardType: "",
                 number: '**** **** **** 8888',
-                balance: 80000,
-                logo: 'VISA',
+      balance: 80000,
+      logo: "VISA",
                 styleClass: 'bank-card-blue',
-                transactions: [],
-            },
-        ];
+      transactions: []
+    }];
     function getPayStoreSnapshot() {
         const raw = typeof window.getAppState === 'function' ? window.getAppState('pay') : null;
         return raw && typeof raw === 'object' ? raw : {};
     }
-    function applyPaySnapshot(data = {}) {
+  function applyPaySnapshot(data = {}) {
         appliedFamilyGrants = Array.isArray(data.appliedFamilyGrants) ? data.appliedFamilyGrants : [];
-        outgoingFamilyCards_2 = Array.isArray(data.outgoingFamilyCards)
-            ? data.outgoingFamilyCards
-            : [];
-        if (data.cards && Array.isArray(data.cards)) {
-            cards_2 = data.cards;
-            data.currentCardId && (currentCardId_3 = data.currentCardId);
-        } else {
-            if (data.transactions || data.balance !== undefined) {
-                cards_2[0].transactions = Array.isArray(data.transactions) ? data.transactions : [];
-                const nextBalance = parseFloat(data.balance);
-                cards_2[0].balance = Number.isFinite(nextBalance) ? nextBalance : 10000;
-            }
-        }
-        !cards_2.find((value_16) => value_16.id === currentCardId_3) &&
-            (currentCardId_3 = cards_2[0].id);
+    outgoingFamilyCards_2 = Array.isArray(data.outgoingFamilyCards) ? data.outgoingFamilyCards : [], pendingIncome = Array.isArray(data.pendingIncome) ? data.pendingIncome : [], currentCardId_3 = data.currentCardId ?? null;
+    if (Array.isArray(data.cards)) cards_2 = data.cards;else {
+      cards_2 = featureValue214(), cards_2[0].transactions = Array.isArray(data.transactions) ? data.transactions : [];
+      const featureValue215 = parseFloat(data.balance);
+      if (Number.isFinite(featureValue215)) cards_2[0].balance = featureValue215;
     }
-    applyPaySnapshot(getPayStoreSnapshot());
-    function getCurrentCard() {
-        return cards_2.find((c) => c.id === currentCardId_3) || cards_2[0];
-    }
-    function getPayBalance_2() {
-        return getCurrentCard().balance;
-    }
+    currentCardId_3 = getCurrentCard()?.id ?? null;
+  }
+applyPaySnapshot(getPayStoreSnapshot());
+  function getCurrentCard() {
+    return cards_2.find(featureValue216 => featureValue216.id === currentCardId_3) || cards_2.find(featureValue217 => featureValue217.type === "bank") || cards_2[0];
+  }
+  function getPayBalance_2() {
+    return getCurrentCard()?.balance ?? 0;
+  }
     window.getPayBalance = getPayBalance_2;
     window.getPayCards = function () {
         applyPaySnapshot(getPayStoreSnapshot());
@@ -68,6 +55,16 @@
         return cards_2;
     };
     const familySpendNoticesInFlight = new Set();
+  function featureValue218(featureValue219, featureValue220) {
+    const featureValue221 = Math.round(featureValue219 * 100),
+      featureValue222 = Math.round(featureValue220 * 100),
+      featureValue223 = featureValue221 + featureValue222;
+    if (featureValue221 / 100 === featureValue219 && featureValue222 / 100 === featureValue220 && Number.isSafeInteger(featureValue223)) return featureValue223 / 100;
+    return featureValue219 + featureValue220;
+  }
+  function featureValue224() {
+    return pendingIncome.reduceRight((featureValue225, featureValue226) => featureValue218(featureValue225, featureValue226.amount), 0);
+  }
     async function deliverFamilySpendNotice(transaction) {
         const id = String(transaction?.id || '');
         transaction =
@@ -154,12 +151,7 @@
             await deliverFamilySpendNotice(tx);
         }
     }
-    window.addPayTransaction = function (
-        value_17,
-        title_2,
-        type_2 = 'income',
-        targetCardId_2 = null,
-    ) {
+  window.addPayTransaction = function (value_17, title_2, type_2 = "income", targetCardId_2 = null) {
         const balance_2 = Number(value_17);
         if (
             !Number.isFinite(balance_2) ||
@@ -167,22 +159,27 @@
             !['income', 'expense'].includes(type_2)
         )
             return false;
-        applyPaySnapshot(getPayStoreSnapshot());
-        const targetCard = targetCardId_2
-            ? cards_2.find((c_2) => String(c_2.id) === String(targetCardId_2))
-            : getCurrentCard();
-        if (!targetCard || !Number.isFinite(Number(targetCard.balance))) return false;
-        if (type_2 === 'expense' && Number(targetCard.balance) < balance_2) return false;
-        targetCard.balance = Number(targetCard.balance);
-        type_2 === 'income' ? (targetCard.balance += balance_2) : (targetCard.balance -= balance_2);
-        const newTx = {
-            id: 'pay-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10),
-            title: title_2 || '未知交易',
+applyPaySnapshot(getPayStoreSnapshot());
+    const targetCard = targetCardId_2 != null ? cards_2.find(featureValue242 => String(featureValue242.id) === String(targetCardId_2)) : getCurrentCard();
+    if (!targetCard) {
+      if (type_2 !== "income" || targetCardId_2 != null) return false;
+      if (!Number.isFinite(featureValue218(featureValue224(), balance_2))) return false;
+    } else {
+      if (!Number.isFinite(Number(targetCard.balance)) || type_2 === "expense" && Number(targetCard.balance) < balance_2) return false;
+    }
+    const featureValue243 = Date.now(),
+      newTx = {
+        id: "pay-" + featureValue243 + "-" + Math.random().toString(36).slice(2, 10),
+        title: title_2 || "未知交易",
             amount: type_2 === 'income' ? balance_2 : -balance_2,
-            time: Date.now(),
+        time: featureValue243,
             icon: type_2 === 'income' ? 'fa-arrow-down' : 'fa-shopping-bag',
-            color: type_2 === 'income' ? '#333' : '#666',
-        };
+            color: type_2 === 'income' ? '#333' : '#666'
+      };
+    if (!targetCard) return pendingIncome.unshift(newTx), savePayData(), renderPayUI(), window.showToast?.("$" + balance_2.toFixed(2) + " 已暂存，添加银行卡后自动入账"), true;
+    const featureValue245 = targetCard.type === "bank" ? featureValue218(Number(targetCard.balance), newTx.amount) : Number(targetCard.balance) + newTx.amount;
+    if (!Number.isFinite(featureValue245)) return false;
+    targetCard.balance = featureValue245;
         if (
             type_2 === 'expense' &&
             targetCard.type === 'family' &&
@@ -212,53 +209,74 @@
                 ),
             true
         );
-    };
-    function savePayData() {
-        if (typeof window.setAppState === 'function') {
-            window.setAppState('pay', {
-                cards: cards_2,
+  };
+  function savePayData() {
+    if (typeof window.setAppState === "function") {
+      window.setAppState("pay", {
+        cards: cards_2,
                 currentCardId: currentCardId_3,
                 outgoingFamilyCards: outgoingFamilyCards_2,
-                appliedFamilyGrants,
-            });
-            return;
-        }
-        window.saveGlobalData && window.saveGlobalData();
+        appliedFamilyGrants, pendingIncome
+      });
+      return;
     }
-    const payAppBtn = document.getElementById('app-pay-btn'),
-        payView = document.getElementById('pay-view'),
-        appContainer = document.getElementById('app'),
-        payBackBtn = document.getElementById('pay-back-btn'),
-        filterBtns = document.querySelectorAll('.pay-filter-btn'),
-        totalAmountEl = document.getElementById('pay-total-amount'),
-        payBillListElement = document.getElementById('pay-bill-list'),
-        mainCardEl = document.getElementById('pay-main-card'),
-        mainCardTitleEl = document.getElementById('pay-main-card-title'),
-        mainCardTypeEl = document.getElementById('pay-main-card-type'),
-        mainCardNumberEl = document.getElementById('pay-main-card-number'),
-        mainCardLogoEl = document.getElementById('pay-main-card-logo'),
-        btnScan = document.getElementById('pay-action-scan'),
-        scanModal = document.getElementById('pay-scan-modal'),
-        scanClose = document.getElementById('pay-scan-close'),
-        btnCards = document.getElementById('pay-action-cards'),
-        cardsSheet = document.getElementById('pay-cards-sheet'),
-        transferInTargetEl = document.getElementById('pay-bank-list'),
-        btnFamily = document.getElementById('pay-action-family'),
-        familySheet = document.getElementById('pay-family-sheet'),
-        transferInTargetEl_2 = document.getElementById('pay-family-list'),
-        btnTransferIn = document.getElementById('pay-action-transfer-in'),
-        transferInModal = document.getElementById('pay-transfer-in-modal'),
-        transferInForm = document.getElementById('pay-transfer-in-form'),
-        transferInAmountInput = document.getElementById('pay-transfer-in-amount'),
-        transferInTargetEl_3 = document.getElementById('pay-transfer-in-target'),
-        transferInClose = document.getElementById('pay-transfer-in-close'),
-        transferInCancel = document.getElementById('pay-transfer-in-cancel'),
-        transferInModal_2 = document.getElementById('pay-family-gift-modal'),
-        payFamilyGiftFormElement = document.getElementById('pay-family-gift-form'),
-        transferInTargetEl_5 = document.getElementById('pay-family-gift-friend'),
-        transferInAmountInput_2 = document.getElementById('pay-family-gift-amount'),
-        payFamilyGiftOpenElement = document.getElementById('pay-family-gift-open'),
-        payFamilyGiftSubmitElement = document.getElementById('pay-family-gift-submit');
+        window.saveGlobalData && window.saveGlobalData();
+  }
+  const payAppBtn = document.getElementById("app-pay-btn"),
+    payView = document.getElementById("pay-view"),
+    appContainer = document.getElementById("app"),
+    payBackBtn = document.getElementById("pay-back-btn"),
+    filterBtns = document.querySelectorAll(".pay-filter-btn"),
+    totalAmountEl = document.getElementById("pay-total-amount"),
+    payBillListElement = document.getElementById("pay-bill-list"),
+    mainCardEl = document.getElementById("pay-main-card"),
+    mainCardTitleEl = document.getElementById("pay-main-card-title"),
+    mainCardTypeEl = document.getElementById("pay-main-card-type"),
+    mainCardNumberEl = document.getElementById("pay-main-card-number"),
+    mainCardLogoEl = document.getElementById("pay-main-card-logo"),
+    btnScan = document.getElementById("pay-action-scan"),
+    scanModal = document.getElementById("pay-scan-modal"),
+    scanClose = document.getElementById("pay-scan-close"),
+    btnCards = document.getElementById("pay-action-cards"),
+    cardsSheet = document.getElementById("pay-cards-sheet"),
+    transferInTargetEl = document.getElementById("pay-bank-list"),
+    featureValue247 = document.getElementById("pay-bank-pending"),
+    featureValue248 = document.getElementById("pay-no-card"),
+    featureValue249 = document.getElementById("pay-no-card-pending"),
+    featureValue250 = document.getElementById("pay-bank-add"),
+    featureValue251 = document.getElementById("pay-bank-modal"),
+    featureValue252 = featureValue251?.querySelector(".pay-bank-dialog"),
+    featureValue253 = document.getElementById("pay-bank-modal-title"),
+    featureValue254 = document.getElementById("pay-bank-form"),
+    featureValue255 = document.getElementById("pay-bank-fields"),
+    featureValue256 = document.getElementById("pay-bank-name"),
+    featureValue257 = document.getElementById("pay-bank-type"),
+    featureValue258 = document.getElementById("pay-bank-tail"),
+    featureValue259 = document.getElementById("pay-bank-amount"),
+    featureValue260 = document.getElementById("pay-bank-identity"),
+    featureValue261 = document.getElementById("pay-bank-form-pending"),
+    featureValue262 = document.getElementById("pay-bank-error"),
+    featureValue263 = document.getElementById("pay-bank-delete"),
+    featureValue264 = document.getElementById("pay-bank-confirmation"),
+    featureValue265 = document.getElementById("pay-bank-delete-cancel");
+  let featureValue266 = null,
+    featureValue267 = btnCards;
+  const     btnFamily = document.getElementById("pay-action-family"),
+    familySheet = document.getElementById("pay-family-sheet"),
+    transferInTargetEl_2 = document.getElementById("pay-family-list"),
+    btnTransferIn = document.getElementById("pay-action-transfer-in"),
+    transferInModal = document.getElementById("pay-transfer-in-modal"),
+    transferInForm = document.getElementById("pay-transfer-in-form"),
+    transferInAmountInput = document.getElementById("pay-transfer-in-amount"),
+    transferInTargetEl_3 = document.getElementById("pay-transfer-in-target"),
+    transferInClose = document.getElementById("pay-transfer-in-close"),
+    transferInCancel = document.getElementById("pay-transfer-in-cancel"),
+    transferInModal_2 = document.getElementById("pay-family-gift-modal"),
+    payFamilyGiftFormElement = document.getElementById("pay-family-gift-form"),
+    transferInTargetEl_5 = document.getElementById("pay-family-gift-friend"),
+    transferInAmountInput_2 = document.getElementById("pay-family-gift-amount"),
+    payFamilyGiftOpenElement = document.getElementById("pay-family-gift-open"),
+    payFamilyGiftSubmitElement = document.getElementById("pay-family-gift-submit");
     let value_6 = null,
         enabled = false,
         payUiRendered = false;
@@ -290,45 +308,30 @@
     filterBtns.forEach((btn_2) => {
         btn_2.setAttribute('aria-pressed', btn_2.classList.contains('active') ? 'true' : 'false');
     });
-    function handleAction_8() {
-        handleAction_9();
-        if (transferInTargetEl) {
-            transferInTargetEl.innerHTML = '';
+  function handleAction_8() {
+    handleAction_9();
+    if (transferInTargetEl) {
+      transferInTargetEl.replaceChildren();
             const filter_25 = cards_2.filter((value_26) => value_26.type === 'bank');
-            filter_25.forEach((value_27) => {
+      if (!filter_25.length) {
+        const featureValue269 = document.createElement("div");
+        featureValue269.className = "pay-empty-card-state", featureValue269.textContent = "暂无银行卡", transferInTargetEl.appendChild(featureValue269);
+      }
+      filter_25.forEach(value_27 => {
                 const option = document.createElement('div');
                 option.className =
                     'pay-bank-card ' +
                     (value_27.styleClass || '') +
                     ' ' +
                     (value_27.id === currentCardId_3 ? 'is-current' : '');
-                option.innerHTML =
-                    `
-                    <div class="pay-bank-name"><i class="` +
-                    value_27.icon +
-                    '"></i> ' +
-                    value_27.name +
-                    `</div>
-                    <div class="pay-bank-type">` +
-                    value_27.cardType +
-                    `</div>
-                    <div class="pay-bank-number">` +
-                    value_27.number +
-                    `</div>
-                    <div class="pay-bank-logo">` +
-                    value_27.logo +
-                    `</div>
-                `;
-                option.addEventListener('click', () => {
-                    currentCardId_3 = value_27.id;
-                    savePayData();
-                    renderPayUI();
-                    if (window.closeView) window.closeView(cardsSheet);
-                    else cardsSheet.classList.remove('active');
-                });
-                transferInTargetEl.appendChild(option);
-            });
-        }
+        const featureValue270 = document.createElement("button");
+        featureValue270.type = "button", featureValue270.className = "pay-bank-select", featureValue270.setAttribute("aria-pressed", String(value_27.id === currentCardId_3)), featureValue270.innerHTML = "<span class=\"pay-bank-name\"><i aria-hidden=\"true\"></i><span></span></span><span class=\"pay-bank-type\"></span><span class=\"pay-bank-type pay-bank-available\"></span><span class=\"pay-bank-number\"></span><span class=\"pay-bank-logo\"></span>", featureValue270.querySelector(".pay-bank-name i").className = value_27.icon, featureValue270.querySelector(".pay-bank-name span").textContent = value_27.name, featureValue270.querySelector(".pay-bank-type").textContent = "", featureValue270.querySelector(".pay-bank-available").textContent = "", featureValue270.querySelector(".pay-bank-number").textContent = value_27.number, featureValue270.querySelector(".pay-bank-logo").textContent = value_27.logo, featureValue270.addEventListener("click", () => {
+          currentCardId_3 = value_27.id, savePayData(), renderPayUI(), featureValue271();
+        });
+        const featureValue272 = document.createElement("button");
+        featureValue272.type = "button", featureValue272.className = "pay-bank-manage", featureValue272.dataset.cardId = value_27.id, featureValue272.textContent = "", featureValue272.setAttribute("aria-label", "管理 " + value_27.name + "（尾号 " + String(value_27.number ?? "").slice(-4) + "）"), featureValue272.addEventListener("click", () => featureValue273(value_27.id)), option.append(featureValue270, featureValue272), transferInTargetEl.appendChild(option);
+      });
+    }
         if (transferInTargetEl_2) {
             transferInTargetEl_2.innerHTML = '';
             const familyCards = cards_2.filter((c_3) => c_3.type === 'family'),
@@ -433,24 +436,29 @@
                 transferInTargetEl_2.appendChild(option_6);
             });
         }
-    }
-    function renderPayUI() {
+  }
+  function renderPayUI() {
         reconcileReceivedFamilyCards();
-        payUiRendered = true;
+    payUiRendered = true;
         const currentCard = getCurrentCard();
-        if (mainCardEl && currentCard) {
+    if (mainCardEl) mainCardEl.hidden = !currentCard;
+    if (featureValue248) featureValue248.hidden = Boolean(currentCard);
+    featureValue276();
+    if (mainCardEl && currentCard) {
             mainCardEl.className = 'pay-total-card ' + (currentCard.styleClass || '');
-            if (mainCardTitleEl)
-                mainCardTitleEl.innerHTML =
-                    '<i class="' + currentCard.icon + '"></i> ' + currentCard.name;
-            if (mainCardTypeEl) mainCardTypeEl.textContent = currentCard.cardType;
+      if (mainCardTitleEl) {
+        const icon=document.createElement("i");
+        icon.className=currentCard.icon;
+        mainCardTitleEl.replaceChildren(icon,document.createTextNode(" "+currentCard.name));
+      }
+      if (mainCardTypeEl) mainCardTypeEl.textContent = currentCard.type === "bank" ? "" : currentCard.cardType;
             if (totalAmountEl) totalAmountEl.textContent = currentCard.balance.toFixed(2);
             if (mainCardNumberEl) mainCardNumberEl.textContent = currentCard.number;
             if (mainCardLogoEl) mainCardLogoEl.textContent = currentCard.logo;
-        }
-        handleAction_8();
-        let txs = currentCard.transactions || [],
-            filteredTxs = txs;
+    }
+    handleAction_8();
+    let txs = currentCard?.transactions || [],
+      filteredTxs = txs;
         if (currentFilter === 'income') filteredTxs = txs.filter((tx) => tx.amount > 0);
         else currentFilter === 'expense' && (filteredTxs = txs.filter((tx_2) => tx_2.amount < 0));
         payBillListElement &&
@@ -495,7 +503,7 @@
                     `;
                       payBillListElement.appendChild(element_47);
                   }));
-    }
+  }
     function refreshPayStateAfterHydration() {
         applyPaySnapshot(getPayStoreSnapshot());
         renderPayUI();
@@ -514,7 +522,6 @@
         .catch((error) =>
             console.warn('Pending family card notices could not be delivered:', error),
         );
-    // Replays accepted incoming grants exactly once after chat/Pay hydration or interrupted saves.
     function reconcileReceivedFamilyCards() {
         let changed = false;
         for (const friend of window.imData?.friends || []) {
@@ -779,19 +786,11 @@
             });
         else window.confirm(message_2) && void onConfirm_3();
     }
-    function removeFamilyCard_2(cardId_2) {
+  function removeFamilyCard_2(cardId_2) {
         const cardIndex = cards_2.findIndex((c_7) => c_7.id === cardId_2 && c_7.type === 'family');
         if (cardIndex < 0) return false;
-        return (
-            cards_2.splice(cardIndex, 1),
-            !cards_2.some((c_8) => c_8.id === currentCardId_3) &&
-                (currentCardId_3 =
-                    cards_2.find((c_9) => c_9.type === 'bank')?.id || cards_2[0]?.id || 'bank_1'),
-            savePayData(),
-            renderPayUI(),
-            true
-        );
-    }
+    return cards_2.splice(cardIndex, 1), currentCardId_3 = getCurrentCard()?.id ?? null, savePayData(), renderPayUI(), true;
+  }
     window.removeFamilyCard = removeFamilyCard_2;
     function confirmRemoveFamilyCard(card_2) {
         const onConfirm_2 = () => {
@@ -809,6 +808,141 @@
             });
         else window.confirm('Unlinking will delete' + card_2.name + '，and cannot be undone.') && onConfirm_2();
     }
+  function featureValue276() {
+    const featureValue280 = pendingIncome.length ? "$" + featureValue224().toFixed(2) : "";
+    featureValue249 && (featureValue249.hidden = !featureValue280, featureValue249.textContent = featureValue280 ? "待入账 " + featureValue280 : ""), featureValue247 && (featureValue247.hidden = !featureValue280, featureValue247.textContent = featureValue280 ? "待入账 " + featureValue280 + "，添加银行卡后自动入账。" : ""), featureValue261 && (featureValue261.hidden = !featureValue280 || featureValue266 != null, featureValue261.textContent = featureValue280 ? "另有待入账 " + featureValue280 + "，将自动计入余额。" : "");
+  }
+  async function featureValue281(featureValue282, featureValue283 = false) {
+    await window.payDataReadyPromise;
+    if (!cardsSheet || !payView?.classList.contains("active")) return;
+    featureValue267 = featureValue282, handleAction_8(), featureValue276(), cardsSheet.inert = false;
+            if (window.openView) window.openView(cardsSheet);
+            else cardsSheet.classList.add('active');
+    if (featureValue283) featureValue273();else document.getElementById("pay-cards-heading")?.focus({
+      preventScroll: true
+    });
+  }
+  function featureValue271() {
+    if (window.closeView) window.closeView(cardsSheet);else cardsSheet?.classList.remove("active");
+    if (cardsSheet) cardsSheet.inert = true;
+    const featureValue284 = featureValue267?.closest("[hidden]") ? btnCards : featureValue267;
+    featureValue284?.focus({
+      preventScroll: true
+    });
+  }
+  function featureValue285(featureValue286) {
+    return cards_2.find(featureValue287 => featureValue287.id === featureValue286 && featureValue287.type === "bank");
+  }
+  function featureValue288() {
+    const featureValue289 = window.visualViewport;
+    if (!featureValue289 || !payView) return;
+    const featureValue290 = payView.getBoundingClientRect(),
+      featureValue291 = Math.max(0, featureValue289.offsetTop - featureValue290.top),
+      featureValue292 = Math.max(0, featureValue290.bottom - featureValue289.offsetTop - featureValue289.height);
+    featureValue251.style.setProperty("--pay-bank-viewport-top", featureValue291 + "px"), featureValue251.style.setProperty("--pay-bank-viewport-bottom", featureValue292 + "px");
+  }
+  function featureValue293() {
+    featureValue254.querySelector("[aria-invalid=\"true\"]")?.removeAttribute("aria-invalid"), featureValue262.textContent = "", featureValue262.hidden = true;
+  }
+  function featureValue294(featureValue295, featureValue296) {
+    featureValue262.textContent = featureValue295, featureValue262.hidden = false, featureValue296.setAttribute("aria-invalid", "true"), featureValue296.focus();
+  }
+  function featureValue273(featureValue297 = null) {
+    if (!featureValue251 || !featureValue254) return;
+    const featureValue298 = featureValue285(featureValue297);
+    if (featureValue297 != null && !featureValue298) return;
+    featureValue266 = featureValue298?.id ?? null, featureValue256.value = "", featureValue257.value = "debit", featureValue258.value = "", featureValue259.value = featureValue298 ? featureValue298.balance.toFixed(2) : "0.00", featureValue255.hidden = Boolean(featureValue298), featureValue260.hidden = !featureValue298, featureValue260.textContent = featureValue298 ? featureValue298.name + " · " + featureValue298.number : "", featureValue263.hidden = !featureValue298, featureValue264.hidden = true, featureValue254.hidden = false, featureValue253.textContent = featureValue298 ? "MANAGE" : "BANK CARD", document.getElementById("pay-bank-amount-label").textContent = featureValue298 ? "Balance" : "Amount", document.getElementById("pay-bank-save").textContent = featureValue298 ? "save" : "Add", featureValue293(), featureValue276(), cardsSheet.inert = true, featureValue251.inert = false, featureValue251.classList.add("active"), featureValue252.scrollTop = 0, featureValue288(), window.visualViewport?.addEventListener("resize", featureValue288), window.visualViewport?.addEventListener("scroll", featureValue288);
+    const featureValue299 = featureValue298 ? featureValue259 : featureValue256;
+    featureValue299.focus();
+    if (featureValue298) featureValue259.select();
+  }
+  function featureValue300() {
+    if (!featureValue251?.classList.contains("active")) return;
+    featureValue251.classList.remove("active"), featureValue251.inert = true, cardsSheet.inert = !cardsSheet.classList.contains("active"), window.visualViewport?.removeEventListener("resize", featureValue288), window.visualViewport?.removeEventListener("scroll", featureValue288);
+    if (cardsSheet.classList.contains("active")) {
+      const featureValue301 = Array.from(transferInTargetEl.querySelectorAll(".pay-bank-manage")).find(featureValue302 => featureValue302.dataset.cardId === featureValue266);
+      (featureValue301 || featureValue250)?.focus();
+    }
+    featureValue266 = null;
+  }
+  function featureValue303(featureValue304) {
+    const featureValue305 = featureValue304.trim().replace(",", ".");
+    if (!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(featureValue305)) return null;
+    const [featureValue306, featureValue307 = ""] = featureValue305.split("."),
+      featureValue308 = (featureValue306.replace(/^0+(?=\d)/, "") || "0") + "." + featureValue307.padEnd(2, "0"),
+      featureValue309 = Number(featureValue308);
+    return Number.isSafeInteger(Math.round(featureValue309 * 100)) && featureValue309.toFixed(2) === featureValue308 ? featureValue309 : null;
+  }
+  function featureValue310(featureValue311) {
+    featureValue311.preventDefault();
+    if (!featureValue251.classList.contains("active") || featureValue254.hidden) return;
+    featureValue293();
+    const featureValue312 = featureValue285(featureValue266);
+    if (featureValue266 != null && !featureValue312) {
+      featureValue300(), window.showToast?.("该银行卡已删除");
+      return;
+    }
+    const featureValue313 = featureValue256.value.trim(),
+      featureValue314 = featureValue258.value.trim();
+    if (!featureValue312 && (!featureValue313 || featureValue313.length > 24)) {
+      featureValue294("请输入 1 至 24 个字符的卡片名称", featureValue256);
+      return;
+    }
+    if (!featureValue312 && !/^\d{4}$/.test(featureValue314)) {
+      featureValue294("请输入四位数字尾号", featureValue258);
+      return;
+    }
+    const featureValue315 = featureValue303(featureValue259.value);
+    if (featureValue315 === null) {
+      featureValue294("请输入有效的非负金额，最多两位小数", featureValue259);
+      return;
+    }
+    if (featureValue312) featureValue312.balance = featureValue315;else {
+      const featureValue316 = featureValue257.value === "credit",
+        featureValue317 = "bank_" + (window.crypto?.randomUUID?.() || Date.now() + "_" + Math.random().toString(36).slice(2)),
+        featureValue318 = featureValue218(featureValue315, featureValue224());
+      if (!Number.isFinite(featureValue318)) {
+        featureValue294("合计余额过大，请调低初始余额", featureValue259);
+        return;
+      }
+      cards_2.push({
+        id: featureValue317,
+        type: "bank",
+        name: featureValue313,
+        icon: featureValue316 ? "fas fa-credit-card" : "fas fa-university",
+        cardType: featureValue316 ? "Credit Card" : "Debit Card",
+        number: "**** **** **** " + featureValue314,
+        balance: featureValue318,
+        logo: "Pay",
+        styleClass: featureValue316 ? "bank-card-blue" : "",
+        transactions: pendingIncome
+      }), currentCardId_3 = featureValue317, pendingIncome = [];
+    }
+    savePayData(), renderPayUI(), featureValue300(), window.showToast?.(featureValue312 ? "余额已保存" : "银行卡已添加");
+  }
+  function featureValue319() {
+    const featureValue320 = featureValue285(featureValue266);
+    if (!featureValue320) return;
+    featureValue254.hidden = true, featureValue264.hidden = false, featureValue253.textContent = "Delete", document.getElementById("pay-bank-confirmation-text").textContent = "删除「" + featureValue320.name + "」（尾号 " + String(featureValue320.number ?? "").slice(-4) + "）后，该卡的余额与账单将一并删除，无法恢复。", featureValue265.focus();
+  }
+  function featureValue321() {
+    featureValue264.hidden = true, featureValue254.hidden = false, featureValue253.textContent = "MANAGE", featureValue263.focus();
+  }
+  function featureValue322() {
+    if (featureValue264.hidden || !featureValue251.classList.contains("active")) return;
+    const featureValue323 = featureValue285(featureValue266);
+    if (!featureValue323) {
+      featureValue300();
+      return;
+    }
+    const featureValue324 = cards_2.indexOf(featureValue323);
+    cards_2.splice(featureValue324, 1);
+    if (currentCardId_3 === featureValue323.id) {
+      const featureValue325 = cards_2.find((featureValue326, featureValue327) => featureValue327 >= featureValue324 && featureValue326.type === "bank");
+      currentCardId_3 = featureValue325?.id ?? getCurrentCard()?.id ?? null;
+    }
+    savePayData(), renderPayUI(), featureValue300(), window.showToast?.("银行卡已删除");
+  }
     function handleClick() {
         const bankCards = cards_2.filter((value_108) => value_108.type === 'bank');
         if (bankCards.length === 0 || !transferInModal) {
@@ -905,6 +1039,21 @@
         value_6 = null;
         payFamilyGiftFormElement?.reset();
     }
+  featureValue250?.addEventListener("click", () => featureValue273()), featureValue254?.addEventListener("submit", featureValue310), featureValue254?.addEventListener("input", featureValue293), featureValue263?.addEventListener("click", featureValue319), featureValue265?.addEventListener("click", featureValue321), document.getElementById("pay-bank-delete-confirm")?.addEventListener("click", featureValue322), document.getElementById("pay-bank-modal-close")?.addEventListener("click", featureValue300), document.getElementById("pay-bank-cancel")?.addEventListener("click", featureValue300), featureValue251?.addEventListener("mousedown", event_2 => {
+    if (event_2.target === featureValue251) featureValue300();
+  }), featureValue251?.addEventListener("keydown", featureValue328 => {
+    if (featureValue328.key === "Escape") {
+      featureValue328.preventDefault(), featureValue328.stopPropagation();
+      if (featureValue264.hidden) featureValue300();else featureValue321();
+    } else {
+      if (featureValue328.key === "Tab") {
+        const featureValue329 = Array.from(featureValue251.querySelectorAll("button, input, select")).filter(featureValue330 => !featureValue330.disabled && !featureValue330.closest("[hidden]")),
+          featureValue331 = featureValue329[0],
+          featureValue332 = featureValue329.at(-1);
+        if (featureValue328.shiftKey && document.activeElement === featureValue331) featureValue328.preventDefault(), featureValue332?.focus();else !featureValue328.shiftKey && document.activeElement === featureValue332 && (featureValue328.preventDefault(), featureValue331?.focus());
+      }
+    }
+  });
     payFamilyGiftOpenElement?.addEventListener('click', () => handleAction_13());
     document
         .getElementById('pay-family-gift-close')
@@ -1074,20 +1223,13 @@
             }
             closeTransferInModal();
         });
-    btnCards &&
-        cardsSheet &&
-        btnCards.addEventListener('click', () => {
-            handleAction_8();
-            if (window.openView) window.openView(cardsSheet);
-            else cardsSheet.classList.add('active');
-        });
-    cardsSheet &&
-        cardsSheet.addEventListener('mousedown', (event_144) => {
-            if (event_144.target === cardsSheet) {
-                if (window.closeView) window.closeView(cardsSheet);
-                else cardsSheet.classList.remove('active');
-            }
-        });
+  btnCards?.addEventListener("click", () => void featureValue281(btnCards));
+  const featureValue334 = document.getElementById("pay-empty-add");
+  featureValue334?.addEventListener("click", () => void featureValue281(featureValue334, true)), cardsSheet?.addEventListener("mousedown", featureValue335 => {
+    if (featureValue335.target === cardsSheet) featureValue271();
+  }), cardsSheet?.addEventListener("keydown", featureValue336 => {
+    if (featureValue336.key === "Escape") featureValue271();
+  });
     btnFamily &&
         familySheet &&
         btnFamily.addEventListener('click', () => {

@@ -1,20 +1,21 @@
 (function () {
-    'use strict';
+  'use strict';
 
-    const text_2 = 'custom_apps',
-        text_3 = 'custom_app_data:',
-        schemaVersion_2 = 1,
-        maxAppBytes_2 = 2097152,
-        maxDataBytes_2 = 1048576,
-        count_6 = 262144,
-        value_7 = new Set(['ai', 'characters', 'profile']),
-        value_8 = /^[a-z0-9][a-z0-9._-]{2,63}$/,
-        value_9 = /^[a-zA-Z0-9._:-]{1,100}$/,
-        text_10 = 'u2-custom-app',
-        source_3 = 'u2-custom-app-host',
-        id_3 = 'custom-app-runner-view',
-        text_13 =
-            "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; child-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+  const text_2 = "custom_apps",
+    text_3 = "custom_app_data:",
+    schemaVersion_2 = 1,
+    maxAppBytes_2 = 2097152,
+    maxDataBytes_2 = 1048576,
+    count_6 = 262144,
+    value_7 = new Set(["ai", "characters", "profile", "context"]),
+    featureValue188 = 20,
+    featureValue189 = 50,
+    value_8 = /^[a-z0-9][a-z0-9._-]{2,63}$/,
+    value_9 = /^[a-zA-Z0-9._:-]{1,100}$/,
+    text_10 = "u2-custom-app",
+    source_3 = "u2-custom-app-host",
+    id_3 = "custom-app-runner-view",
+    text_13 = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; child-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
     let options = {
             schemaVersion: schemaVersion_2,
             apps: [],
@@ -350,18 +351,10 @@
             value_14
         );
     }
-    function handleAction_40(value_111) {
+  function handleAction_40(value_111) {
         const stringify_112 = JSON.stringify(value_111);
-        return (
-            "<script>(function(){'use strict';var APP_ID=" +
-            stringify_112 +
-            ",seq=0,pending=new Map();function call(method,args){return new Promise(function(resolve,reject){var requestId=APP_ID+':' + Date.now()+':' + (++seq);pending.set(requestId,{resolve:resolve,reject:reject});parent.postMessage({source:'" +
-            text_10 +
-            "',appId:APP_ID,requestId:requestId,method:method,args:args||{}},'*')})}addEventListener('message',function(event){var data=event.data;if(!data||data.source!=='" +
-            source_3 +
-            "'||data.appId!==APP_ID)return;var task=pending.get(data.requestId);if(!task)return;pending.delete(data.requestId);if(data.ok)task.resolve(data.value);else{var error=new Error(data.error&&data.error.message||'请求失败');error.code=data.error&&data.error.code||'request_failed';task.reject(error)}});window.U2App=Object.freeze({ready:function(){return call('ready')},storage:Object.freeze({get:function(key,fallback){return call('storage.get',{key:key,fallback:fallback})},set:function(key,value){return call('storage.set',{key:key,value:value})},remove:function(key){return call('storage.remove',{key:key})},clear:function(){return call('storage.clear')}}),characters:Object.freeze({list:function(){return call('characters.list')},get:function(id){return call('characters.get',{id:id})}}),profile:Object.freeze({get:function(){return call('profile.get')}}),ai:Object.freeze({chat:function(options){return call('ai.chat',options||{})}}),ui:Object.freeze({toast:function(message){return call('ui.toast',{message:message})},close:function(){return call('ui.close')}})})})();</script>"
-        );
-    }
+    return "<script>(function(){'use strict';var APP_ID=" + stringify_112 + ",seq=0,pending=new Map();function call(method,args){return new Promise(function(resolve,reject){var requestId=APP_ID+':' + Date.now()+':' + (++seq);pending.set(requestId,{resolve:resolve,reject:reject});parent.postMessage({source:'" + text_10 + "',appId:APP_ID,requestId:requestId,method:method,args:args||{}},'*')})}addEventListener('message',function(event){if(event.source!==parent)return;var data=event.data;if(!data||data.source!=='" + source_3 + "'||data.appId!==APP_ID)return;var task=pending.get(data.requestId);if(!task)return;pending.delete(data.requestId);if(data.ok)task.resolve(data.value);else{var error=new Error(data.error&&data.error.message||'请求失败');error.code=data.error&&data.error.code||'request_failed';task.reject(error)}});window.U2App=Object.freeze({ready:function(){return call('ready')},storage:Object.freeze({get:function(key,fallback){return call('storage.get',{key:key,fallback:fallback})},set:function(key,value){return call('storage.set',{key:key,value:value})},remove:function(key){return call('storage.remove',{key:key})},clear:function(){return call('storage.clear')}}),characters:Object.freeze({list:function(){return call('characters.list')},get:function(id){return call('characters.get',{id:id})}}),profile:Object.freeze({get:function(){return call('profile.get')}}),context:Object.freeze({get:function(characterId,options){return call('context.get',{characterId:characterId,limit:options&&options.limit})}}),ai:Object.freeze({chat:function(options){return call('ai.chat',options||{})}}),ui:Object.freeze({toast:function(message){return call('ui.toast',{message:message})},close:function(){return call('ui.close')}})})})();</script>";
+  }
     function handleAction_41(value_113) {
         const value_114 = '<meta http-equiv="Content-Security-Policy" content="' + text_13 + '">',
             handleAction_40_115 = handleAction_40(value_113.id);
@@ -383,20 +376,18 @@
             '</body></html>'
         );
     }
-    async function open_2(value_118) {
-        await ready_2();
+  async function open_2(value_118) {
+    await ready_2();
         const handleAction_23_119 = handleAction_23(value_118);
         if (!handleAction_23_119) throw handleAction_44('app_not_found', '这个 App 已被卸载');
-        const handleAction_39_120 = handleAction_39();
-        value_15 = handleAction_23_119;
-        handleAction_39_120.frame.title = handleAction_23_119.name;
-        handleAction_39_120.frame.srcdoc = handleAction_41(handleAction_23_119);
-        handleAction_39_120.view.inert = false;
-        handleAction_39_120.view.setAttribute('aria-hidden', 'false');
+    const handleAction_39_120 = handleAction_39(),
+      featureValue190 = handleAction_39_120.frame.cloneNode(false);
+    if (handleAction_23_119.permissions.includes("context")) featureValue190.setAttribute("sandbox", "allow-scripts allow-forms");else featureValue190.setAttribute("sandbox", "allow-scripts allow-forms allow-same-origin");
+    featureValue190.title = handleAction_23_119.name, featureValue190.srcdoc = handleAction_41(handleAction_23_119), handleAction_39_120.frame.replaceWith(featureValue190), handleAction_39_120.frame = featureValue190, value_15 = handleAction_23_119, handleAction_39_120.view.inert = false, handleAction_39_120.view.setAttribute("aria-hidden", "false");
         if (typeof window.openView === 'function') window.openView(handleAction_39_120.view);
         else handleAction_39_120.view.classList.add('active');
-        return true;
-    }
+    return true;
+  }
     function close_2() {
         if (!value_14?.view) return;
         const activeElement_121 = document.activeElement;
@@ -469,19 +460,77 @@
             relationship: String(contact.relationship || '').slice(0, 2500),
         }));
     }
-    function handleAction_50() {
-        const contact_138 =
-            typeof window.getUserState === 'function'
-                ? window.getUserState()
-                : window.userState || {};
+  async function featureValue191(featureValue192, featureValue193) {
+    const featureValue194 = (await handleAction_49()).find(featureValue195 => featureValue195.id === String(featureValue193 ?? "")) || null;
+    if (featureValue192.permissions.includes("context") && featureValue194?.avatarUrl.startsWith("blob:")) try {
+      const featureValue196 = await fetch(featureValue194.avatarUrl);
+      featureValue194.avatarUrl = featureValue196.ok ? await window.appStorage.blobToDataUrl(await featureValue196.blob()) : "";
+    } catch (featureValue197) {
+      featureValue194.avatarUrl = "";
+    }
+    return featureValue194;
+  }
+  function handleAction_50(featureValue198) {
+    const contact_138 = featureValue198 ?? (typeof window.getUserState === "function" ? window.getUserState() : window.userState);
         return {
             name: String(
                 contact_138?.name || contact_138?.realName || contact_138?.nickname || 'User',
             ).slice(0, 100),
             persona: String(contact_138?.persona || '').slice(0, 8000),
         };
+  }
+  function handleAction_51(value_139) {
+    if (value_139?.excludedFromContext === true || value_139?.privateFromGroup === true || value_139?.payload?.privateFromGroup === true || !["user", "assistant"].includes(value_139?.role)) return null;
+    let featureValue200;
+    if (value_139.type === "voice_message") featureValue200 = value_139.transcript || value_139.text;else {
+      if (!value_139.type || value_139.type === "text") featureValue200 = value_139.content;
     }
-    function handleAction_51(value_139) {
+    if (typeof featureValue200 !== "string" || !featureValue200.trim()) return null;
+    return {
+      role: value_139.role,
+      content: featureValue200.trim()
+    };
+  }
+  async function featureValue201(featureValue202, featureValue203) {
+    const featureValue204 = String(featureValue203?.characterId ?? "").trim();
+    if (!featureValue204) throw handleAction_44("character_not_found", "请选择一位 Char");
+    const featureValue205 = (window.imData?.friends || []).find(featureValue206 => String(featureValue206?.id) === featureValue204),
+      featureValue207 = featureValue205 || (await handleAction_48()).find(featureValue208 => String(featureValue208.id) === featureValue204);
+    if (featureValue207?.type !== "char") throw handleAction_44("character_not_found", "未找到这位 Char");
+    const featureValue209 = Number(featureValue203?.limit),
+      featureValue210 = featureValue203?.limit == null || !Number.isFinite(featureValue209) ? featureValue188 : Math.min(featureValue189, Math.max(1, Math.floor(featureValue209))),
+      featureValue211 = [],
+      featureValue212 = featureValue213 => {
+        for (let featureValue214 = featureValue213.length - 1; featureValue214 >= 0 && featureValue211.length < featureValue210; featureValue214--) {
+          const featureValue215 = handleAction_51(featureValue213[featureValue214]);
+          if (featureValue215) featureValue211.push(featureValue215);
+        }
+      },
+      featureValue216 = window.imStorage,
+      featureValue217 = async () => {
+        if (featureValue207.messagesLoaded || !featureValue216?.loadRecentMessagesByFriendId) {
+          featureValue212(Array.isArray(featureValue207.messages) ? featureValue207.messages : []);
+          return;
+        }
+        const featureValue218 = {
+          limit: 100,
+          hydrateAssets: false
+        };
+        while (featureValue211.length < featureValue210) {
+          const featureValue219 = await featureValue216.loadRecentMessagesByFriendId(featureValue204, featureValue218);
+          featureValue212(featureValue219.messages);
+          if (!featureValue219.hasMore || !Number.isFinite(featureValue219.oldestOrder) || featureValue219.oldestOrder === featureValue218.beforeOrder) break;
+          featureValue218.beforeOrder = featureValue219.oldestOrder;
+        }
+      },
+      featureValue220 = window.imApp?.runFriendPersistenceTask;
+    if (featureValue220) await featureValue220(featureValue204, featureValue217);else await featureValue217();
+    return {
+      messages: featureValue211.reverse(),
+      user: featureValue202.permissions.includes("profile") ? handleAction_50(window.imApp?.getCharUserIdentity?.(featureValue207)) : null
+    };
+  }
+  function featureValue221(value_139) {
         const items_140 = Array.isArray(value_139?.messages) ? value_139.messages : [];
         if (!items_140.length || items_140.length > 30)
             throw handleAction_44('invalid_messages', '消息数量需为 1–30 条');
@@ -518,13 +567,13 @@
                 : undefined,
         };
     }
-    async function handleAction_52(value_147) {
-        const handleAction_51_148 = handleAction_51(value_147);
+  async function handleAction_52(value_147) {
+    const handleAction_51_148 = featureValue221(value_147);
         if (!window.u2Api || typeof window.u2Api.fetchChatCompletion !== 'function')
             throw handleAction_44('api_unavailable', 'AI 接口尚未准备好');
         const value_149 =
             typeof window.getApiConfig === 'function' ? window.getApiConfig() : window.apiConfig;
-        let apiConfig_2;
+    let apiConfig_2;
         try {
             apiConfig_2 = window.u2Api.validateApiConfig(value_149);
         } catch (value_153) {
@@ -587,8 +636,8 @@
         } finally {
             window.clearTimeout(setTimeout_152);
         }
-    }
-    async function handleAction_53(value_159, value_160, value_161) {
+  }
+  async function handleAction_53(value_159, value_160, value_161) {
         const value_162 = '' + text_3 + value_159.id;
         if (value_160 === 'ready') return handleAction_21(value_159);
         if (value_160 === 'storage.get') {
@@ -654,15 +703,10 @@
             );
         if (value_160 === 'characters.list')
             return (handleAction_45(value_159, 'characters'), handleAction_49());
-        if (value_160 === 'characters.get')
-            return (
-                handleAction_45(value_159, 'characters'),
-                (await handleAction_49()).find(
-                    (value_169) => value_169.id === String(value_161?.id || ''),
-                ) || null
-            );
+    if (value_160 === "characters.get") return handleAction_45(value_159, "characters"), featureValue191(value_159, value_161?.id);
         if (value_160 === 'profile.get')
             return (handleAction_45(value_159, 'profile'), handleAction_50());
+    if (value_160 === "context.get") return handleAction_45(value_159, "context"), featureValue201(value_159, value_161);
         if (value_160 === 'ai.chat')
             return (handleAction_45(value_159, 'ai'), handleAction_52(value_161));
         if (value_160 === 'ui.toast') {
@@ -672,8 +716,8 @@
         }
         if (value_160 === 'ui.close') return (close_2(), true);
         throw handleAction_44('unknown_method', '不支持的 U2App 接口');
-    }
-    async function handleMessage(value_171) {
+  }
+  async function handleMessage(value_171) {
         const data_172 = value_171.data;
         if (
             !data_172 ||
@@ -684,40 +728,37 @@
             return;
         const value_173 = value_15;
         if (!value_173 || data_172.appId !== value_173.id || !handleAction_23(value_173.id)) return;
+    if (value_173.permissions.includes("context") && value_171.origin !== "null") return;
         const requestId_2 = String(data_172.requestId || '');
         if (!requestId_2 || requestId_2.length > 180) return;
-        try {
+    const featureValue222 = featureValue223 => {
+      value_15 === value_173 && value_171.source === value_14?.frame?.contentWindow && value_171.source.postMessage({
+        source: source_3,
+        appId: value_173.id,
+        requestId: requestId_2,
+        ...featureValue223
+      }, "*");
+    };
+    try {
             const value_3 = await handleAction_53(
                 value_173,
                 String(data_172.method || ''),
                 data_172.args || {},
             );
-            value_171.source.postMessage(
-                {
-                    source: source_3,
-                    appId: value_173.id,
-                    requestId: requestId_2,
-                    ok: true,
-                    value: value_3,
-                },
-                '*',
-            );
-        } catch (value_176) {
-            value_171.source.postMessage(
-                {
-                    source: source_3,
-                    appId: value_173.id,
-                    requestId: requestId_2,
-                    ok: false,
+      featureValue222({
+        ok: true,
+        value: value_3
+      });
+    } catch (value_176) {
+      featureValue222({
+        ok: false,
                     error: {
                         code: String(value_176?.code || 'request_failed'),
                         message: String(value_176?.message || '请求失败'),
-                    },
-                },
-                '*',
-            );
-        }
+                    }
+      });
     }
+  }
     function handleAction_55(action_2, appId_2) {
         window.dispatchEvent(
             new CustomEvent('u2-custom-apps-changed', {
@@ -747,5 +788,5 @@
             maxDataBytes: maxDataBytes_2,
         }),
     });
-    ready_2();
+  ready_2();
 })();

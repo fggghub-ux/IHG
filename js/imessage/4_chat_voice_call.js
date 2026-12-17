@@ -387,7 +387,7 @@
             s = (seconds % 60).toString().padStart(2, '0');
         return m_2 + ':' + s;
     }
-    let minTimeEl = null;
+  let minTimeEl = null;
     function startTimer(statusEl, minEl) {
         callSeconds = 0;
         if (statusEl) statusEl.innerText = '00:00';
@@ -423,7 +423,7 @@
         const cleanText = String(text_3 || '').trim();
         return cleanText ? '「' + cleanText + '」' : '';
     }
-    function createCallNovelLine(innerText_2, options_4 = {}) {
+  function createCallNovelLine(innerText_2, options_4 = {}) {
         const rowWrap = document.createElement('div');
         rowWrap.style.width = '100%';
         rowWrap.style.marginBottom = '10px';
@@ -436,7 +436,7 @@
         row.style.display = 'flex';
         row.style.alignItems = 'flex-start';
         row.style.justifyContent = 'flex-start';
-        row.style.gap = '8px';
+    row.style.gap = "8px";
         row.style.padding = '0 10px';
         row.style.boxSizing = 'border-box';
         row.style.fontSize = options_4.fontSize || '15px';
@@ -446,7 +446,7 @@
         row.style.wordBreak = 'break-word';
         const textEl = document.createElement('div');
         textEl.style.minWidth = '0';
-        textEl.style.flex = '1';
+    textEl.style.flex = "1";
         textEl.style.whiteSpace = 'pre-wrap';
         if (options_4.speakerName) {
             const nameTag = document.createElement('span');
@@ -466,7 +466,7 @@
             textEl.appendChild(nameTag);
             textEl.appendChild(document.createTextNode(innerText_2));
         } else textEl.innerText = innerText_2;
-        row.appendChild(textEl);
+    row.appendChild(textEl);
         const actionsContainer = document.createElement('div');
         actionsContainer.style.display = 'flex';
         actionsContainer.style.gap = '4px';
@@ -504,14 +504,8 @@
             actionsContainer.appendChild(translateBtn);
             rowWrap.translationElNode = translationEl;
         }
-        return (
-            options_4.voiceButton && actionsContainer.appendChild(options_4.voiceButton),
-            actionsContainer.children.length > 0 && row.appendChild(actionsContainer),
-            rowWrap.appendChild(row),
-            rowWrap.translationElNode && rowWrap.appendChild(rowWrap.translationElNode),
-            rowWrap
-        );
-    }
+    return options_4.voiceButton && actionsContainer.appendChild(options_4.voiceButton), options_4.treasureButton && actionsContainer.appendChild(options_4.treasureButton), actionsContainer.children.length > 0 && row.appendChild(actionsContainer), rowWrap.appendChild(row), rowWrap.translationElNode && rowWrap.appendChild(rowWrap.translationElNode), rowWrap;
+  }
     function createCallVoiceButton(text_4, message_3, friend_3 = callFriend) {
         const translateBtn_2 = document.createElement('button');
         return (
@@ -563,14 +557,49 @@
             translateBtn_2
         );
     }
-    function addCallBubble(
-        text_5,
-        isSelf_2,
-        messagesArea_2,
-        actionText_2 = '',
-        thoughtText_2 = '',
-        translationText_2 = '',
-    ) {
+  function featureValue519(featureValue520, featureValue521, featureValue522) {
+    return featureValue520.callTurnId || (featureValue521.id || featureValue521.timestamp) + ":" + featureValue522;
+  }
+  function featureValue523(featureValue524, featureValue525) {
+    if (featureValue524.type !== "group") return featureValue524;
+    if (featureValue525.senderId) return window.imData?.friends?.find(featureValue526 => String(featureValue526.id) === String(featureValue525.senderId));
+    const featureValue527 = window.imChat.getGroupMemberFriends?.(featureValue524) || [],
+      featureValue528 = featureValue527.filter(featureValue529 => featureValue525.senderName && [featureValue529.nickname, featureValue529.realName].includes(featureValue525.senderName));
+    return featureValue528.length === 1 ? featureValue528[0] : null;
+  }
+  function featureValue530(featureValue531, featureValue532, featureValue533, featureValue534 = featureValue532.callTurnId) {
+    const featureValue535 = window.treasureStore,
+      featureValue536 = String(featureValue532.text || "").trim();
+    if (!featureValue535 || !featureValue531?.id || !featureValue534 || !featureValue536 || featureValue532.isSelf || featureValue532.senderId === "__user__") return null;
+    const featureValue537 = {
+      id: "call-voice:" + featureValue534,
+      type: "voice_message",
+      role: "assistant",
+      timestamp: featureValue532.timestamp,
+      transcript: featureValue536,
+      senderName: getCallSpeakerName(featureValue532, featureValue531),
+      senderAvatarUrl: featureValue532.senderAvatarUrl || featureValue533?.avatarUrl || "",
+      speakerMemberId: featureValue531.type === "group" ? featureValue532.senderId || featureValue533?.id : undefined
+    };
+    if (!featureValue535.has(featureValue531, featureValue537, "voice") && !window.u2Tts?.canSpeakForFriend?.(featureValue533)) return null;
+    const featureValue538 = document.createElement("button");
+    return featureValue538.type = "button", featureValue538.className = "call-voice-treasure", featureValue538.setAttribute("data-treasure-button", ""), featureValue535.bindButton(featureValue538, featureValue531, featureValue537, "voice", {
+      speech: {
+        speakerName: featureValue537.senderName,
+        text: featureValue536
+      },
+      prepareAudio: async () => {
+        if (!featureValue533) throw new Error("找不到这句语音的发言角色");
+        const featureValue539 = await window.u2Tts.speakTextCached(featureValue532.text, featureValue533, featureValue532, {
+          prepareOnly: true
+        });
+        return {
+          blob: await window.imVoiceMessageAudio.loadGeneratedBlob(featureValue539)
+        };
+      }
+    }), featureValue538;
+  }
+  function addCallBubble(text_5, isSelf_2, messagesArea_2, actionText_2 = "", thoughtText_2 = "", translationText_2 = "") {
         const callTurnId_2 = 'call-msg-' + Date.now() + '-' + ++count,
             message_4 = {
                 text: text_5,
@@ -581,7 +610,7 @@
                 timestamp: Date.now(),
                 callTurnId: callTurnId_2,
             };
-        items.push(message_4);
+    items.push(message_4);
         actionText_2 &&
             messagesArea_2 &&
             messagesArea_2.appendChild(
@@ -600,24 +629,23 @@
                     fontSize: '13px',
                 }),
             );
-        if (text_5 && messagesArea_2) {
+    if (text_5 && messagesArea_2) {
             const speakerName_2 = getCallSpeakerName(message_4);
-            messagesArea_2.appendChild(
-                createCallNovelLine(formatCallLineText(text_5), {
+      messagesArea_2.appendChild(createCallNovelLine(formatCallLineText(text_5), {
                     voiceButton: isSelf_2 ? null : createCallVoiceButton(text_5, message_4),
-                    callTurnId: callTurnId_2,
-                    callLineType: 'text',
+        treasureButton: featureValue530(callFriend, message_4, callFriend),
+        callTurnId: callTurnId_2,
+        callLineType: "text",
                     speakerName: speakerName_2,
-                    isSelf: isSelf_2,
-                    translationText: translationText_2,
-                }),
-            );
-        }
+        isSelf: isSelf_2,
+                    translationText: translationText_2
+      }));
+    }
         return (
             messagesArea_2 && (messagesArea_2.scrollTop = messagesArea_2.scrollHeight),
             message_4
         );
-    }
+  }
     window.imChat.openVoiceCall = function (friend_4, isIncoming = false) {
         if (window.imChat.isVideoCallActive?.()) {
             if (window.showToast) window.showToast('请先结束当前视频通话');
@@ -1286,13 +1314,7 @@ Current voice-call context:
     function handleAction_4() {
         groupCallTimer && (clearInterval(groupCallTimer), (groupCallTimer = null));
     }
-    function addGroupCallBubble(
-        text_8,
-        senderId_2,
-        messagesArea_4,
-        actionText_3 = '',
-        translationText_3 = '',
-    ) {
+  function addGroupCallBubble(text_8, senderId_2, messagesArea_4, actionText_3 = "", translationText_3 = "", featureValue546 = null) {
         if (!text_8 && !actionText_3) return null;
         let isSelf_4 = senderId_2 === '__user__' || senderId_2 == null;
         const groupUserIdentity =
@@ -1316,19 +1338,19 @@ Current voice-call context:
                 (senderAvatar = friend_5.avatarUrl),
                 (senderFriend = friend_5));
         }
-        const callTurnId_3 = 'group-call-msg-' + Date.now() + '-' + ++count_17,
-            message_6 = {
-                text: text_8,
-                actionText: actionText_3,
-                thoughtText: '',
-                translationText: translationText_3,
+    const callTurnId_3 = featureValue546?.callTurnId || "group-call-msg-" + Date.now() + "-" + ++count_17,
+      message_6 = featureValue546 || {
+        text: text_8,
+        actionText: actionText_3,
+        thoughtText: "",
+                    translationText: translationText_3,
                 senderId: senderId_2 == null ? '__user__' : senderId_2,
-                senderName: senderName_2,
+        senderName: senderName_2,
                 senderAvatarUrl: senderAvatar || '',
-                isSelf: isSelf_4,
-                timestamp: Date.now(),
-                callTurnId: callTurnId_3,
-            };
+        isSelf: isSelf_4,
+        timestamp: Date.now(),
+        callTurnId: callTurnId_3
+      };
         groupCallMessages.push(message_6);
         actionText_3 &&
             messagesArea_4 &&
@@ -1338,38 +1360,37 @@ Current voice-call context:
                     callLineType: 'action',
                 }),
             );
-        if (text_8 && messagesArea_4) {
+    if (text_8 && messagesArea_4) {
             const canPlayTts =
                 !isSelf_4 && !!senderFriend && !!window.u2Tts?.canSpeakForFriend?.(senderFriend);
-            messagesArea_4.appendChild(
-                createCallNovelLine(formatCallLineText(text_8), {
+      messagesArea_4.appendChild(createCallNovelLine(formatCallLineText(text_8), {
                     voiceButton: canPlayTts
                         ? createCallVoiceButton(text_8, message_6, senderFriend)
                         : null,
-                    callTurnId: callTurnId_3,
-                    callLineType: 'text',
+        treasureButton: featureValue530(groupCallTarget, message_6, senderFriend),
+        callTurnId: callTurnId_3,
+        callLineType: "text",
                     speakerName: senderName_2,
-                    isSelf: isSelf_4,
-                    translationText: translationText_3,
-                }),
-            );
-        }
+        isSelf: isSelf_4,
+                    translationText: translationText_3
+      }));
+    }
         return (
             messagesArea_4 && (messagesArea_4.scrollTop = messagesArea_4.scrollHeight),
             message_6
         );
-    }
-    window.imChat.openGroupVoiceCall = function (value_40, memberIds) {
+  }
+  window.imChat.openGroupVoiceCall = function (value_40, memberIds) {
         const groupVoiceCallViewElement = document.getElementById('group-voice-call-view');
         if (!groupVoiceCallViewElement) return;
-        value_4 && (value_4(), (value_4 = null));
+            value_4 && (value_4(), (value_4 = null));
         const newView = groupVoiceCallViewElement.cloneNode(true);
         groupVoiceCallViewElement.parentNode.replaceChild(newView, groupVoiceCallViewElement);
         groupCallTarget = value_40;
-        items_3 = memberIds;
-        groupCallMessages = [];
-        count_17 = 0;
-        lastGroupCallAiTurn = null;
+    items_3 = memberIds;
+    groupCallMessages = [];
+    count_17 = 0;
+                lastGroupCallAiTurn = null;
         const hangupBtn = newView.querySelector('#group-call-hangup-btn'),
             minimizeBtn = newView.querySelector('#group-call-minimize-btn'),
             statusText_3 = newView.querySelector('#group-call-status-text'),
@@ -1407,7 +1428,7 @@ Current voice-call context:
             });
         }
         messagesArea.innerHTML = '';
-        inputEl.value = '';
+    inputEl.value = "";
         groupCallAvatarsGridElement.innerHTML = '';
         statusText_3.innerText = '等待接通...';
         newView.style.display = 'flex';
@@ -1497,7 +1518,7 @@ Current voice-call context:
             startGroupTimer(statusText_3, minTime);
             if (minText) minText.innerText = allParticipants.length + '人正在群通话中...';
         }, 1000);
-        let enabled_42 = false;
+    let enabled_42 = false;
         const handleClick_4 = async () => {
             if (enabled_42) return;
             enabled_42 = true;
@@ -1617,7 +1638,7 @@ Current voice-call context:
                     return (sendBtn.click(), true);
                 },
             }));
-        let value_44 = null;
+    let value_44 = null;
         function handleAction_45(value_57) {
             if (!value_57) return '';
             return (
@@ -1647,22 +1668,13 @@ Previous rejected group-call dialogue:
                 (message_8) => !messages_2.includes(message_8),
             );
         }
-        function restoreGroupCallAiTurn(messages_3) {
+    function restoreGroupCallAiTurn(messages_3) {
             const restoredMessages = [];
-            return (
-                (Array.isArray(messages_3) ? messages_3 : []).forEach((message_9) => {
-                    const restored = addGroupCallBubble(
-                        message_9?.text || '',
-                        message_9?.senderId || '__user__',
-                        messagesArea,
-                        message_9?.actionText || '',
-                        message_9?.translationText || '',
-                    );
+      return (Array.isArray(messages_3) ? messages_3 : []).forEach(message_9 => {
+        const restored = addGroupCallBubble(message_9?.text || "", message_9?.senderId || "__user__", messagesArea, message_9?.actionText || "", message_9?.translationText || "", message_9);
                     if (restored) restoredMessages.push(restored);
-                }),
-                restoredMessages
-            );
-        }
+      }), restoredMessages;
+    }
         aiBtn &&
             bindCallFocusPreservingAction(aiBtn, async () => {
                 const groupCallTarget_2 = groupCallTarget;
@@ -2165,7 +2177,7 @@ Requirements:
                 lastGroupCallAiTurn = null;
                 aiBtn.click();
             });
-    };
+  };
     window.imChat.openVoiceCallDetail = function (value_332) {
         const voiceCallDetailModalElement = document.getElementById('voice-call-detail-modal'),
             voiceCallDetailContentElement = document.getElementById('voice-call-detail-content'),
@@ -2297,7 +2309,7 @@ Requirements:
                   value_347 +
                   '，未产生可识别的文本记录。';
     }
-    function parseCallMessagesFromEdit(rawText, value_120 = [], friend_6 = null) {
+  function featureValue554(rawText, value_120 = [], friend_6 = null, featureValue555 = {}) {
         const groupUserIdentity_5 =
                 friend_6?.type === 'group' && window.imApp?.getGroupUserIdentity
                     ? window.imApp.getGroupUserIdentity(friend_6)
@@ -2319,11 +2331,9 @@ Requirements:
             thoughtText_3 = '',
             translationText_5 = '',
             visualSummary_2 = '';
-        String(rawText || '')
-            .split(/\r?\n/)
-            .forEach((value_132) => {
+    String(rawText || "").split(/\r?\n/).forEach(value_132 => {
                 const line = value_132.trim();
-                if (!line) return;
+      if (!line) return;
                 const thoughtMatch = line.match(/^心声[：:]\s*(.+)$/);
                 if (thoughtMatch) {
                     thoughtText_3 = String(thoughtMatch[1] || '').trim();
@@ -2343,7 +2353,7 @@ Requirements:
                     return;
                 }
                 const dialogMatch = line.match(/^(?:(.+?)[：:]\s*)?[「"](.*?)[」"]$/);
-                if (dialogMatch) {
+      if (dialogMatch) {
                     const speaker_3 = String(dialogMatch[1] || '').trim(),
                         text_7 = String(dialogMatch[2] || '').trim(),
                         message_141 = value_120[items_125.length] || {};
@@ -2354,28 +2364,40 @@ Requirements:
                         if (charNames.some((name_7) => name_7 && speaker_3.includes(name_7)))
                             isSelf_5 = false;
                     }
-                    items_125.push({
-                        text: text_7,
-                        actionText: actionText_4,
-                        thoughtText: thoughtText_3,
-                        visualSummary: visualSummary_2,
-                        translationText: translationText_5,
-                        isSelf: isSelf_5,
-                        timestamp: message_141.timestamp || Date.now(),
-                    });
-                    actionText_4 = '';
-                    thoughtText_3 = '';
-                    visualSummary_2 = '';
-                    translationText_5 = '';
-                    return;
-                }
+        const featureValue556 = !speaker_3 || speaker_3 === getCallSpeakerName(message_141, friend_6),
+          featureValue557 = friend_6?.type === "group" && !featureValue556 ? window.imChat.getGroupMessageSpeaker?.(friend_6, {
+            senderName: speaker_3
+          }) : null;
+        if (featureValue556 && message_141.text) isSelf_5 = !!message_141.isSelf;else {
+          if (featureValue557) isSelf_5 = false;
+        }
+        const featureValue558 = featureValue556 && isSelf_5 === !!message_141.isSelf && text_7 === String(message_141.text || "").trim() ? featureValue519(message_141, featureValue555, items_125.length) : window.imChat.createMessageId("edited-call");
+        items_125.push({
+          text: text_7,
+          actionText: actionText_4,
+                thoughtText: thoughtText_3,
+                visualSummary: visualSummary_2,
+                translationText: translationText_5,
+          isSelf: isSelf_5,
+          senderId: isSelf_5 ? "__user__" : featureValue557?.id || (featureValue556 ? message_141.senderId : undefined),
+          senderName: featureValue556 ? message_141.senderName : featureValue557?.nickname || speaker_3,
+          senderAvatarUrl: featureValue556 ? message_141.senderAvatarUrl : featureValue557?.avatarUrl,
+          callTurnId: featureValue558,
+                        timestamp: message_141.timestamp || Date.now()
+        });
+        actionText_4 = "";
+        thoughtText_3 = "";
+        visualSummary_2 = "";
+        translationText_5 = "";
+        return;
+      }
                 actionText_4 = actionText_4
                     ? actionText_4 +
                       `
 ` +
                       line
                     : line;
-            });
+    });
         if (actionText_4 || thoughtText_3 || translationText_5 || visualSummary_2) {
             const message_145 = value_120[items_125.length] || {};
             items_125.push({
@@ -2388,17 +2410,18 @@ Requirements:
                 timestamp: message_145.timestamp || Date.now(),
             });
         }
-        return items_125;
-    }
-    function renderCallDetailReadMode(detailContent_2, value_150, value_377 = null) {
+    return items_125;
+  }
+  function renderCallDetailReadMode(detailContent_2, value_150, value_377 = null) {
         detailContent_2.innerHTML = '';
-        const safeMessages = Array.isArray(value_150.callMessages) ? value_150.callMessages : [];
+    const safeMessages = Array.isArray(value_150.callMessages) ? value_150.callMessages : [],
+      featureValue559 = value_150.isVideo || String(value_150.id || "").startsWith("video-");
         if (safeMessages.length === 0) {
             detailContent_2.innerHTML =
                 '<div style="text-align:left; color:#8e8e93; padding:20px 0;">无通话内容记录</div>';
             return;
         }
-        safeMessages.forEach((cMsg_2) => {
+    safeMessages.forEach((cMsg_2, featureValue560) => {
             const block = document.createElement('div');
             block.style.marginBottom = '14px';
             block.style.textAlign = 'left';
@@ -2428,14 +2451,16 @@ Requirements:
                 element_157.textContent = '当时可见画面：' + cMsg_2.visualSummary;
                 block.appendChild(element_157);
             }
-            if (cMsg_2.text) {
+      if (cMsg_2.text) {
                 const element_383 = document.createElement('div');
-                element_383.style.whiteSpace = 'pre-wrap';
-                element_383.style.wordBreak = 'break-word';
-                element_383.innerText =
-                    getCallSpeakerName(cMsg_2, value_377) + '：' + formatCallLineText(cMsg_2.text);
+        element_383.style.whiteSpace = "pre-wrap", element_383.style.wordBreak = "break-word", element_383.innerText = getCallSpeakerName(cMsg_2, value_377) + "：" + formatCallLineText(cMsg_2.text);
+        if (!featureValue559 && value_377?.id) {
+          const featureValue561 = featureValue523(value_377, cMsg_2),
+            featureValue562 = featureValue530(value_377, cMsg_2, featureValue561, featureValue519(cMsg_2, value_150, featureValue560));
+          if (featureValue562) element_383.appendChild(featureValue562);
+        }
                 block.appendChild(element_383);
-            }
+      }
             if (cMsg_2.translationText) {
                 const element_384 = document.createElement('div');
                 element_384.style.whiteSpace = 'pre-wrap';
@@ -2447,8 +2472,8 @@ Requirements:
                 block.appendChild(element_384);
             }
             detailContent_2.appendChild(block);
-        });
-    }
+    });
+  }
     function renderCallDetailEditMode(detailContent, msg, friend_7 = null) {
         detailContent.innerHTML = '';
         const textarea = document.createElement('textarea');
@@ -2470,7 +2495,7 @@ Requirements:
         detailContent.appendChild(textarea);
         textarea.focus();
     }
-    window.imChat.openVoiceCallDetail = function (msg_4, friend_8 = null) {
+  window.imChat.openVoiceCallDetail = function (msg_4, friend_8 = null) {
         const voiceCallDetailModalElement_161 = document.getElementById('voice-call-detail-modal'),
             detailContent_3 = document.getElementById('voice-call-detail-content'),
             voiceCallDetailMetaElement_162 = document.getElementById('voice-call-detail-meta'),
@@ -2480,7 +2505,7 @@ Requirements:
         if (!voiceCallDetailModalElement_161 || !detailContent_3 || !voiceCallDetailMetaElement_162)
             return;
         const detailFriend = friend_8 || window.imData?.currentActiveFriend || null;
-        let isEditing = false;
+    let isEditing = false;
         const setEditMode = (nextEditing) => {
             isEditing = nextEditing;
             if (editBtn) editBtn.style.display = isEditing ? 'none' : 'block';
@@ -2493,30 +2518,17 @@ Requirements:
             (msg_4.isVideo ? '视频' : '语音') + '通话时长: ' + formatTime(msg_4.duration || 0);
         if (editBtn) editBtn.onclick = () => setEditMode(true);
         if (cancelBtn) cancelBtn.onclick = () => setEditMode(false);
-        saveBtn &&
-            (saveBtn.onclick = async () => {
+    saveBtn && (saveBtn.onclick = async () => {
                 const editor = document.getElementById('voice-call-detail-editor');
-                if (!editor) return;
-                const previousMessages_4 = Array.isArray(msg_4.callMessages)
-                        ? msg_4.callMessages
-                        : [],
-                    callMessages_5 = parseCallMessagesFromEdit(
-                        editor.value,
-                        previousMessages_4,
-                        detailFriend,
-                    ),
-                    nextContextText = handleAction_5(
-                        callMessages_5,
-                        detailFriend,
-                        msg_4.duration || 0,
-                        msg_4.statusText || '通话记录',
-                        !!msg_4.isVideo,
-                    );
+      if (!editor) return;
+      const previousMessages_4 = Array.isArray(msg_4.callMessages) ? msg_4.callMessages : [],
+        callMessages_5 = featureValue554(editor.value, previousMessages_4, detailFriend, msg_4),
+        nextContextText = handleAction_5(callMessages_5, detailFriend, msg_4.duration || 0, msg_4.statusText || "通话记录", !!msg_4.isVideo);
                 msg_4.callMessages = callMessages_5;
                 msg_4.content = nextContextText;
                 msg_4.text = nextContextText;
                 msg_4.updatedAt = new Date().toISOString();
-                let saved = true;
+      let saved = true;
                 detailFriend?.id &&
                     window.imApp?.updateFriendMessage &&
                     ((saved = await window.imApp.updateFriendMessage(
@@ -2550,11 +2562,11 @@ Requirements:
                     });
                 }
                 if (saved && window.showToast) window.showToast('通话上下文已更新');
-                setEditMode(false);
-            });
-        setEditMode(false);
+      setEditMode(false);
+    });
+    setEditMode(false);
         window.openView
             ? window.openView(voiceCallDetailModalElement_161)
             : (voiceCallDetailModalElement_161.style.display = 'flex');
-    };
+  };
 })();

@@ -147,7 +147,7 @@
     const localValue92 = document.createElement("div");
     localValue92.appendChild(localValue86.content), localValue84.html = localValue92.innerHTML, localValue84.css = localValue91(localValue84.css), localValue84.resources = localValue87;
   }
-  async function localValue22(localValue109, localValue110, localValue111, localValue112 = {}) {
+  async function featureValue219(localValue109, localValue110, localValue111, localValue112, featureValue220) {
     const localValue113 = "treasure_" + localValue7(),
       localValue114 = {
         "id": localValue113,
@@ -241,6 +241,7 @@
       }
     }
     await localValue120(localValue114);
+    if (featureValue220) localValue114.messages[0].message.ttsAudioAssetId = localValue117("prepared-audio", featureValue220);
     for (const localValue149 of localValue114.messages) {
       if (localValue149.message.fileData) localValue149.message.fileData.source = "upload";
       if (localValue149.message.treasureMoment) localValue149.message.content = JSON.stringify(localValue149.message.treasureMoment);
@@ -274,14 +275,16 @@
           ...localValue6(localValue162),
           "treasureSender": localValue17(localValue150, localValue162)
         }));
+      let featureValue221;
       if (localValue153.prepareAudio) {
         const localValue163 = await localValue153.prepareAudio();
-        if (!localValue163?.["assetId"] || !(localValue163.blob instanceof Blob)) throw new Error("语音保存失败，请重试");
+        if (!(localValue163?.blob instanceof Blob) || !localValue163.blob.size) throw new Error("语音保存失败，请重试");
         if (!localValue153.speech && String(localValue154[0].transcript || localValue154[0].text || "") !== String(localValue159[0].transcript || localValue159[0].text || "")) throw new Error("语音文字已变化，请重新收藏");
-        localValue159[0].ttsAudioAssetId = localValue163.assetId, localValue159[0].ttsAudioText = localValue153.speech?.["text"] || localValue159[0].transcript || localValue159[0].text || "";
+        if (localValue163.assetId) localValue159[0].ttsAudioAssetId = localValue163.assetId;else featureValue221 = localValue163.blob, delete localValue159[0].ttsAudioAssetId;
+        localValue159[0].ttsAudioText = localValue153.speech?.text || localValue159[0].transcript || localValue159[0].text || "";
         if (localValue153.speech) localValue159[0].ttsAudioAssets = [];
       }
-      const localValue160 = await localValue22(localValue158, localValue159, localValue152, localValue153);
+      const localValue160 = await featureValue219(localValue158, localValue159, localValue152, localValue153, featureValue221);
       for (let localValue164 = 0; localValue164 < localValue160.entry.messages.length; localValue164++) {
         const localValue165 = localValue160.entry.messages[localValue164];
         localValue165.sender = localValue165.message.treasureSender, delete localValue165.message.treasureSender;

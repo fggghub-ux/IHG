@@ -1145,7 +1145,8 @@
     throw new Error("不支持的 TTS 服务商");
   }
   const localValue75 = new Set();
-  let localValue76 = new WeakSet();
+  let featureValue523 = new WeakSet(),
+    featureValue524 = new WeakMap();
   function localValue77() {
     const localValue432 = [];
     for (const localValue433 of localValue75) {
@@ -1158,13 +1159,13 @@
     return [...new Set(localValue77().map(localValue435 => localValue435?.["ttsAudioCache"]?.["url"]).filter(Boolean))];
   }
   function localValue79() {
-    localValue9 && (localValue9.pause(), localValue9 = null);
+      localValue9 && (localValue9.pause(), localValue9 = null);
     for (const localValue436 of localValue77()) {
       const localValue437 = localValue436?.["ttsAudioCache"]?.["url"];
       if (String(localValue437 || "").startsWith("blob:")) URL.revokeObjectURL(localValue437);
       delete localValue436.ttsAudioCache, delete localValue436.ttsAudioPromise;
     }
-    localValue75.clear(), localValue76 = new WeakSet();
+    localValue75.clear(), featureValue523 = new WeakSet(), featureValue524 = new WeakMap();
   }
   async function localValue80(localValue438, localValue439, localValue440) {
     const localValue441 = window.appStorage?.["voiceCacheEpoch"];
@@ -1221,41 +1222,48 @@
   async function localValue84(localValue459, localValue460 = null, localValue461 = null, localValue462 = {}) {
     const localValue463 = window.appStorage?.["voiceCacheEpoch"];
     if (window.appStorage?.["voiceCleanupActive"]) throw new Error("语音缓存正在清理，请稍后重试");
-    localValue461 && !localValue76.has(localValue461) && (localValue76.add(localValue461), localValue75.add(typeof WeakRef === "function" ? new WeakRef(localValue461) : {
+    const featureValue525 = localValue13(localValue459, 12000),
+      localValue464 = localValue29(localValue460);
+    if (!featureValue525 || !localValue464.enabled && !localValue462.ignoreFriendToggle) return localValue462.prepareOnly ? localValue82(localValue459, localValue460, localValue462) : localValue83(localValue459, localValue460, localValue462);
+    localValue461 && !featureValue523.has(localValue461) && (delete localValue461.ttsAudioCache, delete localValue461.ttsAudioPromise, featureValue523.add(localValue461), localValue75.add(typeof WeakRef === "function" ? new WeakRef(localValue461) : {
       "deref": () => localValue461
     }));
-    const localValue464 = localValue29(localValue460);
-    if (!localValue464.enabled && !localValue462.ignoreFriendToggle) return localValue83(localValue459, localValue460, localValue462);
     const localValue465 = localValue28(localValue462.config || localValue21()),
-      localValue466 = localValue81(localValue465, {
+      featureValue526 = JSON.stringify([localValue81(localValue465, {
         ...localValue464,
         "voiceId": localValue462.voiceId || localValue464.voiceId
-      });
-    if (localValue461?.["ttsAudioCache"]?.["key"] === localValue466 && localValue461.ttsAudioCache.url) {
+      }), featureValue525]),
+      featureValue527 = async featureValue528 => {
+      if (localValue463 !== window.appStorage?.["voiceCacheEpoch"]) return null;
+        if (localValue462.prepareOnly) return featureValue528;
       if (localValue462.canPlay && !localValue462.canPlay()) return null;
-      return await localValue53(localValue461.ttsAudioCache.url, localValue462.awaitEnd === true), localValue461.ttsAudioCache.url;
-    }
-    if (localValue461?.["ttsAudioPromise"]) {
-      const localValue468 = await localValue461.ttsAudioPromise;
-      if (localValue462.canPlay && !localValue462.canPlay()) return null;
-      if (localValue468) await localValue53(localValue468, localValue462.awaitEnd === true);
-      return localValue468;
-    }
+        if (featureValue528) await localValue53(featureValue528, localValue462.awaitEnd === true);
+        return featureValue528;
+      };
+    if (localValue461?.ttsAudioCache?.key === featureValue526) return featureValue527(localValue461.ttsAudioCache.url);
+    const featureValue529 = featureValue524.get(localValue461);
+    if (featureValue529?.key === featureValue526) return featureValue527(await featureValue529.request);
+    if (!localValue462.prepareOnly && !localValue462.suppressToast) window.showToast?.("语音生成中...");
     const localValue467 = localValue83(localValue459, localValue460, {
       ...localValue462,
       "config": localValue465
     });
-    if (localValue461) localValue461.ttsAudioPromise = localValue467;
+    if (localValue461) featureValue524.set(localValue461, {
+      key: featureValue526,
+      request: localValue467
+    });
     try {
       const localValue469 = await localValue467;
-      if (localValue463 !== window.appStorage?.["voiceCacheEpoch"]) return null;
-      if (localValue461 && localValue469) localValue461.ttsAudioCache = {
-        "key": localValue466,
-        "url": localValue469
-      };
-      return localValue469;
+      return localValue463 === window.appStorage?.voiceCacheEpoch && featureValue524.get(localValue461)?.request === localValue467 && localValue469 && Object.defineProperty(localValue461, "ttsAudioCache", {
+        value: {
+          key: featureValue526,
+          url: localValue469
+        },
+        writable: true,
+        configurable: true
+      }), featureValue527(localValue469);
     } finally {
-      if (localValue461) delete localValue461.ttsAudioPromise;
+      if (featureValue524.get(localValue461)?.request === localValue467) featureValue524["delete"](localValue461);
     }
   }
   function localValue85(localValue470) {

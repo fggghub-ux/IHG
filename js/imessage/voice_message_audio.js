@@ -204,12 +204,13 @@
         if (key.startsWith(friendId + ":")) localValue2.delete(key);
       }
     },
-    "canManage": localValue6,
+    canManage: localValue6,
     "getOrCreate": localValue14,
     "isReady": (localValue96, localValue97) => !!localValue8(localValue96, localValue97),
-    "play": localValue16,
-    "regenerate": localValue17,
-    "download": localValue19,
+    play: localValue16,
+    regenerate: localValue17,
+    download: localValue19,
+    loadGeneratedBlob: localValue10,
     "clearCache": () => {
       localValue2.clear(), localValue1.clear();
     }

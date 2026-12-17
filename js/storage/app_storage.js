@@ -8,6 +8,7 @@
   const scopeValue6 = "u2phone";
   const scopeValue7 = 30000;
   const scopeValue8 = 60000;
+  const STORAGE_HOME_IDLE_MS = 5000;
   const scopeValue9 = {
     meta: "meta",
     settings: "settings",
@@ -81,6 +82,8 @@
   const scopeValue34 = [];
   let scopeValue41 = false;
   let scopeValue36 = false;
+  let lastStorageInputAt = Date.now();
+  let nativeAppPaused = false;
   let scopeValue37 = null;
   let scopeValue38 = false;
   let scopeValue39 = null;
@@ -3118,7 +3121,7 @@
     }
     return result;
   }
-  const scopeValue178 = [["avatarUrl", "avatarAssetId"], ["chatBg", "chatBgAssetId"], ["momentsCover", "momentsCoverAssetId"], ["imageFaceReferenceUrl", "imageFaceReferenceAssetId"]];
+  const scopeValue178 = [["avatarUrl", "avatarAssetId"], ["chatBg", "chatBgAssetId"], ["offlineChatBackgroundUrl", "offlineChatBackgroundAssetId"], ["momentsCover", "momentsCoverAssetId"], ["imageFaceReferenceUrl", "imageFaceReferenceAssetId"]];
   async function scopeValue179(scopeValue1168) {
     if (!scopeValue1168) return scopeValue1168;
     const scopeValue1169 = scopeValue47(scopeValue1168);
@@ -3166,7 +3169,7 @@
   async function scopeValue180(scopeValue1177) {
     if (!scopeValue1177) return scopeValue1177;
     const scopeValue1178 = scopeValue47(scopeValue1177);
-    const scopeValue1179 = [["avatarAssetId", "avatarUrl"], ["chatBgAssetId", "chatBg"], ["momentsCoverAssetId", "momentsCover"], ["imageFaceReferenceAssetId", "imageFaceReferenceUrl"]];
+    const scopeValue1179 = [["avatarAssetId", "avatarUrl"], ["chatBgAssetId", "chatBg"], ["offlineChatBackgroundAssetId", "offlineChatBackgroundUrl"], ["momentsCoverAssetId", "momentsCover"], ["imageFaceReferenceAssetId", "imageFaceReferenceUrl"]];
     for (const [scopeValue1180, scopeValue1181] of scopeValue1179) {
       if (scopeValue1178[scopeValue1180] && (!scopeValue1178[scopeValue1181] || scopeValue64(scopeValue1178[scopeValue1181]))) {
         scopeValue1178[scopeValue1181] = await scopeValue143(scopeValue1178[scopeValue1180]);
@@ -3492,7 +3495,6 @@
           } catch (error) { transaction.abort(); throw error; }
       });
   }
-
   async function newScope201(scopeValue1242, newScope1310, scopeValue1244 = 0) {
     if (!scopeValue1242 || scopeValue1242.id == null) throw new Error("Friend is required for atomic message commit.");
     const scopeValue1245 = String(scopeValue1242.id);
@@ -4021,7 +4023,8 @@
       }
       const scopeValue1403 = scopeValue1401.length > scopeValue1397;
       const scopeValue1404 = scopeValue1401.slice(0, scopeValue1397).reverse();
-      const scopeValue1405 = await Promise.all(scopeValue1404.map(scopeValue1422 => scopeValue176(scopeValue173(scopeValue1422))));
+      const scopeValue1617 = scopeValue1404.map(scopeValue173);
+      const scopeValue1405 = scopeValue1395.hydrateAssets === false ? scopeValue1617 : await Promise.all(scopeValue1617.map(scopeValue176));
       const scopeValue1406 = scopeValue1404.length > 0 ? Number(scopeValue1404[0].order ?? scopeValue1405[0]?.__messageOrder) : scopeValue1398;
       return {
         messages: scopeValue1405,
@@ -4961,18 +4964,25 @@
       })
     };
   }
-  async function scopeValue234(scopeValue1608) {
+  async function scopeValue234(scopeValue1608, shouldContinue) {
     scopeValue51(scopeValue1608, "准备导出数据...", 0);
     const scopeValue1609 = {};
     const scopeValue1610 = scopeValue10;
     for (let scopeValue1614 = 0; scopeValue1614 < scopeValue1610.length; scopeValue1614 += 1) {
+      if (shouldContinue && !shouldContinue()) return null;
       const scopeValue1615 = scopeValue1610[scopeValue1614];
       const scopeValue1616 = Math.floor(scopeValue1614 / scopeValue1610.length * 82);
       scopeValue51(scopeValue1608, `读取 ${scopeValue1615}...`, scopeValue1616);
       const scopeValue1617 = await scopeValue87(scopeValue1615);
       const scopeValue1618 = [];
+      let sliceStartedAt = shouldContinue ? Date.now() : 0;
       for (let scopeValue1619 = 0; scopeValue1619 < scopeValue1617.length; scopeValue1619 += 1) {
         scopeValue1618.push(await scopeValue231(scopeValue1615, scopeValue1617[scopeValue1619]));
+        if (shouldContinue && Date.now() - sliceStartedAt >= 8) {
+          await scopeValue45(0);
+          if (!shouldContinue()) return null;
+          sliceStartedAt = Date.now();
+        }
         if ((scopeValue1615 === scopeValue9.assets || scopeValue1615 === scopeValue9.imMessages) && scopeValue1619 > 0 && scopeValue1619 % 20 === 0) {
           const scopeValue1620 = Math.floor(scopeValue1619 / scopeValue1617.length * (82 / scopeValue1610.length));
           scopeValue51(scopeValue1608, `处理 ${scopeValue1615} (${scopeValue1619}/${scopeValue1617.length})...`, scopeValue1616 + scopeValue1620);
@@ -4980,6 +4990,7 @@
       }
       scopeValue1609[scopeValue1615] = scopeValue1618;
     }
+    if (shouldContinue && !shouldContinue()) return null;
     scopeValue51(scopeValue1608, "校验 IndexedDB 数据...", 86);
     const scopeValue1611 = [];
     const scopeValue1612 = {
@@ -6127,14 +6138,14 @@
     }
     return scopeValue1988;
   }
-  async function scopeValue277(scopeValue1996, scopeValue1997, scopeValue1998) {
+  async function scopeValue277(scopeValue1996, scopeValue1997, refreshNativeBackup, scopeValue1998) {
     let scopeValue1999 = null;
     let scopeValue2000 = false;
     let scopeValue2001 = false;
     let scopeValue2002 = false;
     try {
       const scopeValue2003 = await scopeValue82();
-      await scopeValue78(scopeValue3);
+    await scopeValue78(scopeValue3);
       scopeValue1999 = await scopeValue81(scopeValue3);
       scopeValue51(scopeValue1998, "正在创建当前数据保护副本...", 76);
       const scopeValue2004 = await scopeValue93(scopeValue2003, scopeValue1999, scopeValue1998, 76, 2);
@@ -6157,7 +6168,8 @@
       await scopeValue93(scopeValue1996, scopeValue2006, scopeValue1998, 80, 17);
       await scopeValue94(scopeValue2006, "import_restore_complete", {
         importId: scopeValue1997,
-        restoredAt: Date.now()
+        restoredAt: Date.now(),
+        refreshNativeBackup
       });
       try {
         scopeValue2006.close();
@@ -6286,11 +6298,12 @@
       await scopeValue94(scopeValue2039, "import_restore_complete", {
         importId: scopeValue2038.marker.importId,
         restoredAt: Date.now(),
+        refreshNativeBackup: scopeValue2038.marker.refreshNativeBackup === true,
         recoveredAtStartup: true
       });
     }
     scopeValue2038.db.close();
-    await scopeValue78(scopeValue2);
+        await scopeValue78(scopeValue2);
     return true;
   }
   async function scopeValue282(scopeValue2044 = {}, scopeValue2045) {
@@ -6407,30 +6420,33 @@
     scopeValue33 = true;
     let scopeValue2088 = null;
     const scopeValue2089 = `import_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    const refreshNativeBackup = !newScope41;
     try {
-      await scopeValue78(scopeValue2);
+        await scopeValue78(scopeValue2);
       scopeValue2088 = await scopeValue81(scopeValue2);
       const scopeValue2094 = await scopeValue276(scopeValue2088, scopeValue2086, scopeValue2084);
       await scopeValue94(scopeValue2088, "import_shadow_ready", {
         importId: scopeValue2089,
         createdAt: Date.now(),
+        refreshNativeBackup,
         sourceVersion: scopeValue2085.summary.schemaVersion,
         sourceFormat: scopeValue2085.format,
         report: scopeValue2086.report,
         signatures: scopeValue2094
       });
       scopeValue51(scopeValue2084, "隔离数据校验完成...", 74);
-      await scopeValue277(scopeValue2088, scopeValue2089, scopeValue2084);
+      await scopeValue277(scopeValue2088, scopeValue2089, refreshNativeBackup, scopeValue2084);
+      if (refreshNativeBackup) scopeValue306();
       scopeValue2088.close();
       scopeValue2088 = null;
-      await scopeValue78(scopeValue2);
+        await scopeValue78(scopeValue2);
       scopeValue26.clear();
       const scopeValue2095 = await scopeValue87(scopeValue9.appDomains);
       for (const scopeValue2096 of scopeValue2095) {
         if (!scopeValue2096?.name) continue;
         const scopeValue2097 = String(scopeValue2096.name);
         const scopeValue2098 = scopeValue2097 === "desktop" ? await scopeValue107(scopeValue2096.value) : scopeValue2097 === "netflix" ? scopeValue70(scopeValue2096.value) : scopeValue2096.value;
-        scopeValue26.set(scopeValue2097, scopeValue47(scopeValue2098));
+        scopeValue26.set(scopeValue2097, scopeValue2098);
       }
       scopeValue51(scopeValue2084, "导入完成", 100);
       return scopeValue47(scopeValue2086.report);
@@ -7773,7 +7789,13 @@
     }
     return scopeValue2358;
   }
-  function scopeValue305(scopeValue2359 = scopeValue7) {
+  function isStorageHomeIdle() {
+    return document.visibilityState !== "hidden" && !nativeAppPaused && window.u2SplashScreenRemoved !== false && Date.now() - lastStorageInputAt >= STORAGE_HOME_IDLE_MS && !document.querySelector?.(".app-view.active, .settings-view.active, .edit-view.active");
+  }
+  function canRunNativeBackup() {
+    return nativeAppPaused || document.visibilityState === "hidden" || isStorageHomeIdle();
+  }
+  function scopeValue305(scopeValue2359 = nativeAppPaused ? 0 : scopeValue7) {
     if (!scopeValue37 || scopeValue40 || !scopeValue38 || newScope43) return;
     const scopeValue2360 = Math.max(0, Number(scopeValue2359) || 0);
     if (scopeValue39) {
@@ -7783,15 +7805,20 @@
     }
     scopeValue39 = window.setTimeout(() => {
       scopeValue39 = null;
+      if (!canRunNativeBackup()) {
+        scopeValue305(STORAGE_HOME_IDLE_MS);
+        return;
+      }
       void scopeValue307().catch(scopeValue2361 => {
         console.warn("[appStorage] Native backup failed", scopeValue2361);
       });
     }, scopeValue2360);
+    scopeValue39?.unref?.();
   }
-  function scopeValue306(scopeValue2362 = {}) {
+  function scopeValue306() {
     if (!scopeValue37 || newScope41) return;
     scopeValue38 = true;
-    scopeValue305(scopeValue2362.immediate === true ? 0 : scopeValue7);
+    scopeValue305();
   }
   async function scopeValue307() {
     if (!scopeValue37 || scopeValue40 || !scopeValue38 || scopeValue33 || newScope43) return false;
@@ -7799,12 +7826,16 @@
     if (scopeValue40 || !scopeValue38 || scopeValue33 || newScope43) return false;
     scopeValue40 = true;
     scopeValue38 = false;
+    let retryDelay;
     try {
       if (!(await scopeValue116())) throw new Error("Pending writes could not be completed before native backup.");
-      const scopeValue2363 = await scopeValue234();
-      const scopeValue2364 = new Blob([JSON.stringify(scopeValue2363)], {
-        type: "application/json"
-      });
+      const scopeValue2363 = await scopeValue234(undefined, canRunNativeBackup);
+      if (!scopeValue2363 || !canRunNativeBackup()) {
+        scopeValue38 = true;
+        retryDelay = STORAGE_HOME_IDLE_MS;
+        return false;
+      }
+      const scopeValue2364 = await scopeValue235(scopeValue2363);
       const scopeValue2365 = await scopeValue37.writeStorageBackup({
         blob: scopeValue2364,
         metadata: {
@@ -7827,11 +7858,11 @@
       return true;
     } catch (scopeValue2366) {
       scopeValue38 = true;
-      window.setTimeout(() => scopeValue305(0), scopeValue8);
+      retryDelay = scopeValue8;
       throw scopeValue2366;
     } finally {
       scopeValue40 = false;
-      if (scopeValue38) scopeValue305();
+      if (scopeValue38) scopeValue305(retryDelay);
     }
   }
   async function scopeValue308() {
@@ -7843,6 +7874,7 @@
   }
   async function scopeValue309() {
     if (!scopeValue37 || (await scopeValue308())) return false;
+    if ((await scopeValue132("import_restore_complete"))?.importId) return false;
     const scopeValue2373 = await scopeValue37.getStorageBackupStatus();
     if (!scopeValue2373?.exists) return false;
     newScope41 = true;
@@ -7864,15 +7896,19 @@
     }
   }
   async function scopeValue310() {
+    window.u2Perf?.mark("storage-start");
     scopeValue37 = scopeValue304();
+    await scopeValue279();
+    await scopeValue281();
+    await scopeValue303();
     if (scopeValue37) await scopeValue309();
     const scopeValue2378 = await scopeValue311();
     if (scopeValue37) {
-      const scopeValue2379 = await scopeValue37.getStorageBackupStatus();
+      const [scopeValue2379, lastImport] = await Promise.all([scopeValue37.getStorageBackupStatus(), scopeValue132("import_restore_complete")]);
       scopeValue42 = Math.max(0, Number(scopeValue2379?.savedAt) || 0);
-      if (!scopeValue2379?.exists) {
+      if (!scopeValue2379?.exists || lastImport?.refreshNativeBackup && lastImport.restoredAt > scopeValue42) {
         scopeValue38 = true;
-        scopeValue305(5000);
+        scopeValue305();
       }
     }
     return scopeValue2378;
@@ -7908,10 +7944,7 @@
   }
   async function scopeValue311() {
     scopeValue30.status = "initializing";
-    await scopeValue279();
-    await scopeValue281();
-    await scopeValue303();
-    const scopeValue2380 = await scopeValue87(scopeValue9.appDomains);
+    let scopeValue2380 = await scopeValue87(scopeValue9.appDomains);
     if (scopeValue2380.length === 0) {
       const [scopeValue2385, scopeValue2386, scopeValue2387] = await Promise.all([scopeValue87(scopeValue9.settings), scopeValue84(scopeValue9.settings, "appState"), scopeValue84(scopeValue9.accounts, "__all__")]);
       const scopeValue2388 = scopeValue2386 && scopeValue2386.value && typeof scopeValue2386.value === "object" ? scopeValue2386.value : null;
@@ -7966,19 +7999,22 @@
           value: scopeValue2392
         });
       });
+      scopeValue2380 = await scopeValue87(scopeValue9.appDomains);
     }
-    const [scopeValue2381, scopeValue2382] = await Promise.all([scopeValue84(scopeValue9.settings, "appState"), scopeValue87(scopeValue9.storageCheckpoints)]);
-    const scopeValue2383 = Boolean(scopeValue2381) || scopeValue2382.length > 0;
-    scopeValue30.lastCompaction = scopeValue2383 ? await scopeValue300({
-      skipReady: true,
-      force: true
-    }) : await scopeValue132("storage_last_compaction");
-    scopeValue30.lastCacheCleanup = await scopeValue132("storage_last_cache_cleanup");
-    scopeValue30.lastOptimization = await scopeValue132("storage_last_optimization");
-    scopeValue30.lastVoiceCleanup = await scopeValue132("storage_last_voice_cleanup");
-    scopeValue30.lastImageCompression = await scopeValue132("storage_last_image_compression");
+    const [[legacyAppStateCount, startupCheckpointCount], compactionMarker] = await Promise.all([scopeValue83([scopeValue9.settings, scopeValue9.storageCheckpoints], "readonly", scopeValue2292 => Promise.all([scopeValue77(scopeValue2292[scopeValue9.settings].count("appState")), scopeValue77(scopeValue2292[scopeValue9.storageCheckpoints].count())])), scopeValue132("storage_compacted_v9")]);
+    const needsStartupRecovery = legacyAppStateCount > 0 || startupCheckpointCount > 0;
+    if (needsStartupRecovery) {
+      scopeValue30.lastCompaction = await scopeValue300({
+        skipReady: true,
+        force: true
+      });
+      scopeValue2380 = await scopeValue87(scopeValue9.appDomains);
+    } else {
+      scopeValue30.lastCompaction = await scopeValue132("storage_last_compaction");
+    }
+    [scopeValue30.lastCacheCleanup, scopeValue30.lastOptimization, scopeValue30.lastVoiceCleanup, scopeValue30.lastImageCompression] = await Promise.all([scopeValue132("storage_last_cache_cleanup"), scopeValue132("storage_last_optimization"), scopeValue132("storage_last_voice_cleanup"), scopeValue132("storage_last_image_compression")]);
     await migrateMcpPresets();
-    const scopeValue2384 = await scopeValue87(scopeValue9.appDomains);
+    const scopeValue2384 = scopeValue2380;
     for (const scopeValue2408 of scopeValue2384) {
       if (!scopeValue2408?.name) continue;
       const scopeValue2409 = scopeValue2408.name === "x" ? await scopeValue109(scopeValue2408.value) : scopeValue2408.name === "desktop" ? await scopeValue107(scopeValue2408.value) : scopeValue2408.name === "netflix" ? scopeValue70(scopeValue2408.value) : scopeValue2408.value;
@@ -7996,17 +8032,22 @@
     try {
       window.dispatchEvent(new CustomEvent("u2-storage-ready"));
     } catch (scopeValue2411) {}
-    scopeValue312();
+    if (!compactionMarker && !needsStartupRecovery) scopeValue312();
     return true;
   }
   function scopeValue312() {
     if (scopeValue36) return;
     scopeValue36 = true;
     const scopeValue2412 = async () => {
+      if (!isStorageHomeIdle()) return newScope2788();
       try {
-        scopeValue30.lastCompaction = await newScope49(() => scopeValue300({
+        if (await scopeValue132("storage_compacted_v9")) return;
+        if (!isStorageHomeIdle() || newScope43 || scopeValue40) return newScope2788();
+        const scopeValue1454 = await newScope49(() => isStorageHomeIdle() ? scopeValue300({
           skipReady: true
-        }));
+        }) : null);
+        if (!scopeValue1454) return newScope2788();
+        scopeValue30.lastCompaction = scopeValue1454;
         scopeValue95({
           ...scopeValue30,
           reason: "startup-maintenance-complete"
@@ -8016,16 +8057,10 @@
       }
     };
     const scopeValue2413 = () => {
-      const newScope2790 = document.activeElement;
-      if (document.visibilityState === "hidden" || newScope2790?.closest?.("#imessage-view") && newScope2790.matches?.("input, textarea, [contenteditable]")) {
-        window.setTimeout(scopeValue2413, 5000);
-        return;
-      }
+      if (!isStorageHomeIdle()) return newScope2788();
       if (typeof window.requestIdleCallback === "function") {
         window.requestIdleCallback(() => {
           void scopeValue2412();
-        }, {
-          timeout: 10000
         });
       } else {
         window.setTimeout(() => {
@@ -8034,7 +8069,7 @@
       }
     };
     const newScope2788 = () => {
-      const scopeValue2414 = window.setTimeout(scopeValue2413, 5000);
+      const scopeValue2414 = window.setTimeout(scopeValue2413, STORAGE_HOME_IDLE_MS);
       scopeValue2414?.unref?.();
     };
     if (window.u2StartupLock?.released || typeof window.addEventListener !== "function") newScope2788();else window.addEventListener("u2:startup-lock-released", newScope2788, {
@@ -8349,8 +8384,22 @@
     }
   });
   window.u2OnStorageReady = scopeValue315;
+  for (const scopeValue2139 of ["pointerdown", "touchstart", "keydown", "scroll"]) {
+    document.addEventListener?.(scopeValue2139, () => {
+      lastStorageInputAt = Date.now();
+    }, {
+      capture: true,
+      passive: true
+    });
+  }
   window.addEventListener?.("u2:native-pause", () => {
+    nativeAppPaused = true;
     if (scopeValue38) scopeValue305(0);
+  });
+  window.addEventListener?.("u2:native-resume", () => {
+    nativeAppPaused = false;
+    lastStorageInputAt = Date.now();
+      if (scopeValue38) scopeValue305();
   });
   window.addEventListener?.("pagehide", () => {
     if (scopeValue38) scopeValue305(0);

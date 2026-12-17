@@ -1247,28 +1247,9 @@
         }
 
         async initCheckout() {
-            // Retrieve cards from the new storage architecture
-            let cards = [];
-            if (typeof window.getPayCards === 'function') {
-                cards = window.getPayCards();
-            }
-            if (!cards || cards.length === 0) {
-                cards = [
-                    {
-                        id: 'card1',
-                        name: 'AMERICAN EXPRESS',
-                        number: '**** **** **** 9898',
-                        icon: 'fa-university',
-                    },
-                    {
-                        id: 'card2',
-                        name: 'J.P. Morgan',
-                        number: '**** **** **** 8888',
-                        icon: 'fa-credit-card',
-                    },
-                ];
-            }
-
+            await window.payDataReadyPromise;
+            const cards = window.getPayCards?.() || [];
+            this.setCheckoutCard(cards.find(c=>String(c.id)===String(this.selectedCard?.id)) || cards[0] || null);
             // Retrieve friends from iMessage storage
             let friends = [];
             if (window.imStorage && window.imStorage.loadFriends) {
@@ -1277,9 +1258,6 @@
                 } catch (e) {}
             }
 
-            if (!this.selectedCard && cards.length > 0) {
-                this.selectedCard = cards[0];
-            }
             // Ensure selected friend exists in current friends list, otherwise pick first
             if (friends.length > 0) {
                 if (
@@ -1292,9 +1270,6 @@
                 this.selectedFriend = null;
             }
 
-            if (this.payDesc && this.selectedCard) {
-                this.payDesc.textContent = `${this.selectedCard.name} (${this.selectedCard.number.slice(-4)})`;
-            }
             if (this.friendDesc) {
                 this.friendDesc.textContent = this.selectedFriend
                     ? this.selectedFriend.name || this.selectedFriend.nickname || 'Unknown Char'
@@ -1302,41 +1277,25 @@
             }
         }
 
+        setCheckoutCard(card) {
+            this.selectedCard=card;
+            if(this.payDesc) this.payDesc.textContent=card ? card.name+' ('+String(card.number??'').slice(-4)+')' : '选择支付卡片';
+        }
         async openCardSelection() {
-            if (!this.cardSelectionModal || !this.cardList) return;
-
-            this.cardList.innerHTML = '';
-
-            let cards = [];
-            let balance = 0;
-            if (typeof window.getPayCards === 'function') {
-                cards = window.getPayCards();
+            if(!this.cardSelectionModal || !this.cardList) return;
+            await window.payDataReadyPromise;
+            const cards=window.getPayCards?.() || [];
+            this.setCheckoutCard(cards.find(c=>String(c.id)===String(this.selectedCard?.id)) || null);
+            this.cardList.replaceChildren();
+            if(!cards.length) {
+                const empty=document.createElement('div');
+                empty.className='pay-empty-card-state';
+                empty.setAttribute('role','status');
+                empty.textContent='暂无可用卡片，请先到 Pay 添加银行卡';
+                this.cardList.appendChild(empty);
             }
-            if (typeof window.getPayBalance === 'function') {
-                balance = window.getPayBalance();
-            }
-
-            if (!cards || cards.length === 0) {
-                cards = [
-                    {
-                        id: 'card1',
-                        name: 'AMERICAN EXPRESS',
-                        number: '**** **** **** 9898',
-                        icon: 'fa-university',
-                    },
-                    {
-                        id: 'card2',
-                        name: 'J.P. Morgan',
-                        number: '**** **** **** 8888',
-                        icon: 'fa-credit-card',
-                    },
-                ];
-            }
-
-            if (this.cardBalance) {
-                this.cardBalance.textContent = `$${balance.toFixed(2)}`;
-            }
-
+            if(this.cardBalance) this.cardBalance.textContent='$'+(window.getPayBalance?.()??0).toFixed(2);
+            const safe=value=>{const el=document.createElement('span');el.textContent=value;return el.innerHTML.replaceAll('"','&quot;');};
             cards.forEach((card) => {
                 const el = document.createElement('div');
                 el.style.cssText =
@@ -1348,21 +1307,18 @@
                 el.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(17,17,17,0.06); display: flex; justify-content: center; align-items: center; color: #111;">
-                            <i class="fas ${card.icon || 'fa-credit-card'}"></i>
+                            <i class="fas ${safe(card.icon || 'fa-credit-card')}"></i>
                         </div>
                         <div style="display: flex; flex-direction: column;">
-                            <div style="font-size: 15px; font-weight: 700; color: #111;">${card.name}</div>
-                            <div style="font-size: 13px; color: #73706a; font-family: monospace;">${card.number}</div>
+                            <div style="font-size: 15px; font-weight: 700; color: #111;overflow-wrap:anywhere;">${safe(card.name)}</div>
+                            <div style="font-size: 13px; color: #73706a; font-family: monospace;">${safe(card.number)}</div>
                         </div>
                     </div>
                     ${isSelected ? '<i class="fas fa-check-circle" style="color: #a97642; font-size: 20px;"></i>' : '<div style="width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(17,17,17,0.15);"></div>'}
                 `;
 
                 el.addEventListener('click', () => {
-                    this.selectedCard = card;
-                    if (this.payDesc) {
-                        this.payDesc.textContent = `${this.selectedCard.name} (${this.selectedCard.number.slice(-4)})`;
-                    }
+                    this.setCheckoutCard(card);
                     this.cardSelectionModal.style.display = 'none';
                     this.cardSelectionModal.classList.remove('active');
                 });
@@ -1441,7 +1397,7 @@
             )?.value;
             let subtotal = 0;
             this.cart.forEach((item) => (subtotal += item.priceVal));
-            const total = subtotal + 5; // +5 delivery
+            const total = Number((subtotal + 5).toFixed(2)); // +5 delivery
 
             const itemNames = this.cart.map((item) => item.name).join(', ');
 
@@ -1455,7 +1411,7 @@
                     .getPayCards?.()
                     .find((card) => String(card.id) === String(this.selectedCard.id));
                 if (!latestCard) {
-                    window.showToast?.('支付卡片不存在，请重新选择');
+                    this.setCheckoutCard(null); window.showToast?.('所选卡片已删除，请重新选择');
                     return;
                 }
                 this.selectedCard = latestCard;

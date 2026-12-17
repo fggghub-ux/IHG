@@ -4784,7 +4784,7 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                 if (!sheet || !listEl_2) return false;
                 const cards = typeof window.getPayCards === 'function' ? window.getPayCards() : [];
                 if (cards.length === 0) {
-                    if (window.showToast) window.showToast('没有可用的银行卡');
+                    if (window.showToast) window.showToast('暂无可用卡片，请先到 Pay 添加银行卡');
                     return false;
                 }
                 listEl_2.innerHTML = '';
@@ -4807,14 +4807,14 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <div style="display: flex; flex-direction: column;">
                             <div class="pay-bank-name" style="font-size: 15px; display: flex; align-items: center; gap: 8px;"><i class="` +
-                        c.icon +
+                        escapeSheetHtml(c.icon) +
                         '"></i> ' +
-                        c.name +
+                        escapeSheetHtml(c.name) +
                         `</div>
                             <div class="pay-bank-type" style="font-size: 11px; margin-top: 4px; opacity: 0.8;">` +
-                        c.cardType +
+                        escapeSheetHtml(c.cardType) +
                         ' - ' +
-                        c.number +
+                        escapeSheetHtml(c.number) +
                         `</div>
                         </div>
                         <div style="text-align: right;">
@@ -7076,11 +7076,12 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     episodeMode_2 = activeFriend_59?.offlineEpisodeMode === true,
                     historyMessages_2 = value_129(activeFriend_59, value_443);
                 await value_295();
+                const readSavedMemory = !episodeMode_2 && (activeFriend_59.type === 'group' || activeFriend_59.offlineReadSavedMemory !== false);
                 const join_1334 = [
                         ...historyMessages_2.map((m) => m.content || ''),
                         activeFriend_59.persona || '',
                         identityContext_3.userPersona || '',
-                        episodeMode_2 ? '' : activeFriend_59.memory?.overview || '',
+                        !readSavedMemory ? '' : activeFriend_59.memory?.overview || '',
                     ].filter(Boolean).join(`
 `),
                     worldBookContexts_2 = await value_351_2(activeFriend_59, join_1334);
@@ -7108,7 +7109,7 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     episodeMode: episodeMode_2,
                 });
                 await value_295();
-                const value_1338 = episodeMode_2 ? '' : [value_355_2(activeFriend_59, join_1334), privateMounts?.memory].filter(Boolean).join('\n\n');
+                const value_1338 = !readSavedMemory ? '' : [value_355_2(activeFriend_59, join_1334), privateMounts?.memory].filter(Boolean).join('\n\n');
                 await value_295();
                 const globalOfflinePrompts = ensureGlobalOfflinePrompts(activeFriend_59),
                     enabled_1339 = true,
@@ -7157,7 +7158,7 @@ If a <thinking> block is produced for the frontend, put it before the JSON objec
                     }
                     const isEnabled_2 = p.alwaysEnabled || p.enabled;
                     if (!isEnabled_2) continue;
-                    if (episodeMode_2 && p.id === 'memory_system') continue;
+                    if (!readSavedMemory && p.id === 'memory_system') continue;
                     if (value_15(p)) {
                         enabled_1339 &&
                             !enabled_1342 &&
@@ -9459,8 +9460,16 @@ Char: ` +
         window.imApp.normalizeOfflinePromptPresets = normalizeOfflinePromptPresets_2;
         window.imApp.getGlobalOfflinePrompts = ensureGlobalOfflinePrompts;
         window.imApp.saveGlobalOfflinePrompts = persistGlobalOfflinePromptState;
+    const applyChatBackground = value_1854 => {
+        const featureValue2567 = document.getElementById("offline-chat-content");
+        if (!featureValue2567) return;
+        const featureValue2568 = value_1854?.offlineChatBackgroundEnabled === true ? value_1854.offlineChatBackgroundUrl || "" : "";
+        featureValue2567.classList.toggle("has-offline-chat-background", Boolean(featureValue2568));
+        if (featureValue2568) featureValue2567.style.setProperty("--offline-chat-background-image", "url(" + JSON.stringify(featureValue2568) + ")");else featureValue2567.style.removeProperty("--offline-chat-background-image");
+      };
         const applyOfflineChatTheme_2 = (value_1857 = null) => {
                 return (
+                    applyChatBackground(value_1857),
                     !window.imData.offlineThemeInitialized &&
                         value_1857?.offlineTheme &&
                         ((window.imData.offlineTheme = window.imApp.normalizeOfflineThemeState(
@@ -9507,16 +9516,7 @@ Char: ` +
                     .filter((value_1870) => value_1870.trim()).join(`
 `);
             };
-        const getOfflineWorldBookFriend = (friend_17) => {
-                const boundIds = [
-                    ...(Array.isArray(friend_17?.boundBooks) ? friend_17.boundBooks : []),
-                    ...(Array.isArray(friend_17?.worldbooks) ? friend_17.worldbooks : []),
-                ].map((id_7) => String(id_7));
-                return {
-                    ...(friend_17 || {}),
-                    boundBooks: Array.from(new Set(boundIds)),
-                };
-            };
+        const getOfflineWorldBookFriend = friend => ({ ...friend, boundBooks: Array.isArray(friend?.worldbooks) ? friend.worldbooks : [] });
         const value_351_2 = async (value_1873, value_1874) => {
                 const value_350_1875 = getOfflineWorldBookFriend(value_1873),
                     getter =
@@ -9969,7 +9969,158 @@ Persona: ` +
                 );
                 return (triggered.length > 0 ? triggered : cleanEntries).slice(-limit_2);
             };
+        const featureValue2658 = (featureValue2659, featureValue2660 = 8) => {
+        const featureValue2661 = Number(featureValue2659);
+        return Number.isInteger(featureValue2661) && featureValue2661 >= 1 && featureValue2661 <= 100 ? featureValue2661 : featureValue2660;
+      };
+        const featureValue2782 = (featureValue2783, featureValue2784, featureValue2785) => {
+        const featureValue2786 = featureValue2787 => {
+          featureValue2787.preventDefault(), featureValue2785(), featureValue2784.blur();
+        };
+        featureValue2783.addEventListener("submit", featureValue2786), featureValue2784.addEventListener("keydown", featureValue2788 => {
+          if (featureValue2788.key === "Enter" && !featureValue2788.isComposing && featureValue2788.keyCode !== 229) featureValue2786(featureValue2788);
+        }), featureValue2784.addEventListener("beforeinput", featureValue2789 => {
+          !featureValue2789.isComposing && ["insertLineBreak", "insertParagraph"].includes(featureValue2789.inputType) && featureValue2786(featureValue2789);
+        });
+      },
+      featureValue2790 = (featureValue2791, featureValue2792) => {
+        const featureValue2793 = document.createElement("form");
+        featureValue2793.className = "offline-settings-streaming", featureValue2793.noValidate = true, featureValue2793.innerHTML = "\n                <div class=\"offline-settings-worldbook-main\">\n                    <i class=\"fas fa-brain\" aria-hidden=\"true\"></i>\n                    <span><strong>挂载角色记忆</strong><small data-memory-description></small></span>\n                </div>\n                <div class=\"offline-memory-controls\">\n                    <input type=\"number\" id=\"offline-memory-entry-limit\" class=\"offline-settings-number-input\"\n                        aria-label=\"每类记忆读取上限\" inputmode=\"numeric\" enterkeyhint=\"done\" min=\"1\" max=\"100\" step=\"1\">\n                    <label class=\"toggle-switch\">\n                        <input type=\"checkbox\" aria-label=\"挂载角色记忆\" aria-controls=\"offline-memory-entry-limit\">\n                        <span class=\"slider\"></span>\n                    </label>\n                </div>\n            ", featureValue2791.appendChild(featureValue2793);
+        const featureValue2794 = featureValue2793.querySelector("input[type=\"checkbox\"]"),
+          featureValue2795 = featureValue2793.querySelector("[data-memory-description]"),
+          featureValue2796 = featureValue2793.querySelector("input[type=\"number\"]");
+        let featureValue2797 = false;
+        const featureValue2798 = () => window.imApp.getFriendById(featureValue2792.id) || featureValue2792,
+          featureValue2799 = () => {
+            const featureValue2800 = featureValue2798();
+            featureValue2794.checked = featureValue2800.offlineReadSavedMemory !== false, featureValue2794.disabled = featureValue2797, featureValue2796.hidden = !featureValue2794.checked, featureValue2796.value = String(featureValue2658(featureValue2800.offlineMemoryEntryLimit)), featureValue2796.disabled = featureValue2797 || featureValue2796.hidden, featureValue2795.textContent = featureValue2800.offlineEpisodeMode === true ? "番外模式中暂停读取" : "在聊天上下文之外带入记忆";
+          },
+          featureValue2801 = async featureValue2802 => {
+            if (featureValue2797) return;
+            featureValue2797 = true, featureValue2794.disabled = true, featureValue2796.disabled = true;
+            try {
+              const featureValue2803 = await window.imApp.commitFriendMetaPatch(featureValue2792.id, featureValue2802, {
+                silent: true
+              });
+              if (!featureValue2803) throw new Error("Failed to save offline memory settings");
+            } catch (featureValue2804) {
+              window.showToast?.("线下记忆设置保存失败");
+            } finally {
+              featureValue2797 = false, featureValue2799();
+            }
+          };
+        featureValue2794.addEventListener("change", () => {
+          featureValue2796.hidden = !featureValue2794.checked, void featureValue2801({
+            offlineReadSavedMemory: featureValue2794.checked
+          });
+        });
+        const featureValue2805 = () => {
+          if (featureValue2797 || featureValue2796.hidden) return;
+          const featureValue2806 = featureValue2658(featureValue2796.value, null);
+          if (featureValue2806 == null) {
+            window.showToast?.("请输入 1 到 100 之间的整数"), featureValue2799();
+            return;
+          }
+          if (featureValue2806 === featureValue2658(featureValue2798().offlineMemoryEntryLimit)) {
+            featureValue2796.value = String(featureValue2806);
+            return;
+          }
+          void featureValue2801({
+            offlineMemoryEntryLimit: featureValue2806
+          });
+        };
+        featureValue2796.addEventListener("change", featureValue2805), featureValue2782(featureValue2793, featureValue2796, featureValue2805), featureValue2799();
+      };
+        const featureValue2824 = new Map(),
+      featureValue2825 = (featureValue2826, featureValue2827) => {
+        const featureValue2828 = document.createElement("section");
+        featureValue2828.className = "offline-theme-card offline-background-card", featureValue2828.innerHTML = "\n                <div class=\"offline-settings-streaming\">\n                    <div class=\"offline-settings-worldbook-main\">\n                        <i class=\"fas fa-image\" aria-hidden=\"true\"></i>\n                        <span><strong>线下自定义背景</strong><small role=\"status\"></small></span>\n                    </div>\n                    <label class=\"toggle-switch\">\n                        <input type=\"checkbox\" aria-label=\"线下自定义背景\" aria-controls=\"offline-background-form\">\n                        <span class=\"slider\"></span>\n                    </label>\n                </div>\n                <form id=\"offline-background-form\" class=\"offline-background-form\" hidden novalidate>\n                    <label for=\"offline-chat-background-url\">图片链接</label>\n                    <div class=\"offline-background-controls\">\n                        <input type=\"url\" id=\"offline-chat-background-url\" placeholder=\"https://…\" autocomplete=\"off\"\n                            inputmode=\"url\" enterkeyhint=\"done\" autocapitalize=\"none\" spellcheck=\"false\" required>\n                        <button type=\"submit\">应用链接</button>\n                    </div>\n                    <div class=\"offline-background-controls\">\n                        <button type=\"button\" data-upload>上传图片</button>\n                        <button type=\"button\" data-reset>恢复默认</button>\n                        <input type=\"file\" accept=\"image/*\" hidden>\n                    </div>\n                </form>\n            ", featureValue2826.appendChild(featureValue2828);
+        const featureValue2829 = featureValue2828.querySelector("[role=\"status\"]"),
+          featureValue2830 = featureValue2828.querySelector("input[type=\"checkbox\"]"),
+          featureValue2831 = featureValue2828.querySelector("form"),
+          featureValue2832 = featureValue2831.querySelector("input[type=\"url\"]"),
+          importPresetInput_2 = featureValue2831.querySelector("input[type=\"file\"]"),
+          featureValue2833 = featureValue2831.querySelector("[data-reset]"),
+          featureValue2834 = [...featureValue2831.querySelectorAll("input, button")],
+          featureValue2835 = String(featureValue2827.id),
+          featureValue2836 = () => window.imApp.getFriendById(featureValue2835) || featureValue2827;
+        function featureValue2837(featureValue2838 = true, featureValue2839) {
+          const featureValue2840 = featureValue2836(),
+            featureValue2841 = featureValue2840.offlineChatBackgroundUrl || "",
+            featureValue2842 = Boolean(featureValue2840.offlineChatBackgroundAssetId || /^(?:data|blob):/i.test(featureValue2841)),
+            featureValue2843 = featureValue2824.has(featureValue2835);
+          featureValue2830.checked = featureValue2839 ?? featureValue2840.offlineChatBackgroundEnabled === true, featureValue2830.disabled = featureValue2843, featureValue2831.hidden = !featureValue2830.checked;
+          if (featureValue2838) featureValue2832.value = featureValue2842 ? "" : featureValue2841;
+          featureValue2834.forEach(featureValue2844 => {
+            featureValue2844.disabled = featureValue2843 || featureValue2831.hidden;
+          });
+          const featureValue2845 = Boolean(featureValue2841 || featureValue2842);
+          if (!featureValue2845) featureValue2833.disabled = true;
+          featureValue2829.textContent = featureValue2843 ? "正在保存背景…" : featureValue2831.hidden || !featureValue2845 ? "当前使用线下主题背景" : featureValue2842 ? "当前使用上传的图片" : "当前使用图片链接";
+        }
+        function featureValue2846(featureValue2847, featureValue2848) {
+          if (featureValue2824.has(featureValue2835)) return;
+          let featureValue2849 = false;
+          const featureValue2850 = Promise.resolve().then(async () => {
+            const featureValue2851 = await featureValue2847(),
+              featureValue2852 = await window.imApp.commitFriendMetaPatch(featureValue2835, featureValue2851, {
+                silent: true
+              });
+            if (!featureValue2852) throw new Error("线下背景保存失败");
+            featureValue2849 = true;
+          })["catch"](featureValue2853 => {
+            window.showToast?.(featureValue2853.message || "线下背景保存失败");
+          })["finally"](() => {
+            featureValue2824["delete"](featureValue2835), String(window.imData.currentActiveFriend?.id) === featureValue2835 && applyChatBackground(featureValue2836()), featureValue2837(featureValue2849);
+          });
+          featureValue2824.set(featureValue2835, featureValue2850), featureValue2837(false, featureValue2848);
+        }
+        const featureValue2854 = featureValue2855 => {
+          if (featureValue2831.hidden) return;
+          featureValue2846(async () => ({
+            offlineChatBackgroundUrl: (await featureValue2855()) || null,
+            offlineChatBackgroundAssetId: null
+          }));
+        };
+        featureValue2830.addEventListener("change", () => {
+          const featureValue2856 = featureValue2830.checked;
+          featureValue2846(() => ({
+            offlineChatBackgroundEnabled: featureValue2856
+          }), featureValue2856);
+        }), featureValue2782(featureValue2831, featureValue2832, () => {
+          const featureValue2857 = featureValue2832.value.trim();
+          featureValue2854(async () => {
+            let featureValue2858;
+            try {
+              featureValue2858 = new URL(featureValue2857);
+            } catch (featureValue2859) {}
+            if (!featureValue2858 || !["https:", "http:"].includes(featureValue2858.protocol)) throw new Error("请输入有效的图片链接");
+            return await new Promise((featureValue2860, featureValue2861) => {
+              const featureValue2862 = new Image(),
+                featureValue2863 = featureValue2864 => {
+                  clearTimeout(featureValue2865), featureValue2862.onload = featureValue2862.onerror = null;
+                  if (featureValue2864) featureValue2860();else featureValue2861(new Error("无法加载这张图片，请检查链接"));
+                },
+                featureValue2865 = setTimeout(() => featureValue2863(false), 12000);
+              featureValue2862.onload = () => featureValue2863(true), featureValue2862.onerror = () => featureValue2863(false), featureValue2862.src = featureValue2858.href;
+            }), featureValue2858.href;
+          });
+        }), featureValue2831.querySelector("[data-upload]").addEventListener("click", () => importPresetInput_2.click()), importPresetInput_2.addEventListener("change", () => {
+          const file_3 = importPresetInput_2.files?.[0];
+          importPresetInput_2.value = "";
+          if (!file_3) return;
+          featureValue2854(() => {
+            if (!/^image\//i.test(file_3.type)) throw new Error("请选择图片文件");
+            return window.imApp.compressImageFile(file_3, {
+              maxWidth: 1600,
+              maxHeight: 2000,
+              quality: 0.88
+            });
+          });
+        }), featureValue2833.addEventListener("click", () => featureValue2854(() => "")), featureValue2824.get(featureValue2835)?.then(() => featureValue2837()), featureValue2837();
+      };
         const value_355_2 = (friend_18, recentText_2) => {
+                const readLimit = featureValue2658(friend_18.type === 'group' ? undefined : friend_18.offlineMemoryEntryLimit);
                 const normalizedFriend = window.imApp?.normalizeFriendData
                         ? window.imApp.normalizeFriendData(friend_18 || {})
                         : friend_18 || {},
@@ -9994,7 +10145,7 @@ Persona: ` +
                 const shortTermEntries_2 = pickOfflineMemoryEntries(
                     memory_2.shortTermEntries,
                     recentText_2,
-                    8,
+                    readLimit,
                 );
                 shortTermEntries_2.length > 0 &&
                     items_789.push(
@@ -10027,7 +10178,7 @@ Persona: ` +
                 const longTermEntries_2 = pickOfflineMemoryEntries(
                         memory_2.longTermEntries,
                         recentText_2,
-                        8,
+                        readLimit,
                     ),
                     items_792 = [];
                 if (memory_2.longTerm)
@@ -10065,7 +10216,7 @@ Persona: ` +
                 const cherishedEntries_2 = pickOfflineMemoryEntries(
                         memory_2.cherishedEntries,
                         recentText_2,
-                        8,
+                        readLimit,
                     ),
                     items_794 = [];
                 if (memory_2.cherished)
@@ -10754,7 +10905,7 @@ Persona: ` +
             streamToggle.append(streamCheckbox, element_818);
             streamRow.appendChild(streamToggle);
             listEl.appendChild(streamRow);
-            if (activeFriend_46.type === 'group') renderPrivateMounts(listEl, activeFriend_46);
+            if (activeFriend_46.type === 'group') renderPrivateMounts(listEl, activeFriend_46); else featureValue2790(listEl, activeFriend_46);
             if (activeFriend_46.type === 'char') {
                 const autoImageRow = document.createElement('div');
                 autoImageRow.className = 'offline-settings-streaming offline-settings-auto-image';
@@ -10793,40 +10944,24 @@ Persona: ` +
                 listEl.appendChild(autoImageRow);
             }
             const wbBtnDiv = document.createElement('div');
-            wbBtnDiv.className = 'offline-settings-worldbook';
-            wbBtnDiv.innerHTML =
-                '\n                <div class="offline-settings-worldbook-main">\n                    <i class="fas fa-book"></i>\n                    <span><strong>挂载世界书</strong><small>WORLD BOOK</small></span>\n                </div>\n                <div class="offline-settings-worldbook-meta">\n                    <span id="offline-chat-wb-count">' +
-                (window.getVisibleWorldBookMountIds?.(
-                    activeFriend_46.worldbooks || activeFriend_46.boundBooks || [],
-                ).length || 0) +
-                ' 项</span>\n                    <i class="fas fa-chevron-right"></i>\n                </div>\n            ';
-            wbBtnDiv.addEventListener('click', () => {
-                const currentIds =
-                            activeFriend_46.worldbooks || activeFriend_46.boundBooks || [];
-                const handleSelection = (worldbooks_2) => {
-                    commitSheetFriendChange(
-                        activeFriend_46.id,
-                        (targetFriend_18) => {
-                            targetFriend_18.worldbooks = worldbooks_2;
-                        },
-                        {
-                            silent: true,
-                            metaOnly: true,
-                        },
-                    );
-                    const countSpan = document.getElementById('offline-chat-wb-count');
-                    if (countSpan)
-                        countSpan.textContent =
-                            (window.getVisibleWorldBookMountIds?.(worldbooks_2).length || 0) +
-                            ' 项';
-                };
-                if (window.renderWorldBookSelector)
-                    window.renderWorldBookSelector(currentIds, handleSelection);
-                else
-                    window.renderLegacyWorldBookSelector &&
-                        window.renderLegacyWorldBookSelector(currentIds, handleSelection);
-            });
-            listEl.appendChild(wbBtnDiv);
+        wbBtnDiv.className = "offline-settings-worldbook", wbBtnDiv.innerHTML = "\n                <div class=\"offline-settings-worldbook-main\">\n                    <i class=\"fas fa-book\"></i>\n                    <span><strong>挂载世界书</strong><small>WORLD BOOK</small></span>\n                </div>\n                <div class=\"offline-settings-worldbook-meta\">\n                    <span id=\"offline-chat-wb-count\">" + (window.getVisibleWorldBookMountIds?.(getOfflineWorldBookFriend(activeFriend_46).boundBooks).length || 0) + " 项</span>\n                    <i class=\"fas fa-chevron-right\"></i>\n                </div>\n            ", wbBtnDiv.addEventListener("click", () => {
+          const featureValue2883 = window.imApp.getFriendById(activeFriend_46.id) || activeFriend_46,
+            featureValue2884 = getOfflineWorldBookFriend(featureValue2883).boundBooks,
+            featureValue2885 = async featureValue2886 => {
+              const featureValue2887 = await window.imApp.commitFriendMetaPatch(activeFriend_46.id, {
+                worldbooks: featureValue2886
+              }, {
+                silent: true
+              });
+              if (!featureValue2887) {
+                window.showToast?.("线下世界书挂载保存失败");
+                return;
+              }
+              const featureValue2888 = wbBtnDiv.querySelector("#offline-chat-wb-count");
+              if (featureValue2888) featureValue2888.textContent = (window.getVisibleWorldBookMountIds?.(featureValue2886).length || 0) + " 项";
+            };
+          if (window.renderWorldBookSelector) window.renderWorldBookSelector(featureValue2884, featureValue2885);else window.renderLegacyWorldBookSelector && window.renderLegacyWorldBookSelector(featureValue2884, featureValue2885);
+        }), listEl.appendChild(wbBtnDiv), featureValue2825(listEl, activeFriend_46);
             let prompts_8 = ensureGlobalOfflinePrompts(activeFriend_46);
             let presets_5 = normalizeOfflinePromptPresets_2(window.imData.offlinePromptPresets);
             let promptPresetSelect = null;
@@ -13873,7 +14008,6 @@ function getOfflineRequestConfig120(apk120Value111) {
 function mountOfflineApiSettings(friend, container) {
   const section = document.createElement("section");
   section.className = "offline-theme-card offline-api-preset-card";
-  section.innerHTML = '<div class="offline-theme-heading"><div><strong>API 预设</strong><span>OFFLINE API</span></div><p>仅用于当前角色或群聊的线下对话，流式传输由上方独立开关控制。</p></div>';
   const controls = document.createElement("div");
   section.appendChild(controls);
   window.imApp.mountConversationApiControls(controls, friend, "offline", (target, change) =>

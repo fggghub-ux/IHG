@@ -6102,6 +6102,13 @@ button.group-private-chat-detail-bubble {
     gap: 20px;
 }
 
+#offline-chat-view #offline-chat-content.has-offline-chat-background {
+    background-image: var(--offline-chat-background-image) !important;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
 #offline-chat-action-sheet .offline-chat-action-card {
     width: min(360px, calc(100vw - 32px));
     max-height: min(82vh, 600px);
@@ -7411,6 +7418,27 @@ button.group-private-chat-detail-bubble {
 }
 
 /* Context Menu */
+#msg-context-menu,
+#msg-context-bubble-clone {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: manipulation;
+}
+
+#msg-context-bubble-clone {
+    min-height: 0;
+}
+
+#msg-reaction-bar,
+#msg-context-actions,
+#msg-context-more-actions {
+    flex-shrink: 0;
+}
+
+#msg-context-menu :is(.msg-menu-item, .msg-reaction) {
+    touch-action: manipulation;
+}
+
 .msg-menu-item {
     display: flex;
     justify-content: space-between;
@@ -14716,27 +14744,43 @@ button.moment-private-chat-bubble.has-translation {
     gap: 16px;
 }
 
-.offline-settings-auto-image .offline-settings-worldbook-main > i {
-    background: #EDEDED;
-    color: #636366;
-}
-
 .offline-settings-auto-image .offline-settings-worldbook-main small {
     line-height: 1.35;
 }
 
+.offline-settings-streaming .toggle-switch {
+    flex-shrink: 0;
+}
+
+.offline-memory-controls {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+#offline-memory-entry-limit[hidden] {
+    display: none;
+}
+
 .offline-settings-number-input {
-    width: 112px;
+    width: 60px;
+    min-height: 36px;
     min-width: 0;
     box-sizing: border-box;
     border: 1px solid #d1d1d6;
     border-radius: 8px;
     background: #f7f7f8;
     color: #111;
-    padding: 8px 10px;
+    padding: 6px 8px;
     font: inherit;
-    font-size: 14px;
-    text-align: right;
+    font-size: 16px;
+    text-align: center;
+}
+
+.offline-settings-number-input:focus {
+    outline: 2px solid rgba(0, 122, 255, 0.22);
+    border-color: #007aff;
 }
 
 .offline-settings-worldbook-main,
@@ -14751,6 +14795,7 @@ button.moment-private-chat-bubble.has-translation {
 }
 
 .offline-settings-worldbook-main > i {
+    flex-shrink: 0;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -17201,6 +17246,64 @@ button.moment-private-chat-bubble.has-translation {
     color: #636366;
     font-size: 12px;
     line-height: 1.45;
+}
+
+.offline-background-card > .offline-settings-streaming,
+.offline-api-preset-card .conversation-api-toggle {
+    min-height: 62px;
+    border: 0;
+}
+
+.offline-background-form {
+    display: grid;
+    gap: 10px;
+    padding: 12px 16px 16px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.offline-background-form[hidden] {
+    display: none;
+}
+
+.offline-background-form label {
+    color: #3a3a3c;
+    font-size: 13px;
+}
+
+.offline-background-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.offline-background-controls input[type="url"] {
+    flex: 1 1 150px;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    color: #111;
+    background: #fff;
+    font: inherit;
+    font-size: 16px;
+}
+
+.offline-background-controls button {
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: #111;
+    background: #f0f0f2;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.offline-background-controls button:disabled {
+    opacity: .55;
+    cursor: default;
 }
 
 .offline-theme-color-row {
@@ -20443,17 +20546,7 @@ button.moment-private-chat-bubble.has-translation {
     cursor: pointer;
 }
 [data-conversation-api-controls="online"] .conversation-api-select .settings-text { white-space: nowrap; }
-[data-conversation-api-controls="offline"] .conversation-api-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 58px;
-    padding: 12px 16px;
-    color: #111;
-    font-size: 14px;
-    cursor: pointer;
-}
+[data-conversation-api-controls="offline"] .conversation-api-toggle { cursor: pointer; }
 [data-conversation-api-controls="offline"] .conversation-api-select {
     flex-direction: column;
     align-items: stretch;
@@ -21113,3 +21206,72 @@ button.moment-private-chat-bubble.has-translation {
 .im-group-status-x .tw-action-box:focus { outline: none; }
 .im-group-status-x .tw-action-box h4 { font-size: 18px; margin: 0 0 22px; }
 .im-group-status-x .tw-user-cancel { color: #0f1419; background: #eee; }
+
+#chat-settings-sheet #chat-memory-x-dm-context-btn {
+    height: auto;
+    min-height: 50px;
+}
+
+.chat-memory-x-dm-copy {
+    flex: 1;
+    min-width: 0;
+    margin-right: 8px;
+}
+
+.chat-memory-x-dm-copy .settings-text {
+    white-space: nowrap;
+}
+
+.chat-memory-x-dm-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin-top: 3px;
+    color: #8e8e93;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.chat-memory-x-dm-status:empty {
+    display: none;
+}
+
+.chat-memory-x-dm-status > span,
+#chat-memory-x-dm-context-btn .arrow {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.call-voice-treasure {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#voice-call-detail-content .call-voice-treasure {
+    margin-left: 8px;
+    border-color: #dedee4;
+    background: #f5f5f7;
+    color: #5856d6;
+    vertical-align: middle;
+}
+
+.call-voice-treasure.is-saved {
+    background: #5856d6;
+    color: #fff;
+}
+
+#voice-call-detail-content .call-voice-treasure.is-saved {
+    background: #5856d6;
+    color: #fff;
+}

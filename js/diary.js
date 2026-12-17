@@ -168,9 +168,12 @@
     };
   }
   function scopeValue32(scopeValue146) {
+    if (Array.isArray(scopeValue146?.entries)) return scopeValue146.entries;
+    return Array.isArray(scopeValue146?.notes) ? scopeValue146.notes : [];
+  }
+  function featureValue440(scopeValue146) {
     const scopeValue147 = scopeValue146 && typeof scopeValue146 === "object" && !Array.isArray(scopeValue146) ? scopeValue146 : {},
-      scopeValue148 = scopeValue147.profile && typeof scopeValue147.profile === "object" ? scopeValue147.profile : {},
-      scopeValue149 = Array.isArray(scopeValue147.entries) ? scopeValue147.entries : Array.isArray(scopeValue147.notes) ? scopeValue147.notes : [];
+      scopeValue148 = scopeValue147.profile && typeof scopeValue147.profile === "object" ? scopeValue147.profile : {};
     return {
       schemaVersion: scopeValue0,
       profile: {
@@ -181,7 +184,7 @@
         accountAvatarAtOverride: typeof scopeValue148.accountAvatarAtOverride === "string" ? scopeValue148.accountAvatarAtOverride : null
       },
       generationSettings: scopeValue30(scopeValue147.generationSettings),
-      entries: scopeValue149.map(scopeValue31).filter(Boolean)
+      entries: scopeValue32(scopeValue147).map(scopeValue31).filter(Boolean)
     };
   }
   function scopeValue33(scopeValue150) {
@@ -227,7 +230,7 @@
       }
       const scopeValue156 = scopeValue35(),
         scopeValue157 = !scopeValue156 || Number(scopeValue156.schemaVersion) !== scopeValue0 || Array.isArray(scopeValue156.notes) || !Array.isArray(scopeValue156.entries) || !scopeValue156.profile || !scopeValue156.generationSettings;
-      scopeValue4 = scopeValue32(scopeValue156);
+      scopeValue4 = featureValue440(scopeValue156);
       scopeValue5 = true;
       if (scopeValue157) scopeValue36({
         flush: true
@@ -297,12 +300,25 @@
     const [scopeValue175, scopeValue176, scopeValue177] = scopeValue173.split("-").map(Number);
     return scopeValue175 + "年" + scopeValue176 + "月" + scopeValue177 + "日" + (scopeValue174 ? " " + scopeValue174 : "");
   }
-  function scopeValue46() {
-    return [...scopeValue4.entries].sort((scopeValue178, scopeValue179) => {
+  function scopeValue46(featureValue441 = scopeValue4.entries) {
+    return [...featureValue441].sort((scopeValue178, scopeValue179) => {
       const scopeValue180 = (scopeValue179.date + "T" + scopeValue179.time).localeCompare(scopeValue178.date + "T" + scopeValue178.time);
       if (scopeValue180) return scopeValue180;
       return String(scopeValue179.updatedAt).localeCompare(String(scopeValue178.updatedAt));
     });
+  }
+  function featureValue442(featureValue443, featureValue444) {
+    const featureValue445 = String(featureValue443),
+      featureValue446 = scopeValue32(scopeValue35()).filter(featureValue447 => {
+        const featureValue448 = featureValue447?.author;
+        if (featureValue448?.type === "char") return featureValue448.friendId != null && String(featureValue448.friendId) === featureValue445;
+        return (featureValue448?.type == null || featureValue448.type === "diary") && featureValue447?.generation?.source !== "ai";
+      }),
+      featureValue449 = scopeValue46(featureValue446.map(scopeValue31).filter(Boolean));
+    return {
+      char: featureValue449.filter(featureValue450 => featureValue450.author.type === "char").slice(0, featureValue444),
+      user: featureValue449.filter(featureValue451 => featureValue451.author.type === "diary").slice(0, featureValue444)
+    };
   }
   function scopeValue47() {
     const scopeValue181 = scopeValue46().filter(scopeValue184 => !scopeValue8 || scopeValue184.date === scopeValue8);
@@ -1368,6 +1384,7 @@
       scopeValue52();
       return entry.id;
     },
-    runAutonomousDiary: runAutonomousDiary
+    runAutonomousDiary: runAutonomousDiary,
+    readChatMemoryEntries: featureValue442
   };
 })();

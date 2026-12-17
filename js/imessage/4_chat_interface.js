@@ -1960,6 +1960,14 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
         msgContextMenu_2.style.top = nextTop + 'px';
     }
     let contextMenuSession = 0;
+    window.imChat.getContextMenuMessage = (row,friend) => {
+        if(!row || !Array.isArray(friend?.messages)) return null;
+        const cached = window.imChat.getRenderedMessage?.(row,friend);
+        if(cached) return cached;
+        const id = row.getAttribute('data-message-id'), time = row.getAttribute('data-timestamp');
+        if(window.imDataUtils?.findMessageByReference) return window.imDataUtils.findMessageByReference(friend.messages,id,time);
+        return friend.messages.find(m=>m && String(m.id)===id) || friend.messages.find(m=>m && String(m.timestamp)===time) || null;
+    };
     function showContextMenu_2(row_5, value_158) {
         const msgContextOverlayElement = document.getElementById('msg-context-overlay'),
             msgContextMenu = document.getElementById('msg-context-menu');
@@ -1968,9 +1976,9 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             !msgContextMenu ||
             row_5?.classList?.contains('unblock-request-row')
         )
-            return;
+            return false;
         const bubble = row_5.querySelector('.chat-bubble') || row_5.querySelector('.sticker-message-wrap, .travel-invite');
-        if (!bubble) return;
+        if (!bubble) return false;
         contextMenuSession++;
         if (navigator.vibrate) navigator.vibrate(50);
         window.imData.currentActiveRow = row_5;
@@ -2060,9 +2068,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             activeFriend_2 = window.imData.currentActiveFriend,
             messageId = row_5.getAttribute('data-message-id'),
             messageTimestamp = row_5.getAttribute('data-timestamp'),
-            targetMessage = window.imDataUtils.findMessageByReference(
-                activeFriend_2?.messages, messageId, messageTimestamp,
-            );
+            targetMessage = window.imChat.getContextMenuMessage(row_5,activeFriend_2);
         if (recallAction) {
             const canRecall =
                 row_5.classList.contains('user-row') &&
@@ -2129,11 +2135,14 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
               (msgContextMenu.style.left = '16px'),
               (msgContextMenu.style.right = 'auto'));
         msgContextMenu.style.transformOrigin = isUserRow ? 'top right' : 'top left';
+        const session = contextMenuSession;
         requestAnimationFrame(() => {
+            if(session !== contextMenuSession || !row_5.isConnected) return;
             fitContextMenuToViewport_2();
             msgContextMenu.style.opacity = '1';
             msgContextMenu.style.transform = 'scale(1)';
         });
+        return true;
     }
     function closeContextMenu_3() {
         const msgContextOverlayElement_288 = document.getElementById('msg-context-overlay'),

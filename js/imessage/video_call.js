@@ -18,10 +18,7 @@
       vi: "Vietnamese"
     },
     items = [5, 10, 20, 30];
-  let value_4 = null,
-    value_5 = null;
-  const nativeApiTraces = new Map();
-  let isDrainingNativeCalls = false;
+  let value_4 = null;
   const getActiveSingleCallContext_6 = window.imChat.getActiveSingleCallContext;
   window.imChat.getActiveSingleCallContext = function (value_53) {
     const friendId_2 = String(value_53 && typeof value_53 === "object" ? value_53.id : value_53 ?? "");
@@ -73,12 +70,12 @@
     if (window.showToast) window.showToast(value_60);
   }
   function handleAction_11(value_61, value_62, value_63 = "") {
-    return "<button type=\"button\" class=\"im-video-call-control " + value_63 + "\" data-action=\"" + value_61 + "\" aria-label=\"" + value_62 + "\" title=\"" + value_62 + "\"><span class=\"im-video-call-icon\"><i class=\"fas fa-" + (value_61 === "hangup" ? "phone-slash" : value_61 === "mute" ? "microphone" : value_61 === "camera" ? "video" : value_61 === "flip" ? "sync-alt" : value_61 === "share" ? "mobile-alt" : value_61 === "reroll" ? "redo-alt" : "magic") + "\" aria-hidden=\"true\"></i></span><span>" + value_62 + "</span></button>";
+    return "<button type=\"button\" class=\"im-video-call-control " + value_63 + "\" data-action=\"" + value_61 + "\" aria-label=\"" + value_62 + "\" title=\"" + value_62 + "\"><span class=\"im-video-call-icon\"><i class=\"fas fa-" + (value_61 === "hangup" ? "phone-slash" : value_61 === "mute" ? "microphone" : value_61 === "camera" ? "video" : value_61 === "flip" ? "sync-alt" : value_61 === "reroll" ? "redo-alt" : "magic") + "\" aria-hidden=\"true\"></i></span><span>" + value_62 + "</span></button>";
   }
   function handleAction_12() {
     let imVideoCallViewElement = document.getElementById("im-video-call-view");
     if (imVideoCallViewElement) return imVideoCallViewElement;
-    return imVideoCallViewElement = document.createElement("div"), imVideoCallViewElement.id = "im-video-call-view", imVideoCallViewElement.className = "im-video-call app-view", imVideoCallViewElement.innerHTML = "\n            <div class=\"im-video-call-stage\"><img class=\"im-video-call-avatar\" alt=\"\"><div class=\"im-video-call-avatar-fallback\" hidden><i class=\"fas fa-user\"></i></div><div class=\"im-video-call-name\"></div><div class=\"im-video-call-status\" role=\"status\">正在呼叫…</div></div>\n            <div class=\"im-video-call-captions\" aria-live=\"polite\"></div>\n            <div class=\"im-video-call-preview\"><video autoplay muted playsinline></video><img alt=\"共享画面预览\" hidden><div class=\"im-video-call-preview-label\">我的画面</div></div>\n            <div class=\"im-video-call-top\"><button type=\"button\" class=\"im-video-call-icon\" data-action=\"minimize\" aria-label=\"最小化\"><i class=\"fas fa-chevron-down\"></i></button><button type=\"button\" class=\"im-video-call-icon\" data-action=\"config\" aria-label=\"视频通话设置\"><i class=\"fas fa-cog\"></i></button></div>\n            <div class=\"im-video-call-bottom\"><div class=\"im-video-call-controls\">" + handleAction_11("mute", "静音") + handleAction_11("camera", "摄像头") + handleAction_11("flip", "翻转") + handleAction_11("share", "共享屏幕") + handleAction_11("reroll", "重回") + handleAction_11("hangup", "挂断", "hangup") + "</div><div class=\"im-video-call-input-row\"><input class=\"im-video-call-input\" type=\"text\" inputmode=\"text\" enterkeyhint=\"send\" autocomplete=\"off\" autocapitalize=\"sentences\" placeholder=\"输入消息…\"><button type=\"button\" class=\"im-video-call-send\" data-action=\"send\" aria-label=\"发送消息\" title=\"发送消息\"><i class=\"fas fa-arrow-up\" aria-hidden=\"true\"></i></button></div></div>\n            <div class=\"im-video-call-float\" data-action=\"restore\" role=\"button\" tabindex=\"0\"><i class=\"fas fa-video\"></i><div class=\"im-video-call-float-time\">00:00</div></div>\n            <div class=\"im-video-call-config\"><form class=\"im-video-call-config-card\"><h2>视频通话设置</h2><label>观察间隔<select name=\"observeSeconds\"><option value=\"5\">每 5 秒</option><option value=\"10\">每 10 秒</option><option value=\"20\">每 20 秒</option><option value=\"30\">每 30 秒</option></select></label><p class=\"im-video-call-config-hint\">仅在 Char 空闲时观察；识图、回复和朗读仍需时间。间隔越短，接口调用越多。</p><h3>语音识别</h3><p class=\"im-video-call-config-hint\">使用兼容 /audio/transcriptions 的服务；不配置也能使用文字和画面通话。</p><label>接口地址<input name=\"endpoint\" type=\"url\" placeholder=\"https://api.example.com/v1/audio/transcriptions\"></label><label>API Key（如接口需要）<input name=\"apiKey\" type=\"password\" autocomplete=\"off\"></label><label>模型<input name=\"model\" type=\"text\" value=\"gpt-transcribe\" required></label><div class=\"im-video-call-config-actions\"><button type=\"button\" data-action=\"close-config\">取消</button><button type=\"submit\" class=\"primary\">保存</button></div></form></div>", (document.getElementById("app") || document.body).appendChild(imVideoCallViewElement), imVideoCallViewElement;
+    return imVideoCallViewElement = document.createElement("div"), imVideoCallViewElement.id = "im-video-call-view", imVideoCallViewElement.className = "im-video-call app-view", imVideoCallViewElement.innerHTML = "\n            <div class=\"im-video-call-stage\"><img class=\"im-video-call-avatar\" alt=\"\"><div class=\"im-video-call-avatar-fallback\" hidden><i class=\"fas fa-user\"></i></div><div class=\"im-video-call-name\"></div><div class=\"im-video-call-status\" role=\"status\">正在呼叫…</div></div>\n            <div class=\"im-video-call-captions\" aria-live=\"polite\"></div>\n            <div class=\"im-video-call-preview\"><video autoplay muted playsinline></video><div class=\"im-video-call-preview-label\">我的画面</div></div>\n            <div class=\"im-video-call-top\"><button type=\"button\" class=\"im-video-call-icon\" data-action=\"minimize\" aria-label=\"最小化\"><i class=\"fas fa-chevron-down\"></i></button><button type=\"button\" class=\"im-video-call-icon\" data-action=\"config\" aria-label=\"视频通话设置\"><i class=\"fas fa-cog\"></i></button></div>\n            <div class=\"im-video-call-bottom\"><div class=\"im-video-call-controls\">" + handleAction_11("mute", "静音") + handleAction_11("camera", "摄像头") + handleAction_11("flip", "翻转") + handleAction_11("reroll", "重回") + handleAction_11("hangup", "挂断", "hangup") + "</div><div class=\"im-video-call-input-row\"><input class=\"im-video-call-input\" type=\"text\" inputmode=\"text\" enterkeyhint=\"send\" autocomplete=\"off\" autocapitalize=\"sentences\" placeholder=\"输入消息…\"><button type=\"button\" class=\"im-video-call-send\" data-action=\"send\" aria-label=\"发送消息\" title=\"发送消息\"><i class=\"fas fa-arrow-up\" aria-hidden=\"true\"></i></button></div></div>\n            <div class=\"im-video-call-float\" data-action=\"restore\" role=\"button\" tabindex=\"0\"><i class=\"fas fa-video\"></i><div class=\"im-video-call-float-time\">00:00</div></div>\n            <div class=\"im-video-call-config\"><form class=\"im-video-call-config-card\"><h2>视频通话设置</h2><label>观察间隔<select name=\"observeSeconds\"><option value=\"5\">每 5 秒</option><option value=\"10\">每 10 秒</option><option value=\"20\">每 20 秒</option><option value=\"30\">每 30 秒</option></select></label><p class=\"im-video-call-config-hint\">仅在 Char 空闲时观察。间隔越短，识图接口调用越多。</p><h3>语音识别</h3><p class=\"im-video-call-config-hint\">使用兼容 /audio/transcriptions 的服务；不配置也能使用文字和画面通话。</p><label>接口地址<input name=\"endpoint\" type=\"url\" placeholder=\"https://api.example.com/v1/audio/transcriptions\"></label><label>API Key（如接口需要）<input name=\"apiKey\" type=\"password\" autocomplete=\"off\"></label><label>模型<input name=\"model\" type=\"text\" value=\"gpt-transcribe\" required></label><div class=\"im-video-call-config-actions\"><button type=\"button\" data-action=\"close-config\">取消</button><button type=\"submit\" class=\"primary\">保存</button></div></form></div>", (document.getElementById("app") || document.body).appendChild(imVideoCallViewElement), imVideoCallViewElement;
   }
   function handleAction_13(value_64, textContent_2) {
     if (!handleAction_15(value_64)) return;
@@ -144,41 +141,32 @@
       callTurnId: "video-" + Date.now() + "-" + ++value_89.sequence
     };
     value_89.messages.push(options_91);
-    if (!options_91.isSelf && options_91.text && !value_90.deferCaption) {
+    if (!options_91.isSelf && options_91.text) featureValue317(value_89, options_91, value_90.segments);
+    return options_91;
+  }
+  function featureValue317(featureValue318, featureValue319, featureValue320) {
+    const featureValue321 = document.createElement("div");
+    featureValue321.className = "im-video-call-line", featureValue321.dataset.callTurnId = featureValue319.callTurnId;
+    for (const featureValue322 of featureValue320 || [{
+      text: featureValue319.text,
+      translation: featureValue319.translationText
+    }]) {
       const element = document.createElement("div");
-      element.className = "im-video-call-line", element.dataset.callTurnId = options_91.callTurnId;
+      element.className = "im-video-call-segment";
       const element_92 = document.createElement("div");
-      element_92.className = "im-video-call-original", element_92.textContent = options_91.text, element.appendChild(element_92);
-      if (options_91.translationText) {
+      element_92.className = "im-video-call-original", element_92.textContent = featureValue322.text, element.appendChild(element_92);
+      if (featureValue322.translation) {
         const element_93 = document.createElement("div");
         element_93.className = "im-video-call-translation";
         const element_94 = document.createElement("span");
-        element_94.className = "im-video-call-translation-label", element_94.textContent = "译", element_93.append(element_94, document.createTextNode(options_91.translationText)), element.appendChild(element_93);
+        element_94.className = "im-video-call-translation-label", element_94.textContent = "译", element_93.append(element_94, document.createTextNode(featureValue322.translation)), element.appendChild(element_93);
       }
-      const imVideoCallCaptionsElement = value_89.view.querySelector(".im-video-call-captions");
-      imVideoCallCaptionsElement.appendChild(element), handleAction_22(value_89);
+      featureValue321.appendChild(element);
     }
-    return options_91;
-  }
-  function handleAction_21(value_95, value_96, value_97, value_98) {
-    if (!handleAction_15(value_95)) return;
-    const imVideoCallCaptionsElement_99 = value_95.view.querySelector(".im-video-call-captions");
-    let querySelector_100 = imVideoCallCaptionsElement_99.querySelector("[data-call-turn-id=\"" + value_96.callTurnId + "\"]");
-    if (value_98 || !querySelector_100) {
-      if (querySelector_100) querySelector_100.remove();
-      querySelector_100 = document.createElement("div"), querySelector_100.className = "im-video-call-line", querySelector_100.dataset.callTurnId = value_96.callTurnId, imVideoCallCaptionsElement_99.appendChild(querySelector_100);
-    }
-    const element_101 = document.createElement("div");
-    element_101.className = "im-video-call-segment";
-    const element_102 = document.createElement("div");
-    element_102.className = "im-video-call-original", element_102.textContent = value_97.text, element_101.appendChild(element_102);
-    if (value_97.translation) {
-      const element_103 = document.createElement("div");
-      element_103.className = "im-video-call-translation";
-      const element_104 = document.createElement("span");
-      element_104.className = "im-video-call-translation-label", element_104.textContent = "译", element_103.append(element_104, document.createTextNode(value_97.translation)), element_101.appendChild(element_103);
-    }
-    querySelector_100.appendChild(element_101), handleAction_22(value_95);
+    const featureValue323 = document.createElement("button");
+    featureValue323.type = "button", featureValue323.className = "im-video-call-read", featureValue323.textContent = "朗读", featureValue323.addEventListener("click", () => {
+      void handleAction_37(featureValue318, featureValue319, featureValue323);
+    }), featureValue321.appendChild(featureValue323), featureValue318.view.querySelector(".im-video-call-captions").appendChild(featureValue321), handleAction_22(featureValue318);
   }
   function handleAction_22(value_105) {
     if (!value_105.followCaptions) return;
@@ -193,6 +181,7 @@
   }
   function handleAction_23(value_107, value_108) {
     if (!value_108) return;
+    if (value_107.speech?.message === value_108) value_107.speech.controller.abort();
     value_107.messages = value_107.messages.filter(callValue372 => callValue372 !== value_108), value_107.view.querySelectorAll("[data-call-turn-id=\"" + value_108.callTurnId + "\"]").forEach(callValue373 => callValue373.remove());
   }
   function handleAction_24(value_111) {
@@ -217,9 +206,8 @@
     };
   }
   function handleAction_25(value_115, value_116, textContent_3) {
-    const imVideoCallPreviewVideoElement = value_115.view.querySelector(".im-video-call-preview video"),
-      imVideoCallPreviewImgElement = value_115.view.querySelector(".im-video-call-preview img");
-    imVideoCallPreviewVideoElement.srcObject = value_116 || null, imVideoCallPreviewVideoElement.hidden = !value_116, imVideoCallPreviewImgElement.hidden = true, imVideoCallPreviewVideoElement.classList.toggle("front", value_115.facing === "user" && value_115.source === "camera"), value_115.view.querySelector(".im-video-call-preview-label").textContent = textContent_3;
+    const imVideoCallPreviewVideoElement = value_115.view.querySelector(".im-video-call-preview video");
+    imVideoCallPreviewVideoElement.srcObject = value_116 || null, imVideoCallPreviewVideoElement.hidden = !value_116, imVideoCallPreviewVideoElement.classList.toggle("front", value_115.facing === "user"), value_115.view.querySelector(".im-video-call-preview-label").textContent = textContent_3;
     if (value_116) imVideoCallPreviewVideoElement.play()["catch"](() => {});
   }
   async function handleAction_26(value_118, ideal_2 = "user") {
@@ -268,7 +256,7 @@
     }
     handleAction_27(value_118), handleAction_17(cameraStream_120), value_118.cameraStream = value_123, value_123.getAudioTracks().forEach(value_128 => {
       value_128.enabled = !value_118.muted;
-    }), value_118.stream = value_123, value_118.source = "camera", value_118.facing = ideal_2, handleAction_25(value_118, value_123, "我的摄像头"), handleAction_28(value_118), handleAction_31(value_118), handleAction_44(value_118);
+    }), value_118.facing = ideal_2, handleAction_25(value_118, value_123, "我的摄像头"), handleAction_28(value_118), handleAction_31(value_118), handleAction_44(value_118);
   }
   function handleAction_27(value_129) {
     clearInterval(value_129.audioTimer), value_129.audioTimer = null;
@@ -282,8 +270,8 @@
   }
   function handleAction_28(value_131) {
     handleAction_27(value_131);
-    if (value_131.nativeScreen || value_131.muted || !window.MediaRecorder || !window.AudioContext && !window.webkitAudioContext) return;
-    const filter_132 = [...(value_131.cameraStream?.getAudioTracks() || []), ...(value_131.screenStream?.getAudioTracks() || [])].filter(value_139 => value_139.readyState === "live");
+    if (value_131.muted || !window.MediaRecorder || !window.AudioContext && !window.webkitAudioContext) return;
+    const filter_132 = value_131.cameraStream?.getAudioTracks().filter(featureValue324 => featureValue324.readyState === "live") || [];
     if (!filter_132.length) return;
     const value_133 = window.AudioContext || window.webkitAudioContext,
       audioContext_2 = new value_133(),
@@ -377,7 +365,6 @@
   }
   function handleAction_31(value_162) {
     clearInterval(value_162.visualTimer);
-    if (value_162.nativeScreen) return;
     let value_163 = null;
     value_162.visualTimer = setInterval(() => {
       if (!handleAction_15(value_162) || !value_162.connected || value_162.busy || value_162.speaking) return;
@@ -517,7 +504,7 @@
     }]), value_182;
   }
   async function handleAction_35(value_186, value_187, value_188 = false) {
-    if (!handleAction_15(value_186) || !value_186.connected || value_186.nativeScreen) return;
+    if (!handleAction_15(value_186) || !value_186.connected) return;
     if (value_186.busy) {
       if (!value_188 && String(value_187.transcript || "").trim()) {
         value_186.pendingTurns.push({
@@ -533,13 +520,13 @@
     let visualSummary_2 = value_188 ? value_187.visualSummary : "";
     try {
       handleAction_13(value_186, "Char 正在观察…");
-      if (!value_188 && (value_186.source === "screen" || value_186.cameraOn)) try {
+      if (!value_188 && value_186.cameraOn) try {
         frame_2 = handleAction_30(value_186), visualSummary_2 = await handleAction_32(value_186, frame_2);
       } catch (value_207) {
         if (!handleAction_15(value_186) || value_207.name === "AbortError") return;
         handleAction_14(value_186, "画面识别失败：" + (value_207.message || "识图不可用"));
       }
-      if (!handleAction_15(value_186) || value_186.nativeScreen || !transcript_2 && !visualSummary_2) return;
+      if (!handleAction_15(value_186) || !transcript_2 && !visualSummary_2) return;
       const callValue407 = !!visualSummary_2 && !value_186.hasObservedVisual;
       if (visualSummary_2) value_186.hasObservedVisual = true;
       const callValue408 = !!transcript_2 || value_188 || callValue407;
@@ -551,7 +538,7 @@
         value_195 = options[string_194.toLowerCase()] || string_194,
         callValue409 = value_186.messages.slice(-18).map(callValue410 => (callValue410.isSelf ? value_193 : value_186.friend.nickname) + ": " + callValue410.text + (callValue410.visualSummary ? " [visible: " + callValue410.visualSummary + "]" : "")).join("\n"),
         callValue411 = window.imApp?.getRecentContextMessages?.(value_186.friend)?.slice(-12).map(callValue412 => (callValue412.role === "user" ? value_193 : value_186.friend.nickname) + ": " + (callValue412.text || callValue412.content || "")).join("\n") || "",
-        callValue413 = "You are " + (value_186.friend.realName || value_186.friend.nickname || "Char") + " in a private video call with " + value_193 + ". Persona: " + (value_186.friend.persona || "natural conversation") + ". Relationship with User: " + (value_186.friend.relationship || "not specified") + ".\nRecent chat: " + callValue411 + "\nThis call: " + callValue409 + "\nUse only explicitly supplied live visual observations and recognized audio. Never claim to see phone content that User has not shared. " + (callValue408 ? "Give a brief spoken response this turn and set shouldSpeak=true. Include at least one nonempty text segment." : "If this passive visual observation does not warrant speech, set shouldSpeak=false and segments=[]. Avoid continuous narration.") + " If you speak, respond like a real call, usually with two to four short conversational sentences. Put each sentence in a separate segments entry; do not write a long description or repeat the frame. Write every text in Char's default language, " + value_195 + ". " + (value_3(string_194) ? "Every translation must be empty." : "Every translation must be an accurate, natural Simplified Chinese rendering of its text.") + " action and thought are brief Simplified Chinese and may be empty. Output JSON only: {\"shouldSpeak\":true,\"action\":\"\",\"thought\":\"\",\"segments\":[{\"text\":\"\",\"translation\":\"\"},{\"text\":\"\",\"translation\":\"\"}]}.",
+        callValue413 = "You are " + (value_186.friend.realName || value_186.friend.nickname || "Char") + " in a private video call with " + value_193 + ". Persona: " + (value_186.friend.persona || "natural conversation") + ". Relationship with User: " + (value_186.friend.relationship || "not specified") + ".\nRecent chat: " + callValue411 + "\nThis call: " + callValue409 + "\nUse only explicitly supplied live camera observations and the User's input. Do not claim to see anything beyond these observations. " + (callValue408 ? "Give a brief spoken response this turn and set shouldSpeak=true. Include at least one nonempty text segment." : "If this passive visual observation does not warrant speech, set shouldSpeak=false and segments=[]. Avoid continuous narration.") + " If you speak, respond like a real call, usually with two to four short conversational sentences. Put each sentence in a separate segments entry; do not write a long description or repeat the frame. Write every text in Char's default language, " + value_195 + ". " + (value_3(string_194) ? "Every translation must be empty." : "Every translation must be an accurate, natural Simplified Chinese rendering of its text.") + " action and thought are brief Simplified Chinese and may be empty. Output JSON only: {\"shouldSpeak\":true,\"action\":\"\",\"thought\":\"\",\"segments\":[{\"text\":\"\",\"translation\":\"\"},{\"text\":\"\",\"translation\":\"\"}]}.",
         callValue414 = "User said this turn: " + (transcript_2 || "nothing") + "\nVisible frame this turn: " + (visualSummary_2 || "unavailable or recognition failed") + (value_188 ? "\nRetry the last turn using the same evidence, without repeating the previous line." : ""),
         callValue415 = await callValue376(value_186, value_192, [{
           role: "system",
@@ -560,7 +547,7 @@
           role: "user",
           content: callValue414
         }], "text", value_188 ? "重新生成通话回复" : "生成通话回复", "通话回复");
-      if (!handleAction_15(value_186) || value_186.nativeScreen) return;
+      if (!handleAction_15(value_186)) return;
       const handleAction_33_202 = handleAction_33(callValue415);
       if (handleAction_33_202.shouldSpeak === false && !callValue408) {
         handleAction_14(value_186, "已识别画面，Char 正在聆听");
@@ -576,9 +563,9 @@
         translationText: translationText_2,
         actionText: handleAction_33_202.action,
         thoughtText: handleAction_33_202.thought,
-        visualSummary: visualSummary_2,
+          visualSummary: visualSummary_2,
         isSelf: false,
-        deferCaption: true
+        segments: handleAction_34_203
       });
       value_186.lastAiTurn = {
         message: message_2,
@@ -587,7 +574,7 @@
           visualSummary: visualSummary_2,
           frame: frame_2
         }
-      }, await handleAction_37(value_186, handleAction_34_203, message_2);
+      };
     } catch (value_212) {
       if (handleAction_15(value_186) && value_212.name !== "AbortError") {
         const callValue416 = value_212.message || "通话回复失败";
@@ -602,332 +589,71 @@
       }
     }
   }
-  function callValue417(items_216, value_217, value_218, callValue418) {
-    return new Promise(value_219 => {
-      const map_220 = items_216.map(value_228 => Math.max(1, value_228.text.length)),
-        reduce_221 = map_220.reduce((value_229, value_230) => value_229 + value_230, 0);
-      let count_222 = 1,
-        value_223 = map_220[0],
-        enabled_224 = false;
-      callValue418(0);
-      const value_225 = () => {
-          if (enabled_224) return;
-          enabled_224 = true, clearInterval(setInterval_227), value_217.removeEventListener("ended", value_225), value_217.removeEventListener("error", value_225), value_217.removeEventListener("pause", value_225);
-          if (value_218()) callValue418(items_216.length - 1);
-          value_219();
-        },
-        value_226 = () => {
-          if (!value_218() || value_217.ended || value_217.paused) {
-            value_225();
-            return;
-          }
-          const value_231 = Number.isFinite(value_217.duration) && value_217.duration > 0 ? value_217.duration : Math.max(2, reduce_221 * 0.16);
-          while (count_222 < items_216.length && value_217.currentTime >= value_231 * value_223 / reduce_221) {
-            callValue418(count_222), value_223 += map_220[count_222++];
-          }
-        };
-      value_217.addEventListener("ended", value_225, {
-        once: true
-      }), value_217.addEventListener("error", value_225, {
-        once: true
-      }), value_217.addEventListener("pause", value_225, {
-        once: true
-      });
-      const setInterval_227 = setInterval(value_226, 80);
-      value_226();
-    });
-  }
   async function handleAction_37(value_232, items_233, value_234) {
-    if (!handleAction_15(value_232)) return;
-    const value_235 = ++value_232.speechId,
-      value_236 = () => handleAction_15(value_232) && value_235 === value_232.speechId;
-    let callValue419 = 0;
-    const callValue420 = callValue421 => {
-      while (callValue419 <= callValue421 && value_236()) {
-        handleAction_21(value_232, value_234, items_233[callValue419], callValue419 === 0), callValue419++;
-      }
-    };
-    value_232.speaking = true;
-    if (value_232.recorder?.state === "recording") {
+    if (!handleAction_15(value_232) || !value_232.connected || value_232.speech || !value_232.messages.includes(items_233)) return;
+    const featureValue325 = new AbortController(),
+      {
+        signal: featureValue326
+      } = featureValue325;
+    value_232.speech = {
+      message: items_233,
+      controller: featureValue325
+    }, value_234.disabled = true, value_234.textContent = "朗读中…";
+    let featureValue327;
+    function featureValue328(featureValue329) {
+      featureValue327 = featureValue329, value_232.speaking = true, value_232.view.classList.add("speaking");
+      if (value_232.recorder?.state === "recording") {
       value_232.recorder.onstop = null;
-      try {
-        value_232.recorder.stop();
-      } catch (value_243) {}
-    }
-    value_232.view.classList.add("speaking");
-    const value_237 = value_244 => new Promise(value_245 => {
-        if (!window.speechSynthesis || !value_236()) return value_245(false);
         try {
-          const value_246 = new SpeechSynthesisUtterance(value_244);
-          value_246.lang = value_232.friend.language || "zh-CN", value_246.onend = () => value_245(true), value_246.onerror = () => value_245(false), window.speechSynthesis.speak(value_246);
-        } catch (value_247) {
-          value_245(false);
-        }
-      }),
-      value_238 = (async () => {
-        if (window.u2Tts?.prepareSpeech && window.u2Tts?.playAudioUrl) try {
-          handleAction_13(value_232, "Char 正在准备语音…");
-          const join_248 = items_233.map(value_251 => value_251.text).join(/^(zh|ja|ko)/i.test(value_232.friend.language || "zh") ? "" : " "),
-            value_249 = await window.u2Tts.prepareSpeech(join_248, value_232.friend, {
-              ignoreFriendToggle: true,
-              traceSource: "iMessage › 视频通话"
-            });
-          if (!value_236()) return;
-          const value_250 = await window.u2Tts.playAudioUrl(value_249);
-          if (!value_236()) {
-            window.u2Tts.stopPlayback?.();
-            return;
-          }
-          await callValue417(items_233, value_250, value_236, callValue420);
-          return;
-        } catch (value_252) {
-          if (!value_236()) return;
-          handleAction_13(value_232, window.speechSynthesis ? "Char 音色不可用，正在使用系统语音" : "语音播放失败，已显示字幕");
-        } else {
-          if (window.speechSynthesis) handleAction_13(value_232, "正在使用系统语音");
-        }
-        for (let count_253 = 0; count_253 < items_233.length && value_236(); count_253++) {
-          const value_254 = items_233[count_253];
-          callValue420(count_253);
-          const callValue422 = Date.now();
-          if (!(await value_237(value_254.text))) {
-            value_236() && (callValue420(items_233.length - 1), handleAction_14(value_232, "语音播放不可用，已显示字幕"));
-            return;
-          }
-          const callValue423 = Math.min(1800, Math.max(700, value_254.text.length * 45)),
-            callValue424 = callValue423 - (Date.now() - callValue422);
-          if (callValue424 > 0) await new Promise(callValue425 => setTimeout(callValue425, callValue424));
-        }
-      })();
-    let value_239;
-    const value_240 = new Promise(value_260 => {
-      value_239 = setTimeout(() => {
-        value_236() && (callValue420(items_233.length - 1), value_232.speechId++, window.u2Tts?.stopPlayback?.(), window.speechSynthesis?.cancel?.(), handleAction_14(value_232, "朗读超时，已恢复聆听")), value_260();
-      }, Math.min(90000, Math.max(35000, items_233.reduce((value_261, value_262) => value_261 + value_262.text.length, 0) * 450)));
-    });
-    let value_241;
-    const value_242 = new Promise(speechCancel_2 => {
-      value_241 = speechCancel_2, value_232.speechCancel = speechCancel_2;
-    });
-    try {
-      await Promise.race([value_238, value_240, value_242]);
-    } finally {
-      clearTimeout(value_239);
-      if (value_232.speechCancel === value_241) value_232.speechCancel = null;
-      value_232.speaking = false, value_232.view.classList.remove("speaking");
-      if (handleAction_15(value_232)) value_232.audioContext?.resume()["catch"](() => {});
-    }
-  }
-  function handleAction_38() {
-    if (!window.Capacitor?.isNativePlatform?.() || window.Capacitor.getPlatform?.() !== "android") return null;
-    if (!value_5) value_5 = window.Capacitor.registerPlugin("U2VideoCall");
-    return value_5;
-  }
-  async function handleAction_39(value_264) {
-    const handleAction_38_265 = handleAction_38();
-    if (!handleAction_38_265) return false;
-    const asr_2 = getVideoCallAsrConfig_2();
-    if (!asr_2.endpoint) throw new Error("请先在齿轮中配置语音识别");
-    const value_267 = window.getApiConfig?.() || window.apiConfig || {};
-    if (!value_267.endpoint || !value_267.apiKey || !value_267.model) throw new Error("请先配置聊天 API");
-    const vision_2 = window.u2ImageUnderstanding?.isConfigured?.() ? window.u2ImageUnderstanding.getActiveConfig() : {
-      endpoint: value_267.endpoint,
-      apiKey: value_267.apiKey,
-      model: value_267.model,
-      provider: value_267.provider,
-      useChatTransport: true
-    };
-    value_264.nativeListener = await handleAction_38_265.addListener("videoCallEvent", value_269 => handleAction_40(value_264, value_269));
-    try {
-      await handleAction_38_265.startScreen({
-        sessionId: value_264.id,
-        friendName: value_264.friend.realName || value_264.friend.nickname || "Char",
-        persona: value_264.friend.persona || "",
-        relationship: value_264.friend.relationship || "",
-        language: value_264.friend.language || "zh",
-        userName: window.userState?.name || "User",
-        api: {
-          endpoint: value_267.endpoint,
-          apiKey: value_267.apiKey,
-          model: value_267.model,
-          provider: value_267.provider,
-          maxTokens: value_267.maxTokens,
-          temperature: value_267.temperature
-        },
-        vision: vision_2,
-        asr: asr_2,
-        history: value_264.messages.slice(-12).map(value_270 => ({
-          text: value_270.text,
-          isSelf: value_270.isSelf
-        })),
-        tts: (() => {
-          try {
-            const value_271 = window.u2Tts?.getActiveConfig?.() || {},
-              value_272 = window.u2Tts?.resolveFriendTtsSettings?.(value_264.friend) || {};
-            return {
-              ...value_271,
-              voiceId: value_272.voiceId || value_271.voiceId || "",
-              speed: value_272.speed || 1
-            };
-          } catch (value_273) {
-            return {};
-          }
-        })(),
-        observeSeconds: value_264.observeSeconds,
-        muted: value_264.muted
-      });
-    } catch (value_274) {
-      value_264.nativeListener.remove(), value_264.nativeListener = null;
-      throw value_274;
-    }
-    return value_264.nativeScreen = true, value_264.source = "screen", handleAction_27(value_264), clearInterval(value_264.visualTimer), handleAction_17(value_264.cameraStream), value_264.cameraStream = null, value_264.view.querySelector(".im-video-call-preview video").hidden = true, value_264.view.querySelector(".im-video-call-preview-label").textContent = "正在共享手机屏幕", handleAction_44(value_264), true;
-  }
-  function applyNativeApiCall(event) {
-    const purposes = {
-        text: "生成通话回复",
-        vision: "识别画面",
-        asr: "语音转文字",
-        tts: "合成语音"
-      },
-      trace = purposes[event.service];
-    if (!trace || !Number.isFinite(event.startedAt) || typeof event.callId !== "string") return;
-    const reason = nativeApiTraces.get(event.callId) || window.u2ApiConsole?.start({
-      service: event.service,
-      source: "iMessage › Android 屏幕共享",
-      purpose: trace,
-      provider: event.provider,
-      model: event.model
-    }, null, null, {
-      id: "native-" + event.callId,
-      startedAt: event.startedAt
-    });
-    if (event.duration == null) {
-      if (reason) nativeApiTraces.set(event.callId, reason);
-    } else {
-      nativeApiTraces["delete"](event.callId);
-      if (event.httpStatus) reason?.response({
-        status: event.httpStatus,
-        ok: event.httpStatus < 400
-      }, event.duration);
-      reason?.payload(event.usage);
-      const error = ["timeout", "cancelled", "network", "invalid", "service"].includes(event.reason) ? event.reason : "";
-      reason?.finish(error, event.duration);
-    }
-  }
-  async function drainNativeApiCalls() {
-    if (isDrainingNativeCalls || !window.u2ApiConsole) return;
-    isDrainingNativeCalls = true;
-    try {
-      const events = await handleAction_38()?.drainApiCalls();
-      events?.events?.length && (await window.u2ApiConsole.syncJournal()["catch"](() => {}), events.events.forEach(applyNativeApiCall));
-    } catch (purpose) {} finally {
-      isDrainingNativeCalls = false;
-    }
-  }
-  function handleAction_40(value_275, value_276) {
-    if (!handleAction_15(value_275) || !value_276 || String(value_276.sessionId || "") !== value_275.id) return;
-    if (value_276.type === "api-call") {
-      applyNativeApiCall(value_276);
-      return;
-    }
-    if (value_276.id && value_275.seenNative.has(value_276.id)) return;
-    if (value_276.id) value_275.seenNative.add(value_276.id);
-    if (value_276.type === "user") {
-      const handleAction_20_277 = handleAction_20(value_275, {
-        isSelf: true,
-        text: value_276.text
-      });
-      if (handleAction_20_277) handleAction_20_277.nativeId = value_276.id;
-    }
-    if (value_276.type === "turn") {
-      if (value_276.reroll) {
-        const callValue426 = value_276.replaceId ? value_275.messages.find(callValue427 => callValue427.nativeId === value_276.replaceId) : value_275.lastAiTurn?.message;
-        handleAction_23(value_275, callValue426);
+        value_232.recorder.stop();
+      } catch (featureValue330) {}
       }
-      const message_3 = handleAction_20(value_275, {
-        text: value_276.text,
-        translationText: value_276.translation,
-        actionText: value_276.action,
-        thoughtText: value_276.thought,
-        visualSummary: value_276.visualSummary,
-        isSelf: false,
-        deferCaption: true
-      });
-      if (message_3) message_3.nativeId = value_276.id;
-      value_275.lastAiTurn = {
-        message: message_3,
-        native: true
+    }
+    const featureValue331 = new Promise(featureValue332 => {
+        featureValue326.addEventListener("abort", () => {
+          featureValue327?.(), featureValue332();
+        }, {
+          once: true
+        });
+      }),
+      featureValue333 = setTimeout(() => {
+        featureValue325.abort();
+        if (!value_232.busy) handleAction_14(value_232, "朗读超时，已恢复聆听");
+      }, Math.min(90000, Math.max(35000, items_233.text.length * 450))),
+      featureValue334 = async () => {
+        const featureValue335 = window.u2Tts;
+        if (featureValue335?.prepareSpeech && featureValue335?.playAudioUrl) try {
+          const featureValue336 = await featureValue335.prepareSpeech(items_233.text, value_232.friend, {
+            ignoreFriendToggle: true,
+              traceSource: "iMessage › 视频通话"
+          });
+          if (featureValue326.aborted) return;
+          featureValue328(() => featureValue335.stopPlayback?.());
+          const featureValue337 = await featureValue335.playAudioUrl(featureValue336, true);
+          if (!featureValue337?.error) return;
+        } catch (value_252) {
+          if (featureValue326.aborted) return;
+        }
+        if (featureValue326.aborted) return;
+        const featureValue338 = window.speechSynthesis;
+        if (!featureValue338) throw new Error("语音播放不可用");
+        const featureValue339 = new SpeechSynthesisUtterance(items_233.text);
+        featureValue339.lang = value_232.friend.language || "zh-CN", featureValue328(() => featureValue338.cancel()), await new Promise((featureValue340, featureValue341) => {
+          featureValue339.onend = featureValue340, featureValue339.onerror = () => featureValue341(new Error("语音播放不可用")), featureValue338.speak(featureValue339);
+        });
       };
-    }
-    if (value_276.type === "caption") {
-      const result_279 = value_275.messages.find(value_280 => value_280.nativeId === value_276.turnId);
-      if (result_279) handleAction_21(value_275, result_279, {
-        text: value_276.text,
-        translation: value_276.translation
-      }, value_276.index === 0);
-    }
-    if (value_276.type === "status") handleAction_13(value_275, value_276.message);
-    if (value_276.type === "error") handleAction_13(value_275, value_276.message || "共享异常");
-    if (value_276.type === "stopped") handleAction_42(value_275, true);
-    if (value_276.type === "preview" && value_276.image) {
-      const imVideoCallPreviewImgElement_281 = value_275.view.querySelector(".im-video-call-preview img");
-      imVideoCallPreviewImgElement_281.src = value_276.image, imVideoCallPreviewImgElement_281.hidden = false;
-    }
-  }
-  async function handleAction_41(value_282, value_283 = false) {
-    if (!value_282.nativeScreen) return;
-    await drainNativeApiCalls();
     try {
-      const value_284 = await handleAction_38()?.drainEvents({
-        sessionId: value_282.id
-      });
-      (value_284?.events || []).forEach(value_285 => {
-        if (!value_283 || value_285.type !== "stopped") handleAction_40(value_282, value_285);
-      });
-    } catch (value_286) {}
-  }
-  async function handleAction_42(value_287, value_288 = false) {
-    if (!value_287.nativeScreen || value_287.stoppingNativeScreen) return;
-    value_287.stoppingNativeScreen = true, await handleAction_41(value_287, true), value_287.nativeScreen = false;
-    if (!value_288) try {
-      await handleAction_38()?.stopScreen({
-        sessionId: value_287.id
-      });
-    } catch (value_289) {}
-    for (const callValue428 of nativeApiTraces.values()) callValue428.finish("cancelled");
-    nativeApiTraces.clear(), value_287.nativeListener?.remove(), value_287.nativeListener = null, handleAction_15(value_287) && (handleAction_13(value_287, "共享已停止"), await handleAction_26(value_287, value_287.facing)["catch"](callValue429 => handleAction_13(value_287, callValue429.message))), value_287.stoppingNativeScreen = false;
-  }
-  async function handleAction_43(value_291) {
-    if (value_291.nativeScreen) {
-      await handleAction_42(value_291);
-      return;
+      await Promise.race([featureValue334(), featureValue331]);
+    } catch (featureValue342) {
+      if (!featureValue326.aborted && !value_232.busy) handleAction_14(value_232, featureValue342.message || "语音播放不可用");
+    } finally {
+      clearTimeout(featureValue333), value_232.speech = null, value_232.speaking = false, value_234.disabled = false, value_234.textContent = "朗读";
+      if (handleAction_15(value_232)) value_232.view.classList.remove("speaking");
     }
-    if (value_291.source === "screen") {
-      handleAction_17(value_291.screenStream), value_291.screenStream = null, await handleAction_26(value_291, value_291.facing);
-      return;
-    }
-    if (await handleAction_39(value_291)) return;
-    if (!navigator.mediaDevices?.getDisplayMedia) {
-      handleAction_10("当前浏览器不支持屏幕共享");
-      return;
-    }
-    const screenStream_2 = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
-      audio: true
-    });
-    if (!handleAction_15(value_291)) {
-      handleAction_17(screenStream_2);
-      return;
-    }
-    handleAction_17(value_291.cameraStream?.getVideoTracks ? new MediaStream(value_291.cameraStream.getVideoTracks()) : null), value_291.screenStream = screenStream_2, value_291.source = "screen", handleAction_25(value_291, screenStream_2, screenStream_2.getAudioTracks().length ? "共享屏幕与声音" : "共享屏幕（仅麦克风）"), screenStream_2.getVideoTracks()[0]?.addEventListener("ended", () => {
-      if (handleAction_15(value_291) && value_291.source === "screen") handleAction_43(value_291)["catch"](() => {});
-    }, {
-      once: true
-    }), handleAction_28(value_291), handleAction_31(value_291), handleAction_44(value_291);
   }
   function handleAction_44(value_293) {
     const view_294 = value_293.view;
-    view_294.querySelector("[data-action=\"mute\"]").classList.toggle("active", value_293.muted), view_294.querySelector("[data-action=\"camera\"]").classList.toggle("active", !value_293.cameraOn), view_294.querySelector("[data-action=\"share\"]").classList.toggle("active", value_293.source === "screen"), view_294.querySelector("[data-action=\"flip\"]").disabled = value_293.source !== "camera" || !value_293.cameraOn, view_294.querySelector("[data-action=\"camera\"]").disabled = value_293.source !== "camera", view_294.querySelector("[data-action=\"share\"]").disabled = !handleAction_38() && !navigator.mediaDevices?.getDisplayMedia;
+    view_294.querySelector("[data-action=\"mute\"]").classList.toggle("active", value_293.muted), view_294.querySelector("[data-action=\"camera\"]").classList.toggle("active", !value_293.cameraOn), view_294.querySelector("[data-action=\"flip\"]").disabled = !value_293.cameraOn;
   }
   async function handleAction_45(value_295) {
     const options_296 = {
@@ -969,17 +695,7 @@
   }
   async function handleAction_46(value_305) {
     if (!handleAction_15(value_305)) return;
-    if (value_305.nativeScreen) await handleAction_41(value_305);
-    value_305.ended = true, value_305.speechId++, value_305.speechCancel?.(), clearInterval(value_305.clockTimer), clearInterval(value_305.visualTimer), clearTimeout(value_305.dialTimer), value_305.controller.abort(), handleAction_27(value_305), handleAction_17(value_305.cameraStream), handleAction_17(value_305.screenStream);
-    if (value_305.nativeScreen) try {
-      await handleAction_38()?.stopScreen({
-        sessionId: value_305.id
-      });
-    } catch (value_306) {}
-    for (const callValue430 of nativeApiTraces.values()) callValue430.finish("cancelled");
-    nativeApiTraces.clear(), value_305.nativeListener?.remove(), window.u2Tts?.stopPlayback?.();
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    value_305.inputCleanup?.(), value_305.captionCleanup?.(), value_305.view.classList.remove("active", "minimized", "speaking"), value_305.view.style.display = "none";
+    value_305.ended = true, value_305.speech?.controller.abort(), clearInterval(value_305.clockTimer), clearInterval(value_305.visualTimer), clearTimeout(value_305.dialTimer), value_305.controller.abort(), handleAction_27(value_305), handleAction_17(value_305.cameraStream), value_305.view.querySelector(".im-video-call-preview video").srcObject = null, value_305.inputCleanup?.(), value_305.captionCleanup?.(), value_305.view.classList.remove("active", "minimized", "speaking"), value_305.view.style.display = "none";
     if (window.closeView) window.closeView(value_305.view);
     value_4 = null;
     try {
@@ -992,12 +708,12 @@
     if (!handleAction_15(value_308) || value_308.connected) return;
     try {
       await handleAction_26(value_308);
-      if (!handleAction_15(value_308)) return;
+        if (!handleAction_15(value_308)) return;
       value_308.connected = true, value_308.view.querySelector(".im-video-call-input-row").hidden = false, value_308.clockTimer = setInterval(() => {
         if (!handleAction_15(value_308)) return;
         value_308.seconds++;
         const textContent_4 = handleAction_16(value_308.seconds);
-        if (!value_308.busy && !value_308.nativeScreen && Date.now() >= (value_308.statusUntil || 0)) handleAction_13(value_308, textContent_4);
+        if (!value_308.busy && Date.now() >= (value_308.statusUntil || 0)) handleAction_13(value_308, textContent_4);
         value_308.view.querySelector(".im-video-call-float-time").textContent = textContent_4;
       }, 1000), handleAction_13(value_308, "00:00");
     } catch (value_310) {
@@ -1174,16 +890,11 @@
         }
         if (action_348 === "accept") return handleAction_47(value_345);
         if (!value_345.connected) return;
-        if (action_348 === "share") return await handleAction_43(value_345);
         if (action_348 === "flip") return await handleAction_26(value_345, value_345.facing === "user" ? "environment" : "user");
         if (action_348 === "mute") {
           value_345.muted = !value_345.muted, value_345.cameraStream?.getAudioTracks().forEach(value_349 => {
             value_349.enabled = !value_345.muted;
-          });
-          if (value_345.nativeScreen) await handleAction_38()?.setMuted({
-            muted: value_345.muted
-          });else handleAction_28(value_345);
-          handleAction_44(value_345);
+          }), handleAction_28(value_345), handleAction_44(value_345);
           return;
         }
         if (action_348 === "camera") {
@@ -1196,13 +907,6 @@
         }
         if (action_348 === "reroll") {
           if (value_345.busy) return handleAction_10("请等待当前回复完成");
-          if (value_345.nativeScreen) {
-            if (!value_345.lastAiTurn?.native) return handleAction_10("还没有可重回的回复");
-            await handleAction_38()?.reroll({
-              sessionId: value_345.id
-            });
-            return;
-          }
           if (!value_345.lastAiTurn?.evidence) return handleAction_10("还没有可重回的回复");
           return handleAction_35(value_345, value_345.lastAiTurn.evidence, true);
         }
@@ -1213,11 +917,7 @@
           imVideoCallInputElement_351.value = "", handleAction_20(value_345, {
             text: text_5,
             isSelf: true
-          });
-          if (value_345.nativeScreen) await handleAction_38()?.sendText({
-            sessionId: value_345.id,
-            text: text_5
-          });else await handleAction_35(value_345, {
+          }), await handleAction_35(value_345, {
             transcript: text_5
           });
         }
@@ -1233,16 +933,7 @@
           apiKey: currentTarget_355.elements.apiKey.value,
           model: currentTarget_355.elements.model.value,
           observeSeconds: currentTarget_355.elements.observeSeconds.value
-        }), value_345.observeSeconds = handleAction_8();
-        if (value_345.nativeScreen) try {
-          await handleAction_38()?.setObserveSeconds({
-            sessionId: value_345.id,
-            observeSeconds: value_345.observeSeconds
-          });
-        } catch (value_356) {
-          handleAction_10("当前原生共享会沿用旧频率，下次共享生效");
-        }
-        view_346.querySelector(".im-video-call-config").classList.remove("open"), handleAction_10("视频通话设置已保存");
+        }), value_345.observeSeconds = handleAction_8(), view_346.querySelector(".im-video-call-config").classList.remove("open"), handleAction_10("视频通话设置已保存");
       } catch (value_357) {
         handleAction_10(value_357.message);
       }
@@ -1254,7 +945,6 @@
     if (document.getElementById("voice-call-view")?.classList.contains("active")) return handleAction_10("请先结束当前语音通话");
     const view_2 = handleAction_12(),
       options_361 = {
-        id: "video-" + Date.now(),
         friend: friend_2,
         view: view_2,
         incoming: incoming_2,
@@ -1266,25 +956,22 @@
         messages: [],
         pendingTurns: [],
         facing: "user",
-        source: "camera",
         cameraOn: true,
         muted: false,
         busy: false,
         speaking: false,
-        nativeScreen: false,
-        seenNative: new Set(),
+        speech: null,
         controller: new AbortController(),
         observeSeconds: handleAction_8(),
         lastVisualTurn: Date.now(),
         initialVisualTurn: false,
-        speechId: 0,
         followCaptions: true,
         lastCaptionInteraction: 0
       };
     value_4 = options_361, view_2.classList.add("active"), view_2.classList.remove("minimized", "speaking"), view_2.style.display = "flex";
     if (window.openView) window.openView(view_2);
     const imVideoCallAvatarElement = view_2.querySelector(".im-video-call-avatar");
-    imVideoCallAvatarElement.src = friend_2.avatarUrl || "", imVideoCallAvatarElement.hidden = !friend_2.avatarUrl, view_2.querySelector(".im-video-call-avatar-fallback").hidden = !!friend_2.avatarUrl, view_2.querySelector(".im-video-call-name").textContent = friend_2.nickname || friend_2.realName || "Char", view_2.querySelector(".im-video-call-captions").replaceChildren(), options_361.captionCleanup = handleAction_24(options_361), view_2.querySelector(".im-video-call-input").value = "", view_2.querySelector(".im-video-call-config").classList.remove("open"), view_2.querySelector(".im-video-call-input-row").hidden = true, view_2.querySelector(".im-video-call-preview img").hidden = true, view_2.querySelector(".im-video-call-preview video").hidden = true;
+    imVideoCallAvatarElement.src = friend_2.avatarUrl || "", imVideoCallAvatarElement.hidden = !friend_2.avatarUrl, view_2.querySelector(".im-video-call-avatar-fallback").hidden = !!friend_2.avatarUrl, view_2.querySelector(".im-video-call-name").textContent = friend_2.nickname || friend_2.realName || "Char", view_2.querySelector(".im-video-call-captions").replaceChildren(), options_361.captionCleanup = handleAction_24(options_361), view_2.querySelector(".im-video-call-input").value = "", view_2.querySelector(".im-video-call-config").classList.remove("open"), view_2.querySelector(".im-video-call-input-row").hidden = true, view_2.querySelector(".im-video-call-preview video").hidden = true;
     const dataActionAcceptElement = view_2.querySelector("[data-action=\"accept\"]");
     if (dataActionAcceptElement) dataActionAcceptElement.remove();
     if (incoming_2) {
@@ -1293,13 +980,5 @@
       element_362.type = "button", element_362.dataset.action = "accept", element_362.className = "im-video-call-control", element_362.innerHTML = "<span class=\"im-video-call-icon\" style=\"background:#34c759\"><i class=\"fas fa-phone\"></i></span><span>接听</span>", view_2.querySelector(".im-video-call-controls").prepend(element_362);
     } else handleAction_13(options_361, "正在呼叫…"), options_361.dialTimer = setTimeout(() => handleAction_47(options_361), 1300);
     handleAction_51(options_361), handleAction_44(options_361);
-  }, document.addEventListener("DOMContentLoaded", drainNativeApiCalls, {
-    once: true
-  });
-  function refreshVideoCall() {
-    if (value_4?.nativeScreen) void handleAction_41(value_4);else void drainNativeApiCalls();
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshVideoCall();
-  }), window.addEventListener("focus", refreshVideoCall);
+  };
 })();

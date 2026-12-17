@@ -1,7 +1,4 @@
-(
-    window.u2OnStorageReady ||
-    ((callback) => document.addEventListener('DOMContentLoaded', callback))
-)(() => {
+(window.u2OnStorageReady || (callback => document.addEventListener("DOMContentLoaded", callback)))(() => {
     const {
         apiConfig: apiConfig_2,
         userState: userState_2,
@@ -32,56 +29,148 @@
         msgContextOverlay = document.getElementById('msg-context-overlay'),
         msgContextMenu = document.getElementById('msg-context-menu'),
         value_7 = new Map();
-    if (chatsContent) {
-        let startX, startY;
-        const startPress = (e_2) => {
-                if (window.imData.batchSelectMode) return;
-                const row = e_2.target.closest('.chat-row');
-                if (!row || row.classList.contains('unblock-request-row')) return;
+  function featureValue126(featureValue127, featureValue128, featureValue129) {
+    const featureValue130 = {
+        id: featureValue129.id || null,
+        timestamp: featureValue129.timestamp || featureValue128.getAttribute("data-timestamp") || null
+      },
+      featureValue131 = JSON.stringify([featureValue127.id, featureValue130.id, featureValue130.id ? null : featureValue130.timestamp]),
+      featureValue132 = value_7.get(featureValue131) || {
+        visible: !!featureValue129.showTranslation,
+        savedVisible: !!featureValue129.showTranslation,
+        task: Promise.resolve()
+      },
+      featureValue133 = !featureValue132.visible;
+    featureValue132.visible = featureValue133, value_7.set(featureValue131, featureValue132);
+    const featureValue134 = featureValue128.closest(".ins-chat-messages"),
+      featureValue135 = (featureValue136, featureValue137) => {
+        window.imChat.setChatBubbleTranslation(featureValue136?.querySelector(".chat-bubble"), featureValue137, featureValue129.translation,featureValue127);
+      };
+    featureValue135(featureValue128, featureValue133);
+    const featureValue138 = featureValue139 => {
+        if (featureValue139) featureValue139.showTranslation = featureValue133;
+      },
+      featureValue140 = featureValue132.task.then(async () => {
+        let featureValue141 = false;
+        try {
+          featureValue141 = window.imApp.updateFriendMessage ? await window.imApp.updateFriendMessage(featureValue127.id, featureValue130, featureValue138, {
+            silent: true
+          }) : await commitMainFriendChange(featureValue127, featureValue142 => {
+            featureValue138(window.imChat.getContextMenuMessage(featureValue128, featureValue142));
+          }, {
+            silent: true
+          });
+        } catch (featureValue143) {
+          console.warn("[iMessage] Failed to save translation visibility", featureValue143);
+        }
+        if (featureValue141) featureValue132.savedVisible = featureValue133;
+        if (featureValue132.task !== featureValue140) return;
+        value_7["delete"](featureValue131);
+        const featureValue144 = featureValue128.isConnected ? featureValue128 : window.imChat.findMessageRow?.(featureValue134, featureValue130);
+        featureValue135(featureValue144, featureValue132.savedVisible);
+        if (!featureValue141) window.showToast?.("翻译状态保存失败");
+      });
+    return featureValue132.task = featureValue140, featureValue140;
+  }
+  if (chatsContent) {
+    const featureValue145 = 350,
+      featureValue147 = 10;
+    let featureValue148 = null,
+      featureValue149 = null,
+      featureValue150 = 0;
+    const featureValue151 = () => {
                 if (window.imData.longPressTimer) clearTimeout(window.imData.longPressTimer);
-                startX = e_2.type.includes('touch') ? e_2.touches[0].clientX : e_2.clientX;
-                startY = e_2.type.includes('touch') ? e_2.touches[0].clientY : e_2.clientY;
-                window.imData.longPressTimer = setTimeout(() => {
-                    window.imData.longPressTimer = null;
-                    window.imData.suppressCardClickUntil = Date.now() + 800;
-                    window.imChat.showContextMenu(row, e_2);
-                }, 350);
-            },
-            value_22 = (value_25) => {
-                window.imData.longPressTimer &&
-                    (clearTimeout(window.imData.longPressTimer),
-                    (window.imData.longPressTimer = null));
-            },
-            movePress = (e_3) => {
-                if (!window.imData.longPressTimer) return;
-                const currentX = e_3.type.includes('mouse') ? e_3.clientX : e_3.touches[0].clientX,
-                    currentY = e_3.type.includes('mouse') ? e_3.clientY : e_3.touches[0].clientY;
-                (Math.abs(currentX - startX) > 10 || Math.abs(currentY - startY) > 10) &&
-                    value_22();
-            };
-        chatsContent.addEventListener('touchstart', startPress, {
-            passive: true,
-        });
-        chatsContent.addEventListener('touchend', value_22);
-        chatsContent.addEventListener('touchcancel', value_22);
-        chatsContent.addEventListener('touchmove', movePress, {
-            passive: true,
-        });
-        chatsContent.addEventListener('mousedown', startPress);
-        chatsContent.addEventListener('mouseup', value_22);
-        chatsContent.addEventListener('mouseleave', value_22);
-        chatsContent.addEventListener('scroll', value_22, true);
-        document.addEventListener('mouseup', value_22);
-        window.addEventListener('blur', value_22);
-        chatsContent.addEventListener('mousemove', movePress);
+        window.imData.longPressTimer = null, featureValue148 = null;
+      },
+      featureValue152 = featureValue153 => featureValue153.touches?.[0] || featureValue153.changedTouches?.[0] || featureValue153,
+      featureValue154 = featureValue155 => {
+        if (featureValue155.isPrimary === false || featureValue155.touches?.length > 1) {
+          featureValue151();
+          return;
+        }
+        if (featureValue155.type === "mousedown" && Date.now() - featureValue150 < 700) return;
+        featureValue149 = null;
+      };
+    window.addEventListener("click", featureValue156 => {
+      if (!featureValue149 || featureValue156.detail === 0 || featureValue156.isTrusted === false) return;
+      if (featureValue149.id != null && featureValue156.pointerId > 0 && featureValue156.pointerId !== featureValue149.id) return;
+      featureValue149 = null, featureValue156.preventDefault(), featureValue156.stopImmediatePropagation();
+    }, true);
+    const startPress = e_2 => {
+        if (featureValue148) featureValue151();
+        if (window.imData.batchSelectMode || e_2.type === "pointerdown" && e_2.isPrimary === false) return;
+        if (e_2.touches?.length > 1) return;
+        if ((e_2.type === "mousedown" || e_2.type === "pointerdown" && e_2.pointerType === "mouse") && e_2.button !== 0) return;
+        if (e_2.type === "touchstart") featureValue150 = Date.now();
+        if (e_2.type === "mousedown" && Date.now() - featureValue150 < 700) return;
+        const row = e_2.target.closest?.(".chat-row");
+                if (!row || row.classList.contains('unblock-request-row')) return;
+        const featureValue157 = featureValue152(e_2);
+        if (!featureValue157) return;
+        const featureValue159 = featureValue145,
+          featureValue160 = window.performance?.now(),
+          featureValue161 = {
+            pointerId: e_2.pointerId,
+            x: featureValue157.clientX,
+            y: featureValue157.clientY
+          };
+        featureValue148 = featureValue161, window.imData.longPressTimer = setTimeout(() => {
+          if (featureValue148 !== featureValue161) return;
+          if (!row.isConnected || window.imData.batchSelectMode) return featureValue151();
+          window.imData.longPressTimer = null, featureValue148 = null, window.imChat.showContextMenu(row, {
+            startedAt: featureValue160
+          }) !== false && (featureValue149 = {
+            id: featureValue161.pointerId
+          });
+        }, featureValue159);
+      },
+      value_22 = value_25 => {
+        if (!featureValue148 || value_25.pointerId != null && value_25.pointerId !== featureValue148.pointerId) return;
+        if (value_25.touches?.length > 1) return featureValue151();
+        const featureValue162 = featureValue152(value_25);
+        if (!featureValue162 || Math.abs(featureValue162.clientX - featureValue148.x) > featureValue147 || Math.abs(featureValue162.clientY - featureValue148.y) > featureValue147) featureValue151();
+      },
+      movePress = e_3 => {
+        if (featureValue148 && e_3.pointerId != null && e_3.pointerId !== featureValue148.pointerId) return;
+        featureValue151();
+      };
+    window.PointerEvent ? (window.addEventListener("pointerdown", featureValue154, {
+      capture: true,
+      passive: true
+    }), chatsContent.addEventListener("pointerdown", startPress, {
+      passive: true
+    }), chatsContent.addEventListener("pointermove", value_22, {
+      passive: true
+    }), window.addEventListener("pointerup", movePress, {
+      passive: true
+    }), window.addEventListener("pointercancel", movePress, {
+      passive: true
+    }), chatsContent.addEventListener("pointerleave", movePress, {
+      passive: true
+    })) : (window.addEventListener("touchstart", featureValue154, {
+      capture: true,
+      passive: true
+    }), window.addEventListener("mousedown", featureValue154, true), chatsContent.addEventListener("touchstart", startPress, {
+      passive: true
+    }), chatsContent.addEventListener("touchmove", value_22, {
+      passive: true
+    }), window.addEventListener("touchend", movePress, {
+      passive: true
+    }), window.addEventListener("touchcancel", featureValue151, {
+      passive: true
+    }), chatsContent.addEventListener("mousedown", startPress), chatsContent.addEventListener("mousemove", value_22), window.addEventListener("mouseup", movePress), chatsContent.addEventListener("mouseleave", featureValue151));
+    chatsContent.addEventListener("scroll", featureValue151, {
+      capture: true,
+      passive: true
+    });
         chatsContent.addEventListener('contextmenu', (event_29) => {
             event_29.target.closest('.chat-row') && event_29.preventDefault();
         });
-        chatsContent.addEventListener('click', async (e_4) => {
+    chatsContent.addEventListener("click", async e_4 => {
             const selection = window.getSelection();
             if (selection && selection.toString().trim().length > 0) return;
             const bubble = e_4.target.closest('.chat-bubble');
-            if (bubble) {
+      if (bubble) {
                 if (bubble.querySelector('.chat-image-bubble-img')) return;
                 if (bubble.classList.contains('pay-transfer-bubble')) return;
                 if (bubble.classList.contains('group-red-packet-bubble')) return;
@@ -90,67 +179,13 @@
                 if (bubble.classList.contains('sticker-bubble')) return;
                 if (bubble.classList.contains('voice-call-record-bubble')) return;
                 const row_2 = bubble.closest('.chat-row');
-                if (!row_2) return;
-                const ts_2 = row_2.getAttribute('data-timestamp');
-                if (ts_2 && window.imData.currentActiveFriend) {
-                    const id_33 = window.imData.currentActiveFriend.id,
-                        liveFriend =
-                            (window.imData.friends || []).find(
-                                (value_35) => String(value_35.id) === String(id_33),
-                            ) || window.imData.currentActiveFriend,
-                        msg = (liveFriend.messages || []).find(
-                            (m_2) => String(m_2.timestamp) === String(ts_2),
-                        );
-                    if (msg && msg.translation) {
-                        const showTranslation_2 = !msg.showTranslation,
-                            translation_37 = msg.translation,
-                            value_38 = id_33 + ':' + (msg.id || ts_2),
-                            value_39 = (value_7.get(value_38) || 0) + 1,
-                            showTranslation_3 = !!msg.showTranslation;
-                        value_7.set(value_38, value_39);
-                        msg.showTranslation = showTranslation_2;
-                        window.imChat.setChatBubbleTranslation(bubble, showTranslation_2, translation_37, liveFriend);
-                        const value_41 = window.imApp.updateFriendMessage
-                            ? await window.imApp.updateFriendMessage(
-                                  id_33,
-                                  {
-                                      id: msg.id || null,
-                                      timestamp: ts_2 || null,
-                                  },
-                                  (value_42) => {
-                                      if (!value_42) return;
-                                      value_42.showTranslation = showTranslation_2;
-                                  },
-                                  {
-                                      silent: true,
-                                  },
-                              )
-                            : await commitMainFriendChange(
-                                  liveFriend,
-                                  (value_43) => {
-                                      if (!Array.isArray(value_43.messages)) return;
-                                      const result_44 = value_43.messages.find(
-                                          (message_45) =>
-                                              String(message_45.timestamp) === String(ts_2),
-                                      );
-                                      if (!result_44) return;
-                                      result_44.showTranslation = showTranslation_2;
-                                  },
-                                  {
-                                      silent: true,
-                                  },
-                              );
-                        if (value_7.get(value_38) !== value_39) return;
-                        !value_41
-                            ? ((msg.showTranslation = showTranslation_3),
-                              window.imChat.setChatBubbleTranslation(bubble, showTranslation_3, translation_37, liveFriend),
-                              window.showToast?.('翻译状态保存失败'))
-                            : value_7['delete'](value_38);
-                    }
-                }
-            }
-        });
-    }
+        if (!row_2) return;
+        const featureValue178 = window.imData.currentActiveFriend,
+          featureValue179 = window.imChat.getContextMenuMessage(row_2, featureValue178);
+        if (featureValue179?.translation) await featureValue126(featureValue178, row_2, featureValue179);
+      }
+    });
+  }
     msgContextOverlay &&
         msgContextOverlay.addEventListener('click', (e) => {
             if (e.target === msgContextOverlay) window.imChat.closeContextMenu();
@@ -165,28 +200,12 @@
             '.active-chat-interface[style*="display: flex"], .active-chat-interface[style*="display:flex"]',
         );
     }
-    function prepareReplyFromCurrentContextRow() {
+  function prepareReplyFromCurrentContextRow() {
         const row_3 = window.imData.currentActiveRow;
         if (!row_3) return false;
-        const messageId_2 = String(row_3.getAttribute('data-message-id') || '').trim(),
-            messageTimestamp = String(row_3.getAttribute('data-timestamp') || '').trim(),
-            activeFriend = window.imData.currentActiveFriend,
-            sourceMessages = Array.isArray(activeFriend?.messages) ? activeFriend.messages : [],
-            sourceMessage = window.imDataUtils?.findMessageByReference
-                ? window.imDataUtils.findMessageByReference(
-                      sourceMessages,
-                      messageId_2,
-                      messageTimestamp,
-                  )
-                : sourceMessages.find(
-                      (message_2) => messageId_2 && String(message_2?.id || '') === messageId_2,
-                  ) ||
-                  sourceMessages.find(
-                      (message_3) =>
-                          messageTimestamp &&
-                          String(message_3?.timestamp || '') === messageTimestamp,
-                  ) ||
-                  null;
+    const messageId_2 = String(row_3.getAttribute("data-message-id") || "").trim(),
+      messageTimestamp = String(row_3.getAttribute("data-timestamp") || "").trim(),
+      sourceMessage = window.imChat.getContextMenuMessage(row_3,window.imData.currentActiveFriend);
         let text_2 =
             sourceMessage && window.imApp.getFriendMessagePreview
                 ? String(window.imApp.getFriendMessagePreview(sourceMessage) || '').trim()
@@ -216,28 +235,13 @@
                 ((previewText.textContent = text_2), (previewContainer.style.display = 'block'));
             input && input.focus();
         }
-        return true;
-    }
-    if (msgContextMenu) {
-        let suppressReplyClickUntil = 0;
-        const commitReplyMenuAction = (e_5) => {
-                e_5.preventDefault();
-                e_5.stopPropagation();
-                suppressReplyClickUntil = Date.now() + 700;
-                prepareReplyFromCurrentContextRow();
-                window.imChat.closeContextMenu();
-            },
-            handleReplyPointerCommit = (e_6) => {
-                const replyItem = e_6.target.closest('.msg-menu-item[data-action="reply"]');
-                if (!replyItem) return;
-                commitReplyMenuAction(e_6);
-            };
-        window.PointerEvent
-            ? msgContextMenu.addEventListener('pointerup', handleReplyPointerCommit)
-            : msgContextMenu.addEventListener('touchend', handleReplyPointerCommit);
-        msgContextMenu.addEventListener('click', async (e_7) => {
+    return true;
+  }
+  if (msgContextMenu) {
+    msgContextMenu.addEventListener("click", async e_7 => {
+      if (!window.imData.currentActiveRow) return;
             const menuItem = e_7.target.closest('.msg-menu-item');
-            if (menuItem) {
+      if (menuItem) {
                 let action = menuItem.getAttribute('data-action');
                 if (action.startsWith('voice-')) {
                     e_7.preventDefault(); e_7.stopPropagation();
@@ -275,28 +279,27 @@
                     const message = (window.imData.currentActiveFriend?.messages || []).find(item => String(item.id) === String(rowId));
                     if (message?.type === 'file') { window.imChat.closeContextMenu(); return; }
                 }
-                if (action === 'treasure') {
+        if (action === "treasure") {
                     const row = window.imData.currentActiveRow, currentFriend = window.imData.currentActiveFriend;
-                    window.imChat.closeContextMenu();
-                    if (row && currentFriend) {
+                window.imChat.closeContextMenu();
+          if (row && currentFriend) {
                         const liveFriend = window.imApp.getFriendById?.(currentFriend.id) || currentFriend;
-                        try {
-                            const messages = window.treasureStore.resolveMessages(liveFriend, [{ id: row.getAttribute('data-message-id'), timestamp: row.getAttribute('data-timestamp') }]);
+            try {
+              const cached = window.imChat.getContextMenuMessage(row,liveFriend);
+              const messages = cached ? [cached] : window.treasureStore.resolveMessages(liveFriend, [{
+id: row.getAttribute('data-message-id'),
+timestamp: row.getAttribute('data-timestamp')
+              }]);
                             const result = await window.treasureStore.save(liveFriend, messages, 'online');
                             window.showToast?.(result.duplicate ? '已在 Treasure 中' : '已收藏到 Treasure');
-                        } catch (error) { window.showToast?.(error.message || '收藏失败，请重试'); }
-                    }
-                    return;
-                }
-                if (action === 'reply') {
-                    if (Date.now() < suppressReplyClickUntil) {
-                        e_7.preventDefault();
-                        e_7.stopPropagation();
-                        return;
-                    }
-                    commitReplyMenuAction(e_7);
-                    return;
-                }
+            } catch (error) { window.showToast?.(error.message || '收藏失败，请重试'); }
+          }
+          return;
+        }
+        if (action === "reply") {
+          e_7.preventDefault(), e_7.stopPropagation(), prepareReplyFromCurrentContextRow(), window.imChat.closeContextMenu();
+          return;
+        }
                 if (action === 'select') {
                     if (window.imData.currentActiveRow) {
                         const row_4 = window.imData.currentActiveRow,
@@ -334,103 +337,73 @@
                     } else window.imChat.closeContextMenu();
                     return;
                 }
-                if (action === 'more') {
+        if (action === "more") {
                     const moreActions = document.getElementById('msg-context-more-actions'),
                         mainActions = document.getElementById('msg-context-actions');
-                    moreActions &&
-                        mainActions &&
-                        ((mainActions.style.display = 'none'),
-                        (moreActions.style.display = 'flex'),
-                        requestAnimationFrame(() => {
-                            window.imChat.fitContextMenuToViewport?.();
-                        }));
-                    return;
-                }
-                if (action === 'recall') {
+          moreActions && mainActions && (mainActions.style.display = "none", moreActions.style.display = "flex", window.imChat.fitContextMenuToViewport?.());
+          return;
+        }
+        if (action === "recall") {
                     const row_5 = window.imData.currentActiveRow,
                         activeFriend_3 = window.imData.currentActiveFriend;
                     if (!row_5 || !activeFriend_3) {
                         window.imChat.closeContextMenu();
                         return;
                     }
-                    const messageId_3 = row_5.getAttribute('data-message-id'),
-                        timestamp_3 = row_5.getAttribute('data-timestamp'),
-                        liveFriend_3 =
-                            (window.imData.friends || []).find(
-                                (value_86) => String(value_86.id) === String(activeFriend_3.id),
-                            ) || activeFriend_3,
-                        targetMessage = (liveFriend_3.messages || []).find((message_87) => {
-                            if (!message_87) return false;
-                            if (messageId_3 && String(message_87.id) === String(messageId_3))
-                                return true;
-                            return (
-                                timestamp_3 && String(message_87.timestamp) === String(timestamp_3)
-                            );
-                        });
-                    if (!window.imApp?.isRecallableUserMessage?.(targetMessage)) {
+          const messageId_3 = row_5.getAttribute("data-message-id"),
+            timestamp_3 = row_5.getAttribute("data-timestamp"),
+            featureValue190 = row_5.closest(".ins-chat-messages"),
+            liveFriend_3 = (window.imData.friends || []).find(value_86 => String(value_86.id) === String(activeFriend_3.id)) || activeFriend_3,
+            targetMessage = window.imChat.getContextMenuMessage(row_5, liveFriend_3);
+                window.imChat.closeContextMenu();
+          if (!window.imApp?.isRecallableUserMessage?.(targetMessage)) {
                         if (window.showToast) window.showToast('这条消息不能撤回');
-                        window.imChat.closeContextMenu();
-                        return;
-                    }
-                    const recalledNotice = window.imApp.createRecalledNoticeMessage(targetMessage, {
-                            actorRole: 'user',
-                            actorName: window.userState?.name || 'User',
-                        }),
-                        saved = window.imApp.updateFriendMessage
-                            ? await window.imApp.updateFriendMessage(
-                                  liveFriend_3.id,
-                                  {
+            return;
+          }
+          const recalledNotice = window.imApp.createRecalledNoticeMessage(targetMessage, {
+              actorRole: "user",
+                            actorName: window.userState?.name || 'User'
+            }),
+            saved = window.imApp.updateFriendMessage ? await window.imApp.updateFriendMessage(liveFriend_3.id, {
                                       id: messageId_3 || targetMessage.id || null,
-                                      timestamp: timestamp_3 || targetMessage.timestamp || null,
-                                  },
-                                  (storedMessage) => {
-                                      Object.keys(storedMessage).forEach(
-                                          (key) => delete storedMessage[key],
-                                      );
-                                      Object.assign(storedMessage, recalledNotice);
-                                  },
-                                  {
-                                      silent: true,
-                                  },
-                              )
-                            : false;
-                    if (!saved) {
+                                      timestamp: timestamp_3 || targetMessage.timestamp || null
+            }, storedMessage => {
+              Object.keys(storedMessage).forEach(featureValue191 => delete storedMessage[featureValue191]), Object.assign(storedMessage, recalledNotice);
+            }, {
+              silent: true
+            }) : false;
+          if (!saved) {
                         if (window.showToast) window.showToast('撤回消息失败');
-                        window.imChat.closeContextMenu();
-                        return;
-                    }
-                    const updatedFriend = window.imApp.getFriendById
-                            ? window.imApp.getFriendById(liveFriend_3.id) || liveFriend_3
-                            : liveFriend_3,
-                        closest_85 = row_5.closest('.ins-chat-messages');
-                    if (closest_85) window.imChat.replaceMessageInContainer?.(
-                        updatedFriend, closest_85, recalledNotice,
-                        { id: recalledNotice.id, timestamp: recalledNotice.timestamp },
-                        { scroll: false },
-                    );
+            return;
+          }
+          const featureValue192 = window.imApp.getFriendById ? window.imApp.getFriendById(liveFriend_3.id) || liveFriend_3 : liveFriend_3;
+          if (featureValue190?.isConnected && window.imChat.rerenderChatContainer) {
+            const featureValue193 = featureValue192.messages?.find(featureValue194 => String(featureValue194.id) === String(messageId_3));
+            if (featureValue193) window.imChat.replaceMessageInContainer(featureValue192, featureValue190, featureValue193, {
+              id: messageId_3
+            }, {
+              scroll: false
+            });else window.imChat.rerenderChatContainer(featureValue192, featureValue190, {
+              scroll: false
+            });
+          }
                     if (window.showToast) window.showToast('已撤回');
-                    window.imChat.closeContextMenu();
-                    return;
-                }
-                if (action === 'delete') {
-                    if (window.imData.currentActiveRow && window.imData.currentActiveFriend) {
-                        const currentActiveRow_88 = window.imData.currentActiveRow,
-                            ts = currentActiveRow_88.getAttribute('data-timestamp'),
-                            messageId = currentActiveRow_88.getAttribute('data-message-id'),
-                            saved_2 = window.imApp.removeFriendMessages
-                                ? await window.imApp.removeFriendMessages(
-                                      window.imData.currentActiveFriend.id,
-                                      {
-                                          id: messageId || null,
-                                          timestamp: ts || null,
-                                      },
-                                      {
-                                          silent: true,
-                                      },
-                                  )
-                                : await commitMainFriendChange(
-                                      window.imData.currentActiveFriend,
-                                      (targetFriend) => {
+          return;
+        }
+        if (action === "delete") {
+          const currentActiveRow_88 = window.imData.currentActiveRow,
+            featureValue195 = window.imData.currentActiveFriend;
+                window.imChat.closeContextMenu();
+          if (currentActiveRow_88 && featureValue195) {
+            const ts = currentActiveRow_88.getAttribute("data-timestamp"),
+              messageId = currentActiveRow_88.getAttribute("data-message-id"),
+              container = currentActiveRow_88.closest(".ins-chat-messages"),
+              saved_2 = window.imApp.removeFriendMessages ? await window.imApp.removeFriendMessages(featureValue195.id, {
+                id: messageId || null,
+                timestamp: ts || null
+              }, {
+                silent: true
+              }) : await commitMainFriendChange(featureValue195, targetFriend => {
                                           if (!Array.isArray(targetFriend.messages)) return;
                                           targetFriend.messages = targetFriend.messages.filter(
                                               (m) => {
@@ -445,23 +418,14 @@
                                                   return true;
                                               },
                                           );
-                                      },
-                                      {
-                                          silent: true,
-                                      },
-                                  );
-                        if (!saved_2) {
+                                      }, {
+                silent: true
+              });
+            if (!saved_2) {
                             if (window.showToast) window.showToast('删除消息失败');
-                            window.imChat.closeContextMenu();
-                            return;
-                        }
-                        const latestFriend = window.imApp.getFriendById
-                                ? window.imApp.getFriendById(
-                                      window.imData.currentActiveFriend.id,
-                                  ) || window.imData.currentActiveFriend
-                                : window.imData.currentActiveFriend,
-                            container = currentActiveRow_88.closest('.ins-chat-messages');
-                        if (container) {
+              return;
+            }
+            if (container?.isConnected) {
                             const removed = window.imChat.removeMessageFromContainer
                                 ? window.imChat.removeMessageFromContainer(
                                       container,
@@ -474,60 +438,34 @@
                                       },
                                   )
                                 : false;
-                            !removed &&
-                                window.imChat.rerenderChatContainer &&
-                                window.imChat.rerenderChatContainer(latestFriend, container, {
-                                    scroll: true,
-                                });
-                        }
+              if (!removed && window.imChat.rerenderChatContainer) {
+                const featureValue196 = window.imApp.getFriendById?.(featureValue195.id) || featureValue195;
+                window.imChat.rerenderChatContainer(featureValue196, container, {
+                  scroll: true
+                });
+              }
+            }
                         if (window.showToast) window.showToast('已删除该消息');
-                    }
-                } else {
-                    if (action === 'copy') {
-                        const row = window.imData.currentActiveRow;
-                        const file = (window.imData.currentActiveFriend?.messages || []).find(message => message.type === 'file' && String(message.id) === String(row?.getAttribute('data-message-id')));
-                        if (file) {
-                            await window.imChat.copyFileText(file.fileData?.text || file.content);
-                            window.imChat.closeContextMenu();
-                            return;
-                        }
-                        if (window.imData.currentActiveRow) {
-                            const bubble_3 =
-                                window.imData.currentActiveRow.querySelector('.chat-bubble');
-                            if (bubble_3) {
-                                const text_3 = bubble_3.innerText || bubble_3.textContent;
-                                navigator.clipboard
-                                    .writeText(text_3)
-                                    .then(() => {
-                                        if (window.showToast) window.showToast('已复制');
-                                    })
-                                    ['catch'](() => {
-                                        if (window.showToast) window.showToast('已复制');
-                                    });
-                            }
-                        }
-                    } else {
-                        if (action === 'speak') {
-                            if (
-                                window.imData.currentActiveRow &&
-                                window.imData.currentActiveFriend
-                            ) {
-                                const row_6 = window.imData.currentActiveRow,
-                                    ts_3 = row_6.getAttribute('data-timestamp'),
-                                    messageId_4 = row_6.getAttribute('data-message-id'),
-                                    friendId = window.imData.currentActiveFriend.id,
-                                    liveFriend_4 =
-                                        (window.imData.friends || []).find(
-                                            (value_51) => String(value_51.id) === String(friendId),
-                                        ) || window.imData.currentActiveFriend,
-                                    msg_2 = (liveFriend_4.messages || []).find((message_52) => {
-                                        if (!message_52) return false;
-                                        if (messageId_4)
-                                            return String(message_52.id) === String(messageId_4);
-                                        return (
-                                            ts_3 && String(message_52.timestamp) === String(ts_3)
-                                        );
-                                    });
+          }
+          return;
+        } else {
+          if (action === "copy") {
+            const featureValue197 = window.imData.currentActiveRow,
+              featureValue198 = window.imChat.getContextMenuMessage(featureValue197, window.imData.currentActiveFriend),
+              featureValue199 = featureValue197?.querySelector(".chat-bubble");
+                window.imChat.closeContextMenu();
+            if (featureValue198?.type === "file") await window.imChat.copyFileText(featureValue198.fileData?.text || featureValue198.content);else featureValue199 && (await window.imChat.copyFileText(featureValue199.innerText || featureValue199.textContent));
+            return;
+          } else {
+            if (action === "speak") {
+              if (window.imData.currentActiveRow && window.imData.currentActiveFriend) {
+                const row_6 = window.imData.currentActiveRow,
+                  ts_3 = row_6.getAttribute("data-timestamp"),
+                  messageId_4 = row_6.getAttribute("data-message-id"),
+                  friendId = window.imData.currentActiveFriend.id,
+                  liveFriend_4 = (window.imData.friends || []).find(value_51 => String(value_51.id) === String(friendId)) || window.imData.currentActiveFriend,
+                  msg_2 = window.imChat.getContextMenuMessage(row_6, liveFriend_4);
+                window.imChat.closeContextMenu();
                                 if (
                                     row_6.classList.contains('user-row') &&
                                     (msg_2?.type === 'voice_message' ||
@@ -649,145 +587,33 @@
                                                 '语音播放失败',
                                         );
                                 }
-                            }
-                        } else {
-                            if (action === 'translate') {
-                                if (window.imData.currentActiveRow) {
-                                    const currentActiveRow_111 = window.imData.currentActiveRow,
-                                        attribute_112 =
-                                            currentActiveRow_111.getAttribute('data-timestamp');
-                                    if (attribute_112 && window.imData.currentActiveFriend) {
-                                        const id_113 = window.imData.currentActiveFriend.id,
-                                            value_114 =
-                                                (window.imData.friends || []).find(
-                                                    (value_118) =>
-                                                        String(value_118.id) === String(id_113),
-                                                ) || window.imData.currentActiveFriend,
-                                            attribute_115 =
-                                                currentActiveRow_111.getAttribute(
-                                                    'data-message-id',
-                                                ),
-                                            options = {
-                                                id: attribute_115 || null,
-                                                timestamp: attribute_112 || null,
-                                            },
-                                            value_116 = window.imApp.findFriendMessageIndex
-                                                ? window.imApp.findFriendMessageIndex(
-                                                      value_114,
-                                                      options,
-                                                  )
-                                                : (value_114.messages || []).findIndex(
-                                                      (message_119) =>
-                                                          String(message_119.timestamp) ===
-                                                          String(attribute_112),
-                                                  ),
-                                            value_117 =
-                                                value_116 >= 0
-                                                    ? value_114.messages[value_116]
-                                                    : null;
-                                        if (value_117) {
-                                            if (value_117.translation) {
-                                                const showTranslation_4 =
-                                                        !value_117.showTranslation,
-                                                    innerHTML_4 = value_117.translation,
-                                                    saved_3 = window.imApp.updateFriendMessage
-                                                        ? await window.imApp.updateFriendMessage(
-                                                              id_113,
-                                                              {
-                                                                  id: value_117.id || null,
-                                                                  timestamp: attribute_112 || null,
-                                                              },
-                                                              (value_124) => {
-                                                                  if (!value_124) return;
-                                                                  value_124.showTranslation =
-                                                                      showTranslation_4;
-                                                              },
-                                                              {
-                                                                  silent: true,
-                                                              },
-                                                          )
-                                                        : await commitMainFriendChange(
-                                                              value_114,
-                                                              (value_125) => {
-                                                                  if (
-                                                                      !Array.isArray(
-                                                                          value_125.messages,
-                                                                      )
-                                                                  )
-                                                                      return;
-                                                                  const result_126 =
-                                                                      value_125.messages.find(
-                                                                          (message_127) =>
-                                                                              String(
-                                                                                  message_127.timestamp,
-                                                                              ) ===
-                                                                              String(attribute_112),
-                                                                      );
-                                                                  if (!result_126) return;
-                                                                  result_126.showTranslation =
-                                                                      showTranslation_4;
-                                                              },
-                                                              {
-                                                                  silent: true,
-                                                              },
-                                                          );
-                                                if (!saved_3) {
-                                                    if (window.showToast)
-                                                        window.showToast('翻译状态保存失败');
-                                                    window.imChat.closeContextMenu();
-                                                    return;
-                                                }
-                                                window.imChat.setChatBubbleTranslation(
-                                                    currentActiveRow_111.querySelector('.chat-bubble'),
-                                                    showTranslation_4,
-                                                    innerHTML_4,
-                                                    value_114,
-                                                );
-                                            } else {
-                                                if (window.showToast)
-                                                    window.showToast('该消息无需翻译或暂无翻译');
-                                            }
-                                        }
-                                    }
-                                }
-                                window.imChat.closeContextMenu();
-                                return;
-                            } else {
-                                if (action === 'edit') {
-                                    if (window.imData.currentActiveRow) {
+              }
+            } else {
+              if (action === "translate") {
+                const featureValue201 = window.imData.currentActiveRow,
+                  featureValue202 = window.imData.currentActiveFriend,
+                  featureValue203 = window.imChat.getContextMenuMessage(featureValue201, featureValue202);
+                window.imChat.closeContextMenu();
+                if (featureValue203?.type === "file") return;
+                if (featureValue203?.translation) await featureValue126(featureValue202, featureValue201, featureValue203);else {
+                  if (featureValue203) window.showToast?.("该消息无需翻译或暂无翻译");
+                }
+                return;
+              } else {
+                if (action === "edit") {
+                  if (window.imData.currentActiveRow) {
                                         const currentActiveRow_131 = window.imData.currentActiveRow,
                                             attribute_132 =
                                                 currentActiveRow_131.getAttribute('data-timestamp');
-                                        if (attribute_132 && window.imData.currentActiveFriend) {
-                                            const friendId_2 = window.imData.currentActiveFriend.id,
-                                                liveFriend_5 =
-                                                    (window.imData.friends || []).find(
-                                                        (value_139) =>
-                                                            String(value_139.id) ===
-                                                            String(friendId_2),
-                                                    ) || window.imData.currentActiveFriend,
-                                                attribute_135 =
-                                                    currentActiveRow_131.getAttribute(
-                                                        'data-message-id',
-                                                    ),
-                                                options_136 = {
+                    if (attribute_132 && window.imData.currentActiveFriend) {
+                      const friendId_2 = window.imData.currentActiveFriend.id,
+                        liveFriend_5 = (window.imData.friends || []).find(value_139 => String(value_139.id) === String(friendId_2)) || window.imData.currentActiveFriend,
+                        attribute_135 = currentActiveRow_131.getAttribute("data-message-id"),
+                        options_136 = {
                                                     id: attribute_135 || null,
-                                                    timestamp: attribute_132 || null,
-                                                },
-                                                value_137 = window.imApp.findFriendMessageIndex
-                                                    ? window.imApp.findFriendMessageIndex(
-                                                          liveFriend_5,
-                                                          options_136,
-                                                      )
-                                                    : (liveFriend_5.messages || []).findIndex(
-                                                          (message_140) =>
-                                                              String(message_140.timestamp) ===
-                                                              String(attribute_132),
-                                                      ),
-                                                message_138 =
-                                                    value_137 >= 0
-                                                        ? liveFriend_5.messages[value_137]
-                                                        : null;
+                                                    timestamp: attribute_132 || null
+                        },
+                        message_138 = window.imChat.getContextMenuMessage(currentActiveRow_131, liveFriend_5);
                                             if (message_138 && message_138.type !== "file") {
                                                 if (window.showCustomModal) {
                                                     const defaultValue_2 =
@@ -949,20 +775,20 @@
                                                     });
                                                 }
                                             }
-                                        }
-                                    }
-                                    window.imChat.closeContextMenu();
-                                    return;
-                                } else {
+                    }
+                  }
+                window.imChat.closeContextMenu();
+                  return;
+                } else {
                                     if (window.showToast) window.showToast(action + ' 功能未实现');
                                 }
-                            }
-                        }
-                    }
-                }
-                window.imChat.closeContextMenu();
-                return;
+              }
             }
+          }
+        }
+                window.imChat.closeContextMenu();
+        return;
+      }
             const reaction = e_7.target.closest('.msg-reaction');
             if (reaction) {
                 const innerHTML_2_2 = reaction.innerHTML;
@@ -1005,8 +831,8 @@
                 window.imChat.closeContextMenu();
                 return;
             }
-        });
-    }
+    });
+  }
     window.imApp.updateChatsView = window.imChat.updateChatsView;
     window.imApp.renderChatsList = window.imChat.renderChatsList;
     window.imApp.openChatTab = window.imChat.openChatTab;

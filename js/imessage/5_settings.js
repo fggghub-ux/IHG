@@ -1,7 +1,4 @@
-(
-    window.u2OnStorageReady ||
-    ((callback) => document.addEventListener('DOMContentLoaded', callback))
-)(() => {
+(window.u2OnStorageReady || (callback => document.addEventListener("DOMContentLoaded", callback)))(() => {
     const {
         openView: openView_3,
         closeView: closeView_2,
@@ -965,11 +962,75 @@
             refreshChatPageForFriend(friend_23);
         });
     }
-    let count_21 = 0;
-    let count_22 = 0;
-    let count_23 = 0;
-    let text_24 = '';
-    const value_25 = new Set();
+  let count_21 = 0;
+  let count_22 = 0;
+  let count_23 = 0;
+  let text_24 = "";
+  const value_25 = new Set(),
+    featureValue1338 = document.getElementById("chat-memory-diary-row"),
+    featureValue1339 = document.getElementById("chat-memory-diary-toggle"),
+    featureValue1340 = document.getElementById("chat-memory-diary-limit");
+  function featureValue1341() {
+    return window.imApp.getFriendById(window.imData.currentSettingsFriend);
+  }
+  function featureValue1342(featureValue1343) {
+    if (!featureValue1338 || !featureValue1339 || !featureValue1340) return;
+    const featureValue1344 = window.imApp.getDiaryMemorySettings(featureValue1343);
+    featureValue1338.hidden = !featureValue1344;
+    if (!featureValue1344) return;
+    featureValue1339.checked = featureValue1344.enabled, featureValue1339.disabled = featureValue1344.saving, featureValue1340.value = String(featureValue1344.limit), featureValue1340.disabled = featureValue1344.saving;
+  }
+  async function featureValue1345(featureValue1346, featureValue1347) {
+    const featureValue1348 = window.imApp.saveDiaryMemorySettings(featureValue1346.id, featureValue1347);
+    featureValue1342(featureValue1346);
+    const featureValue1349 = await featureValue1348,
+      featureValue1350 = featureValue1341();
+    if (featureValue1350 && String(featureValue1350.id) === String(featureValue1346.id)) featureValue1342(featureValue1350);
+    if (!featureValue1349) showToast_2("Diary 记忆设置保存失败");
+  }
+  featureValue1339?.addEventListener("change", () => {
+    const featureValue1351 = featureValue1341(),
+      featureValue1352 = window.imApp.getDiaryMemorySettings(featureValue1351),
+      featureValue1353 = featureValue1339.checked;
+    featureValue1342(featureValue1351);
+    if (!featureValue1352 || featureValue1352.saving || featureValue1353 === featureValue1352.enabled) return;
+    if (!featureValue1353) {
+      void featureValue1345(featureValue1351, {
+        enabled: false
+      });
+      return;
+    }
+    const featureValue1354 = count_21;
+    showCustomModal_2({
+      title: "开启 Diary 记忆？",
+      message: "开启后，此 Char 会在 iMessage 在线单聊中读取自己和你最近各 " + featureValue1352.limit + " 篇日记。日记内容会随聊天请求发送给当前使用的 AI 模型，增加输入 Token 用量。",
+      confirmText: "开启",
+      cancelText: "取消",
+      onConfirm: () => {
+        const featureValue1355 = featureValue1341();
+        featureValue1354 === count_21 && chatSettingsSheet?.classList.contains("active") && featureValue1355?.type === "char" && String(featureValue1355.id) === String(featureValue1351.id) && void featureValue1345(featureValue1355, {
+          enabled: true
+        });
+      }
+    });
+  });
+  function featureValue1356(featureValue1357) {
+    if (featureValue1357.key !== "Enter" && featureValue1357.keyCode !== 13 || featureValue1357.isComposing || featureValue1357.keyCode === 229) return;
+    featureValue1357.preventDefault(), featureValue1357.stopPropagation(), featureValue1357.currentTarget.blur();
+  }
+  featureValue1340?.addEventListener("keydown", featureValue1356), featureValue1340?.addEventListener("change", () => {
+    const featureValue1358 = featureValue1341(),
+      featureValue1359 = window.imApp.getDiaryMemorySettings(featureValue1358);
+    if (!featureValue1359 || featureValue1359.saving) return;
+    const featureValue1360 = Number(featureValue1340.value);
+    if (!featureValue1340.checkValidity()) {
+      featureValue1342(featureValue1358), showToast_2("请输入 1–10 的整数");
+      return;
+    }
+    if (featureValue1360 !== featureValue1359.limit) void featureValue1345(featureValue1358, {
+      limit: featureValue1360
+    });
+  });
     function handleAction_26() {
         if (count_22) cancelAnimationFrame(count_22);
         if (count_23) cancelAnimationFrame(count_23);
@@ -992,7 +1053,7 @@
             attributes: true,
             attributeFilter: ['class'],
         });
-    function handleAction_27(friend_24) {
+  function handleAction_27(friend_24) {
         const friendData = window.imApp.normalizeFriendData(friend_24);
         friend_24.memory = friendData.memory;
         const chatMemoryOverviewInput = document.getElementById('chat-memory-overview-input'),
@@ -1019,12 +1080,8 @@
         if (chatMemoryScheduleWakeInputElement)
             chatMemoryScheduleWakeInputElement.value =
                 friend_24.memory.schedule?.wakeTime || '07:00';
-        handleAction_49();
-        handleAction_58(friend_24);
-        handleAction_31();
-        handleAction_36();
-        renderChatMemoryOverviewStats(friend_24, friendData);
-    }
+    handleAction_49(), featureValue1342(friend_24), handleAction_58(friend_24), handleAction_31(), handleAction_36(), renderChatMemoryOverviewStats(friend_24, friendData);
+  }
     function handleAction_28(value_261, element_262) {
         handleAction_26();
         if (value_261 !== 'memory') return;
@@ -1117,7 +1174,7 @@
         `
         );
     }
-    function renderChatMemoryOverviewStats(value_277, normalizedFriend = null) {
+  function renderChatMemoryOverviewStats(value_277, normalizedFriend = null) {
         const statsContainer = document.getElementById('chat-memory-overview-stats');
         if (!statsContainer) return;
         normalizedFriend = normalizedFriend || window.imApp.normalizeFriendData(value_277);
@@ -1192,7 +1249,7 @@
         setCountText('chat-memory-group-context-count', groupContextCandidates.length);
         setCountText('chat-memory-longterm-count', longTermEntries_2.length);
         const xDmContextStatus = document.getElementById('chat-memory-x-dm-context-count');
-        if (xDmContextStatus) {
+    if (xDmContextStatus) {
             const hasMatchingXDirectMessage =
                     xDirectMessageMount_2.dmId ||
                     Boolean(
@@ -1219,11 +1276,15 @@
             const tkStatus = window.imApp.getMountedTikTokChar?.(normalizedFriend)
                 ? tkMount.enabled ? 'TikTok已开启' : 'TikTok已关闭'
                 : tkMount.charId ? 'TikTok关联失效' : '';
-            xDmContextStatus.textContent = [value_295, value_297, tkStatus].filter(Boolean).join(' · ');
-        }
+      const ytMount = window.imApp.normalizeYoutubeMemoryMount?.(memory_2.youtubeMount);
+      const ytStatus = window.imApp.getMountedYoutubeChannel?.(normalizedFriend) ? ytMount?.enabled ? "YouTube已开启" : "YouTube已关闭" : ytMount?.channelId ? "YouTube关联失效" : "";
+      xDmContextStatus.replaceChildren(...[value_295,ytStatus,tkStatus,value_297].filter(Boolean).map(text=>{
+        const status=document.createElement("span");status.textContent=text;return status;
+      }));
+    }
         const scheduleStatus = document.getElementById('chat-memory-schedule-status');
         scheduleStatus && (scheduleStatus.textContent = schedule_2.enabled ? '开启' : '关闭');
-    }
+  }
     window.addEventListener('u2:memory-entries-updated', (event_2) => {
         const friend_26 = window.imData.currentSettingsFriend;
         if (!friend_26 || String(event_2.detail?.friendId || '') !== String(friend_26.id)) return;
@@ -3355,21 +3416,19 @@
     function renderCherishedMemoryCards_3(friend_39) {
         return;
     }
-    async function saveChatSettingsMemory(friend_40, options_5 = {}) {
+  async function saveChatSettingsMemory(friend_40, options_5 = {}) {
         if (!friend_40) return false;
         friend_40 = window.imApp.getFriendById?.(friend_40) || friend_40;
-        const shouldToast = !!options_5.showToast,
-            chatMemoryOverviewInput_2 = document.getElementById('chat-memory-overview-input'),
-            chatMemoryContextEnabled = document.getElementById(
-                'chat-memory-context-enabled-toggle',
-            ),
-            chatMemoryContextLimit_2 = document.getElementById('chat-memory-context-limit-input'),
-            chatMemoryCherishedInput_2 = document.getElementById('chat-memory-cherished-input'),
-            chatMemoryScheduleSleep = document.getElementById('chat-memory-schedule-sleep-input'),
-            chatMemoryScheduleWake = document.getElementById('chat-memory-schedule-wake-input'),
-            nextMemory = {
-                ...window.imApp.createDefaultMemory(),
-                ...(friend_40.memory || {}),
+    const shouldToast = !!options_5.showToast,
+      chatMemoryOverviewInput_2 = document.getElementById("chat-memory-overview-input"),
+      chatMemoryContextEnabled = document.getElementById("chat-memory-context-enabled-toggle"),
+      chatMemoryContextLimit_2 = document.getElementById("chat-memory-context-limit-input"),
+      chatMemoryCherishedInput_2 = document.getElementById("chat-memory-cherished-input"),
+      chatMemoryScheduleSleep = document.getElementById("chat-memory-schedule-sleep-input"),
+      chatMemoryScheduleWake = document.getElementById("chat-memory-schedule-wake-input"),
+      nextMemory = {
+        ...window.imApp.createDefaultMemory(),
+        ...(friend_40.memory || {}),
                 overview: chatMemoryOverviewInput_2 ? chatMemoryOverviewInput_2.value : '',
                 context: {
                     enabled: chatMemoryContextEnabled ? chatMemoryContextEnabled.checked : true,
@@ -3422,28 +3481,25 @@
                 },
                 relationships: Array.isArray(friend_40.memory?.relationships)
                     ? friend_40.memory.relationships
-                    : [],
-            },
-            commitOptions = {
+                    : []
+      },
+      commitOptions = {
                 silent: options_5.silent !== false,
                 immediate: options_5.immediate,
-                delay: options_5.delay,
-            },
-            saved_17 = await commitNamedFriendChange(
-                friend_40,
-                (targetFriend_13) => {
+        delay: options_5.delay
+      },
+      saved_17 = await commitNamedFriendChange(friend_40, targetFriend_13 => {
                     const preservedAutonomous = window.imApp.normalizeAutonomousActivity
                         ? window.imApp.normalizeAutonomousActivity(
                               targetFriend_13.memory?.autonomous || nextMemory.autonomous,
                           )
                         : nextMemory.autonomous;
-                    targetFriend_13.memory = {
-                        ...nextMemory,
+        targetFriend_13.memory = {
+          ...nextMemory,
                         autonomous: preservedAutonomous,
-                    };
-                },
-                commitOptions,
-            );
+          diaryMount: window.imApp.normalizeDiaryMemoryMount(targetFriend_13.memory?.diaryMount)
+        };
+      }, commitOptions);
         if (!saved_17) {
             if (shouldToast) showToast_2('记忆设置保存失败');
             return false;
@@ -3457,7 +3513,7 @@
                 (window.imData.currentSettingsFriend = currentSettingsFriend_5),
             true
         );
-    }
+  }
     function handleAction_49() {
         const ids = [
             'chat-memory-overview-input',
@@ -5544,7 +5600,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                 : void persistProfileStatusMigration(handleAction_86_945);
         }, 400);
     }
-    let _value = false;
+  let _value = false;
     const _value2 = [
         document.getElementById('chat-contact-type-select'),
         document.getElementById('npc-chat-contact-type-select'),
@@ -5920,7 +5976,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                 _value30.disabled = false;
             }
         }));
-
     function syncAutoReplyDelaySettings(friend) {
         const enabled = friend?.type === 'char' && friend.autoReplyEnabled === true;
         document.getElementById('chat-auto-reply-delay-row').hidden = !enabled;
@@ -6327,7 +6382,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             }
         });
     }
-
     if (avatarPositionSelect && avatarPositionSelect.dataset.bound !== 'true') {
         avatarPositionSelect.dataset.bound = 'true';
         avatarPositionSelect.addEventListener('change', async (e) => {
@@ -6345,7 +6399,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             rerenderAvatarSettingPreview();
         });
     }
-
     const translationStyleSelect = document.getElementById('chat-translation-style-select');
     if (translationStyleSelect && translationStyleSelect.dataset.bound !== 'true') {
         translationStyleSelect.dataset.bound = 'true';
@@ -6370,7 +6423,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             if (messages) window.imChat.rerenderChatContainer(latest, messages, { scroll: false });
         });
     }
-
     const pinToggle_2 = document.getElementById('chat-pinned-toggle');
     pinToggle_2 &&
         pinToggle_2.addEventListener('change', async (event_1050) => {
@@ -6509,7 +6561,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         if (styleTag.textContent !== text_1061) styleTag.textContent = text_1061;
         return true;
     }
-    let text_99 = '';
+  let text_99 = "";
     async function applyAllSavedCss_2() {
         window.imApp.ensureDataReady && (await window.imApp.ensureDataReady());
         const value_1066 = window.u2ThemeState || {},
@@ -6553,9 +6605,9 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             true
         );
     }
-    let enabled_101 = false;
-    let enabled_102 = false;
-    let enabled_103 = false;
+  let enabled_101 = false;
+  let enabled_102 = false;
+  let enabled_103 = false;
     function restoreSavedCss() {
         enabled_103 = true;
         if (enabled_101 || enabled_102) return;
@@ -6580,7 +6632,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
     }
     document.addEventListener('imessage-data-ready', restoreSavedCss);
     document.addEventListener('u2-theme-state-ready', restoreSavedCss);
-    restoreSavedCss();
+  restoreSavedCss();
     const saveCssPresetBtn = document.getElementById('save-css-preset-btn');
     const loadCssPresetBtn = document.getElementById('load-css-preset-btn');
     const cssPresetListSheet = document.getElementById('css-preset-list-sheet');

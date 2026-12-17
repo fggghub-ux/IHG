@@ -136,8 +136,6 @@
     }
     window.imOfflineInvitationUI = { faceMarkup, openingMarkup, detailMarkup, bindSlider };
 })();
-
-
 (() => {
     const states = new Map();
     const probes = new Map();
@@ -321,27 +319,22 @@
     }
     window.imVoiceMessageUI = Object.freeze({controls, bind, play, regenerate, inspect, reportError, observe: (f, m, audio) => attach(stateOf(f, m), audio)});
 })();
-
-
-(
-    window.u2OnStorageReady ||
-    ((callback) => document.addEventListener('DOMContentLoaded', callback))
-)(() => {
+(window.u2OnStorageReady || (callback => document.addEventListener("DOMContentLoaded", callback)))(() => {
     const { apiConfig: apiConfig_2, userState: userState_2 } = window;
     window.imChat = window.imChat || {};
     const imChat_3 = window.imChat;
     imChat_3.shouldShowTimestamp = (timestamp, previousTimestamp) =>
         !previousTimestamp || timestamp - previousTimestamp >= 60 * 60 * 1000;
-    const count = 20;
-    const count_5 = 60;
+  const count = 20;
+  const count_5 = 60;
     const HISTORY_LOAD_MORE_USER_ROUNDS = 10;
     const renderMessageContextByFriend = new WeakMap();
     const scrollTop_4 = 1000000000;
-    const count_4 = 72;
-    const count_6 = 2;
-    const count_11 = 2;
-    const count_12 = 1200;
-    const enabled = true;
+  const count_4 = 72;
+  const count_6 = 2;
+  const count_11 = 2;
+  const count_12 = 1200;
+  const enabled = true;
     const renderMessageContextByFriend_3 = new WeakMap();
     const renderMessageContextByFriend_2 = new WeakMap();
     imChat_3.attachNoticeDeleteButton = function (
@@ -393,7 +386,6 @@
             hour12: true,
         });
     }
-
     function escapeHtml(value_4) {
         return window.imDataUtils.normalizeCurrencySymbols(value_4)
             .replace(/&/g, '&amp;')
@@ -447,7 +439,6 @@
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
     }
-
     function decorateMessageRowAvatar(row, friend, message = {}) {
         const isGroup = friend?.type === 'group';
         const isCharFriend = !friend?.type || friend.type === 'char';
@@ -488,6 +479,15 @@
         row.appendChild(avatar);
         return row;
     }
+  const featureValue1218 = new WeakMap(),
+    featureValue1219 = new WeakMap();
+  window.imChat.getRenderedMessage = (featureValue1220, featureValue1221) => {
+    const featureValue1222 = featureValue1218.get(featureValue1220);
+    if (!featureValue1222 || !featureValue1221 || featureValue1222.friendId !== featureValue1221.id) return null;
+    const featureValue1223 = featureValue1221.messages?.[featureValue1222.message.__messageOrder];
+    if (featureValue1223 && featureValue1223.id === featureValue1222.message.id) return featureValue1223;
+    return featureValue1222.historyToken && featureValue1222.historyToken === featureValue1219.get(featureValue1221.messages) ? featureValue1222.message : null;
+  };
     function handleAction_18(value_122, value_123) {
         for (
             let value_124 = value_122?.lastElementChild || null;
@@ -498,7 +498,7 @@
         }
         return null;
     }
-    function handleAction_19(message_4, friend_5, value_127) {
+  function handleAction_19(message_4, friend_5, value_127) {
         syncGroupUserAvatarState_3(friend_5, value_127);
         const messageId_2 = String(message_4?.id || ''),
             row_3 = handleAction_18(
@@ -508,9 +508,14 @@
                     (!messageId_2 ||
                         String(candidate.getAttribute('data-message-id') || '') === messageId_2),
             );
-        if (row_3) {
-            decorateMessageRowAvatar(row_3, friend_5, message_4);
-            if (friend_5.type === 'group') decorateGroupMessage(row_3, friend_5, message_4);
+    if (row_3) {
+      let featureValue1224 = featureValue1219.get(friend_5?.messages);
+      !featureValue1224 && Array.isArray(friend_5?.messages) && (featureValue1224 = {}, featureValue1219.set(friend_5.messages, featureValue1224));
+      featureValue1218.set(row_3, {
+        message: message_4,
+        friendId: friend_5?.id,
+        historyToken: featureValue1224
+      }), decorateMessageRowAvatar(row_3, friend_5, message_4); if (friend_5.type === 'group') decorateGroupMessage(row_3, friend_5, message_4);
             if (message_4.deliveryStatus === 'blocked' && !row_3.querySelector('.chat-delivery-failed')) {
                 const failure = document.createElement('span');
                 failure.className = 'chat-delivery-failed is-char';
@@ -518,9 +523,9 @@
                 failure.textContent = '发送失败';
                 row_3.appendChild(failure);
             }
-        }
-        return true;
     }
+    return true;
+  }
     function decorateGroupMessage(row, group, message) {
         const bubble = row.querySelector('.chat-bubble');
         if (!bubble || row.dataset.groupDecorated || !['user', 'assistant'].includes(message.role)) return;
@@ -1523,12 +1528,7 @@
         if (window.openView) window.openView(overlay_2);
         else overlay_2.classList.add('active');
     }
-    function renderUserPhoneAccessCard_2(
-        value_266,
-        value_267,
-        element_268,
-        value_269_2 = Date.now(),
-    ) {
+  function renderUserPhoneAccessCard_2(value_266, value_267, element_268, value_269_2 = Date.now()) {
         const value_270 = Array.isArray(value_266.visits) ? value_266.visits : [],
             reduce_271 = value_270.reduce(
                 (value_277, value_278) =>
@@ -1589,17 +1589,12 @@
                     </div>
                 </div>
             </div>`;
-        const userPhoneAccessCardElement = element_274.querySelector('.user-phone-access-card'),
-            openFakeLink_2 = (event_280) => {
-                if (Date.now() < Number(window.imData?.suppressCardClickUntil || 0)) {
-                    event_280?.preventDefault?.();
-                    event_280?.stopPropagation?.();
-                    return;
-                }
+    const userPhoneAccessCardElement = element_274.querySelector(".user-phone-access-card"),
+      openFakeLink_2 = event_280 => {
                 event_280?.preventDefault?.();
                 event_280?.stopPropagation?.();
                 openUserPhoneAccessDetail_2(value_266);
-            };
+      };
         return (
             userPhoneAccessCardElement?.addEventListener('click', openFakeLink_2),
             userPhoneAccessCardElement?.addEventListener('keydown', (event_4) => {
@@ -1609,7 +1604,7 @@
             window.imChat.scrollToBottom(element_268),
             element_274
         );
-    }
+  }
     function handleAction_12(message_112, value_113) {
         const value_114 = window.imApp?.getFriendById?.(value_113.id) || value_113,
             value_115 =
@@ -1702,12 +1697,7 @@
             value_872_2();
         });
     }
-    function renderOfflineInviteBubble_2(
-        value_266_2,
-        value_267_2,
-        element_136,
-        value_269_3 = Date.now(),
-    ) {
+  function renderOfflineInviteBubble_2(value_266_2, value_267_2, element_136, value_269_3 = Date.now()) {
         const handleAction_18_272_2 = handleAction_18(
                 element_136,
                 (element_144) =>
@@ -1745,19 +1735,18 @@
             <div class="chat-bubble ai-bubble im-card-bubble offline-invite-card" role="button" tabindex="0" aria-label="查看线下邀请">
                 ` + window.imOfflineInvitationUI.faceMarkup(value_267_2) + `
             </div></div></div>`;
-        const offlineInviteCardElement = element_140.querySelector('.offline-invite-card'),
-            value_143 = (event_145) => {
-                if (Date.now() < Number(window.imData?.suppressCardClickUntil || 0)) return;
+    const offlineInviteCardElement = element_140.querySelector(".offline-invite-card"),
+      value_143 = event_145 => {
                 event_145.preventDefault();
                 event_145.stopPropagation();
                 handleAction_12(value_266_2, value_267_2);
-            };
+      };
         offlineInviteCardElement?.addEventListener('click', value_143);
         offlineInviteCardElement?.addEventListener('keydown', (value_146) => {
             if (value_146.key === 'Enter' || value_146.key === ' ') value_143(value_146);
         });
         element_136.appendChild(element_140);
-    }
+  }
     function renderSystemNoticeBubble_2(apk110New_408, apk110New_409) {
         return (
             window.imApp?.isGiftContextMessage?.(apk110New_409) ||
@@ -2985,7 +2974,6 @@ if (msg_10.type === "group_announcement") {
         };
         overlay.addEventListener('click', close);
     }
-    // Lover invitations retain their existing presentation and immutable state.
     function getLovesInvitationStatus(message) {
         const content = String(message?.content || message?.text || '');
         const explicit = content.match(/data-loves-invitation=["'](pending|received)["']/)?.[1];
@@ -3007,7 +2995,6 @@ if (msg_10.type === "group_announcement") {
             </div>`;
     }
     window.imChat.buildLovesInvitationCardHtml = buildLovesInvitationCardHtml;
-
     function renderGiftBubble(msg, friend, container, timestamp = Date.now(), invitationStatus = null) {
         const isUser = msg.role === 'user';
         const rows = Array.from(container.children).filter((el) =>
@@ -3763,7 +3750,7 @@ if (msg_10.type === "group_announcement") {
         if (value_567) markChatHistoryRenderCurrent_2(friend_23, value_567);
         return true;
     }
-    function handleAction_66(container_13, descriptor_4) {
+  function handleAction_66(container_13, descriptor_4) {
         if (!container_13 || descriptor_4 == null) return null;
         const descriptorId =
                 typeof descriptor_4 === 'object' && descriptor_4 !== null && descriptor_4.id != null
@@ -3777,12 +3764,11 @@ if (msg_10.type === "group_announcement") {
                 descriptor_4.timestamp != null
                     ? String(descriptor_4.timestamp)
                     : null;
-        if (descriptorId) {
-            const querySelector_571 = container_13.querySelector(
-                '.chat-row[data-message-id="' + descriptorId + '"]',
-            );
+    if (descriptorId) {
+      const featureValue1331 = window.CSS?.escape?.(descriptorId) || descriptorId,
+        querySelector_571 = container_13.querySelector(".chat-row[data-message-id=\"" + featureValue1331 + "\"]");
             if (querySelector_571) return querySelector_571;
-        }
+    }
         if (descriptorTimestamp) {
             const rows = Array.from(container_13.querySelectorAll('.chat-row'));
             return (
@@ -3792,8 +3778,8 @@ if (msg_10.type === "group_announcement") {
                 ) || null
             );
         }
-        return null;
-    }
+    return null;
+  }
     function replaceMessageInContainer_3(
         friend_24,
         container_14,
@@ -3989,7 +3975,6 @@ if (msg_10.type === "group_announcement") {
                 .some(value => typeof value === 'string' && value.trim() === quote)) return item;
         }
     }
-
     function usesOutsideQuote(friend) {
         return friend?.type === 'official' ||
             (friend?.type === 'char' && friend.replyStyle !== 'inside');
@@ -4761,7 +4746,6 @@ if (msg_10.type === "group_announcement") {
         });
         resize.observe(stack);
     }
-
     function mountChatPhotoAlbum(summary, message, container, openDetail) {
         const count = 1 + message.albumImages.length;
         const gridIconSvg = `<svg class="photo-batch-grid-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"></rect></svg>`;
@@ -4943,7 +4927,6 @@ if (msg_10.type === "group_announcement") {
         });
         attachPhotoAlbumMorph(summary, stack, cards, cardOrder, stackMotion, container, String(message.id || message.timestamp));
     }
-
     function renderImageBubble_2(msg_18, friend_31, element_304, timestamp_10 = Date.now()) {
         const isUser = msg_18.role === 'user';
         const value_722 = !isUser && friend_31.type === 'group';
@@ -5162,7 +5145,6 @@ if (msg_10.type === "group_announcement") {
         if (isFamily) decorateMessageRowAvatar(row, friend, msg);
         window.imChat.scrollToBottom(container);
     }
-
     function renderPayTransferBubble_2(msg, friend, container, timestamp = Date.now()) {
         const familyCardText = [msg.paymentAction, msg.cardTitle, msg.description, msg.content].join(
             ' ',
@@ -5614,7 +5596,6 @@ if (msg_10.type === "group_announcement") {
         element_805.appendChild(row_17);
         window.imChat.scrollToBottom(element_805);
     }
-
     function renderUserVoiceMessageBubble(msg, friend, container, timestamp = Date.now()) {
         const isUser = msg.role !== 'assistant';
         const rows = Array.from(container.children).filter(
@@ -6733,6 +6714,7 @@ if (msg_10.type === "group_announcement") {
     window.imChat.renderGroupPollBubble = renderGroupPollBubble_2;
     window.imChat.appendMessageToContainer = appendMessageToContainer_3;
     window.imChat.replaceMessageInContainer = replaceMessageInContainer_3;
+  window.imChat.findMessageRow = handleAction_66;
     window.imChat.removeMessageFromContainer = removeMessageFromContainer_3;
     window.imChat.rerenderChatContainer = rerenderChatContainer_2;
     window.imChat.renderChatHistory = renderChatHistory_2;
