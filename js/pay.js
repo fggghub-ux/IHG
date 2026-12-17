@@ -833,14 +833,6 @@ applyPaySnapshot(getPayStoreSnapshot());
   function featureValue285(featureValue286) {
     return cards_2.find(featureValue287 => featureValue287.id === featureValue286 && featureValue287.type === "bank");
   }
-  function featureValue288() {
-    const featureValue289 = window.visualViewport;
-    if (!featureValue289 || !payView) return;
-    const featureValue290 = payView.getBoundingClientRect(),
-      featureValue291 = Math.max(0, featureValue289.offsetTop - featureValue290.top),
-      featureValue292 = Math.max(0, featureValue290.bottom - featureValue289.offsetTop - featureValue289.height);
-    featureValue251.style.setProperty("--pay-bank-viewport-top", featureValue291 + "px"), featureValue251.style.setProperty("--pay-bank-viewport-bottom", featureValue292 + "px");
-  }
   function featureValue293() {
     featureValue254.querySelector("[aria-invalid=\"true\"]")?.removeAttribute("aria-invalid"), featureValue262.textContent = "", featureValue262.hidden = true;
   }
@@ -851,14 +843,11 @@ applyPaySnapshot(getPayStoreSnapshot());
     if (!featureValue251 || !featureValue254) return;
     const featureValue298 = featureValue285(featureValue297);
     if (featureValue297 != null && !featureValue298) return;
-    featureValue266 = featureValue298?.id ?? null, featureValue256.value = "", featureValue257.value = "debit", featureValue258.value = "", featureValue259.value = featureValue298 ? featureValue298.balance.toFixed(2) : "0.00", featureValue255.hidden = Boolean(featureValue298), featureValue260.hidden = !featureValue298, featureValue260.textContent = featureValue298 ? featureValue298.name + " · " + featureValue298.number : "", featureValue263.hidden = !featureValue298, featureValue264.hidden = true, featureValue254.hidden = false, featureValue253.textContent = featureValue298 ? "MANAGE" : "BANK CARD", document.getElementById("pay-bank-amount-label").textContent = featureValue298 ? "Balance" : "Amount", document.getElementById("pay-bank-save").textContent = featureValue298 ? "save" : "Add", featureValue293(), featureValue276(), cardsSheet.inert = true, featureValue251.inert = false, featureValue251.classList.add("active"), featureValue252.scrollTop = 0, featureValue288(), window.visualViewport?.addEventListener("resize", featureValue288), window.visualViewport?.addEventListener("scroll", featureValue288);
-    const featureValue299 = featureValue298 ? featureValue259 : featureValue256;
-    featureValue299.focus();
-    if (featureValue298) featureValue259.select();
+    featureValue266 = featureValue298?.id ?? null, featureValue256.value = "", featureValue257.value = "debit", featureValue258.value = "", featureValue259.value = featureValue298 ? featureValue298.balance.toFixed(2) : "0.00", featureValue255.hidden = Boolean(featureValue298), featureValue260.hidden = !featureValue298, featureValue260.textContent = featureValue298 ? featureValue298.name + " · " + featureValue298.number : "", featureValue263.hidden = !featureValue298, featureValue264.hidden = true, featureValue254.hidden = false, featureValue253.textContent = featureValue298 ? "MANAGE" : "BANK CARD", document.getElementById("pay-bank-amount-label").textContent = featureValue298 ? "Balance" : "Amount", document.getElementById("pay-bank-save").textContent = featureValue298 ? "save" : "Add", featureValue293(), featureValue276(), cardsSheet.inert = true, featureValue251.inert = false, featureValue251.classList.add("active"), featureValue252.scrollTop = 0;
   }
   function featureValue300() {
     if (!featureValue251?.classList.contains("active")) return;
-    featureValue251.classList.remove("active"), featureValue251.inert = true, cardsSheet.inert = !cardsSheet.classList.contains("active"), window.visualViewport?.removeEventListener("resize", featureValue288), window.visualViewport?.removeEventListener("scroll", featureValue288);
+    featureValue251.classList.remove("active"), featureValue251.inert = true, cardsSheet.inert = !cardsSheet.classList.contains("active");
     if (cardsSheet.classList.contains("active")) {
       const featureValue301 = Array.from(transferInTargetEl.querySelectorAll(".pay-bank-manage")).find(featureValue302 => featureValue302.dataset.cardId === featureValue266);
       (featureValue301 || featureValue250)?.focus();

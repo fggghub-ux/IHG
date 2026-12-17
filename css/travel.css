@@ -581,7 +581,7 @@ to{transform:none}
 .tr-conversation-option { display: flex; align-items: center; gap: 11px; border: 0; width: 100%; padding: 11px 4px; background: none; text-align: left; }
 .tr-conversation-option > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .tr-conversation-option small { display: block; margin-top: 4px; font-size: 10px; color: #99999f; }
-.travel-home-icon{background:white url(../assets/travel.svg) center/cover no-repeat}
+.travel-home-icon{background:white;overflow:hidden}
 .app-view.travel-view{z-index:300;padding:0;overflow:hidden;background:#fbfbfc;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif}
 .tv{--sat:var(--safe-top,0px);--sab:var(--safe-bottom,0px);--tv-bg:#fbfbfc;--tv-ink:#101012;--gutter:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));font-family:inherit}
 .tv-top{padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left),env(safe-area-inset-right)) 8px}

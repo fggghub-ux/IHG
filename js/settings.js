@@ -151,120 +151,104 @@
         otf: ""
       }
     }];
-  const scopeValue24 = "assets/app-icons/";
-  const scopeValue25 = {
-    "app-icon-1": scopeValue24 + "pay.jpg",
-    "app-icon-2": scopeValue24 + "tiktok.jpg",
-    "app-icon-3": scopeValue24 + "bstage.jpg",
-    "app-icon-4": scopeValue24 + "x.jpg",
-    "app-icon-5": scopeValue24 + "shop.jpg",
-    "app-icon-6": scopeValue24 + "library.jpg",
-    "app-icon-7": scopeValue24 + "netflix.jpg",
-    "app-icon-8": scopeValue24 + "lover.jpg",
-    "app-icon-9": scopeValue24 + "appstore.jpg",
-    "app-icon-10": scopeValue24 + "gallery.jpg",
-    "app-icon-11": scopeValue24 + "mcp.jpg",
-    "app-icon-12": scopeValue24 + "ao3.jpg",
-    "app-icon-13": scopeValue24 + "diary.jpg",
-    "app-icon-14": scopeValue24 + "call.jpg",
-    "app-icon-15": scopeValue24 + "cphone.jpg",
-    "app-icon-16": scopeValue24 + "cycle.jpg",
-    "app-icon-18": "assets/travel.svg",
-    "app-icon-17": scopeValue24 + "treasure.jpg",
-    "dock-icon-settings": scopeValue24 + "settings.jpg",
-    "dock-icon-imessage": scopeValue24 + "imessage.jpg",
-    "dock-icon-youtube": scopeValue24 + "youtube.jpg"
-  };
-  function scopeValue26(scopeValue43) {
-    return Object.values(scopeValue25).find(scopeValue44 => scopeValue43 === scopeValue44 + ".jpg") || scopeValue43;
+  const travelGlyph = document.querySelector("#app-icon-18 svg")?.cloneNode(true);
+  const iconRequests = new WeakMap();
+
+  function customIconUrl(app) {
+    const url = app.icon;
+    if (!url || typeof url !== "string") return null;
+    if (app.id === "app-icon-18" && /^assets\/travel\.svg$/.test(url)) return null;
+    const builtin = document.getElementById(app.id)?.dataset.defaultIcon;
+    return builtin && (url === builtin || url === builtin + ".jpg") ? null : url;
   }
+
   let scopeValue27 = {
     bgUrl: null,
     uiChineseEnabled: false,
     apps: [{
       id: "app-icon-1",
       name: "Pay",
-      icon: scopeValue25["app-icon-1"]
+      icon: null
     }, {
       id: "app-icon-2",
       name: "TikTok",
-      icon: scopeValue25["app-icon-2"]
+      icon: null
     }, {
       id: "app-icon-3",
       name: "b.stage",
-      icon: scopeValue25["app-icon-3"]
+      icon: null
     }, {
       id: "app-icon-4",
       name: "X",
-      icon: scopeValue25["app-icon-4"]
+      icon: null
     }, {
       id: "app-icon-5",
       name: "Shop",
-      icon: scopeValue25["app-icon-5"]
+      icon: null
     }, {
       id: "app-icon-6",
       name: "Library",
-      icon: scopeValue25["app-icon-6"]
+      icon: null
     }, {
       id: "app-icon-7",
       name: "Netflix",
-      icon: scopeValue25["app-icon-7"]
+      icon: null
     }, {
       id: "app-icon-8",
       name: "Loves",
-      icon: scopeValue25["app-icon-8"]
+      icon: null
     }, {
       id: "app-icon-9",
       name: "App Store",
-      icon: scopeValue25["app-icon-9"]
+      icon: null
     }, {
       id: "app-icon-10",
       name: "Gallery",
-      icon: scopeValue25["app-icon-10"]
+      icon: null
     }, {
       id: "app-icon-11",
       name: "MCP",
-      icon: scopeValue25["app-icon-11"]
+      icon: null
     }, {
       id: "app-icon-12",
       name: "AO3",
-      icon: scopeValue25["app-icon-12"]
+      icon: null
     }, {
       id: "app-icon-13",
       name: "Diary",
-      icon: scopeValue25["app-icon-13"]
+      icon: null
     }, {
       id: "app-icon-14",
       name: "call",
-      icon: scopeValue25["app-icon-14"]
+      icon: null
     }, {
       id: "app-icon-15",
       name: "Cphone",
-      icon: scopeValue25["app-icon-15"]
+      icon: null
     }, {
       id: "app-icon-16",
       name: "Cycle",
-      icon: scopeValue25["app-icon-16"]
+      icon: null
     }, {
       id: "app-icon-17",
       name: "Treasure",
-      icon: scopeValue25["app-icon-17"]
+      icon: null
     }, {
       id: "app-icon-18",
       name: "Travel",
-      icon: scopeValue25["app-icon-18"]
+      icon: null
     }, {
       id: "dock-icon-settings",
       name: "设置",
-      icon: scopeValue25["dock-icon-settings"]
+      icon: null
     }, {
       id: "dock-icon-imessage",
       name: "信息",
-      icon: scopeValue25["dock-icon-imessage"]
+      icon: null
     }, {
       id: "dock-icon-youtube",
       name: "YouTube",
-      icon: scopeValue25["dock-icon-youtube"]
+      icon: null
     }],
     fontMode: "preset",
     fontPresetKey: "system-default",
@@ -338,7 +322,7 @@
       scopeValue506 && (Array.isArray(scopeValue506.apps) && (scopeValue506.apps.forEach(scopeValue508 => {
         const scopeValue509 = scopeValue27.apps.find(scopeValue510 => scopeValue510.id === scopeValue508.id);
         if (scopeValue509) {
-          scopeValue509.icon = scopeValue508.icon || scopeValue25[scopeValue508.id] || null;
+          scopeValue509.icon = customIconUrl(scopeValue508);
           scopeValue509.iconAssetId = scopeValue508.iconAssetId || "";
           if (scopeValue508.id === "app-icon-6") scopeValue509.name = "Library";else {
             if (scopeValue508.id === "app-icon-10") scopeValue509.name = "Gallery";else scopeValue508.id === "app-icon-8" && scopeValue508.name === "Diary" ? scopeValue509.name = "Loves" : scopeValue509.name = scopeValue508.name || scopeValue509.name;
@@ -3630,7 +3614,7 @@
         };
       }
       return {
-        url: scopeValue26(scopeValue994.url) || null,
+        url: scopeValue994.url || null,
         assetId: ""
       };
     }
@@ -4351,7 +4335,7 @@
     let scopeValue284 = -1;
     scopeValue283 && scopeValue283.addEventListener("click", () => {
       scopeValue27.apps.forEach(scopeValue1205 => {
-        scopeValue1205.icon = scopeValue25[scopeValue1205.id] || null;
+        scopeValue1205.icon = null;
         scopeValue1205.iconAssetId = "";
       });
       scopeValue287("应用图标已全部重置");
@@ -4390,11 +4374,9 @@
         scopeValue1214.style.justifyContent = "space-between";
         scopeValue1214.style.alignItems = "center";
         scopeValue1214.style.borderBottom = "1px solid #f2f2f7";
-        let scopeValue1216 = "";
-        scopeValue1212.icon ? scopeValue1216 = "<div style=\"width: 40px; height: 40px; border-radius: 10px; background-image: url('" + scopeValue1212.icon + "'); background-size: cover; background-position: center; border: 1px solid #e5e5ea; flex-shrink: 0;\"></div>" : scopeValue1216 = "<div style=\"width: 40px; height: 40px; border-radius: 10px; background-color: #f2f2f7; border: 1px solid #e5e5ea; display: flex; align-items: center; justify-content: center; color: #c7c7cc; flex-shrink: 0;\"><i class=\"fas fa-image\"></i></div>";
         scopeValue1214.innerHTML = `
                     <div style="display: flex; align-items: center; flex: 1;">
-                        ` + scopeValue1216 + `
+                        <div class="theme-icon-preview" style="width:40px;height:40px;border-radius:10px;flex-shrink:0;overflow:hidden"></div>
                         <div style="margin-left: 12px; font-size: 16px; font-weight: 500; color: #000;">` + scopeValue1215 + `</div>
                     </div>
                     <div style="display: flex; gap: 8px;">
@@ -4406,10 +4388,11 @@
                         </div>
                     </div>
                 `;
+        renderAppIcon(scopeValue1214.querySelector(".theme-icon-preview"), scopeValue1212);
         const scopeValue1217 = scopeValue1214.querySelector(".reset-single-app-btn");
         scopeValue1217.addEventListener("click", scopeValue1219 => {
           scopeValue1219.stopPropagation();
-          scopeValue27.apps[scopeValue1213].icon = scopeValue25[scopeValue1212.id] || null;
+          scopeValue27.apps[scopeValue1213].icon = null;
           scopeValue27.apps[scopeValue1213].iconAssetId = "";
           scopeValue287(scopeValue1212.name + " 图标已重置");
         });
@@ -4425,7 +4408,7 @@
     function scopeValue286(scopeValue1221) {
       if (!Array.isArray(scopeValue1221.apps)) return;
       scopeValue1221.apps.forEach(scopeValue1222 => {
-        if (!scopeValue1222.iconAssetId) scopeValue1222.icon = scopeValue26(scopeValue1222.icon);
+        if (!scopeValue1222.iconAssetId) scopeValue1222.icon = customIconUrl(scopeValue1222);
         scopeValue288(scopeValue1222);
       });
     }
@@ -4446,34 +4429,53 @@
         scopeValue1228 = scopeValue1226 ? scopeValue1226.querySelector(".app-name") : scopeValue1225.querySelector(".app-name");
       scopeValue1228 && scopeValue1224.name && (window.u2UiTranslation?.applyAppName ? window.u2UiTranslation.applyAppName(scopeValue1228, scopeValue1224) : scopeValue1228.textContent = scopeValue1224.name);
       if (!scopeValue1227) return;
+      renderAppIcon(scopeValue1227, scopeValue1224);
+    }
+    function renderAppIcon(target, app) {
+      const builtin = document.getElementById(app.id)?.dataset.defaultIcon;
+      const sources = [customIconUrl(app), builtin].filter(Boolean);
+      const request = { sources };
+      const previous = iconRequests.get(target);
+      if (previous?.loaded && previous.sources.length === sources.length &&
+          sources.every((src, i) => previous.sources[i] === src)) return;
+      iconRequests.set(target, request);
+      drawAppGlyph(target, app);
+      function load(index) {
+        if (iconRequests.get(target) !== request || !sources[index]) return;
+        const image = new Image();
+        image.alt = "";
+        image.draggable = false;
+        image.style.cssText = "display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none";
+        image.onerror = () => load(index + 1);
+        image.onload = () => {
+          if (iconRequests.get(target) !== request) return;
+          request.loaded = true;
+          target.style.background = "transparent";
+          target.style.setProperty("border", "none", "important");
+          target.replaceChildren(image);
+        };
+        image.src = sources[index];
+      }
+      load(0);
+    }
+    function drawAppGlyph(scopeValue1227, scopeValue1224) {
       const scopeValue1229 = (scopeValue1231, scopeValue1232 = "") => {
         return scopeValue1227.innerHTML = "<i class=\"" + scopeValue1231 + "\" style=\"" + scopeValue1232 + "\"></i>", scopeValue1227.querySelector("i");
       };
-      const scopeValue1230 = scopeValue1224.icon || (scopeValue1224.id === "app-icon-8" ? scopeValue25["app-icon-8"] : "");
-      if (scopeValue1230) {
-        scopeValue1227.innerHTML = "";
-        scopeValue1227.classList.add("has-custom-app-icon");
-        scopeValue1227.style.setProperty("background", `url(${scopeValue1230}) center / cover no-repeat`, "important");
-        scopeValue1227.style.setProperty("background-image", `url(${scopeValue1230})`, "important");
-        scopeValue1227.style.setProperty("background-size", "cover", "important");
-        scopeValue1227.style.setProperty("background-position", "center", "important");
-        scopeValue1227.style.setProperty("background-repeat", "no-repeat", "important");
-        scopeValue1227.style.setProperty("background-color", "transparent", "important");
-        scopeValue1227.style.setProperty("border", "none", "important");
-      } else {
-        scopeValue1227.classList.remove("has-custom-app-icon");
-        scopeValue1227.style.removeProperty("background");
-        scopeValue1227.style.removeProperty("background-image");
-        scopeValue1227.style.removeProperty("background-size");
-        scopeValue1227.style.removeProperty("background-position");
-        scopeValue1227.style.removeProperty("background-repeat");
-        scopeValue1227.style.removeProperty("background-color");
-        scopeValue1227.style.removeProperty("border");
-        scopeValue1227.style.removeProperty("box-shadow");
-        scopeValue1227.style.backgroundImage = "none";
-        scopeValue1227.style.backgroundSize = "";
-        scopeValue1227.style.backgroundPosition = "";
-        scopeValue1227.style.backgroundColor = "";
+      if (scopeValue1224.id === "app-icon-18" && travelGlyph) {
+        scopeValue1227.style.background = "#fff";
+        scopeValue1227.style.border = "none";
+        scopeValue1227.replaceChildren(travelGlyph.cloneNode(true));
+        return;
+      }
+      if (scopeValue1224.id === "app-icon-17") {
+        scopeValue1227.style.background = "#fff";
+        scopeValue1227.style.border = "1px solid #e5e5ea";
+        Object.assign(scopeValue1227.style, {display: "flex", alignItems: "center", justifyContent: "center"});
+        scopeValue1229("fas fa-bookmark", "color:#1c1c1e;font-size:27px;");
+        return;
+      }
+      {
         scopeValue1227.style.color = "";
         scopeValue1227.style.border = "1px solid #e5e5ea";
         scopeValue1227.style.display = "flex";
