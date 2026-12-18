@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 13;
+    const schemaVersion_3 = 14;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -479,6 +479,13 @@
                 sizes: [[4, 4]],
                 defaultColor: 'rgba(255, 255, 255, 0.78)',
             },
+            days: {
+                label: 'Days',
+                span: 4,
+                defaultSize: [2, 2],
+                sizes: [[2, 2]],
+                defaultColor: 'rgba(255, 255, 255, 0.78)',
+            },
             profile: {
                 label: 'Profile',
                 span: 12,
@@ -551,6 +558,7 @@
         };
     const WIDGET_CATALOG = [
             { id: 'bio-widget', type: 'bio', label: 'Bio', defaultPage: 0 },
+            { id: 'days-widget', type: 'days', label: 'Days', defaultPage: 0 },
             {
                 id: 'ins-profile-widget',
                 type: 'profile',
@@ -654,6 +662,7 @@
         value_18 = handleAction_26();
         desktopState = handleAction_28(loadDesktopState(), value_18);
         renderHomeDesktop_2();
+        refreshDays();
         handleAction_54();
         handleAction_55();
         window.globalDataReadyPromise && typeof window.globalDataReadyPromise.then === 'function'
@@ -760,6 +769,13 @@
         pages.unshift([{ kind: 'widget', id }]);
         widgets[id] = findPermanentWidgetPageIndex_2(id);
     }
+    function addDefaultDays(pages, widgets) {
+        const id = 'days-widget';
+        const item = { kind: 'widget', id, position: { row: 4, col: 2 } };
+        if (!handleAction_119([...pages[0], item], widgets)) return;
+        widgets[id] = findPermanentWidgetPageIndex_2(id);
+        pages[0].push(item);
+    }
     function handleAction_26() {
         const pages_2 = [...document.querySelectorAll('.main-grid')].map((grid) => {
                 return [...grid.children]
@@ -796,6 +812,7 @@
             }),
             handleAction_42(pages_2, widgets_13),
             prependBioPage(pages_2, widgets_13),
+            addDefaultDays(pages_2, widgets_13),
             {
                 schemaVersion: schemaVersion_3,
                 pages: pages_2,
@@ -961,6 +978,10 @@
         });
         const { pages } = compactDesktopPages(pages_4);
         if (pages.length !== pages_4.length) desktopStateNeedsSave = true;
+        if (value_169 && Number(safe.schemaVersion || 0) < 14 && !items_178.has('days-widget')) {
+            addDefaultDays(pages, widgets_3);
+            desktopStateNeedsSave = true;
+        }
         return {
             schemaVersion: schemaVersion_3,
             pages: pages.map((page) => handleAction_29(page, widgets_3)),
@@ -2255,7 +2276,8 @@
             });
         return (
             (desktopState.widgets[instanceId_2] = handleAction_35_480),
-            renderAfterAddition(normalizeDesktopState(instanceId_2, buildDefaultDesktopState()), options),
+            renderAfterAddition(normalizeDesktopState(instanceId_2, buildDefaultDesktopState(),
+                handleAction_117_478.type === 'days' ? { row: 4, col: 2 } : undefined), options),
             handleAction_27({
                 silent: true,
             }),
@@ -2677,6 +2699,8 @@
     function handleAction_90(source_4, widgetNode_3) {
         if (!source_4 || !widgetNode_3) return null;
         const handleAction_137_553 = getWidgetType(widgetNode_3);
+        if (handleAction_137_553 === 'days' && source_4.closest('.days-body'))
+            return { field: 'background' };
         if (handleAction_137_553 === 'bio') {
             if (source_4.closest('.bio-avatar')) return { field: 'avatar' };
             if (source_4.closest('.bio-banner')) return { field: 'background' };
@@ -4040,6 +4064,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
     function getWidgetType(node_18) {
         if (!node_18) return 'photo';
         if (node_18.classList.contains('html-widget')) return 'html';
+        if (node_18.classList.contains('days-widget')) return 'days';
         if (node_18.classList.contains('bio-widget')) return 'bio';
         if (node_18.classList.contains('ins-profile-widget')) return 'profile';
         if (node_18.classList.contains('pet-widget')) return 'pet';
@@ -4050,13 +4075,46 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
         if (node_18.classList.contains('social-post-widget')) return 'socialPost';
         return 'photo';
     }
+    function renderDaysDate(widget, date) {
+        widget.querySelector('.days-month').textContent = date.toLocaleDateString('en-US', { month: 'long' });
+        widget.querySelector('.days-date').textContent = date.getDate();
+        widget.querySelector('.days-weekday').textContent = date.toLocaleDateString('en-US', { weekday: 'long' });
+    }
+    let daysTimer;
+    function refreshDays() {
+        clearTimeout(daysTimer);
+        if (document.hidden) return;
+        const now = new Date();
+        document.querySelectorAll('.days-widget').forEach(widget => renderDaysDate(widget, now));
+        const midnight = new Date(now);
+        midnight.setHours(24, 0, 0, 0);
+        daysTimer = setTimeout(refreshDays, midnight - now);
+    }
+    document.addEventListener('visibilitychange', refreshDays);
+    window.addEventListener('pageshow', refreshDays);
+    window.addEventListener('focus', refreshDays);
+
     function buildWidgetNode(value_53, config_10 = {}) {
         const type_11 = WIDGET_TYPES[config_10.type] ? config_10.type : 'photo',
             wrapper = document.createElement('div');
         wrapper.id = value_53;
         wrapper.dataset.desktopKind = 'widget';
         wrapper.dataset.desktopId = value_53;
-        if (type_11 === 'bio') {
+        if (type_11 === 'days') {
+            wrapper.className = 'days-widget';
+            wrapper.innerHTML = `
+                <button type="button" class="delete-widget-btn" aria-label="删除小组件"></button>
+                <div class="days-card">
+                    <div class="days-month"></div>
+                    <div class="days-body">
+                        <img alt="" draggable="false">
+                        <div class="days-date"></div>
+                        <div class="days-weekday"></div>
+                    </div>
+                </div>
+                <div class="days-caption">iScreen</div>
+            `;
+        } else if (type_11 === 'bio') {
             wrapper.className = 'bio-widget';
             wrapper.innerHTML = `
                 <button type="button" class="delete-widget-btn" aria-label="删除小组件"></button>
@@ -4239,7 +4297,14 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
             'aria-label',
             config_11.name || WIDGET_TYPES[type_12]?.label || 'Widget',
         );
-        if (type_12 === 'bio') {
+        if (type_12 === 'days') {
+            renderDaysDate(node_19, new Date());
+            const body = node_19.querySelector('.days-body');
+            body.style.setProperty('--days-color', config_11.color);
+            const image = body.querySelector('img');
+            if (config_11.images.background) setImage(image, null, config_11.images.background);
+            else image.removeAttribute('src');
+        } else if (type_12 === 'bio') {
             node_19.querySelector('.bio-lower').style.backgroundColor = config_11.color;
             node_19.querySelectorAll('[data-bio]').forEach((field) => {
                 field.textContent = config_11.text[field.dataset.bio];

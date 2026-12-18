@@ -4,6 +4,7 @@
     const SETTINGS_KEY = 'homeWidgetPanelEnhanceSettings',
         DESKTOP_STATE_KEY = 'desktop',
         WIDGET_DEFAULTS = {
+            days: { color: 'rgba(255, 255, 255, 0.78)' },
             bio: { color: 'rgba(255, 255, 255, 0.78)' },
             profile: {
                 color: 'rgba(255, 255, 255, 0.78)',
@@ -141,6 +142,7 @@
             ],
         },
         options_2 = {
+            days: [{ key: 'background', label: 'Background' }],
             bio: [
                 { key: 'avatar', label: 'Avatar' },
                 { key: 'background', label: 'Background' },
@@ -587,7 +589,7 @@
         const items_76 = options_2[value_71] || [],
             imageSection = document.createElement('div');
         imageSection.className = 'home-widget-editor-section';
-        imageSection.appendChild(createSectionTitle('图片'));
+        imageSection.appendChild(createSectionTitle('Image'));
         items_76.forEach(function (value_87) {
             imageSection.appendChild(handleAction_8(value_87, handleAction_9_73));
         });
@@ -752,6 +754,7 @@
     }
     function inferTypeFromId(value_124) {
         const id_2 = value_124 || '';
+        if (id_2.includes('days')) return 'days';
         if (id_2.includes('bio')) return 'bio';
         if (id_2.includes('profile')) return 'profile';
         if (id_2.includes('pet')) return 'pet';
@@ -920,6 +923,10 @@
     function applyWidgetColor(widgetId_14, widgetType_7, backgroundColor_2) {
         const widget = document.getElementById(widgetId_14);
         if (!widget) return;
+        if (widgetType_7 === 'days') {
+            widget.querySelector('.days-body').style.setProperty('--days-color', backgroundColor_2);
+            return;
+        }
         if (widgetType_7 === 'bio') {
             widget.querySelector('.bio-lower').style.backgroundColor = backgroundColor_2;
             return;

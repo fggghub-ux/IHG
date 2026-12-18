@@ -2156,3 +2156,79 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
     width: 354px !important;
     transform: scale(.22);
 }
+
+.days-widget {
+    max-width: 166.5px;
+    justify-self: end;
+    position: relative;
+    container-type: size;
+    min-width: 0;
+    text-align: center;
+    color: #000;
+    cursor: pointer;
+}
+.days-card {
+    width: min(100cqw, 90cqh);
+    aspect-ratio: 1;
+    margin-left: auto;
+    overflow: hidden;
+    border-radius: 19%;
+    container-type: inline-size;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+.days-month {
+    height: 23.3%;
+    background: #000;
+    color: white;
+    font-size: 11cqw;
+    font-weight: 700;
+    line-height: 23.3cqw;
+}
+.days-body {
+    position: relative;
+    height: 76.7%;
+    background-color: var(--days-color);
+}
+.days-body:has(img[src]) { background-color: transparent; }
+.days-body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    mask-image: linear-gradient(var(--days-color), var(--days-color));
+}
+.days-body img:not([src]) { display: none !important; }
+.days-date, .days-weekday {
+    position: absolute;
+    width: 100%;
+    transform: translateY(-50%);
+    line-height: 1;
+}
+.days-date {
+    width: 90%;
+    left: 5%;
+    top: 40%;
+    font-size: 48cqw;
+    -webkit-text-stroke: .024em;
+    transform: translateY(-50%) scaleX(1.06);
+    font-weight: 900;
+    letter-spacing: -.04em;
+    padding-left: .04em;
+}
+.days-weekday {
+    top: 84.5%;
+    font-size: 9.2cqw;
+    font-weight: 600;
+}
+.days-caption {
+    width: min(100cqw, 90cqh);
+    margin: min(3cqw, 2.7cqh) 0 0 auto;
+    font-size: min(7.3cqw, 6.57cqh);
+    line-height: 1;
+    font-weight: 600;
+}
+.home-widget-library-preview.days-widget {
+    width: 166px !important;
+    transform: scale(.45);
+}
