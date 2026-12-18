@@ -1209,11 +1209,14 @@
         return scopeValue665;
       }
       if (scopeValue659 === "chat") {
+        const presetScope = scopeValue169();
+        const preset = chatPreset.value;
         const scopeValue667 = scopeValue119 ? scopeValue119.value : "";
         if (scopeValue166 === "friend") {
           const scopeValue669 = scopeValue186();
           if (!scopeValue669) return showToast("请先选择一个单聊好友"), false;
           const scopeValue670 = await window.imApp?.commitScopedFriendChange?.(scopeValue669, scopeValue671 => {
+            scopeValue671.chatPreset = preset;
             scopeValue671.chatCss = scopeValue667;
             scopeValue671.chatCssEnabled = !!scopeValue667.trim();
           }, {
@@ -1221,15 +1224,20 @@
             syncSettings: true
           });
           if (!scopeValue670) return showToast("当前好友单聊样式保存失败"), false;
-          return window.imApp?.applyFriendCss?.(scopeValue200(scopeValue669)), scopeValue172(), showToast(scopeValue667.trim() ? "当前好友单聊样式已应用" : "当前好友单聊样式已清空"), true;
+          return window.imApp?.applyFriendCss?.(scopeValue200(scopeValue669)), scopeValue172(presetScope), showToast("当前好友单聊样式已应用"), true;
         }
+        const previousPreset = scopeValue27.imessageChatPreset;
+        scopeValue27.imessageChatPreset = preset;
         scopeValue27.imessageChatCss = scopeValue667;
         scopeValue27.imessageChatCssEnabled = !!scopeValue667.trim();
         window.u2ThemeState = scopeValue27;
         window.imApp && window.imApp.applyGlobalChatCss && window.imApp.applyGlobalChatCss(scopeValue27);
         const scopeValue668 = await scopeValue381();
-        showToast(scopeValue668 ? scopeValue667.trim() ? "聊天页样式已应用" : "聊天页样式已清空" : "聊天页样式保存失败，当前效果未持久化");
-        if (scopeValue668) scopeValue172();
+        showToast(scopeValue668 ? "聊天页样式已应用" : "聊天页样式保存失败，当前效果未持久化");
+        if (scopeValue668) {
+          window.imApp.refreshChatPresets();
+          scopeValue172(presetScope);
+        } else scopeValue27.imessageChatPreset = previousPreset;
         return scopeValue668;
       }
       if (scopeValue659 === "group") {
@@ -1428,6 +1436,12 @@
       },
       scopeValue164 = document.querySelectorAll("input[name=\"theme-chat-scope\"]"),
       scopeValue165 = document.getElementById("theme-chat-scope-summary");
+    const chatPreset = document.getElementById("theme-chat-built-in-select");
+    const chatPresetDrafts = new Map();
+    chatPreset.addEventListener("change", () => {
+      chatPresetDrafts.set(scopeValue169(), chatPreset.value);
+      scopeValue170();
+    });
     let scopeValue166 = "all";
     const scopeValue167 = new Map(),
       scopeValue168 = new Set();
@@ -1444,11 +1458,13 @@
       if (!scopeValue119) return;
       const scopeValue718 = scopeValue169(),
         scopeValue719 = scopeValue166 === "friend" ? scopeValue186() : null;
+      chatPreset.value = chatPresetDrafts.get(scopeValue718) || scopeValue719?.chatPreset || scopeValue27.imessageChatPreset || chatPreset.options[0].value;
+      if (chatPreset.selectedIndex < 0) chatPreset.selectedIndex = 0;
       scopeValue119.value = scopeValue167.has(scopeValue718) ? scopeValue167.get(scopeValue718) : scopeValue166 === "friend" ? scopeValue719?.chatCss || "" : scopeValue27.imessageChatCss || "";
       if (scopeValue165) scopeValue165.textContent = scopeValue166 === "friend" ? "仅应用到 " + (scopeValue719?.nickname || "所选好友") : "应用到全部单聊";
     }
-    function scopeValue172() {
-      const scopeValue720 = scopeValue169();
+    function scopeValue172(scopeValue720) {
+      chatPresetDrafts.delete(scopeValue720);
       scopeValue167["delete"](scopeValue720);
       scopeValue168["delete"](scopeValue720);
       if (scopeValue168.size === 0) scopeValue178("chat");
@@ -1507,7 +1523,10 @@
     }
     function scopeValue183(newScope733 = scopeValue186()) {
       if (scopeValue107) scopeValue107.value = scopeValue27.imessageHomeCss || "";
-      if (scopeValue119) scopeValue119.value = scopeValue27.imessageChatCss || "";
+      scopeValue167.clear();
+      scopeValue168.clear();
+      chatPresetDrafts.clear();
+      scopeValue171();
       if (scopeValue121) scopeValue121.value = scopeValue27.imessageGroupCss || "";
       if (scopeValue113) scopeValue113.value = newScope733?.["customCss"] || "";
       scopeValue197(newScope733), scopeValue181("bubble");
@@ -1949,6 +1968,7 @@
     scopeValue120?.addEventListener("click", () => scopeValue209("chat", scopeValue119, "聊天页样式"));
     scopeValue122?.addEventListener("click", () => scopeValue209("group", scopeValue121, "群聊样式"));
     function resetFriendTheme(addedValue99) {
+      delete addedValue99.chatPreset;
       addedValue99.chatCss = "", addedValue99.chatCssEnabled = false, addedValue99.customCss = "", addedValue99.customCssEnabled = false, addedValue99.statusCss = "", addedValue99.statusCssEnabled = false, addedValue99.statusCssPrompt = "", addedValue99.statusCssAppliedAt = 0, addedValue99.statusTemplate = scopeValue184(), addedValue99.statusRenderMode = "default", addedValue99.statusPrompt = "", addedValue99.statusPromptEnabled = false, delete addedValue99._statusTemplateNeedsPersistence;
     }
     async function clearAllImessageThemes() {
@@ -1968,7 +1988,8 @@
           const addedValue103 = scopeValue200(addedValue101);
           window.imApp.applyFriendCss?.(addedValue103), window.imApp.applyFriendStatusBarCss?.(addedValue103), scopeValue199(addedValue103);
         }
-        const addedValue104 = {};
+        const addedValue104 = { imessageChatPreset: scopeValue27.imessageChatPreset };
+        delete scopeValue27.imessageChatPreset;
         for (const addedValue105 of ["Home", "Chat", "Group"]) {
           for (const addedValue106 of ["Css", "CssEnabled"]) {
             const addedValue107 = "imessage" + addedValue105 + addedValue106;
@@ -1986,6 +2007,9 @@
         window.imApp.applyGlobalHomeCss?.(scopeValue27), window.imApp.applyGlobalChatCss?.(scopeValue27), window.imApp.applyGlobalGroupCss?.(scopeValue27), await scopeValue95(window.imApp.createDefaultOfflineThemeState());
         if ((await window.saveGlobalData()) === false || (await window.appStorage.flushPendingWrites()) === false) throw new Error("线下主题保存失败");
         scopeValue167.clear(), scopeValue168.clear();
+        chatPresetDrafts.clear();
+        scopeValue171();
+        window.imApp.refreshChatPresets();
         for (const addedValue109 of [scopeValue107, scopeValue119, scopeValue113, scopeValue121, scopeValue130, scopeValue131, scopeValue132, scopeValue145, scopeValue146, scopeValue111, scopeValue125, scopeValue118, scopeValue128, scopeValue151, scopeValue148, scopeValue87.presetName]) {
           if (addedValue109) addedValue109.value = "";
         }

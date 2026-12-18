@@ -6531,7 +6531,19 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             ? window.imApp.scopeUserCss(css_2, scope)
             : css_2.replace(/([^\r\n,{}]+)(,(?=[^}]*{)|\s*{)/gi, scope + ' ' + '$1$2');
     }
+    function applyChatPreset(friend) {
+        const page = document.getElementById('chat-interface-' + friend.id);
+        if (!page?.classList.contains('im-chat-single')) return;
+        const select = document.getElementById('theme-chat-built-in-select');
+        const selected = friend.chatPreset || window.u2ThemeState?.imessageChatPreset;
+        page.dataset.chatPreset = Array.from(select.options).some(option => option.value === selected)
+            ? selected : select.options[0].value;
+    }
+    window.imApp.refreshChatPresets = function () {
+        window.imData?.friends?.forEach(applyChatPreset);
+    };
     function applyFriendCss_2(friend_65) {
+        applyChatPreset(friend_65);
         let text_1061 = '';
         if (friend_65.customCssEnabled && friend_65.customCss) {
             const value_229 = '#chat-interface-' + friend_65.id,
@@ -6568,7 +6580,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             stringify_1067 = JSON.stringify({
                 friends: (Array.isArray(window.imData.friends) ? window.imData.friends : []).map(
                     (value_1068) => [
-                        String(value_1068?.id || ''),
+                        String(value_1068?.id || ''), value_1068?.chatPreset,
                         value_1068?.customCssEnabled === true
                             ? String(value_1068.customCss || '')
                             : '',
@@ -6580,6 +6592,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                     ],
                 ),
                 global: [
+                    value_1066.imessageChatPreset,
                     value_1066.imessageHomeCssEnabled === true
                         ? String(value_1066.imessageHomeCss || '')
                         : '',
