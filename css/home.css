@@ -2067,6 +2067,24 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 .home-desktop-dragging [data-desktop-kind="widget"]:not(.desktop-dragging-source) { contain:layout style; }
 .home-desktop-dragging [data-desktop-kind="widget"]:not(.desktop-dragging-source), .home-desktop-dragging .app-item:not(.desktop-dragging-source) { will-change:auto; }
 
+#app {
+    --home-caption-size: 12px;
+    --home-caption-gap: 5px;
+    --home-caption-space: calc(var(--home-caption-size) + var(--home-caption-gap));
+}
+.page-wrapper:has(> .main-grid[data-bio-row]) {
+    container-type: inline-size;
+}
+.main-grid[data-bio-row] {
+    --bio-height: min(calc((100cqw - 48px) * 1.042), 366.52px);
+    --bio-row: calc((var(--bio-height) + var(--home-caption-space) - 45px) / 4);
+}
+.main-grid[data-bio-row="0"] { grid-template-rows: repeat(4, var(--bio-row)) 85px 85px; }
+.main-grid[data-bio-row="1"] { grid-template-rows: 85px repeat(4, var(--bio-row)) 85px; }
+.main-grid[data-bio-row="2"] { grid-template-rows: 85px 85px repeat(4, var(--bio-row)); }
+.main-grid[data-bio-row] > .bio-widget {
+    height: calc(var(--bio-height) + var(--home-caption-space)) !important;
+}
 .bio-widget {
     position: relative;
     min-width: 0;
@@ -2077,7 +2095,7 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 .bio-card {
     position: relative;
-    height: min(104.2cqw, 95.2%);
+    height: min(104.2cqw, calc(100% - var(--home-caption-space)));
     overflow: hidden;
     border-radius: 9cqmin;
     box-shadow: inset 0 0 0 1px #ffffff80;
@@ -2145,12 +2163,14 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 .bio-location svg { color: #777; width: 3.1cqmin; flex: none; }
 .bio-location:has(span:empty) { display: none; }
-.bio-caption {
-    margin-top: 1.4cqmin;
-    font-size: 3.4cqmin;
+.home-widget-caption {
+    margin-top: var(--home-caption-gap);
+    font-size: var(--home-caption-size);
     line-height: 1;
     font-weight: 600;
+    text-align: center;
     color: #000;
+    pointer-events: none;
 }
 .home-widget-library-preview.bio-widget {
     width: 354px !important;
@@ -2219,13 +2239,6 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 .days-weekday {
     top: 84.5%;
     font-size: 9.2cqw;
-    font-weight: 600;
-}
-.days-caption {
-    width: min(100cqw, 90cqh);
-    margin: min(3cqw, 2.7cqh) 0 0 auto;
-    font-size: min(7.3cqw, 6.57cqh);
-    line-height: 1;
     font-weight: 600;
 }
 .home-widget-library-preview.days-widget {

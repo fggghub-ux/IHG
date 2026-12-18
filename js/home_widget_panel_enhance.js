@@ -4,7 +4,7 @@
     const SETTINGS_KEY = 'homeWidgetPanelEnhanceSettings',
         DESKTOP_STATE_KEY = 'desktop',
         WIDGET_DEFAULTS = {
-            days: { color: 'rgba(255, 255, 255, 0.78)' },
+            days: { color: 'rgba(255, 255, 255, 0.66)' },
             bio: { color: 'rgba(255, 255, 255, 0.78)' },
             profile: {
                 color: 'rgba(255, 255, 255, 0.78)',

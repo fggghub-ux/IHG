@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 14;
+    const schemaVersion_3 = 15;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -484,7 +484,7 @@
                 span: 4,
                 defaultSize: [2, 2],
                 sizes: [[2, 2]],
-                defaultColor: 'rgba(255, 255, 255, 0.78)',
+                defaultColor: 'rgba(255, 255, 255, 0.66)',
             },
             profile: {
                 label: 'Profile',
@@ -976,6 +976,14 @@
         Object.keys(widgets_3).forEach((value_190) => {
             if (!items_178.has(value_190)) delete widgets_3[value_190];
         });
+        if (value_169 && Number(safe.schemaVersion || 0) < 15) {
+            for (const widget of Object.values(widgets_3)) {
+                if (widget.type === 'days' && widget.color === 'rgba(255, 255, 255, 0.78)') {
+                    widget.color = WIDGET_TYPES.days.defaultColor;
+                }
+            }
+            desktopStateNeedsSave = true;
+        }
         const { pages } = compactDesktopPages(pages_4);
         if (pages.length !== pages_4.length) desktopStateNeedsSave = true;
         if (value_169 && Number(safe.schemaVersion || 0) < 14 && !items_178.has('days-widget')) {
@@ -1495,6 +1503,7 @@
                     (applyWidgetConfig_2(inlineImageInput_2, value_330),
                     appEl_2.appendChild(inlineImageInput_2));
             });
+            setBioRows(appEl_2, pageItems);
             handleAction_52(appEl_2, pageItems);
         });
         clearContainer(dockEl);
@@ -1694,6 +1703,11 @@
             value_381.position.col + 1 + ' / span ' + handleAction_121_382.cols;
         element_380.style.gridRow =
             value_381.position.row + 1 + ' / span ' + handleAction_121_382.rows;
+    }
+    function setBioRows(grid, items) {
+        const bio = items.find(item => desktopState.widgets[item.id]?.type === 'bio');
+        if (bio?.position) grid.dataset.bioRow = bio.position.row;
+        else grid.removeAttribute('data-bio-row');
     }
     function handleAction_52(appEl_4, items_384 = []) {
         const handleAction_120_385 = handleAction_120();
@@ -3033,6 +3047,7 @@ function handleAction_101(apk119Value751, apk119Value752) {
       apk119Value755.removeAttribute("id"), apk119Value755.querySelectorAll("[id]").forEach(apk119Value756 => apk119Value756.removeAttribute("id")), apk119Value753.appendChild(apk119Value755);
     }
   } else {
+    if (apk119Value751.matches('.bio-widget, .days-widget')) apk119Value753.style.border = 'none';
     const apk119Value757 = getComputedStyle(apk119Value751);
     apk119Value753.style.background = apk119Value757.background, apk119Value753.style.borderRadius = apk119Value757.borderRadius;
     const apk119Value758 = desktopState.widgets[apk119Value752.id]?.["name"] || apk119Value751.getAttribute("aria-label") || "Widget",
@@ -3145,6 +3160,18 @@ function desktop119_166() {
 }
 function _value3(apk119Value810, apk119Value811, apk119Value812) {
   if (!drag || !apk119Value811) return;
+  if (drag.bioPreviewGrid && drag.bioPreviewGrid !== apk119Value810) {
+    setBioRows(drag.bioPreviewGrid, desktopState.pages[drag.bioPreviewIndex]);
+    drag.bioPreviewGrid = null;
+  }
+  if (apk119Value810) {
+    const index = dropTargetsCache.pages.findIndex(page => page.node === apk119Value810);
+    if (index >= 0 && (apk119Value810.hasAttribute('data-bio-row') || drag.target.classList.contains('bio-widget'))) {
+      setBioRows(apk119Value810, apk119Value811);
+      drag.bioPreviewGrid = apk119Value810;
+      drag.bioPreviewIndex = index;
+    }
+  }
   const apk119Value813 = new Map();
   apk119Value811.forEach(apk119Value814 => {
     if (apk119Value814.id === apk119Value812) return;
@@ -3221,10 +3248,14 @@ function buildDropTargetsCache() {
         columnGap: apk119Value835,
         rowGap: apk119Value836,
         columnWidth: (apk119Value831.width - apk119Value833 - apk119Value834 - apk119Value835 * 3) / 4,
-        rowHeight: 85
+        rowEnds: getRowEnds(apk119Value832.gridTemplateRows, apk119Value836)
       };
     })
   };
+}
+function getRowEnds(template, gap) {
+  let end = -gap / 2;
+  return template.split(' ').map(height => end += parseFloat(height) + gap);
 }
 function handleAction_107(apk119Value837, apk119Value838, apk119Value839) {
   if (!dropTargetsCache) buildDropTargetsCache();
@@ -3242,11 +3273,11 @@ function handleAction_107(apk119Value837, apk119Value838, apk119Value839) {
     if (apk119Value838 >= apk119Value845.rect.top && apk119Value838 <= apk119Value845.rect.bottom && apk119Value837 >= apk119Value846 && apk119Value837 <= apk119Value847) {
       const apk119Value848 = apk119Value846 + apk119Value845.paddingLeft,
         apk119Value849 = Math.max(0, Math.min(3, Math.floor((apk119Value837 - apk119Value848 + apk119Value845.columnGap / 2) / (apk119Value845.columnWidth + apk119Value845.columnGap)))),
-        apk119Value850 = Math.max(0, Math.min(5, Math.floor((apk119Value838 - apk119Value845.rect.top + apk119Value845.rowGap / 2) / (apk119Value845.rowHeight + apk119Value845.rowGap))));
+        apk119Value850 = apk119Value845.rowEnds.findIndex(end => apk119Value838 - apk119Value845.rect.top < end);
       return {
         type: "page",
         pageIndex: apk119Value844,
-        row: apk119Value850,
+        row: apk119Value850 < 0 ? 5 : apk119Value850,
         col: apk119Value849,
         index: (desktopState.pages[apk119Value844] || []).length
       };
@@ -4112,7 +4143,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
                         <div class="days-weekday"></div>
                     </div>
                 </div>
-                <div class="days-caption">iScreen</div>
+                <div class="home-widget-caption">iScreen</div>
             `;
         } else if (type_11 === 'bio') {
             wrapper.className = 'bio-widget';
@@ -4132,7 +4163,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
                         <span data-bio="bioLocation"></span>
                     </div>
                 </div>
-                <div class="bio-caption">iScreen</div>
+                <div class="home-widget-caption">iScreen</div>
             `;
         } else if (type_11 === 'html') {
             wrapper.className = 'html-widget';
