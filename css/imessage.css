@@ -19280,13 +19280,9 @@ button.moment-private-chat-bubble.has-translation {
     display: none;
 }
 :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .user-row {
-    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fsvg%3E");
-    --im-tail-side: right;
     --im-bubble-fill: #a0a0a0;
 }
 :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .ai-row {
-    --im-tail-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2021%22%3E%3Cg%20transform%3D%22translate%2824%200%29%20scale%28-1%201%29%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200H22L20.835%206.538C19.38%208.616%2017.62%2010.12%2016.12%2011.54C13.73%2013.802%2013.85%2016.25%2015.88%2018.72C16.39%2019.39%2016.65%2019.82%2016.35%2020.18C16.05%2020.54%2015.4%2020.35%2014.64%2020.08C10.22%2018.58%206.53%2014%204.5%2014H0Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
-    --im-tail-side: left;
     --im-bubble-fill: #e9e9ea;
 }
 :is(.im-chat-char, #msg-context-bubble-clone[data-chat-type="char"]) .chat-row:is(.ai-row, .user-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
@@ -20214,7 +20210,8 @@ button.moment-private-chat-bubble.has-translation {
     border-radius: 18px;
     box-sizing: border-box;
     overflow: visible;
-    background: var(--im-bubble-fill);
+    isolation: isolate;
+    background: transparent;
     color: #77777b;
     box-shadow: none;
     white-space: normal;
@@ -20222,19 +20219,45 @@ button.moment-private-chat-bubble.has-translation {
     cursor: pointer;
 }
 .chat-row .chat-bubble.direct-voice.user-bubble { color: #fff; }
-.chat-row .direct-voice::after {
+.chat-row .direct-voice::before {
     content: "";
     position: absolute;
-    bottom: -7px;
-    left: 0;
-    width: 24px;
-    height: 21px;
-    background: var(--im-bubble-fill);
-    -webkit-mask: var(--im-tail-mask) center / contain no-repeat;
-    mask: var(--im-tail-mask) center / contain no-repeat;
+    inset: 0 0 -7px;
+    z-index: -1;
     pointer-events: none;
+    background: var(--im-bubble-fill);
 }
-.chat-row .direct-voice.user-bubble::after { left: auto; right: 0; }
+.chat-row .direct-voice.user-bubble::before { transform: scaleX(-1); }
+@supports (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, curve by 1px 1px with 0 0 / 1px 1px, close)) {
+    .chat-row .direct-voice::before {
+        clip-path: shape(
+            from 0 17.5px,
+            arc to 17.5px 0 of 17.5px cw,
+            hline to calc(100% - 17.5px),
+            arc to 100% 17.5px of 17.5px cw,
+            vline to calc(100% - 24.5px),
+            arc by -17.5px 17.5px of 17.5px cw,
+            hline to 19.5px,
+            curve to 9.36px calc(100% - .92px) with 17.47px calc(100% - 7px) / 13.78px calc(100% - 2.42px),
+            curve by -1.71px .1px with -.76px .27px / -1.41px .46px,
+            curve by .47px -1.46px with -.3px -.36px / -.04px -.79px,
+            curve by -.24px -7.18px with 2.03px -2.47px / 2.15px -4.918px,
+            curve by -4.715px -5.002px with -1.5px -1.42px / -3.26px -2.924px,
+            arc to 0 calc(100% - 24.5px) of 17.5px cw,
+            close
+        );
+    }
+}
+@supports not (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, curve by 1px 1px with 0 0 / 1px 1px, close)) {
+    .chat-row .direct-voice::before {
+        --voice-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 66' preserveAspectRatio='none'%3E%3Cpath d='M0 17.5A17.5 17.5 0 0 1 17.5 0H232.5A17.5 17.5 0 0 1 250 17.5V41.5A17.5 17.5 0 0 1 232.5 59H19.5C17.47 59 13.78 63.58 9.36 65.08c-.76.27-1.41.46-1.71.1c-.3-.36-.04-.79.47-1.46c2.03-2.47 2.15-4.918-.24-7.18C6.38 55.12 4.62 53.616 3.165 51.538A17.5 17.5 0 0 1 0 41.5Z'/%3E%3C/svg%3E");
+        -webkit-mask: var(--voice-outline) center / 100% 100% no-repeat;
+        mask: var(--voice-outline) center / 100% 100% no-repeat;
+    }
+}
+.im-chat-single.im-chat-char .ins-chat-messages .chat-row:has(.direct-voice) + .chat-row.has-prev {
+    margin-top: 7px;
+}
 .direct-voice-controls {
     display: flex;
     align-items: center;
