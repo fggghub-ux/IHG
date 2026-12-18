@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 12;
+    const schemaVersion_3 = 13;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -465,7 +465,20 @@
             ['assets/home/photo-default-2.jpg', DEFAULT_PHOTO_IMAGE_SRCS[1]],
             ['assets/home/photo-default-3.jpg', DEFAULT_PHOTO_IMAGE_SRCS[2]],
         ]);
+    const BIO_TEXT = {
+        bioName: 'User',
+        bioId: '@user',
+        bioDescription: 'Bend that ass over Baow',
+        bioLocation: 'California',
+    };
     const WIDGET_TYPES = {
+            bio: {
+                label: 'Bio',
+                span: 16,
+                defaultSize: [4, 4],
+                sizes: [[4, 4]],
+                defaultColor: 'rgba(255, 255, 255, 0.78)',
+            },
             profile: {
                 label: 'Profile',
                 span: 12,
@@ -537,47 +550,48 @@
             },
         };
     const WIDGET_CATALOG = [
+            { id: 'bio-widget', type: 'bio', label: 'Bio', defaultPage: 0 },
             {
                 id: 'ins-profile-widget',
                 type: 'profile',
                 label: 'Profile',
-                defaultPage: 0,
+                defaultPage: 1,
             },
             {
                 id: 'pet-widget-desktop',
                 type: 'pet',
                 label: 'Pet',
-                defaultPage: 0,
+                defaultPage: 1,
             },
             {
                 id: 'custom-music-widget-desktop-2',
                 type: 'music',
                 label: 'Music',
-                defaultPage: 1,
+                defaultPage: 2,
             },
             {
                 id: 'couple-widget-desktop-2',
                 type: 'couple',
                 label: 'Couple',
-                defaultPage: 1,
+                defaultPage: 2,
             },
             {
                 id: 'photo-widget-desktop-2',
                 type: 'photo',
                 label: 'Photo',
-                defaultPage: 1,
+                defaultPage: 2,
             },
             {
                 id: 'notification-widget-desktop-1',
                 type: 'notification',
                 label: 'Notification',
-                defaultPage: 0,
+                defaultPage: 1,
             },
             {
                 id: 'social-post-widget-desktop-3',
                 type: 'socialPost',
                 label: 'Social Post',
-                defaultPage: 2,
+                defaultPage: 3,
             },
         ];
     const REMOVED_WIDGET_IDS = new Set(['custom-card-widget-desktop']);
@@ -741,6 +755,11 @@
                 widgetNodeCache.set(id_3, node_2);
             });
     }
+    function prependBioPage(pages, widgets) {
+        const id = 'bio-widget';
+        pages.unshift([{ kind: 'widget', id }]);
+        widgets[id] = findPermanentWidgetPageIndex_2(id);
+    }
     function handleAction_26() {
         const pages_2 = [...document.querySelectorAll('.main-grid')].map((grid) => {
                 return [...grid.children]
@@ -776,6 +795,7 @@
                 }
             }),
             handleAction_42(pages_2, widgets_13),
+            prependBioPage(pages_2, widgets_13),
             {
                 schemaVersion: schemaVersion_3,
                 pages: pages_2,
@@ -908,6 +928,10 @@
             handleAction_3(pages_4, dock_3, widgets_3, 'app-treasure-btn');
         if (value_169 && Number(safe.schemaVersion || 0) < 12)
             handleAction_3(pages_4, dock_3, widgets_3, 'app-travel-btn');
+        if (value_169 && Number(safe.schemaVersion || 0) < 13 && !seen_2.has('widget:bio-widget')) {
+            prependBioPage(pages_4, widgets_3);
+            desktopStateNeedsSave = true;
+        }
         pages_4 = pages_4.map((page) =>
             page.filter((item_2) => !isRemovedWidgetItem(item_2, widgets_3)),
         );
@@ -1189,7 +1213,7 @@
                     ? 'html'
                     : value_263.templateId || handleAction_117_264?.id || instanceId_4,
             text_4 = {
-                ...DEFAULT_WIDGET_TEXT,
+                ...defaultWidgetConfig.text,
                 ...(value_262?.text || {}),
                 ...(value_263.text || {}),
             };
@@ -1903,7 +1927,7 @@
             </div>
             <div class="home-widget-size-filters" role="tablist" aria-label="按组件尺寸筛选">
                 ` +
-                ['all', '2x1', '2x2', '4x1', '4x2', '4x3']
+                ['all', '2x1', '2x2', '4x1', '4x2', '4x3', '4x4']
                     .map(
                         (value_416) =>
                             '<button type="button" class="home-widget-filter-btn' +
@@ -2534,6 +2558,10 @@
     function handleAction_89(source_3, widgetNode_2) {
         if (!source_3 || !widgetNode_2) return null;
         const handleAction_137_534 = getWidgetType(widgetNode_2);
+        if (handleAction_137_534 === 'bio') {
+            const element = source_3.closest('[data-bio]');
+            return element ? { element, field: element.dataset.bio } : null;
+        }
         const bio = source_3.closest('.custom-widget-bio');
         if (bio && widgetNode_2.contains(bio)) return {element:bio,field:'profileBio'};
         const caption = source_3.closest('.photo-widget-caption');
@@ -2649,6 +2677,11 @@
     function handleAction_90(source_4, widgetNode_3) {
         if (!source_4 || !widgetNode_3) return null;
         const handleAction_137_553 = getWidgetType(widgetNode_3);
+        if (handleAction_137_553 === 'bio') {
+            if (source_4.closest('.bio-avatar')) return { field: 'avatar' };
+            if (source_4.closest('.bio-banner')) return { field: 'background' };
+            return null;
+        }
         if (handleAction_137_553 === 'profile') {
             const avatar_2 = source_4.closest(
                 '.custom-widget-avatar-wrapper, .custom-widget-small-avatar',
@@ -3763,14 +3796,14 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
             },
             color: value_856.defaultColor,
             text: {
-                ...DEFAULT_WIDGET_TEXT,
+                ...(type_6 === 'bio' ? BIO_TEXT : DEFAULT_WIDGET_TEXT),
             },
             images: getDefaultWidgetImages(type_6),
             html: type_6 === 'html' ? '' : undefined,
         };
     }
     function getDefaultWidgetImages(type) {
-        if (type === 'profile')
+        if (type === 'profile' || type === 'bio')
             return {
                 avatar: DEFAULT_WIDGET_IMAGE_ASSET,
             };
@@ -4007,6 +4040,7 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
     function getWidgetType(node_18) {
         if (!node_18) return 'photo';
         if (node_18.classList.contains('html-widget')) return 'html';
+        if (node_18.classList.contains('bio-widget')) return 'bio';
         if (node_18.classList.contains('ins-profile-widget')) return 'profile';
         if (node_18.classList.contains('pet-widget')) return 'pet';
         if (node_18.classList.contains('custom-music-widget')) return 'music';
@@ -4022,7 +4056,27 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
         wrapper.id = value_53;
         wrapper.dataset.desktopKind = 'widget';
         wrapper.dataset.desktopId = value_53;
-        if (type_11 === 'html') {
+        if (type_11 === 'bio') {
+            wrapper.className = 'bio-widget';
+            wrapper.innerHTML = `
+                <button type="button" class="delete-widget-btn" aria-label="删除小组件"></button>
+                <div class="bio-card">
+                    <div class="bio-banner"><img alt="" draggable="false"></div>
+                    <div class="bio-lower"></div>
+                    <img class="bio-avatar" alt="" draggable="false">
+                    <strong data-bio="bioName"></strong>
+                    <span data-bio="bioId"></span>
+                    <span data-bio="bioDescription"></span>
+                    <div class="bio-location">
+                        <svg aria-hidden="true" viewBox="0 0 20 24" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 0a9.5 9.5 0 0 0-9.5 9.5C.5 16 9 24 10 24s9.5-8 9.5-14.5A9.5 9.5 0 0 0 10 0Zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
+                        </svg>
+                        <span data-bio="bioLocation"></span>
+                    </div>
+                </div>
+                <div class="bio-caption">iScreen</div>
+            `;
+        } else if (type_11 === 'html') {
             wrapper.className = 'html-widget';
             wrapper.innerHTML = `
                 <button type="button" class="delete-widget-btn" aria-label="删除小组件"><i class="fas fa-times" aria-hidden="true"></i></button>
@@ -4185,7 +4239,16 @@ function* generateDesktopRepackedLayout(apk119Value920, apk119Value921, apk119Va
             'aria-label',
             config_11.name || WIDGET_TYPES[type_12]?.label || 'Widget',
         );
-        if (type_12 === 'html') {
+        if (type_12 === 'bio') {
+            node_19.querySelector('.bio-lower').style.backgroundColor = config_11.color;
+            node_19.querySelectorAll('[data-bio]').forEach((field) => {
+                field.textContent = config_11.text[field.dataset.bio];
+            });
+            setImage(node_19.querySelector('.bio-avatar'), null, config_11.images.avatar);
+            const banner = node_19.querySelector('.bio-banner img');
+            if (config_11.images.background) setImage(banner, null, config_11.images.background);
+            else banner.removeAttribute('src');
+        } else if (type_12 === 'html') {
             const htmlWidgetFrameElement_891 = node_19.querySelector('.html-widget-frame');
             if (htmlWidgetFrameElement_891) {
                 htmlWidgetFrameElement_891.title = config_11.name || 'HTML widget';

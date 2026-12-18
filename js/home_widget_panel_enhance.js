@@ -4,6 +4,7 @@
     const SETTINGS_KEY = 'homeWidgetPanelEnhanceSettings',
         DESKTOP_STATE_KEY = 'desktop',
         WIDGET_DEFAULTS = {
+            bio: { color: 'rgba(255, 255, 255, 0.78)' },
             profile: {
                 color: 'rgba(255, 255, 255, 0.78)',
             },
@@ -53,6 +54,12 @@
                 'If you still exist in this world, then no matter what this world is like, it is meaningful to me.',
         },
         options = {
+            bio: [
+                { key: 'bioName', label: 'Name' },
+                { key: 'bioId', label: 'ID' },
+                { key: 'bioDescription', label: 'Bio', multiline: true },
+                { key: 'bioLocation', label: 'Location' },
+            ],
             profile: [
                 {
                     key: 'profileTitle',
@@ -134,6 +141,10 @@
             ],
         },
         options_2 = {
+            bio: [
+                { key: 'avatar', label: 'Avatar' },
+                { key: 'background', label: 'Background' },
+            ],
             profile: [
                 {
                     key: 'avatar',
@@ -741,6 +752,7 @@
     }
     function inferTypeFromId(value_124) {
         const id_2 = value_124 || '';
+        if (id_2.includes('bio')) return 'bio';
         if (id_2.includes('profile')) return 'profile';
         if (id_2.includes('pet')) return 'pet';
         if (id_2.includes('music')) return 'music';
@@ -908,6 +920,10 @@
     function applyWidgetColor(widgetId_14, widgetType_7, backgroundColor_2) {
         const widget = document.getElementById(widgetId_14);
         if (!widget) return;
+        if (widgetType_7 === 'bio') {
+            widget.querySelector('.bio-lower').style.backgroundColor = backgroundColor_2;
+            return;
+        }
         if (
             ['profile', 'music', 'photo', 'notification', 'socialPost', 'html'].includes(
                 widgetType_7,

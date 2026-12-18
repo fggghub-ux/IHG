@@ -2066,3 +2066,93 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 .home-desktop-dragging .main-grid, .home-desktop-dragging .app-item { contain: layout; }
 .home-desktop-dragging [data-desktop-kind="widget"]:not(.desktop-dragging-source) { contain:layout style; }
 .home-desktop-dragging [data-desktop-kind="widget"]:not(.desktop-dragging-source), .home-desktop-dragging .app-item:not(.desktop-dragging-source) { will-change:auto; }
+
+.bio-widget {
+    position: relative;
+    min-width: 0;
+    container-type: size;
+    cursor: pointer;
+    text-align: center;
+    color: #222;
+}
+.bio-card {
+    position: relative;
+    height: min(104.2cqw, 95.2%);
+    overflow: hidden;
+    border-radius: 9cqmin;
+    box-shadow: inset 0 0 0 1px #ffffff80;
+    font-size: 3.35cqmin;
+    line-height: 1.2;
+}
+.bio-banner,
+.home-widget-library-card[data-widget-type="bio"] .home-widget-image-thumb[data-image-field="background"] {
+    background: radial-gradient(ellipse 67% 110% at 72% 30%, #898989, transparent),
+                linear-gradient(115deg, #dedede, #c4c4c4);
+}
+.bio-banner {
+    --corner: 5.4cqmin;
+    height: calc(47.6% + var(--corner));
+    position: relative;
+    mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - var(--corner)) no-repeat,
+        radial-gradient(circle at bottom right, transparent 69.5%, black 71%) bottom left / var(--corner) var(--corner) no-repeat,
+        radial-gradient(circle at bottom left, transparent 69.5%, black 71%) bottom right / var(--corner) var(--corner) no-repeat;
+}
+.bio-banner img, .bio-avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.bio-banner img:not([src]) { display: none !important; }
+.bio-lower {
+    position: absolute;
+    inset: 47.6% 0 0;
+    border-radius: 5.4cqmin 5.4cqmin 0 0;
+    border: 1px solid #ffffff80;
+    border-top: 0;
+}
+.bio-avatar {
+    position: absolute;
+    top: 48.9%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28.5cqmin;
+    height: 28.5cqmin;
+    border: .55cqmin solid white;
+    border-radius: 50%;
+    box-shadow: 0 1.2cqmin 2.2cqmin #0001;
+}
+.bio-card [data-bio] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bio-card > [data-bio], .bio-location {
+    position: absolute;
+    inset-inline: 5%;
+    transform: translateY(-50%);
+}
+.bio-card [data-bio="bioName"] { top: 69%; font-size: 5.4cqmin; font-weight: 600; }
+.bio-card [data-bio="bioId"] { top: 75.6%; font-size: 3.2cqmin; font-weight: 300; }
+.bio-card [data-bio="bioDescription"] { top: 83.1%; font-weight: 600; }
+.bio-location {
+    top: 90.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55cqmin;
+    font-weight: 600;
+}
+.bio-location svg { color: #777; width: 3.1cqmin; flex: none; }
+.bio-location:has(span:empty) { display: none; }
+.bio-caption {
+    margin-top: 1.4cqmin;
+    font-size: 3.4cqmin;
+    line-height: 1;
+    font-weight: 600;
+    color: #000;
+}
+.home-widget-library-preview.bio-widget {
+    width: 354px !important;
+    transform: scale(.22);
+}
