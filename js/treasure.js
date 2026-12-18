@@ -168,6 +168,10 @@
       localValue114 = localValue19;
     localValue19 = Math.max(0, Math.min(localValue19, localValue113 - 1));
     if (localValue19 !== localValue114) localValue4("view").querySelector(".treasure-scroll").scrollTop = 0;
+    const bubblePreset = localValue111?.type === "char"
+      ? window.imApp.resolveChatPreset(localValue8.find(friend => String(friend.id) === localValue6))
+      : "";
+    localValue4("list").dataset.bubblePreset = bubblePreset;
     const localValue115 = JSON.stringify([localValue6, localValue7, localValue17, localValue18, localValue9, localValue19, localValue112.map(localValue124 => localValue124.id)]);
     if (localValue115 === localValue20) return;
     localValue20 = localValue115, localValue43();

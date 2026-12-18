@@ -1998,6 +1998,8 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             msgContextBubbleCloneElement_274.innerHTML = '';
             msgContextBubbleCloneElement_274.classList.toggle('msg-context-full-card', retainsCardAppearance);
             const activeFriend = window.imData.currentActiveFriend;
+            msgContextBubbleCloneElement_274.dataset.bubblePreset =
+                row_5.closest('.im-chat-single')?.dataset.chatPreset || '';
             msgContextBubbleCloneElement_274.dataset.chatType =
                 activeFriend?.type === 'official' ? 'char' : activeFriend?.type || 'char';
             activeFriend?.id != null

@@ -6531,13 +6531,16 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             ? window.imApp.scopeUserCss(css_2, scope)
             : css_2.replace(/([^\r\n,{}]+)(,(?=[^}]*{)|\s*{)/gi, scope + ' ' + '$1$2');
     }
+    window.imApp.resolveChatPreset = function (friend) {
+        const select = document.getElementById('theme-chat-built-in-select');
+        const selected = friend?.chatPreset || window.u2ThemeState?.imessageChatPreset;
+        return Array.from(select.options).some(option => option.value === selected)
+            ? selected : select.options[0].value;
+    };
     function applyChatPreset(friend) {
         const page = document.getElementById('chat-interface-' + friend.id);
         if (!page?.classList.contains('im-chat-single')) return;
-        const select = document.getElementById('theme-chat-built-in-select');
-        const selected = friend.chatPreset || window.u2ThemeState?.imessageChatPreset;
-        page.dataset.chatPreset = Array.from(select.options).some(option => option.value === selected)
-            ? selected : select.options[0].value;
+        page.dataset.chatPreset = window.imApp.resolveChatPreset(friend);
     }
     window.imApp.refreshChatPresets = function () {
         window.imData?.friends?.forEach(applyChatPreset);
