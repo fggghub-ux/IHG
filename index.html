@@ -24,7 +24,6 @@
         <link rel="preload" as="script" href="js/lock_screen_layout.js?v=20261217-9" fetchpriority="high" />
         <!-- Prepare iMessage Home images before its first open. -->
         <link rel="preload" as="image" href="assets/default-user-avatar.jpg" fetchpriority="high" />
-        <link rel="preload" as="image" href="assets/imessage/home-cover-default.jpg" fetchpriority="high" />
         <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-icon-192.png" />
         <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/app-icon-512.png" />
@@ -1168,7 +1167,7 @@
         <link rel="stylesheet" href="css/worldbook.css?v=20261217-9" />
         <link rel="stylesheet" href="css/app_guide_modal.css?v=20261217-9" />
         <link rel="stylesheet" href="css/online_prompts.css?v=20261217-9" />
-        <link rel="stylesheet" href="css/imessage.css?v=20261218-blue2" />
+        <link rel="stylesheet" href="css/imessage.css?v=20261218-20" />
         <link rel="stylesheet" href="css/imessage_presets/imessage.css?v=20261218-blue2" />
         <link rel="stylesheet" href="css/imessage_presets/imessage_gray.css?v=1" />
         <link id="group-chat-styles" rel="stylesheet" href="css/imessage_group.css?v=20261217-9" />
@@ -7945,7 +7944,14 @@
                             <img id="imessage-avatar-img" src="assets/default-user-avatar.jpg" alt="" loading="eager" decoding="sync" fetchpriority="high">
                         </div>
                         <button class="im-home-cover" id="imessage-home-cover" type="button" aria-label="Change cover photo">
-                            <img id="imessage-home-cover-img" src="assets/imessage/home-cover-default.jpg" alt="Home cover" loading="eager" decoding="sync" fetchpriority="high">
+                            <span class="im-home-placeholder" aria-hidden="true">
+                                <svg viewBox="0 0 100 76" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M27 60Q14 52 4 38Q33 0 72 16M81 22Q90 29 96 38Q72 71 39 64M39 49A15.5 15.5 0 0 1 61 27M65 38A15 15 0 0 1 50 53M17 71L83 5"/>
+                                </svg>
+                                <strong>Sensitive Content</strong>
+                                <span>This phone contains sensitive content<br>which some people may find offensive<br>or disturbing.</span>
+                            </span>
+                            <img id="imessage-home-cover-img" alt="Home cover" decoding="sync" fetchpriority="high">
                         </button>
                     </div>
                     <input id="imessage-home-cover-input" type="file" accept="image/*" hidden>
@@ -13535,27 +13541,9 @@
                             data-icon="fas fa-heart"
                             ><i class="fas fa-heart"></i
                         ></span>
-                        <span
-                            class="msg-reaction"
-                            style="font-size: 22px; cursor: pointer; transition: transform 0.15s; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: #8e8e93;"
-                            data-emoji="👍"
-                            data-icon="fas fa-thumbs-up"
-                            ><i class="fas fa-thumbs-up"></i
-                        ></span>
-                        <span
-                            class="msg-reaction"
-                            style="font-size: 22px; cursor: pointer; transition: transform 0.15s; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: #8e8e93;"
-                            data-emoji="👎"
-                            data-icon="fas fa-thumbs-down"
-                            ><i class="fas fa-thumbs-down"></i
-                        ></span>
-                        <span
-                            class="msg-reaction"
-                            style="font-size: 16px; cursor: pointer; transition: transform 0.15s; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 900; font-family: sans-serif; color: #8e8e93; letter-spacing: -1px; line-height: 0.9;"
-                            data-emoji="哈哈"
-                            data-text="HA<br>HA"
-                            >HA<br />HA</span
-                        >
+                        <span class="msg-reaction" data-emoji="👍" aria-label="👍"><span class="im-reaction-up"></span></span>
+                        <span class="msg-reaction" data-emoji="👎" aria-label="👎"><span class="im-reaction-down"></span></span>
+                        <span class="msg-reaction" data-emoji="哈哈" aria-label="哈哈"><span class="im-reaction-laugh"></span></span>
                         <span
                             class="msg-reaction"
                             style="font-size: 22px; cursor: pointer; transition: transform 0.15s; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; font-weight: 900; font-family: sans-serif; color: #8e8e93;"
@@ -21550,7 +21538,7 @@
         <script src="js/imessage/chat_api_config.js?v=20261217-9"></script>
         <script src="js/imessage/vector_memory.js?v=20261217-9"></script>
         <script src="js/imessage/3_contacts.js?v=20261217-9"></script>
-    <script src="js/imessage/home_cover.js?v=20261217-9"></script>
+    <script src="js/imessage/home_cover.js?v=20261218-20"></script>
     <script src="js/imessage/chats_featured.js?v=20261217-9"></script>
         <script src="js/imessage/3_groups.js?v=20261217-9"></script>
         <script src="js/imessage/chat_record_forward.js?v=20261217-9"></script>
@@ -21568,7 +21556,7 @@
         <script src="js/imessage/group_management.js?v=20261217-9"></script>
 <script src="js/imessage/mcp_payments.js"></script>
         <script src="js/imessage/chat_render_scheduler.js"></script>
-<script src="js/imessage/4_chat_bubbles.js?v=20261218-6"></script>
+<script src="js/imessage/4_chat_bubbles.js?v=20261218-20"></script>
         <script src="js/imessage/chat_search.js?v=20261217-10"></script>
         <script src="js/imessage/chat_favorites.js?v=20261217-9"></script>
         <script src="js/imessage/tts.js?v=20261218-1"></script>

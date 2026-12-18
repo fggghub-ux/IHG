@@ -1204,10 +1204,30 @@ button.group-private-chat-detail-bubble {
     border: 0;
     border-radius: 14px;
     overflow: hidden;
-    background: #f2f2f2;
+    position: relative;
+    container-type: inline-size;
+    background: #545454;
     cursor: pointer;
 }
+.im-home-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 14cqw;
+    background: radial-gradient(ellipse at 12% 70%, #595959, transparent 55%),
+                radial-gradient(ellipse at 80% 25%, #505050, transparent 65%);
+    color: #fafafa;
+    text-align: center;
+    font: 300 2.4cqw/1.22 -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.im-home-placeholder svg { width: 11.4cqw; height: 8.7cqw; }
+.im-home-placeholder strong { margin: 4.4cqw 0 1.5cqw; font: 650 3.5cqw/1.2 -apple-system, BlinkMacSystemFont, sans-serif; }
+.im-home-cover img:not([src]) { display: none; }
 .im-home-cover img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
@@ -5023,24 +5043,24 @@ button.group-private-chat-detail-bubble {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
 }
 .photo-batch-summary.is-user .photo-batch-content { align-items: flex-end; }
 
 .photo-batch-label {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     color: #8e8e93;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     line-height: 1;
 }
 
-.photo-batch-summary.is-user .photo-batch-label { flex-direction: row-reverse; }
+.photo-batch-summary.is-user:not(.is-expanded) .photo-batch-label { margin-right: max(-16px, -8%); }
 .photo-batch-grid-icon {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     display: block;
     color: currentColor;
     flex: 0 0 auto;
@@ -5107,8 +5127,8 @@ button.group-private-chat-detail-bubble {
 }
 
 .photo-batch-download-icon {
-    width: 14px;
-    height: 14px;
+    width: 17px;
+    height: 17px;
     display: block;
     margin: auto;
     color: currentColor;
@@ -5126,9 +5146,10 @@ button.group-private-chat-detail-bubble {
 }
 .photo-batch-summary.is-morphing .photo-batch-card { transition: none; }
 @media (min-width: 768px) {
-    .photo-batch-label { font-size: 15px; }
+    .photo-batch-label { font-size: 16px; }
+    .photo-batch-grid-icon { width: 19px; height: 19px; }
     .photo-batch-toggle { width: 34px; height: 34px; flex-basis: 34px; }
-    .photo-batch-download-icon { width: 16px; height: 16px; }
+    .photo-batch-download-icon { width: 19px; height: 19px; }
     .photo-batch-summary.is-expanded .photo-batch-toggle { margin-top: 74px; margin-bottom: 0; }
 }
 
@@ -21320,12 +21341,31 @@ button.moment-private-chat-bubble.has-translation {
 }
 .user-row .im-reaction > svg { left: auto; right: -.71px; transform: scaleX(-1); }
 .im-reaction[data-emoji]::after { content: attr(data-emoji); }
-.im-reaction-laugh::after {
-    content: "HA\A HA";
-    white-space: pre;
+.msg-reaction:is([data-emoji="👍"], [data-emoji="👎"], [data-emoji="哈哈"]) {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform .15s;
+}
+.im-reaction-up, .im-reaction-down, .im-reaction-laugh {
     display: block;
-    font: 900 10.5px/.86 sans-serif;
-    letter-spacing: -.5px;
+    width: 18px;
+    height: 18px;
+    background: center / contain no-repeat;
+}
+.msg-reaction :is(.im-reaction-up, .im-reaction-down, .im-reaction-laugh) {
+    width: 22px;
+    height: 22px;
+}
+.im-reaction-up, .im-reaction-down {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns%3D'http://www.w3.org/2000/svg' viewBox%3D'0 0 52 52'%3E%3Cdefs%3E%3CradialGradient id%3D'a' cx%3D'.43' cy%3D'.37' r%3D'.64'%3E%3Cstop stop-color%3D'%23fff578'/%3E%3Cstop offset%3D'.58' stop-color%3D'%23ffcf22'/%3E%3Cstop offset%3D'.86' stop-color%3D'%23ffab06'/%3E%3Cstop offset%3D'1' stop-color%3D'%23f47a00'/%3E%3C/radialGradient%3E%3ClinearGradient id%3D'b' x2%3D'1' y2%3D'.2'%3E%3Cstop stop-color%3D'%23ff9500'/%3E%3Cstop offset%3D'.6' stop-color%3D'%23ffdb26'/%3E%3Cstop offset%3D'1' stop-color%3D'%23ffc717'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform%3D'rotate(8 26 26)'%3E%3Cpath fill%3D'url(%23a)' stroke%3D'%23ffa300' stroke-width%3D'.65' d%3D'M11 26C14 23 20 18 22 13C24 9 23 2 28 1.8C35 1 36 12 32 18L42 17Q51 16 49 24L47 27Q51 32 46 35Q48 40 43 42Q43 48 37 49C26 51 18 48 10 45Z'/%3E%3Crect fill%3D'url(%23b)' x%3D'3' y%3D'25' width%3D'12' height%3D'22' rx%3D'5'/%3E%3Cpath fill%3D'none' stroke%3D'%23e87900' stroke-opacity%3D'.54' stroke-width%3D'1.5' stroke-linecap%3D'round' d%3D'M47 27Q44 26 39 27M46 35Q42 34 38 35M43 42Q41 41 37 42M14 30V43'/%3E%3Cpath fill%3D'none' stroke%3D'%23fff7a1' stroke-width%3D'2.5' stroke-linecap%3D'round' d%3D'M26 11Q26 4 29 5M36 21L43 20M6 31Q6 28 9 28'/%3E%3C/g%3E%3C/svg%3E");
+}
+.im-reaction-down { transform: rotate(180deg); filter: hue-rotate(-9deg); }
+.im-reaction-laugh {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns%3D'http://www.w3.org/2000/svg' viewBox%3D'0 0 54 54'%3E%3Cdefs%3E%3ClinearGradient id%3D'b' x2%3D'.16' y2%3D'1'%3E%3Cstop stop-color%3D'%230098ff'/%3E%3Cstop offset%3D'.31' stop-color%3D'%2358f6ff'/%3E%3Cstop offset%3D'.62' stop-color%3D'%2303d2ff'/%3E%3Cstop offset%3D'1' stop-color%3D'%23007bea'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform%3D'translate(1 1)' fill%3D'url(%23b)' stroke%3D'%23029fe6' stroke-width%3D'1.1' stroke-linejoin%3D'round'%3E%3Cpath d%3D'M1 13C0-2 10-4 11 9H14C14-4 25-1 24 13C24 29 14 29 14 18H11C11 30 2 28 1 13Z'/%3E%3Cpath fill-rule%3D'evenodd' d%3D'M26 20C27 11 32 1 39 1S51 13 51 21Q50 30 43 23L42 21H35C31 29 25 26 26 20ZM37 14H41L39 9Z'/%3E%3Cg fill%3D'%23fbffff' stroke%3D'none' opacity%3D'.88'%3E%3Cellipse cx%3D'5' cy%3D'8' rx%3D'1.6' ry%3D'3.5'/%3E%3Cellipse cx%3D'18' cy%3D'7' rx%3D'1.6' ry%3D'3.4'/%3E%3Cpath d%3D'M32 11Q32 5 38 4Q39 6 32 11'/%3E%3C/g%3E%3C/g%3E%3Cg transform%3D'translate(7 29) scale(.78 .86)' fill%3D'url(%23b)' stroke%3D'%23029fe6' stroke-width%3D'1.1' stroke-linejoin%3D'round'%3E%3Cpath d%3D'M1 13C0-2 10-4 11 9H14C14-4 25-1 24 13C24 29 14 29 14 18H11C11 30 2 28 1 13Z'/%3E%3Cpath fill-rule%3D'evenodd' d%3D'M26 20C27 11 32 1 39 1S51 13 51 21Q50 30 43 23L42 21H35C31 29 25 26 26 20ZM37 14H41L39 9Z'/%3E%3Cg fill%3D'%23fbffff' stroke%3D'none' opacity%3D'.88'%3E%3Cellipse cx%3D'5' cy%3D'8' rx%3D'1.6' ry%3D'3.5'/%3E%3Cellipse cx%3D'18' cy%3D'7' rx%3D'1.6' ry%3D'3.4'/%3E%3Cpath d%3D'M32 11Q32 5 38 4Q39 6 32 11'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
 }
 .im-reaction-heart {
     width: 18px;

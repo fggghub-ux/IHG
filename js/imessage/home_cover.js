@@ -17,9 +17,8 @@
 
     const storageKey = 'imessage_home_cover';
     const saved = window.appStorage?.loadLegacyKey(storageKey, null);
-    image.src = typeof saved === 'string' && saved.startsWith('data:image/')
-        ? saved
-        : 'assets/imessage/home-cover-default.jpg';
+    image.addEventListener('error', () => image.removeAttribute('src'));
+    if (typeof saved === 'string' && saved.startsWith('data:image/')) image.src = saved;
 
     // Paint the current account's Home avatar without waiting for the queued
     // Settings initializer. Read only: Settings still owns uploads and switching.
@@ -37,7 +36,7 @@
     }
     // Decode while Home is still offscreen; opening it should not start loading.
     [image, avatar].forEach(element => {
-        if (element?.decode) element.decode().catch(() => {});
+        if (element?.src && element.decode) element.decode().catch(() => {});
     });
     let toastTimer;
 

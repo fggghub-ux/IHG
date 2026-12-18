@@ -531,8 +531,8 @@
     }
     const reactionIcons = {
         heart: '<span class="im-reaction-heart"></span>',
-        up: '<i class="fas fa-thumbs-up"></i>',
-        down: '<i class="fas fa-thumbs-down"></i>',
+        up: '<span class="im-reaction-up"></span>',
+        down: '<span class="im-reaction-down"></span>',
         laugh: '<span class="im-reaction-laugh"></span>',
     };
     function renderBubbleReaction(row, value) {
@@ -4807,7 +4807,7 @@ if (msg_10.type === "group_announcement") {
     function mountChatPhotoAlbum(summary, message, container, openDetail) {
         const count = 1 + message.albumImages.length;
         const gridIconSvg = `<svg class="photo-batch-grid-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor"></rect><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor"></rect></svg>`;
-        const downloadIconSvg = `<svg class="photo-batch-download-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><polyline points="7 10 12 15 17 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline><line x1="12" y1="15" x2="12" y2="3" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></line></svg>`;
+        const downloadIconSvg = `<svg class="photo-batch-download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7H5.5A2 2 0 0 0 3.5 9v11a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H16M12 1.8v13M8.4 11.2l3.6 3.6 3.6-3.6"/></svg>`;
         summary.innerHTML = `
             <div class="photo-batch-content">
                 <div class="photo-batch-label">${gridIconSvg}<span>${count} Photos</span></div>
