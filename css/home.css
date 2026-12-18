@@ -2178,7 +2178,7 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
 }
 
 .days-widget {
-    max-width: 166.5px;
+    max-width: 160px;
     justify-self: end;
     position: relative;
     container-type: size;
@@ -2188,21 +2188,25 @@ body:has(#u2-login-screen:not(.is-hidden)) #pages-container > .page-wrapper * {
     cursor: pointer;
 }
 .days-card {
-    width: min(100cqw, 90cqh);
-    aspect-ratio: 1;
-    margin-left: auto;
+    width: 100%;
+    height: 160px;
     overflow: hidden;
     border-radius: 19%;
     container-type: inline-size;
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
+.days-widget > .home-widget-caption {
+    line-height: 15px;
+}
 .days-month {
+    display: grid;
+    place-items: center;
     height: 23.3%;
     background: #000;
     color: white;
     font-size: 11cqw;
     font-weight: 700;
-    line-height: 23.3cqw;
+    line-height: 1;
 }
 .days-body {
     position: relative;
