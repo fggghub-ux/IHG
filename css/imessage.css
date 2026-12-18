@@ -19782,14 +19782,16 @@ button.moment-private-chat-bubble.has-translation {
     left: max(16px, env(safe-area-inset-left, 0px));
 }
 .im-chat-single.im-chat-char .im-chat-back-btn.has-count {
-    padding: 0 16px 0 4px;
+    padding: 0 17px 0 5px;
     gap: 0;
 }
 .im-chat-single.im-chat-char .im-chat-back-count {
     height: 21px;
     min-width: 21px;
-    padding: 0 6px;
-    font-size: 12px;
+    padding: 0 6px 0 7px;
+    font: 800 12.5px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
 }
 .im-chat-single.im-chat-char .im-chat-actions {
     right: max(16px, env(safe-area-inset-right, 0px));
@@ -19797,7 +19799,7 @@ button.moment-private-chat-bubble.has-translation {
 .im-chat-single.im-chat-char .im-chat-back-chevron {
     width: 32px;
     height: 32px;
-    stroke-width: 1.9;
+    stroke-width: 3;
     transform: translateX(-1px);
 }
 .im-chat-single.im-chat-char .im-chat-icon-btn svg {
@@ -19808,7 +19810,7 @@ button.moment-private-chat-bubble.has-translation {
     width: 27px;
     height: 18px;
     transform: translateX(.6px);
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 18' fill='none' stroke='black' stroke-width='1.75' stroke-linejoin='round'%3E%3Crect x='1.1' y='1' width='17.7' height='16' rx='3'/%3E%3Cpath d='M18.8 7.5 25 2.8Q26 2.1 26 3.4V14.6Q26 15.9 25 15.2L18.8 10.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 18' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='1.15' y='1.15' width='17.45' height='15.7' rx='3.4'/%3E%3Cpath d='M18.6 7.1 24.6 3Q25.85 2.2 25.85 3.8V14.2Q25.85 15.8 24.6 15L18.6 10.9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .im-chat-single.im-chat-char .im-chat-avatar-wrap,
 .im-chat-single.im-chat-char .ins-chat-avatar {
@@ -19823,7 +19825,7 @@ button.moment-private-chat-bubble.has-translation {
     min-width: 54px;
     max-width: min(65vw, 290px);
     margin: -5px 0 0;
-    padding: 0 22px 0 13px;
+    padding: 0 23px 0 13px;
     align-items: center;
     border-radius: 18px;
     position: relative;
@@ -19833,14 +19835,14 @@ button.moment-private-chat-bubble.has-translation {
     content: '';
     position: absolute;
     right: 10px;
-    top: 10px;
+    top: 9.5px;
     width: 6px;
-    height: 12px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 12'%3E%3Cpath d='M1.8 1.2 4.2 6 1.8 10.8' fill='none' stroke='%233c3c43' stroke-opacity='.38' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    height: 13px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 13'%3E%3Cpath d='M1.8 1.6 4.2 6.5 1.8 11.4' fill='none' stroke='%233c3c43' stroke-opacity='.38' stroke-width='2.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .im-chat-single.im-chat-char .ins-chat-name {
-    letter-spacing: .35px;
-    font: 600 17.5px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: normal;
+    font: 700 16.5px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color: #000;
 }
 .im-chat-single.im-chat-char .ins-chat-input-container {
@@ -19865,14 +19867,14 @@ button.moment-private-chat-bubble.has-translation {
     content: '';
     width: 16px;
     height: 16px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1v14M1 8h14' stroke='black' stroke-width='1.65' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3v13.4M1.3 8h13.4' stroke='black' stroke-width='2.35' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .im-chat-single.im-chat-char .ins-message-input {
     height: 40px !important;
     padding-left: 16px !important;
 }
 .im-chat-single.im-chat-char .ins-message-input::placeholder {
-    font: 400 17px/normal -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font: 500 17px/normal -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color: rgba(60,60,67,.32);
 }
 .im-chat-single.im-chat-char .im-chat-input-actions {
