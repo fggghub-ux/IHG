@@ -788,6 +788,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             page_9 = document.createElement('div');
             page_9.id = id_4;
             page_9.className = className_2;
+            if (isOfficialChat) page_9.dataset.chatPreset = 'imessage';
             page_9.style.display = 'none';
             touchChatPageCache(page_9);
             page_9.style.setProperty('--im-chat-status-color', value_44);
@@ -1999,7 +2000,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             msgContextBubbleCloneElement_274.classList.toggle('msg-context-full-card', retainsCardAppearance);
             const activeFriend = window.imData.currentActiveFriend;
             msgContextBubbleCloneElement_274.dataset.bubblePreset =
-                row_5.closest('.im-chat-single')?.dataset.chatPreset || '';
+                row_5.closest('.im-chat-char')?.dataset.chatPreset || '';
             msgContextBubbleCloneElement_274.dataset.chatType =
                 activeFriend?.type === 'official' ? 'char' : activeFriend?.type || 'char';
             activeFriend?.id != null

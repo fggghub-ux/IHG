@@ -1,9 +1,10 @@
 /* 基础配色 */
-:where(.im-chat-single[data-chat-preset="imessage"], [data-bubble-preset="imessage"]) {
+:where(.im-chat-char[data-chat-preset="imessage"], [data-bubble-preset="imessage"]) {
     --blue-first: #40b0fa;
     --blue-middle: #2fa1fc;
     --blue-user: #2399fc;
     --blue-char: #e9e9e9;
+    --photo-accent: #0a84ff;
     --gray-muted: #8e8e93;
     --gray-surface: #feffff;
 }
@@ -278,7 +279,7 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='4' width='4' height='16' rx='1.5'/%3E%3Crect x='14' y='4' width='4' height='16' rx='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) {
+.im-chat-char[data-chat-preset="imessage"] {
     --im-turn-margin: 7px;
     --im-bar-top: max(57px, env(safe-area-inset-top, 0px));
     --im-bar-bottom: max(27px, env(safe-area-inset-bottom, 0px));
@@ -286,16 +287,16 @@
     --im-chat-input-space: calc(40px + var(--im-bar-bottom));
 }
 @media (orientation: portrait) {
-    .app-android-phone .im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) {
+    .app-android-phone .im-chat-char[data-chat-preset="imessage"] {
         --im-bar-top: max(30px, env(safe-area-inset-top, 0px));
     }
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .chat-sticky-container.is-friend {
+.im-chat-char[data-chat-preset="imessage"] .chat-sticky-container.is-friend {
     padding: var(--im-bar-top) 0 0;
     background: transparent;
     border: 0;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .chat-sticky-container.is-friend::before {
+.im-chat-char[data-chat-preset="imessage"] .chat-sticky-container.is-friend::before {
     content: '';
     display: block;
     position: absolute;
@@ -307,14 +308,14 @@
     -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
     mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-top-bar {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-top-bar {
     min-height: 90px;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-messages {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-messages {
     padding-top: calc(var(--im-bar-top) + 94px);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) :is(.im-chat-back-btn, .im-chat-icon-btn, .im-chat-title-wrap, .ins-input-icon),
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-input-wrapper::before {
+.im-chat-char[data-chat-preset="imessage"] :is(.im-chat-back-btn, .im-chat-icon-btn, .im-chat-title-wrap, .ins-input-icon),
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-input-wrapper::before {
     background: linear-gradient(175deg, rgba(255,255,255,.84), rgba(249,250,251,.66) 48%, rgba(255,255,255,.78));
     -webkit-backdrop-filter: blur(5px) saturate(150%);
     backdrop-filter: blur(5px) saturate(150%);
@@ -327,21 +328,21 @@
         inset 0 0 6px rgba(255,255,255,.48),
         0 1px 3px rgba(0,0,0,.035);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) :is(.im-chat-header-main, .im-chat-back-btn, .im-chat-actions, .im-chat-back-restore-hotspot) {
+.im-chat-char[data-chat-preset="imessage"] :is(.im-chat-header-main, .im-chat-back-btn, .im-chat-actions, .im-chat-back-restore-hotspot) {
     top: 0;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) :is(.im-chat-back-btn:not(.has-count), .im-chat-icon-btn) {
+.im-chat-char[data-chat-preset="imessage"] :is(.im-chat-back-btn:not(.has-count), .im-chat-icon-btn) {
     width: 44px;
     height: 44px;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-back-btn {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-back-btn {
     left: max(16px, env(safe-area-inset-left, 0px));
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-back-btn.has-count {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-back-btn.has-count {
     padding: 0 17px 0 5px;
     gap: 0;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-back-count {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-back-count {
     height: 21px;
     min-width: 21px;
     padding: 0 6px 0 7px;
@@ -349,34 +350,34 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: 1px;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-actions {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-actions {
     right: max(16px, env(safe-area-inset-right, 0px));
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-back-chevron {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-back-chevron {
     width: 32px;
     height: 32px;
     stroke-width: 3;
     transform: translateX(-1px);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-icon-btn svg {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-icon-btn svg {
     display: none;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-icon-btn::after {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-icon-btn::after {
     content: '';
     width: 27px;
     height: 18px;
     transform: translateX(.6px);
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 18' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='1.15' y='1.15' width='17.45' height='15.7' rx='3.4'/%3E%3Cpath d='M18.6 7.1 24.6 3Q25.85 2.2 25.85 3.8V14.2Q25.85 15.8 24.6 15L18.6 10.9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-avatar-wrap,
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-avatar {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-avatar-wrap,
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-avatar {
     width: 60px;
     height: 60px;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-avatar {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-avatar {
     box-shadow: 0 2px 4px rgba(0,0,0,.1);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-title-wrap {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-title-wrap {
     height: 32px;
     min-width: 54px;
     max-width: min(65vw, 290px);
@@ -387,7 +388,7 @@
     position: relative;
     z-index: 2;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-title-wrap::after {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-title-wrap::after {
     content: '';
     position: absolute;
     right: 10px;
@@ -396,62 +397,73 @@
     height: 13px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 13'%3E%3Cpath d='M1.8 1.6 4.2 6.5 1.8 11.4' fill='none' stroke='%233c3c43' stroke-opacity='.38' stroke-width='2.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-name {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-name {
     letter-spacing: normal;
     font: 700 16.5px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color: #000;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-input-container {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-input-container {
     bottom: 0;
     padding: 10px var(--im-bar-side) var(--im-bar-bottom) !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-input-wrapper {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-input-wrapper {
     min-height: 40px !important;
     gap: 11px !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-input-wrapper::before {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-input-wrapper::before {
     left: 51px !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-input-icon {
+.im-chat-char[data-chat-preset="imessage"] .ins-input-icon {
     width: 40px !important;
     height: 40px !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-input-icon i {
+.im-chat-char[data-chat-preset="imessage"] .ins-input-icon i {
     display: none;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-input-icon::after {
+.im-chat-char[data-chat-preset="imessage"] .ins-input-icon::after {
     content: '';
     width: 16px;
     height: 16px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3v13.4M1.3 8h13.4' stroke='black' stroke-width='2.35' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-message-input {
+.im-chat-char[data-chat-preset="imessage"] .ins-message-input {
     height: 40px !important;
     padding-left: 16px !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-message-input::placeholder {
+.im-chat-char[data-chat-preset="imessage"] .ins-message-input::placeholder {
     font: 500 17px/normal -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     color: rgba(60,60,67,.32);
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .im-chat-input-actions {
+.im-chat-char[data-chat-preset="imessage"] .im-chat-input-actions {
     padding-right: 9px !important;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .mic-btn::after {
+.im-chat-char[data-chat-preset="imessage"] .mic-btn::after {
     content: '';
     width: 18px;
     height: 16px;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .mic-btn:not(.is-generating)::after {
+.im-chat-char[data-chat-preset="imessage"] .mic-btn:not(.is-generating)::after {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16'%3E%3Cpath d='M1 7v2M5 5v6M9 1v14M13 5v6M17 7v2' stroke='%233c3c43' stroke-opacity='.4' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .mic-btn.is-generating::after {
+.im-chat-char[data-chat-preset="imessage"] .mic-btn.is-generating::after {
     mask-size: 24px 24px;
 }
 @media (orientation: landscape) and (max-height: 500px) {
-    .im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) {
+    .im-chat-char[data-chat-preset="imessage"] {
         --im-bar-top: max(8px, env(safe-area-inset-top, 0px));
         --im-bar-bottom: max(8px, env(safe-area-inset-bottom, 0px));
     }
+}
+
+.im-chat-char[data-chat-preset="imessage"].im-chat-official {
+    --im-chat-input-space: calc(var(--im-bar-bottom) + clamp(40px, var(--lhv-input-height, 40px), 120px));
+}
+.im-chat-char[data-chat-preset="imessage"] textarea.ins-message-input {
+    box-sizing: border-box;
+    resize: none;
+    line-height: 20px;
+    padding-block: 10px;
+    height: clamp(40px, var(--lhv-input-height, 40px), 120px) !important;
 }
 
 /* 消息气泡 */
@@ -470,16 +482,19 @@
     background-color: var(--blue-char);
     color: #000;
 }
-:is(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"], #treasure-list[data-bubble-preset="imessage"]) .user-row {
+:is(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"], #treasure-list[data-bubble-preset="imessage"]) .user-row {
     --im-bubble-fill: var(--blue-user);
 }
-:is(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"], #treasure-list[data-bubble-preset="imessage"]) .ai-row {
+:is(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"], #treasure-list[data-bubble-preset="imessage"]) .ai-row {
     --im-bubble-fill: var(--blue-char);
 }
-.im-chat-single[data-chat-preset="imessage"]:not(.separate-bubbles) .user-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+.im-chat-char[data-chat-preset="imessage"]:not(.separate-bubbles) .user-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     --im-bubble-fill: var(--blue-first);
 }
-.im-chat-single[data-chat-preset="imessage"]:not(.separate-bubbles) .user-row.has-prev.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+.im-chat-char[data-chat-preset="imessage"]:not(.separate-bubbles) .user-row.has-prev.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
+    --im-bubble-fill: var(--blue-middle);
+}
+.im-chat-char[data-chat-preset="imessage"]:not(.separate-bubbles) .user-row.has-next:not(.has-prev):has(+ .user-row.has-prev:not(.has-next)) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     --im-bubble-fill: var(--blue-middle);
 }
 .im-chat-char:where([data-chat-preset="imessage"]) .chat-row:is(.ai-row, .user-row) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
@@ -543,8 +558,8 @@
         );
     }
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .chat-row.user-row + .chat-row.user-row.has-prev,
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .chat-row.ai-row + .chat-row.ai-row.has-prev {
+.im-chat-char[data-chat-preset="imessage"] .chat-row.user-row + .chat-row.user-row.has-prev,
+.im-chat-char[data-chat-preset="imessage"] .chat-row.ai-row + .chat-row.ai-row.has-prev {
     margin-top: 1px;
 }
 
@@ -593,19 +608,19 @@
     flex-direction: column;
     position: relative;
     padding-bottom: 16px;
-    --quote-ink: var(--blue-char);
-    --quote-edge: var(--blue-char);
+    --quote-ink: #99999e;
+    --quote-edge: #c9c9cd;
 }
 .im-chat-char:where([data-chat-preset="imessage"]) [data-quote-author="user"] .im-quote-band {
-    --quote-ink: var(--blue-user);
-    --quote-edge: var(--quote-ink);
+    --quote-ink: #009aff;
+    --quote-edge: #8ecbfe;
 }
 .im-chat-char:where([data-chat-preset="imessage"]) .im-quoted-row { --thread-color: #dedee1; }
 @media (prefers-color-scheme: dark) {
     .im-chat-char:where([data-chat-preset="imessage"]) .im-quoted-row { --thread-color: #414145; }
     .im-chat-char:where([data-chat-preset="imessage"]) [data-quote-author="char"] .im-quote-band {
-        --quote-ink: var(--blue-char);
-        --quote-edge: var(--blue-char);
+        --quote-ink: #ababaf;
+        --quote-edge: #67676c;
     }
 }
 .im-chat-char:where([data-chat-preset="imessage"]) .im-quote-band > .msg-reply-quote {
@@ -802,7 +817,7 @@
 }
 
 /* 语音 */
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .chat-bubble.direct-voice {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .chat-bubble.direct-voice {
     position: relative;
     display: block;
     width: min(69.5vw, 320px);
@@ -822,8 +837,8 @@
     container-type: inline-size;
     cursor: pointer;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .chat-bubble.direct-voice.user-bubble { color: #fff; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .chat-bubble.direct-voice.user-bubble { color: #fff; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
     content: "";
     position: absolute;
     inset: 0 0 -7px;
@@ -831,9 +846,9 @@
     pointer-events: none;
     background: var(--im-bubble-fill);
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice.user-bubble::before { transform: scaleX(-1); }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice.user-bubble::before { transform: scaleX(-1); }
 @supports (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, curve by 1px 1px with 0 0 / 1px 1px, close)) {
-    :where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
+    :where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
         clip-path: shape(
             from 0 17.5px,
             arc to 17.5px 0 of 17.5px cw,
@@ -853,22 +868,22 @@
     }
 }
 @supports not (clip-path: shape(from 0 0, arc by 1px 1px of 1px cw, curve by 1px 1px with 0 0 / 1px 1px, close)) {
-    :where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
+    :where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .chat-row .direct-voice::before {
         --voice-outline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 66' preserveAspectRatio='none'%3E%3Cpath d='M0 17.5A17.5 17.5 0 0 1 17.5 0H232.5A17.5 17.5 0 0 1 250 17.5V41.5A17.5 17.5 0 0 1 232.5 59H19.5C17.47 59 13.78 63.58 9.36 65.08c-.76.27-1.41.46-1.71.1c-.3-.36-.04-.79.47-1.46c2.03-2.47 2.15-4.918-.24-7.18C6.38 55.12 4.62 53.616 3.165 51.538A17.5 17.5 0 0 1 0 41.5Z'/%3E%3C/svg%3E");
         -webkit-mask: var(--voice-outline) center / 100% 100% no-repeat;
         mask: var(--voice-outline) center / 100% 100% no-repeat;
     }
 }
-.im-chat-single.im-chat-char:where([data-chat-preset="imessage"]) .ins-chat-messages .chat-row:has(.direct-voice) + .chat-row.has-prev {
+.im-chat-char[data-chat-preset="imessage"] .ins-chat-messages .chat-row:has(.direct-voice) + .chat-row.has-prev {
     margin-top: 7px;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls {
     display: flex;
     align-items: center;
     height: 23.5cqw;
     padding: 0 5.2cqw 0 5.8cqw;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls button {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -878,7 +893,7 @@
     color: inherit;
     background: transparent;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls .direct-voice-play {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls .direct-voice-play {
     flex: 0 0 10.4cqw;
     height: 10.4cqw;
     border-radius: 50%;
@@ -886,16 +901,16 @@
     color: #fff;
     font-size: 4.5cqw;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-play { background: #fff; color: var(--blue-user); }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-play .fa-play { margin-left: .6cqw; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-play:active { transform: scale(.94); }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls .direct-voice-toggle {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-play { background: #fff; color: var(--blue-user); }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-play .fa-play { margin-left: .6cqw; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-play:active { transform: scale(.94); }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-controls .direct-voice-toggle {
     flex: 1;
     height: 100%;
     padding-left: 4.5cqw;
     gap: 4.8cqw;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-wave {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-wave {
     display: flex;
     flex: 1;
     height: 13cqw;
@@ -903,21 +918,21 @@
     justify-content: space-between;
     color: #c6c6c6;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-wave { color: #fff; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-wave span { width: .7cqw; border-radius: 999px; background: currentColor; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice.has-progress .direct-voice-wave {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-wave { color: #fff; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-wave span { width: .7cqw; border-radius: 999px; background: currentColor; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice.has-progress .direct-voice-wave {
     color: var(--blue-user);
     -webkit-mask-image: linear-gradient(to right, black var(--played), #0005 var(--played));
     mask-image: linear-gradient(to right, black var(--played), #0005 var(--played));
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble.direct-voice.has-progress .direct-voice-wave { color: #fff; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-time {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble.direct-voice.has-progress .direct-voice-wave { color: #fff; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-time {
     font: 400 4.85cqw/1 -apple-system, BlinkMacSystemFont, sans-serif;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-time { opacity: .55; }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-text, :where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice .msg-translation {
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-time { opacity: .55; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice-text, :where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .direct-voice .msg-translation {
     padding: 0 5.6cqw 4cqw;
     font-size: 4.55cqw;
     line-height: 1.28;
@@ -925,58 +940,58 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .ai-bubble .direct-voice-text { color: #747474; }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .ai-bubble .direct-voice-text { color: #747474; }
 
-:where(.im-chat-single[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-text { color: rgba(255,255,255,.55); }
+:where(.im-chat-char[data-chat-preset="imessage"], #msg-context-bubble-clone[data-bubble-preset="imessage"]) .user-bubble .direct-voice-text { color: rgba(255,255,255,.55); }
 
 /* 定位 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .chat-row .chat-bubble.location-message-bubble {
+:where(.im-chat-char[data-chat-preset="imessage"]) .chat-row .chat-bubble.location-message-bubble {
     width: min(53vw, 300px) !important;
     min-width: 0; max-width: 100% !important; height: auto !important;
     min-height: 0; padding: 0 !important; border: 0; border-radius: 0 !important;
     background: transparent !important; box-shadow: none; overflow: visible;
     display: block; container-type: inline-size; cursor: pointer; text-align: left;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-bubble:focus-visible { outline: 2px solid #748ad0; outline-offset: 2px; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-map-art {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-bubble:focus-visible { outline: 2px solid #748ad0; outline-offset: 2px; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-map-art {
     position: relative; overflow: hidden; container-type: inline-size;
     background: #213568 url('../../assets/imessage/location-map.svg?v=20261218') center / cover no-repeat;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-map {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-map {
     width: 100%; aspect-ratio: 1; border-radius: 10cqw 10cqw 0 0;
     box-shadow: inset -0.5px 0 rgba(210,220,255,.36);
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-map-label {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-map-label {
     position: absolute; left: 40%; top: calc(50% + 5.8cqw); transform: translateX(-50%);
     max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     color: #fafafa; font: 700 3.25cqw/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
     text-shadow: 0 1px 2px #101729, 0 0 2px #101729;
     -webkit-text-stroke: .18em #182138; paint-order: stroke fill;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy {
     position: relative; isolation: isolate; box-sizing: border-box;
     height: 37cqw; padding: 4cqw 7.5cqw 0; color: #abb1c4;
     display: flex; flex-direction: column; gap: 1.4cqw;
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy::before {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy::before {
     content: ""; position: absolute; inset: -0.5px 0 0; z-index: -1;
     background: url("data:image/svg+xml,%3Csvg xmlns%3D%22http://www.w3.org/2000/svg%22 viewBox%3D%220 0 200 74%22 preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22panel%22 x2%3D%22.9%22 y2%3D%22.25%22%3E%3Cstop stop-color%3D%22%232c395a%22/%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23293254%22/%3E%3C/linearGradient%3E%3ClinearGradient id%3D%22edge%22 x2%3D%221%22 y2%3D%22.35%22%3E%3Cstop stop-color%3D%22%23ffffff%22 stop-opacity%3D%220%22/%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23d2dcff%22 stop-opacity%3D%22.36%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill%3D%22url%28%23panel%29%22 stroke%3D%22url%28%23edge%29%22 stroke-width%3D%22.65%22 d%3D%22M.4 -2V46Q.4 67 21 67H175.5C179.7 67 182.2 71.54 186.7 73.08C188.45 73.68 189 73.08 188.1 71.7C186.4 69.1 186 66.75 189 64C195 58.5 199.6 55 199.6 44V-2%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .ai-bubble .location-message-copy::before { transform: scaleX(-1); }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy strong, :where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy > span {
+:where(.im-chat-char[data-chat-preset="imessage"]) .ai-bubble .location-message-copy::before { transform: scaleX(-1); }
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy strong, :where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy > span {
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy strong { font-size: 6.5cqw; font-weight: 600; color: #fff; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-message-copy > span { font-size: 5.85cqw; font-weight: 400; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-maps-brand {
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy strong { font-size: 6.5cqw; font-weight: 600; color: #fff; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-message-copy > span { font-size: 5.85cqw; font-weight: 400; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-maps-brand {
     display: flex; align-items: center; gap: .6cqw;
     font-size: 5.3cqw; font-weight: 400; line-height: 1.1;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .location-maps-brand svg { width: .75em; height: 1em; fill: currentColor; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .location-maps-brand svg { width: .75em; height: 1em; fill: currentColor; }
 
 /* 转账 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .chat-row .chat-bubble.apple-cash-bubble {
+:where(.im-chat-char[data-chat-preset="imessage"]) .chat-row .chat-bubble.apple-cash-bubble {
     width: min(53.5vw, 300px) !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -984,7 +999,7 @@
     background: transparent !important;
     overflow: visible;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .apple-cash-bubble .cash-transfer-card {
+:where(.im-chat-char[data-chat-preset="imessage"]) .apple-cash-bubble .cash-transfer-card {
     overflow: hidden;
     position: relative;
     width: 100%;
@@ -993,22 +1008,22 @@
     isolation: isolate;
     transition: transform .2s ease;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card:active { transform: scale(.97); }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card::before {
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card:active { transform: scale(.97); }
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     background: url("data:image/svg+xml,%3Csvg xmlns%3D%22http://www.w3.org/2000/svg%22 viewBox%3D%220 0 200 145%22 preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22face%22 x2%3D%220.19%22 y2%3D%221%22%3E%3Cstop stop-color%3D%22%23080809%22/%3E%3Cstop offset%3D%22.24%22 stop-color%3D%22%23101011%22/%3E%3Cstop offset%3D%22.56%22 stop-color%3D%22%230d0d0e%22/%3E%3Cstop offset%3D%221%22 stop-color%3D%22%23151516%22/%3E%3C/linearGradient%3E%3ClinearGradient id%3D%22edge%22 x1%3D%221%22 x2%3D%22.23%22 y2%3D%221%22%3E%3Cstop stop-color%3D%22%23bcbcc1%22/%3E%3Cstop offset%3D%22.44%22 stop-color%3D%22%238c8c91%22/%3E%3Cstop offset%3D%221%22 stop-color%3D%22%2359595e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill%3D%22url%28%23face%29%22 stroke%3D%22url%28%23edge%29%22 stroke-width%3D%221.25%22 d%3D%22M23 .5H177Q199.5 .5 199.5 23V115C199.5 126 195 129.5 189 135C186 137.75 186.4 140.1 188.1 142.7C189 144.08 188.45 144.68 186.7 144.08C182.2 142.54 179.7 138 175.5 138H23Q.5 138 .5 115V23Q.5 .5 23 .5Z%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .ai-bubble .cash-transfer-card::before { transform: scaleX(-1); }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-brand, :where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-parties, :where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-amount {
+:where(.im-chat-char[data-chat-preset="imessage"]) .ai-bubble .cash-transfer-card::before { transform: scaleX(-1); }
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-brand, :where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-parties, :where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-amount {
     position: absolute;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif !important;
     white-space: nowrap;
     line-height: 1;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-brand {
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-brand {
     top: 7.5%;
     left: 7.5%;
     display: flex;
@@ -1018,7 +1033,7 @@
     letter-spacing: -.035em;
     font-weight: 600;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-parties {
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-parties {
     left: 7.5%;
     right: 7.5%;
     bottom: 15.5%;
@@ -1030,8 +1045,8 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-brand .cash-apple-mark { width: .82em; height: .86em; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card .cash-amount {
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-brand .cash-apple-mark { width: .82em; height: .86em; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card .cash-amount {
     top: 47.6%;
     left: 50%;
     transform: translate(-50%, -50%) scaleX(.76);
@@ -1045,8 +1060,8 @@
     -webkit-text-stroke: .052em transparent;
     filter: drop-shadow(0 .5cqw .4cqw #0009);
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-transfer-card:has(.cash-parties) .cash-amount { top: 46%; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .cash-amount::before {
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-transfer-card:has(.cash-parties) .cash-amount { top: 46%; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .cash-amount::before {
     content: attr(data-amount);
     position: absolute;
     inset: 0;
@@ -1058,56 +1073,56 @@
 }
 
 /* 亲属卡 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .chat-bubble.family-invitation-bubble {
+:where(.im-chat-char[data-chat-preset="imessage"]) .chat-bubble.family-invitation-bubble {
     width:254px; max-width:min(100%,71vw); min-width:0; padding:0; background:transparent;
     border:0; border-radius:20px; flex:0 1 auto; height:auto; overflow:visible;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .chat-row .family-invitation-bubble::after { content:none; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-card {
+:where(.im-chat-char[data-chat-preset="imessage"]) .chat-row .family-invitation-bubble::after { content:none; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-card {
     width:100%; min-width:0; padding:0; overflow:hidden; box-sizing:border-box;
     border:0; border-radius:20px; background:transparent;
     color:#f5f5f7; box-shadow:none; text-align:start;
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Helvetica,Arial,"PingFang SC",sans-serif !important;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-brand {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-brand {
     display:flex; align-items:center; justify-content:center;
     gap:2px; height:64px; padding:0 12px; box-sizing:border-box;
     border:.5px solid #e8e8e8; border-bottom:0; border-radius:20px 20px 0 0; background:#fff; color:#010101;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-brand .family-invitation-apple {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-brand .family-invitation-apple {
     display:block; width:21px; height:26px; flex:0 0 21px; color:#010101;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-brand span {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-brand span {
     font-family:"Helvetica Neue","SF Pro Display",-apple-system,BlinkMacSystemFont,sans-serif !important;
     font-size:22px; line-height:1; font-weight:300; letter-spacing:-.045em; white-space:nowrap;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-summary {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-summary {
     display:grid; grid-template-columns:minmax(0,1fr) auto;
     grid-template-areas:"amount status" "limit limit"; column-gap:12px;
     padding:8px 16px; background:#26252a;
     border:.5px solid rgba(255,255,255,.35); border-top:0;
     border-radius:0 0 20px 20px; box-sizing:border-box;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-amount {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-amount {
     grid-area:amount; align-self:start; min-width:0; margin:0; padding:0;
     color:#f5f5f7; font-family:inherit !important; font-size:16px; font-weight:600; line-height:20px;
     letter-spacing:0; overflow-wrap:anywhere;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-status {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-status {
     grid-area:status; align-self:start; justify-self:end; margin:0; padding:0;
     color:#f5f5f7; font-family:inherit !important; font-size:15px; font-weight:600; line-height:20px;
     letter-spacing:0; white-space:nowrap;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-limit {
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-limit {
     grid-area:limit; margin:0; padding:0; color:#9a999e;
     font-family:inherit !important; font-size:13px; font-weight:400; line-height:16px;
     letter-spacing:0; text-align:left; overflow-wrap:anywhere;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-bubble[role="button"] { cursor:pointer; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .family-invitation-bubble[role="button"]:focus-visible { outline:2px solid #007aff; outline-offset:2px; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-bubble[role="button"] { cursor:pointer; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .family-invitation-bubble[role="button"]:focus-visible { outline:2px solid #007aff; outline-offset:2px; }
 
 /* 赠送礼物 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .chat-row .chat-bubble.gift-message-bubble {
+:where(.im-chat-char[data-chat-preset="imessage"]) .chat-row .chat-bubble.gift-message-bubble {
     width: 220px !important;
     min-width: 0 !important;
     max-width: 100% !important;
@@ -1118,7 +1133,7 @@
     overflow: visible !important;
 }
 
-:where(.im-chat-single[data-chat-preset="imessage"]) .gift-message-card {
+:where(.im-chat-char[data-chat-preset="imessage"]) .gift-message-card {
   width: 220px;
   max-width: 100%;
   height: 138px;
@@ -1145,11 +1160,11 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .gift-message-card:active {
+:where(.im-chat-char[data-chat-preset="imessage"]) .gift-message-card:active {
   transform: scale(0.97);
 }
 
-:where(.im-chat-single[data-chat-preset="imessage"]) .gift-message-card::before {
+:where(.im-chat-char[data-chat-preset="imessage"]) .gift-message-card::before {
   content: "";
   display: block;
   position: absolute;
@@ -1167,7 +1182,7 @@
 }
 
 
-:where(.im-chat-single[data-chat-preset="imessage"]) .gift-message-card .gift-message-label {
+:where(.im-chat-char[data-chat-preset="imessage"]) .gift-message-card .gift-message-label {
   display: block;
   position: absolute;
   left: 0;
@@ -1184,7 +1199,7 @@
 }
 
 /* 见面邀请 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-card {
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-card {
     position: relative;
     display: block !important;
     width: 152.5px !important;
@@ -1205,9 +1220,9 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-card::before, :where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-card::after { display: none !important; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-card:active { transform: scale(.97); }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-face {
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-card::before, :where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-card::after { display: none !important; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-card:active { transform: scale(.97); }
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-face {
     position: absolute;
     top: 18.3px;
     left: 50%;
@@ -1218,7 +1233,7 @@
     border-radius: 0 !important;
     filter: drop-shadow(0 2px 6px rgba(0, 122, 255, .25));
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-face-copy {
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-face-copy {
     position: absolute;
     bottom: 13.7px;
     left: 8px;
@@ -1230,8 +1245,8 @@
     line-height: 1.35;
     letter-spacing: -.23px;
 }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-face-copy span { display: block; font-family: inherit !important; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .offline-invite-face-copy span:last-child {
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-face-copy span { display: block; font-family: inherit !important; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .offline-invite-face-copy span:last-child {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -1240,12 +1255,12 @@
 }
 
 /* 气泡贴图颜色 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .ai-row .im-reaction { --reaction-bg: #0092ff; }
-:where(.im-chat-single[data-chat-preset="imessage"]) .user-row .im-reaction { --reaction-bg: #e9e9e9; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .ai-row .im-reaction { --reaction-bg: #0092ff; }
+:where(.im-chat-char[data-chat-preset="imessage"]) .user-row .im-reaction { --reaction-bg: #e9e9e9; }
 
 /* 多形态图片颜色 */
-:where(.im-chat-single[data-chat-preset="imessage"]) .photo-batch-label { color: var(--blue-user); }
-:where(.im-chat-single[data-chat-preset="imessage"]) .photo-batch-toggle {
-    color: var(--blue-user);
+:where(.im-chat-char[data-chat-preset="imessage"]) .photo-batch-label { color: var(--photo-accent); }
+:where(.im-chat-char[data-chat-preset="imessage"]) .photo-batch-toggle {
+    color: var(--photo-accent);
     background-color: #ededf0;
 }
