@@ -155,15 +155,22 @@
         }
         return s;
     };
-    function bars(message) {
+    function directWave(message) {
         let seed = 2166136261;
-        for (const ch of String(message.id || message.timestamp || '') + textOf(message))
-            seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619) >>> 0;
-        return Array.from({length: 24}, (_, i) => {
-            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-            const h = 6 + ((seed >>> 16) % 17);
-            return `<span style="height:${h}px;--voice-bar-start:${i / 24};--voice-bar-count:24"></span>`;
+        for (const ch of String(message.id || message.timestamp || textOf(message)))
+            seed = Math.imul(seed ^ ch.charCodeAt(0), 16777619);
+        const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+        const peaks = Array.from({length: 9}, () => random() ** 1.5);
+        return Array.from({length: 40}, (_, i) => {
+            const k = Math.floor(i / 5), t = i % 5 / 5;
+            const level = peaks[k] * (1 - t) + peaks[k + 1] * t;
+            const height = Math.round(11 + level * 60 + random() * 29);
+            return `<span style="height:${height}%"></span>`;
         }).join('');
+    }
+    function directTime(seconds) {
+        const n = Math.max(0, Math.floor(seconds));
+        return [Math.floor(n / 60), n % 60].map(v => String(v).padStart(2, '0')).join(':');
     }
     function controls(f, m) {
         const s = stateOf(f, m);
@@ -172,15 +179,34 @@
             const wave = heights.map((height, i) => `<span style="height:${height}px;--bar:${i}"></span>`).join('');
             return `<div class="group-voice-controls"><button type="button" class="voice-message-play" aria-label="播放语音"><i aria-hidden="true"></i></button><button type="button" class="voice-message-bubble-inner" aria-expanded="false" aria-label="展开语音转文字"><span class="group-wave" aria-hidden="true">${wave}</span><span class="voice-message-duration">${format(s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3))))}</span></button></div>`;
         }
-        return `<div class="voice-message-bubble-main"><button type="button" class="voice-message-play" aria-label="播放语音"><i class="fas fa-play" aria-hidden="true"></i></button><button type="button" class="voice-message-bubble-inner" aria-expanded="false" aria-label="展开语音转文字"><span class="voice-message-wave" aria-hidden="true">${bars(m)}</span><span class="voice-message-duration">${format(s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3))))}</span></button></div>`;
+        const wave = directWave(m);
+        return `<div class="direct-voice-controls">
+            <button type="button" class="direct-voice-play" aria-label="播放语音"><i aria-hidden="true"></i></button>
+            <button type="button" class="direct-voice-toggle" aria-expanded="false" aria-label="展开语音转文字">
+                <span class="direct-voice-wave" aria-hidden="true">${wave}</span>
+                <span class="direct-voice-time"></span>
+            </button>
+        </div>`;
     }
     function paint(s) {
+        const audio = s.audio;
+        const playing = !!audio && !audio.paused && !audio.ended;
+        const total = s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3)));
         for (const bubble of document.querySelectorAll(`[data-voice-key="${s.key}"]`)) {
-            bubble.style.setProperty('--voice-progress', String(s.progress));
-            const duration = bubble.querySelector('.voice-message-duration');
-            if (duration) duration.textContent = format(s.duration ?? Math.min(115, Math.max(3, Math.ceil(s.text.length / 3))));
-            const button = bubble.querySelector('.voice-message-play');
-            const playing = !!s.audio && !s.audio.paused && !s.audio.ended;
+            const direct = bubble.classList.contains('direct-voice');
+            if (direct) {
+                const active = audio && !audio.ended && !audio.error && (playing || audio.currentTime > 0);
+                bubble.classList.toggle('has-progress', !!active);
+                bubble.style.setProperty('--played', (active ? s.progress * 100 : 0) + '%');
+                const time = bubble.querySelector('.direct-voice-time');
+                const label = directTime(active ? audio.currentTime : Math.ceil(total));
+                if (time && time.textContent !== label) time.textContent = label;
+            } else {
+                bubble.style.setProperty('--voice-progress', String(s.progress));
+                const duration = bubble.querySelector('.voice-message-duration');
+                if (duration) duration.textContent = format(total);
+            }
+            const button = bubble.querySelector(direct ? '.direct-voice-play' : '.voice-message-play');
             if (button) {
                 button.disabled = s.busy;
                 button.setAttribute('aria-label', s.busy ? '正在准备语音' : playing ? '暂停语音' : '播放语音');
@@ -251,7 +277,8 @@
         const s = stateOf(f, m);
         if (s.busy) return;
         if (!restart && s.audio && !s.audio.ended) {
-            if (s.audio.paused && f.type === 'group' && !window.u2Tts?.resumeAudio) await s.audio.play();
+            if (s.audio.paused && f.type !== 'group') await window.u2Tts.resumeVoiceAudio(s.audio);
+            else if (s.audio.paused && f.type === 'group' && !window.u2Tts?.resumeAudio) await s.audio.play();
             else if (s.audio.paused) await window.u2Tts.resumeAudio(s.audio);
             else s.audio.pause();
             paint(s); return;
@@ -267,7 +294,12 @@
             } else if (m.role === 'user') {
                 const friend = window.u2Tts?.resolveMessageTtsFriend?.(f, m);
                 if (!window.u2Tts?.canSpeakForFriend?.(friend)) return;
-                await window.u2Tts.speakTextCached(textOf(m), friend, m, {onAudio: audio => attach(s, audio)});
+                if (f.type === 'group') {
+                    await window.u2Tts.speakTextCached(textOf(m), friend, m, {onAudio: audio => attach(s, audio)});
+                } else {
+                    const url = await window.u2Tts.speakTextCached(textOf(m), friend, m, {prepareVoiceClip: true});
+                    if (url) attach(s, await window.u2Tts.playAudioUrl(url));
+                }
             }
         } finally { s.busy = false; paint(s); }
     }
@@ -281,15 +313,14 @@
         const s = stateOf(f, m);
         bubble.dataset.voiceKey = s.key;
         const isGroup = f.type === 'group';
-        const width = isGroup ? '179px' : '200px';
-        for (const [name, value] of Object.entries({
+        if (isGroup) for (const [name, value] of Object.entries({
             display: 'inline-flex',
             'flex-direction': 'column',
-            width,
-            'max-width': width,
+            width: '179px',
+            'max-width': '179px',
             'min-width': '0',
             height: 'auto',
-            'min-height': isGroup ? '42px' : '43px',
+            'min-height': '42px',
             'max-height': 'none',
             'aspect-ratio': 'auto',
             flex: '0 0 auto',
@@ -299,7 +330,7 @@
         })) {
             bubble.style.setProperty(name, value, 'important');
         }
-        bubble.querySelector('.voice-message-play')?.addEventListener('click', async event => {
+        bubble.querySelector(isGroup ? '.voice-message-play' : '.direct-voice-play')?.addEventListener('click', async event => {
             event.preventDefault(); event.stopPropagation();
             try { await play(f, m); }
             catch (error) { reportError(error); }
@@ -5445,7 +5476,51 @@ if (msg_10.type === "group_announcement") {
         element_401.appendChild(row_16);
         window.imChat.scrollToBottom(element_401);
     }
+    function renderDirectVoice(msg, friend, container, timestamp) {
+        const user = msg.role === 'user';
+        const side = user ? 'user' : 'ai';
+        const previous = handleAction_18(container, el =>
+            !el.matches('.chat-timestamp, .typing-row, .chat-offline-scene-row'));
+        const consecutive = !!previous?.classList.contains(side + '-row');
+        if (consecutive) previous.classList.add('has-next');
+        const row = document.createElement('div');
+        row.className = `chat-row ${side}-row${consecutive ? ' has-prev' : ''}`;
+        row.dataset.timestamp = timestamp;
+        row.dataset.messageId = window.imChat.ensureMessageId(msg, 'voice');
+        handleAction_22(row, friend, msg);
+        handleAction_20(row, friend, msg);
+        const header = buildMessageHeaderHtml(user, friend, timestamp, null, null, consecutive, msg);
+        const translation = String(msg.translation || '').trim();
+        row.innerHTML = `
+            <div class="chat-checkbox-wrapper" style="display:${window.imData.batchSelectMode ? 'flex' : 'none'};width:40px;justify-content:center;align-items:flex-end;padding-bottom:10px;flex-shrink:0">
+                <i class="far fa-circle chat-checkbox" data-timestamp="${timestamp}" style="color:#c7c7cc;font-size:22px"></i>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+                ${header}
+                <div style="display:flex;justify-content:${user ? 'flex-end' : 'flex-start'};align-items:flex-end;width:100%">
+                    <div class="chat-bubble ${side}-bubble im-card-bubble voice-message-bubble direct-voice">
+                        ${window.imVoiceMessageUI.controls(friend, msg)}
+                        <div class="direct-voice-text" hidden>${escapeHtml(String(msg.transcript || msg.text || '').trim() || '暂无转文字')}</div>
+                        ${translation && msg.showTranslation ? `<div class="msg-translation">${escapeHtml(translation)}</div>` : ''}
+                    </div>
+                </div>
+            </div>`;
+        const bubble = row.querySelector('.direct-voice');
+        const toggle = bubble.querySelector('.direct-voice-toggle');
+        const transcript = bubble.querySelector('.direct-voice-text');
+        bubble.addEventListener('click', event => {
+            if (event.target.closest('.direct-voice-play')) return;
+            event.stopPropagation();
+            transcript.hidden = !transcript.hidden;
+            toggle.setAttribute('aria-expanded', String(!transcript.hidden));
+            toggle.setAttribute('aria-label', transcript.hidden ? '展开语音转文字' : '收起语音转文字');
+        });
+        container.appendChild(row);
+        window.imVoiceMessageUI.bind(row, friend, msg);
+        window.imChat.scrollToBottom(container);
+    }
     function renderVoiceMessageBubble_2(msg_21, friend_33, element_805, timestamp_11 = Date.now()) {
+        if (friend_33.type !== 'group') return renderDirectVoice(msg_21, friend_33, element_805, timestamp_11);
         if (msg_21.role === 'user') return renderUserVoiceMessageBubble(msg_21, friend_33, element_805, timestamp_11);
         const value_418 = msg_21.role !== 'assistant';
         const handleAction_18_808 = handleAction_18(
@@ -5530,10 +5605,7 @@ if (msg_10.type === "group_announcement") {
         const value_824 =
             '<div class="chat-bubble ' +
             (value_418 ? 'user-bubble' : 'ai-bubble') +
-            ((!friend_33.type || friend_33.type === 'char') && !value_418
-                ? ' im-text-bubble-shell voice-message-bubble'
-                : ' im-card-bubble voice-message-bubble') +
-            '">' +
+            ' im-card-bubble voice-message-bubble">' +
             apk111New_1111 +
             '</div>';
         let value_436 = value_824;

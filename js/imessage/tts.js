@@ -1235,7 +1235,7 @@
       }), featureValue525]),
       featureValue527 = async featureValue528 => {
       if (localValue463 !== window.appStorage?.["voiceCacheEpoch"]) return null;
-        if (localValue462.prepareOnly) return featureValue528;
+        if (localValue462.prepareOnly || localValue462.prepareVoiceClip) return featureValue528;
       if (localValue462.canPlay && !localValue462.canPlay()) return null;
         if (featureValue528) await localValue53(featureValue528, localValue462.awaitEnd === true);
         return featureValue528;
@@ -1244,7 +1244,7 @@
     const featureValue529 = featureValue524.get(localValue461);
     if (featureValue529?.key === featureValue526) return featureValue527(await featureValue529.request);
     if (!localValue462.prepareOnly && !localValue462.suppressToast) window.showToast?.("语音生成中...");
-    const localValue467 = localValue83(localValue459, localValue460, {
+    const localValue467 = (localValue462.prepareVoiceClip ? localValue82 : localValue83)(localValue459, localValue460, {
       ...localValue462,
       "config": localValue465
     });
@@ -1382,6 +1382,11 @@
     "speakTextCached": localValue84,
     "prepareSpeech": localValue82,
     "playAudioUrl": localValue53,
+    async resumeVoiceAudio(audio) {
+      if (localValue9 !== audio) localValue9?.pause();
+      localValue9 = audio;
+      await audio.play();
+    },
     "getCachedAudioUrls": localValue78,
     "clearAudioCache": localValue79,
     "stopPlayback"() {

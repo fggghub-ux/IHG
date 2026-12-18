@@ -2122,7 +2122,7 @@
     font-size: 11px;
     font-weight: 400;
 }
-:scope .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     max-width: 77%;
     padding: calc(8px * var(--theme-font-scale, 1)) calc(12px * var(--theme-font-scale, 1));
     border: 0;
@@ -2131,18 +2131,18 @@
     font-size: 15px;
     line-height: 1.5;
 }
-:scope .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .user-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     background-color: #a0a0a0;
     color: #fff;
 }
-:scope .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     background-color: #e9e9ea;
     color: #000;
 }
-:scope .user-row.has-prev .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .user-row.has-next .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .ai-row.has-prev .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .ai-row.has-next .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .user-row.has-prev .user-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .user-row.has-next .user-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .ai-row.has-prev .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .ai-row.has-next .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     border-radius: 22px;
 }
 :scope .user-row {
@@ -2159,12 +2159,12 @@
     --im-tail-mask: linear-gradient(transparent, transparent);
 }
 :scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
-:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     isolation: isolate;
     background-color: transparent;
 }
 :scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
-:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before {
+:scope .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
     content: '';
     position: absolute;
     inset: 0 0 -7px;
@@ -2229,27 +2229,6 @@
     .chat-row.ai-row:has(> .im-message-avatar)
     .ai-bubble {
     border-radius: 20px !important;
-}
-:scope .user-row.has-prev .voice-message-bubble,
-:scope .user-row.has-next .voice-message-bubble {
-    border-radius: 22px;
-}
-:scope .user-row .voice-message-bubble {
-    background: #a0a0a0;
-    color: #fff;
-}
-:scope .user-row:not(.has-next) .voice-message-bubble::after {
-    content: '';
-    position: absolute;
-    width: 15px;
-    height: 15px;
-    bottom: -5px;
-    display: block;
-    background-repeat: no-repeat;
-    background-size: contain;
-    right: 7px;
-    transform: rotate(16deg);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Cpath d='M14.385 165.341h723.828s-102.718 111.789 136.16 498.070c199.609 111.789 29.591 144.852-58.757 137.075-97.893-15.633-301.441-20.846-861.266-208.137z' fill='%23a0a0a0'/%3E%3C/svg%3E");
 }
 :scope .typing-row {
     min-height: 56px;
@@ -2387,25 +2366,6 @@
     z-index: 1;
     gap: 3px !important;
     padding-right: 7px !important;
-}
-:scope .user-row .voice-message-bubble {
-    max-width: min(77%, 240px) !important;
-    padding: 8px 12px !important;
-    align-self: flex-end !important;
-    box-sizing: border-box !important;
-    width: max-content !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
-}
-:scope .user-row .voice-message-bubble-inner {
-    width: max-content !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
 }
 :scope {
     --im-chat-message-top-space: 110px;
@@ -2638,7 +2598,7 @@
 :scope .chat-row.ai-row + .chat-row.user-row {
     margin-top: 35px;
 }
-:scope .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     max-width: 77%;
     padding: calc(8px * var(--theme-font-scale, 1)) calc(12px * var(--theme-font-scale, 1));
     border: 0;
@@ -2647,18 +2607,18 @@
     font-size: 15px;
     line-height: 1.5;
 }
-:scope .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .user-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     background-color: #a0a0a0;
     color: #fff;
 }
-:scope .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     background-color: #e9e9ea;
     color: #000;
 }
-:scope .user-row.has-prev .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .user-row.has-next .user-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .ai-row.has-prev .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell),
-:scope .ai-row.has-next .ai-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .user-row.has-prev .user-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .user-row.has-next .user-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .ai-row.has-prev .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble),
+:scope .ai-row.has-next .ai-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     border-radius: 22px;
 }
 :scope .user-row {
@@ -2675,12 +2635,12 @@
     --im-tail-mask: linear-gradient(transparent, transparent);
 }
 :scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble),
-:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell) {
+:scope .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble) {
     isolation: isolate;
     background-color: transparent;
 }
 :scope .chat-row.has-next .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before,
-:scope .chat-row:not(.has-next) .chat-bubble:is(:not(.im-card-bubble):not(.voice-message-bubble), .im-text-bubble-shell)::before {
+:scope .chat-row:not(.has-next) .chat-bubble:not(.im-card-bubble):not(.voice-message-bubble)::before {
     content: '';
     position: absolute;
     inset: 0 0 -7px;
@@ -2876,15 +2836,7 @@
         width: 42px !important;
     }
 }
-:scope .user-row .voice-message-bubble {
-    max-width: min(70%, 240px) !important;
-    width: max-content !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    flex: 0 0 auto !important;
-}`;
+`;
       navigator.clipboard.writeText(scopeValue834).then(() => {
         if (window.showToast) window.showToast("已复制真实单聊 Chat 源码");
       })["catch"](scopeValue835 => {
