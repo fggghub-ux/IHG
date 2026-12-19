@@ -2050,7 +2050,11 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   chatCoreScopeValue512.offlineMaxResponseTokens = 30000;
   chatCoreScopeValue512.offlineMaxResponseTokensVersion = 2;
   chatCoreScopeValue512.dynamicActionNarrationEnabled = !!chatCoreScopeValue512.dynamicActionNarrationEnabled;
-  chatCoreScopeValue512.timestampPosition = chatCoreScopeValue512.timestampPosition === "outside" || chatCoreScopeValue512.type === "char" && !chatCoreScopeValue512.timestampPosition ? "outside" : "inside";
+  const timestampPosition = chatCoreScopeValue512.timestampPosition;
+  if (timestampPosition !== "inside" && timestampPosition !== "outside" &&
+      !(chatCoreScopeValue512.type === "char" && timestampPosition === "side")) {
+    chatCoreScopeValue512.timestampPosition = chatCoreScopeValue512.type === "char" && !timestampPosition ? "outside" : "inside";
+  }
   chatCoreScopeValue512.boundBooks = Array.isArray(chatCoreScopeValue512.boundBooks) ? chatCoreScopeValue512.boundBooks : [];
   chatCoreScopeValue512.momentsCover = chatCoreScopeValue512.momentsCover || null;
   chatCoreScopeValue512.momentsCoverAssetId = chatCoreScopeValue512.momentsCoverAssetId || null;
@@ -4807,6 +4811,13 @@ window.addImFriend = async function (chatCoreScopeValue1529) {
   if (window.imApp.renderFriendsList) window.imApp.renderFriendsList();
   if (window.showToast) window.showToast("已添加好友: " + chatCoreScopeValue1530.nickname);
   return true;
+};
+window.imApp.applyTimestampPosition = function (page, friend) {
+  const enabled = !!friend.showTimestamp;
+  const position = friend.timestampPosition || (friend.type === "char" || friend.type === "official" ? "outside" : "inside");
+  page.classList.toggle("show-timestamps", enabled);
+  page.classList.toggle("timestamp-outside", enabled && position === "outside");
+  page.classList.toggle("timestamp-side", enabled && friend.type === "char" && position === "side");
 };
 window.imApp.formatTime = function (chatCoreScopeValue1532) {
   if (!chatCoreScopeValue1532) return "";

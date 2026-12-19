@@ -18752,6 +18752,29 @@ button.moment-private-chat-bubble.has-translation {
     border-radius: 20px !important;
 }
 /* Reserve the timestamp's 19px overhang plus 8px before the next row. */
+.im-chat-char.timestamp-side .bubble-meta {
+    display: none;
+}
+.im-chat-char.timestamp-side .ai-bubble > .bubble-meta[data-side-time] {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    transform: translateX(100%);
+    margin: 0 -6px 0 0;
+    color: #b4b4b6;
+    opacity: 1;
+    font: 400 10px/1.1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    white-space: nowrap;
+    letter-spacing: normal;
+    pointer-events: none;
+}
+.im-chat-char.timestamp-side .bubble-time {
+    display: none;
+}
+.im-chat-char.timestamp-side .ai-bubble > .bubble-meta::after {
+    content: attr(data-side-time);
+}
 .active-chat-interface.timestamp-outside .chat-row:not(.has-next):has(.bubble-meta) {
     margin-bottom: 27px;
 }

@@ -4125,7 +4125,11 @@ if (msg_10.type === "group_announcement") {
         text_619 +=
             '<span class="bubble-meta"><span class="bubble-time">' +
             value_620 +
-            '</span><i class="fas fa-check bubble-read-icon"></i></span>';
+            '</span>' +
+            (friend_26?.type === 'char'
+                ? '<svg class="bubble-read-icon" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M1.5 9L4 11.5L10.5 5M8 11.5L14.5 5"/></svg>'
+                : '<i class="fas fa-check bubble-read-icon"></i>') +
+            '</span>';
         element_618.innerHTML =
             '\n            <div class="chat-checkbox-wrapper" style="display: ' +
             (window.imData.batchSelectMode ? 'flex' : 'none') +
@@ -4285,10 +4289,13 @@ if (msg_10.type === "group_announcement") {
                 '<div class="msg-translation" style="margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(0,0,0,0.1); font-size: 13px; color: #8e8e93; line-height: 1.4; word-wrap: break-word; white-space: normal;">' +
                 value_626 +
                 '</div>');
-        const value_643 =
-            formatBubbleTime(getChatDisplayTimestamp(friend_27, timestamp_6));
+        const displayTime = getChatDisplayTimestamp(friend_27, timestamp_6);
+        const timeLabel = formatBubbleTime(displayTime);
+        const sideTime = friend_27.type === 'char' && timeLabel
+            ? ' data-side-time="' + new Date(displayTime).toTimeString().slice(0, 5) + '"'
+            : '';
         text_642 +=
-            '<span class="bubble-meta"><span class="bubble-time">' + value_643 + '</span></span>';
+            '<span class="bubble-meta"' + sideTime + '><span class="bubble-time">' + timeLabel + '</span></span>';
         const headerHtml_2 = buildMessageHeaderHtml(
             false,
             friend_27,

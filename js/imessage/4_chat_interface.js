@@ -1879,11 +1879,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
         if (window.imApp.applyFriendBg) window.imApp.applyFriendBg(friend_6);
         if (window.imApp.initTimestampSetting) window.imApp.initTimestampSetting(friend_6);
         if (page_9) {
-            page_9.classList.toggle('show-timestamps', !!friend_6.showTimestamp);
-            page_9.classList.toggle(
-                'timestamp-outside',
-                !!friend_6.showTimestamp && (friend_6.timestampPosition || (friend_6.type === 'char' || isOfficialChat ? 'outside' : 'inside')) === 'outside',
-            );
+            window.imApp.applyTimestampPosition(page_9, friend_6);
             page_9.classList.toggle(
                 'separate-bubbles',
                 friend_6.type === 'char' && friend_6.continuousBubbles === false,

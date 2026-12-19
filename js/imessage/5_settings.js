@@ -5524,11 +5524,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         if (!friend_59) return;
         const page_3 = document.getElementById('chat-interface-' + friend_59.id);
         if (!page_3) return;
-        page_3.classList.toggle('show-timestamps', !!friend_59.showTimestamp);
-        page_3.classList.toggle(
-            'timestamp-outside',
-            !!friend_59.showTimestamp && (friend_59.timestampPosition || (friend_59.type === 'char' ? 'outside' : 'inside')) === 'outside',
-        );
+        window.imApp.applyTimestampPosition(page_3, friend_59);
         page_3.classList.toggle(
             'separate-bubbles',
             friend_59.type === 'char' && friend_59.continuousBubbles === false,
