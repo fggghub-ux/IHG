@@ -4127,7 +4127,7 @@ if (msg_10.type === "group_announcement") {
             value_620 +
             '</span>' +
             (friend_26?.type === 'char'
-                ? '<svg class="bubble-read-icon" width="1em" height="1em" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M1.5 9L4 11.5L10.5 5M8 11.5L14.5 5"/></svg>'
+                ? '<svg class="bubble-read-icon" width="1em" height="1em" style="transform-origin: left center; transform: translateY(-0.05em) scale(1.55)" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M1.5 9L4 11.5L10.5 5M8 11.5L14.5 5"/></svg>'
                 : '<i class="fas fa-check bubble-read-icon"></i>') +
             '</span>';
         element_618.innerHTML =
