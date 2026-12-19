@@ -1,4 +1,55 @@
 (window.u2OnStorageReady || (localValue1 => document.addEventListener("DOMContentLoaded", localValue1)))(() => {
+  const reactionIconsByEmoji = new Map([
+    ["❤️", "heart"], ["❤", "heart"], ["👍", "up"], ["👎", "down"], ["HAHA", "laugh"], ["哈哈", "laugh"]
+  ]);
+  let singleReactionEmoji;
+  try {
+    singleReactionEmoji = new RegExp("^\\p{RGI_Emoji}$", "v");
+  } catch {
+    singleReactionEmoji = /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
+  }
+
+  function reactionPrompt(group) {
+    return '根据你的人设、当下情绪与聊天语境，自然决定是否给自己或对方的消息贴上 Emoji 回应。贴图属于偶尔使用的互动方式，无需每轮使用，避免频繁或刻意贴图。' +
+      '\n贴图时在 chat_json 数组中加入 {"type":"react","target":1,"emoji":"❤️"' +
+      (group ? ',"speaker":"可发言的成员名"' : '') +
+      '}。target 填目标消息或卡片的 [#编号] 数字，编号不写入正文或引用。emoji 可用任意单个 Emoji 或 HAHA。贴图不计入气泡数，可搭配正常回复，也可仅贴图，此时免除普通气泡数量要求。';
+  }
+
+  function splitReactions(items, targets) {
+    const actions = [];
+    const bubbles = items?.filter(item => {
+      if (item?.type !== "react") return true;
+      const number = typeof item.target === "string" && /^\d+$/.test(item.target) ? Number(item.target) : item.target;
+      const id = targets.get(number);
+      const emoji = typeof item.emoji === "string" ? item.emoji.trim() : "";
+      const value = reactionIconsByEmoji.get(emoji) || (singleReactionEmoji.test(emoji) ? emoji : "");
+      if (id && value) actions.push({ id, value, speaker: item.speaker, speakerMemberId: item.speakerMemberId });
+      return false;
+    });
+    return { bubbles, actions };
+  }
+
+  async function applyChatReaction(friend, action, active) {
+    if (!friend || !active() || friend.blockState?.userBlocksChar) return false;
+    if (friend.type === "group") {
+      if (!action.speaker && !action.speakerMemberId) return false;
+      await window.imApp.reconcileGroupMutes?.(friend);
+      const speaker = window.imChat.normalizeGroupSpeaker(friend, action.speaker, action.speakerMemberId || null);
+      if (!speaker || window.imApp.isGroupMemberMuted?.(friend, speaker.id)) return false;
+    }
+    const { id, value } = action;
+    const saved = await window.imApp.updateFriendMessage(friend.id, message =>
+      String(message?.id) === id && active() && ["user", "assistant"].includes(message.role) &&
+      !["system_notice", "action_narration", "unblock_request", "group_unmute_request", "memory_request"].includes(message.type),
+      message => { message.bubbleReaction = value; }, { silent: true });
+    if (!saved) return false;
+    const list = document.getElementById("chat-interface-" + friend.id)?.querySelector(".ins-chat-messages");
+    const row = list?.querySelector('.chat-row[data-message-id="' + CSS.escape(id) + '"]');
+    if (row) window.imChat.renderBubbleReaction(row, value);
+    return true;
+  }
+
   function isRealUserAvatarSourceImage(message) {
     const imageMessageId = String(message?.id || '').trim();
     const imageUrl = String(message?.content || '').trim();
@@ -6872,7 +6923,14 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       }
       await localValue53();
       if (!localValue2792()) return;
+      const reactionTargets = new Map();
+      const allowReactions = ["char", "group"].includes(localValue2768.type) && !localValue3079 && !localValue2771.userPhoneAuto;
       localValue3191.forEach(localValue3617 => {
+        if (allowReactions && localValue3617._contextTraceMessageId && ["user", "assistant"].includes(localValue3617.role)) {
+          const number = reactionTargets.size + 1;
+          reactionTargets.set(number, localValue3617._contextTraceMessageId);
+          localValue3617.content = "[#" + number + "] " + localValue3617.content;
+        }
         delete localValue3617._contextTraceMessageId, delete localValue3617._contextTraceTimestamp;
       });
       if (avatarUpdateRequirement) {
@@ -6938,6 +6996,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       }
       localValue3190.push(window.imApp.applyGroupThoughtPreference?.(localValue3201, localValue2768) ?? localValue3201);
       if (localValue2.NuPIt(localValue2768.type, "group") && !localValue3147) localValue3190.push("Member thoughts are disabled. Omit thought fields from every output object. Do not generate inner thoughts or profile status updates.");
+      if (reactionTargets.size) localValue3190.push(reactionPrompt(localValue2768.type === "group"));
       const localValue3202 = localValue3190.filter(Boolean).join("\n\n"),
         localValue3203 = localValue3202 ? [{
           "role": "system",
@@ -7061,7 +7120,9 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       const localValue3214 = window.imChat.awayActivity?.["consume"](localValue3208);
       if (localValue3214) localValue3208 = localValue3214.reply;
       const localValue3215 = window.imChat.extractTaggedBlock(localValue3208, "chat_json"),
-        localValue3216 = localValue3215 ? window.imChat.parseJsonArrayFromText(localValue3215) : null;
+        { bubbles: localValue3216, actions: reactionActions } = splitReactions(
+          localValue3215 ? window.imChat.parseJsonArrayFromText(localValue3215) : null, reactionTargets
+        );
       let localValue3217 = localValue96(localValue3216, {
         chatType: localValue2768.type,
         "requireFileTranslation": localValue3647 => window.imChat.fileOutputNeedsTranslation(localValue3647, localValue2768),
@@ -7163,7 +7224,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       if (localValue3081 && !localValue3236) throw new Error("Char 必须对待处理的 Loves 解绑申请明确选择同意或拒绝");
       if (localValue3125 && !localValue3125.existingRelation && !localValue3240) throw new Error("Char 必须对 User 发来的名片明确选择添加或拒绝");
       const allMembersMuted = localValue2768.type === "group" && Array.isArray(localValue3216) && localValue3216.length === 0 && window.imChat.getGroupMemberFriends(localValue2768).every(member => window.imApp.isGroupMemberMuted?.(localValue5(localValue2768.id) || localValue2768, member.id));
-      if (!localValue97(localValue3217) && !localValue3213 && !allMembersMuted) {
+      if (!localValue97(localValue3217) && !localValue3213 && !allMembersMuted && !reactionActions.length) {
         if (!localValue3219 && !localValue3241) {
           const localValue3656 = localValue110(localValue3209) ? "模型输出被截断，未得到完整聊天气泡" : "模型未返回完整有效的 <chat_json> 聊天气泡";
           throw new Error(localValue3656);
@@ -7720,7 +7781,17 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         const localValue3798 = {};
         localValue3798.kind = "memory_request", localValue3798.memoryRequest = localValue3260, localValue3217.push(localValue3798);
       }
-      if (localValue3171 && !localValue3219 && !localValue3217.some(localValue3799 => localValue3799 && localValue3799.kind === "action_narration")) {
+      let reacted = false;
+      for (const action of reactionActions) {
+        if (!localValue2792()) return;
+        try {
+          if (await applyChatReaction(localValue5(localValue2768.id), action, localValue2792)) reacted = true;
+        } catch (error) {
+          console.warn("[iMessage] Failed to apply reaction", error);
+        }
+      }
+      if (!localValue2792()) return;
+      if (localValue3171 && (!reactionActions.length || localValue3217.length) && !localValue3219 && !localValue3217.some(localValue3799 => localValue3799 && localValue3799.kind === "action_narration")) {
         const localValue3800 = localValue2.Lxtjt(localValue2768.type, "group") ? localValue2768.nickname || "群聊" : localValue2768.nickname || localValue2768.realName || "TA",
           localValue3801 = localValue2768.type === "group" ? "群里安静片刻，消息光标轻轻闪动。" : localValue3800 + "垂下眼，周围的空气静了静。";
         localValue3217.unshift({
@@ -7751,7 +7822,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           localValue3808 && localValue3807 && window.imChat.renderMessageBubble && window.imChat.renderMessageBubble(localValue3804, localValue3802, localValue3807, localValue3803);
         } else !localValue2771.silent && window.showToast && window.showToast("工具调用提示保存失败");
       }
-      if (localValue2.tLHpV(localValue3217.length, 0) && localValue2.JePJx(localValue3244.length, 0) && localValue2.aCGPl(localValue3245.length, 0) && !localValue3241) {
+      if (!reacted && localValue2.tLHpV(localValue3217.length, 0) && localValue2.JePJx(localValue3244.length, 0) && localValue2.aCGPl(localValue3245.length, 0) && !localValue3241) {
         if (localValue2770) localValue2770.style.opacity = "1";
         const localValue3809 = {};
         localValue3809.silent = true, await localValue70(localValue2768.id, localValue3809);
@@ -8929,7 +9000,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       window.imChat?.["maybeAutoSummarize"] && void window.imChat.maybeAutoSummarize(localValue3276.id || localValue2768.id);
       if (localValue2770) localValue2770.style.opacity = "1";
       return window.imApp.updateChatsView && (!window.imData.currentActiveFriend || String(window.imData.currentActiveFriend.id) !== String(localValue3276.id)) && window.imApp.updateChatsView(), {
-        success: localValue3279.length > 0 || (localValue3276.messages || []).some(message => String(message.apiRunId) === String(localValue2788) && (message.payload?.groupManagementChange || message.payload?.groupMuted)),
+        success: reacted || localValue3279.length > 0 || (localValue3276.messages || []).some(message => String(message.apiRunId) === String(localValue2788) && (message.payload?.groupManagementChange || message.payload?.groupMuted)),
         apiRunId: localValue2788,
         messageCount: localValue3279.length
       };
