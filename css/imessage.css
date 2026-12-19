@@ -21494,12 +21494,12 @@ dialog.im-emoji-dialog {
     dialog.im-emoji-dialog { padding: 18px; }
 }
 
-#imessage-view .active-chat-interface .chat-row .voice-call-record-bubble {
+:is(#imessage-view .active-chat-interface .chat-row, #msg-context-bubble-clone) .voice-call-record-bubble {
     overflow: visible;
     border-radius: 0 !important;
 }
 
-#imessage-view .active-chat-interface .chat-row .voice-call-record-card.im-call-summary {
+:is(#imessage-view .active-chat-interface .chat-row, #msg-context-bubble-clone) .voice-call-record-card.im-call-summary {
     position: relative;
     box-sizing: border-box;
     padding: 0 15px 7px 8px;
@@ -21513,20 +21513,31 @@ dialog.im-emoji-dialog {
 }
 
 .im-call-summary {
-    --call-top: #4bef8a;
-    --call-bottom: #00a942;
+    --call-light: 74 245 136;
+    --call-shade: 0 163 57;
+    --call-disc: 0 170 45;
 }
 
 .im-call-summary.is-missed {
-    --call-top: #96979c;
-    --call-bottom: #76777c;
+    --call-light: 174 175 182;
+    --call-shade: 103 104 111;
+    --call-disc: 76 77 84;
 }
 
 .im-call-shape {
     position: absolute;
-    top: 0;
-    left: 0;
+    inset: 0;
     pointer-events: none;
+    -webkit-backdrop-filter: blur(16px) saturate(125%);
+    backdrop-filter: blur(16px) saturate(125%);
+    background:
+        radial-gradient(ellipse 42% 104% at 96% 22%, rgb(var(--call-light) / .94) 8%, transparent 91%),
+        radial-gradient(ellipse 70% 92% at 9% -5%, rgb(var(--call-light) / .95), transparent 89%),
+        linear-gradient(170deg, rgb(var(--call-light) / .82), rgb(var(--call-shade) / .95) 55%, rgb(var(--call-shade) / .98));
+}
+
+.im-call-shape svg {
+    display: block;
 }
 
 .im-call-summary:not(.is-user) .im-call-shape {
@@ -21561,6 +21572,6 @@ dialog.im-emoji-dialog {
     height: 31px;
     padding: 5px;
     border-radius: 50%;
-    background: rgb(255 255 255 / 14%);
+    background: linear-gradient(160deg, rgb(var(--call-disc) / .42), rgb(255 255 255 / .15));
     fill: white;
 }

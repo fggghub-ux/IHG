@@ -2624,6 +2624,11 @@
     return {tripId, destination, startDate, days, note,
       ...(message.inviteStatus === "rejected" ? {inviteStatus: "rejected"} : {})};
   }
+  function callRecordFields(message) {
+    if (message.type !== "voice_call_record") return;
+    const isVideo = message.isVideo ?? (String(message.id || "").startsWith("video-") || message.content === "[视频通话记录]");
+    return { isVideo };
+  }
   function scopeValue171(scopeValue1104, scopeValue1105, scopeValue1106) {
     const scopeValue1107 = scopeValue1105 || {};
     const scopeValue1108 = scopeValue167(scopeValue1107, scopeValue1106);
@@ -2760,6 +2765,7 @@
       status: scopeValue1107.status,
       duration: scopeValue1107.duration,
       callMessages: scopeValue1107.callMessages,
+      ...callRecordFields(scopeValue1107),
       isSelf: scopeValue1107.isSelf,
       statusText: scopeValue1107.statusText,
       senderId: scopeValue1107.senderId,
@@ -2991,6 +2997,7 @@
       status: scopeValue1137.status,
       duration: scopeValue1137.duration,
       callMessages: scopeValue1137.callMessages,
+      ...callRecordFields(scopeValue1137),
       isSelf: scopeValue1137.isSelf,
       statusText: scopeValue1137.statusText,
       senderId: scopeValue1137.senderId,
@@ -5280,7 +5287,7 @@
   }
   function scopeValue248(scopeValue1705) {
     const scopeValue1706 = /^(?:image|voice|voice_message|audio|video|sticker|file)$/i.test(String(scopeValue1705.type || ""));
-    const scopeValue1707 = ["id", "order", "role", "type", "timestamp", "content", "text", "transcript", "translation", "replyTo", "senderName", "speaker", "dateText", "title", "description", "statusText", "noticeKind", "familyCardSpend", "familyCardId", "familyCardStatus", "paymentAction", "previousLimit", "shopGift", "giftName", "giftValue", "giftDescription", "giftStatus", "giftPaymentMethod", "remarkChange", "offlineMode", "offlineScene", "offlineAction", "offlineSessionId", "endedAt", "duration", "callMessages", "summary", "rawSummary", "requestStatus", "memoryRequestId", "memoryPayload", "decidedAt", "excludedFromContext", "deliveryStatus", "locationName", "locationAddress", "locationNameTranslation", "locationAddressTranslation", "stickerName", "contactName", "contactRealName", "payKind", "amount", "status", "payload", "invitationText", "place", "inviteStatus", "respondedAt"];
+    const scopeValue1707 = ["id", "order", "role", "type", "timestamp", "content", "text", "transcript", "translation", "replyTo", "senderName", "speaker", "dateText", "title", "description", "statusText", "noticeKind", "familyCardSpend", "familyCardId", "familyCardStatus", "paymentAction", "previousLimit", "shopGift", "giftName", "giftValue", "giftDescription", "giftStatus", "giftPaymentMethod", "remarkChange", "offlineMode", "offlineScene", "offlineAction", "offlineSessionId", "endedAt", "duration", "callMessages", "isVideo", "summary", "rawSummary", "requestStatus", "memoryRequestId", "memoryPayload", "decidedAt", "excludedFromContext", "deliveryStatus", "locationName", "locationAddress", "locationNameTranslation", "locationAddressTranslation", "stickerName", "contactName", "contactRealName", "payKind", "amount", "status", "payload", "invitationText", "place", "inviteStatus", "respondedAt"];
     const scopeValue1708 = travelMessageFields(scopeValue1705);
     for (const scopeValue1709 of scopeValue1707) {
       if (!Object.prototype.hasOwnProperty.call(scopeValue1705, scopeValue1709)) continue;

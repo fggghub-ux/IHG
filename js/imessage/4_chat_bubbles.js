@@ -6838,7 +6838,6 @@ if (msg_10.type === "group_announcement") {
         element_589.appendChild(row_21);
         window.imChat.scrollToBottom(element_589);
     }
-    let callRecordGradientId = 0;
     function renderVoiceCallRecordBubble_2(
         msg_30,
         friend_37,
@@ -6885,26 +6884,21 @@ if (msg_10.type === "group_announcement") {
         const outcome = msg_30.statusText === '已取消' ? 'Canceled'
             : msg_30.statusText === '已拒绝' ? 'Declined' : '';
         const subtitle = outcome || `${Math.floor(seconds / 60)} min ${seconds % 60} sec`;
-        const width = msg_30.isVideo ? 140 : 164;
-        const gradient = `im-call-fill-${++callRecordGradientId}`;
+        const width = msg_30.isVideo ? 140 : 174;
+        const outline = `M20 .5 H${width - 20} q19.5 0 19.5 19.5 v20 ` +
+            'q0 11 -7.6 16.7 c-2.1 1.8 -1.7 5.4 .3 8.4 ' +
+            'q1.1 2 -1.4 1 q-4.4 -1.6 -9.7 -5.4 q-1.4 -1 -3.6 -1 ' +
+            'H20 Q.5 59.7 .5 40 V20 Q.5 .5 20 .5Z';
         const icon = msg_30.isVideo
             ? '<rect x="1" y="4" width="14" height="13" rx="2.2"/><path d="M16 8 20 5Q21 4.4 21 5.8V15.2Q21 16.6 20 16L16 13Z"/>'
             : '<path d="M3 1.5Q2 1.7 1.4 3.6C.1 9.7 11.3 21.4 17.8 20.3Q20 19.8 20.5 17.6L20.7 15.1 14.5 12.2 11.5 15.1Q7.9 13.3 6.1 9.5L9 7.1 6.6 1Z"/>';
         const callCard = `
             <div class="voice-call-record-card im-card-content im-call-summary${isUser_5 ? ' is-user' : ''}${outcome ? ' is-missed' : ''}" style="width:${width}px">
-                <svg class="im-call-shape" width="${width}" height="67" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="${gradient}" x2="0" y2="1">
-                            <stop stop-color="var(--call-top)"/>
-                            <stop offset=".88" stop-color="var(--call-bottom)"/>
-                        </linearGradient>
-                    </defs>
-                    <path fill="url(#${gradient})" stroke="#ffffff42" stroke-width=".8"
-                        d="M20 .5 H${width - 20} q19.5 0 19.5 19.5 v20
-                           q0 11 -7.6 16.7 c-2.1 1.8 -1.7 5.4 .3 8.4
-                           q1.1 2 -1.4 1 q-4.4 -1.6 -9.7 -5.4 q-1.4 -1 -3.6 -1
-                           H20 Q.5 59.7 .5 40 V20 Q.5 .5 20 .5Z"/>
-                </svg>
+                <span class="im-call-shape" style="clip-path:path('${outline}')" aria-hidden="true">
+                    <svg width="${width}" height="67">
+                        <path d="${outline}" fill="none" stroke="white" stroke-opacity=".28" stroke-width="2"/>
+                    </svg>
+                </span>
                 <span class="im-call-copy">
                     <strong>${msg_30.isVideo ? 'FaceTime' : 'FaceTime Audio'}</strong>
                     <span>${subtitle}</span>
