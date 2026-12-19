@@ -82,7 +82,7 @@
         const drag = featureValue148;
         if (drag?.offset) {
           drag.row.style.removeProperty('translate');
-          if (!drag.openedSingleReply) drag.row.animate?.([{ translate: drag.offset + 'px' }, { translate: '0px' }],
+          drag.row.animate?.([{ translate: drag.offset + 'px' }, { translate: '0px' }],
             { duration: 180, easing: 'ease-out' });
         }
         if (window.imData.longPressTimer) clearTimeout(window.imData.longPressTimer);
@@ -110,7 +110,7 @@
         if (e_2.type === "touchstart") featureValue150 = Date.now();
         if (e_2.type === "mousedown" && Date.now() - featureValue150 < 700) return;
         const row = e_2.target.closest?.(".chat-row");
-        if (!row || row.classList.contains('unblock-request-row') || row.closest('.im-reply-stage')) return;
+        if (!row || row.classList.contains('unblock-request-row')) return;
         const featureValue157 = featureValue152(e_2);
         if (!featureValue157) return;
         const featureValue159 = featureValue145,
@@ -162,15 +162,11 @@
       movePress = event => {
         const drag = featureValue148;
         if (!drag || (event.pointerId != null && event.pointerId !== drag.pointerId)) return;
-        if (drag.horizontal && ['pointerup', 'mouseup', 'touchend'].includes(event.type)) {
-          featureValue149 = { id: drag.pointerId };
-          if (Math.abs(drag.offset) > 64 && !window.imData.batchSelectMode) {
-            const page = handleAction_9();
-            if (page?.contains(drag.row))
-              drag.openedSingleReply = prepareReply(drag.row, false) && page.classList.contains('im-chat-single');
-          }
-        }
         featureValue151();
+        if (!drag.horizontal || !['pointerup', 'mouseup', 'touchend'].includes(event.type)) return;
+        featureValue149 = { id: drag.pointerId };
+        if (Math.abs(drag.offset) > 64 && !window.imData.batchSelectMode &&
+            handleAction_9()?.contains(drag.row)) prepareReply(drag.row, false);
       };
     window.PointerEvent ? (window.addEventListener("pointerdown", featureValue154, {
       capture: true,
@@ -302,17 +298,9 @@
             const previewContainer = page_2.querySelector('.reply-preview-container'),
                 previewText = page_2.querySelector('.reply-preview-text'),
                 input = page_2.querySelector('.chat-input');
-            if (previewContainer && previewText) {
-                const single = previewContainer.classList.contains('im-reply-stage');
-                const transcript = single && sourceMessage?.type === 'voice_message'
-                    ? String(sourceMessage.transcript || sourceMessage.text || '').trim() : '';
-                previewText.textContent = transcript || text_2;
-                if (single) {
-                    previewContainer.querySelector('bdi').textContent = window.imData.currentActiveFriend.nickname;
-                }
-                previewContainer.style.display = single ? 'flex' : 'block';
-                if (previewText._replyScrolled) previewText.scrollTop = 0;
-            }
+            previewContainer &&
+                previewText &&
+                ((previewText.textContent = text_2), (previewContainer.style.display = 'block'));
             if (focus) input?.focus();
         }
     return true;
