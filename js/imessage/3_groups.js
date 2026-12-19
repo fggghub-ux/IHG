@@ -478,9 +478,38 @@
                 ? Math.max(0, Math.round(Number(value_56.totalTokens)))
                 : 0;
         };
+    function renderMoreAnnouncement(group) {
+        const list = document.getElementById('group-more-announcement');
+        const notice = group.groupAnnouncement;
+        const card = document.createElement('div');
+        card.className = 'group-summary-empty';
+        if (notice?.content) {
+            card.classList.add('group-more-notice');
+            const body = document.createElement('div');
+            body.textContent = notice.content;
+            const meta = document.createElement('small');
+            const date = new Date(Number(notice.publishedAt));
+            const time = notice.publishedAt > 0
+                ? ` · ${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
+                : '';
+            meta.textContent = `发布: ${notice.publishedBy?.name || '群成员'}${time}`;
+            card.append(body, meta);
+        } else {
+            card.textContent = '暂无群公告';
+        }
+        list.replaceChildren(card);
+    }
+
+    window.addEventListener('u2:group-announcement-updated', ({ detail }) => {
+        if (String(currentViewingGroup?.id) !== String(detail.groupId)) return;
+        const group = resolveLatestGroup(detail.groupId);
+        if (group) renderMoreAnnouncement(group);
+    });
+
     function renderGroupSummaryMorePanel_2(value_57 = currentViewingGroup) {
         const latestGroup = resolveLatestGroup(value_57);
         if (!latestGroup) return;
+        renderMoreAnnouncement(latestGroup);
         const value_58 = Array.isArray(latestGroup.messages) ? latestGroup.messages : [],
             value_59 = window.imApp.getFriendMessageCount
                 ? window.imApp.getFriendMessageCount(latestGroup)

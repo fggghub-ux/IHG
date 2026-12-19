@@ -713,6 +713,38 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
         window.addEventListener('u2:official-generation-state', onGenerationState);
     }
 
+    function renderPinnedAnnouncement(page, group) {
+        const header = page.querySelector('.chat-sticky-container.is-group');
+        if (!header) return;
+        let button = header.querySelector('.group-pinned-notice');
+        const notice = group.groupAnnouncement;
+        page.classList.toggle('has-group-notice', !!notice?.content);
+        if (!notice?.content) {
+            button?.remove();
+            return;
+        }
+        if (!button) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'group-pinned-notice';
+            button.setAttribute('aria-label', '查看群公告');
+            button.innerHTML = `
+                <span class="group-notice-icon"><svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM184,192H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.91L223.89,102l.11,0v36Z"/></svg></span>
+                <span class="group-notice-text"></span>
+                <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z"/></svg>`;
+            header.append(button);
+        }
+        button.querySelector('.group-notice-text').textContent = notice.content;
+        button.onclick = () => window.imApp.openGroupAnnouncement(group.id, notice);
+    }
+
+    window.addEventListener('u2:group-announcement-updated', ({ detail }) => {
+        const page = document.getElementById('chat-interface-' + detail.groupId);
+        if (!page) return;
+        const group = window.imData.friends.find(item => String(item.id) === String(detail.groupId));
+        if (group?.type === 'group') renderPinnedAnnouncement(page, group);
+    });
+
     async function openChatTab_2(friend_6) {
         const value_34 = ++count,
             chatsContent_2 = document.getElementById('chats-content');
@@ -1850,6 +1882,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 }));
             handleAction_20_128.shell?.remove();
         }
+        if (isGroupChat) renderPinnedAnnouncement(page_9, friend_6);
         if (isCharChat) renderChatBackBadge(page_9);
         if (window.imApp.applyFriendBg) window.imApp.applyFriendBg(friend_6);
         if (window.imApp.initTimestampSetting) window.imApp.initTimestampSetting(friend_6);
