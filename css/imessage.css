@@ -5034,6 +5034,8 @@ button.group-private-chat-detail-bubble {
     --photo-accent: #0a84ff;
 }
 
+:where(.im-chat-group) { --photo-accent: #0a84ff; }
+
 .photo-batch-summary {
     width: 100%;
     display: flex;
@@ -5134,7 +5136,7 @@ button.group-private-chat-detail-bubble {
     transition: margin .28s ease;
 }
 
-.im-chat-char .photo-batch-toggle {
+:is(.im-chat-char, .im-chat-group) .photo-batch-toggle {
     box-sizing: border-box;
     width: 34px;
     height: 34px;
@@ -5151,7 +5153,7 @@ button.group-private-chat-detail-bubble {
     margin: auto;
     color: currentColor;
 }
-.im-chat-char .photo-batch-download-icon {
+:is(.im-chat-char, .im-chat-group) .photo-batch-download-icon {
     width: 18px;
     height: 18px;
     stroke-width: 2.95;
@@ -5174,8 +5176,8 @@ button.group-private-chat-detail-bubble {
     .photo-batch-grid-icon { width: 19px; height: 19px; }
     .photo-batch-toggle { width: 34px; height: 34px; flex-basis: 34px; }
     .photo-batch-download-icon { width: 19px; height: 19px; }
-    .im-chat-char .photo-batch-toggle { width: 38px; height: 38px; flex-basis: 38px; }
-    .im-chat-char .photo-batch-download-icon { width: 20px; height: 20px; }
+    :is(.im-chat-char, .im-chat-group) .photo-batch-toggle { width: 38px; height: 38px; flex-basis: 38px; }
+    :is(.im-chat-char, .im-chat-group) .photo-batch-download-icon { width: 20px; height: 20px; }
     .photo-batch-summary.is-expanded .photo-batch-toggle { margin-top: 74px; margin-bottom: 0; }
 }
 
