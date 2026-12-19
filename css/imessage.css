@@ -409,133 +409,138 @@
     cursor: pointer;
 }
 
-.group-poll-message-content {
-    flex: 1;
+.group-poll-bubble {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: min(67vw, 320px);
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.user-row .group-poll-bubble {
     align-items: flex-end;
-    min-width: 0;
-}
-
-.group-poll-bubble-line {
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
-    min-width: 0;
-}
-
-.group-poll-card {
-    width: 100%;
-    overflow: hidden;
-    border: 1px solid #e5e5ea;
-    border-radius: 14px;
-    background: #fff;
-    color: #111;
-    box-sizing: border-box;
-}
-
-.group-poll-card-head {
-    padding: 11px 12px 9px;
-    border-bottom: 1px solid #f2f2f7;
-}
-
-.group-poll-card-kicker {
-    margin-bottom: 4px;
-    color: #8e8e93;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.group-poll-card-title {
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 1.35;
-    word-break: break-word;
-}
-
-.group-poll-card-options {
-    padding: 3px 10px;
 }
 
 .group-poll-card-option {
-    width: 100%;
-    padding: 8px 2px;
-    border: 0;
-    border-bottom: 1px solid #f2f2f7;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.group-poll-card-option:last-child {
-    border-bottom: 0;
-}
-
-.group-poll-card-option-main {
+    appearance: none;
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 7px;
+    box-sizing: border-box;
+    width: 59.2%;
+    min-height: 42px;
+    padding: 9px 11px 9px 18px;
+    border: none;
+    border-radius: 23px;
+    background: rgba(12, 16, 22, .44);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: white;
+    text-align: left;
+    font: 600 10px/12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    cursor: pointer;
+    transition: width .38s cubic-bezier(.22, 1.18, .36, 1), background-color .24s ease;
 }
 
-.group-poll-radio {
-    width: 15px;
-    height: 15px;
-    flex-shrink: 0;
-    border: 1.5px solid #c7c7cc;
-    border-radius: 50%;
-}
-
-.group-poll-card-option.is-user-selected .group-poll-radio {
-    border: 4px solid #007aff;
+.group-poll-card-option.has-votes {
+    width: 100%;
+    background-color: #ff9f0a;
 }
 
 .group-poll-option-text {
-    min-width: 0;
-    flex: 1;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 1.35;
-    word-break: break-word;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif !important;
+    flex: none;
+    width: min(81px, 31cqw);
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
-.group-poll-option-count {
-    color: #8e8e93;
-    font-size: 11px;
+.group-poll-radio, .group-poll-voters {
+    position: absolute;
+    right: 11px;
+}
+
+.group-poll-radio {
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, .45);
+    border-radius: 50%;
+    transition: opacity .16s, transform .2s;
+}
+
+.has-votes .group-poll-radio {
+    opacity: 0;
+    transform: scale(.65);
 }
 
 .group-poll-voters {
     display: flex;
-    flex-wrap: wrap;
-    gap: 3px 5px;
-    margin: 5px 0 0 22px;
+    max-width: 48cqw;
+    padding-right: 8px;
+    width: max-content;
+    transition: opacity .2s, transform .26s ease-out;
+}
+
+.group-poll-voters:empty {
+    opacity: 0;
+    transform: scale(.65);
 }
 
 .group-poll-voter {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    color: #636366;
-    font-size: 10px;
+    flex: 0 1 20px;
+    width: 20px;
+    margin-right: -8px;
+    min-width: 0;
+    height: 20px;
 }
 
 .group-poll-voter img {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
+    display: block;
+    width: 20px;
+    max-width: none;
+    height: 20px;
     object-fit: cover;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #ff9f0a;
 }
 
-.group-poll-card-footer {
+.group-poll-add {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 34px;
-    padding: 7px 12px;
-    border-top: 1px solid #f2f2f7;
-    color: #8e8e93;
-    font-size: 10px;
+    gap: 5px;
+    margin: 9px 13px 0;
+    color: white;
+    font: 600 12px/16px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    text-shadow: 0 1px 4px rgba(0,0,0,.65);
+    pointer-events: none;
+}
+
+.group-poll-add::after {
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.7));
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-top: 1.6px solid;
+    border-right: 1.6px solid;
+    transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .group-poll-voter.is-entering {
+        animation: poll-face-in .25s ease-out;
+    }
+}
+
+@keyframes poll-face-in {
+    from { opacity: 0; transform: translateX(6px) scale(.75); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .group-poll-bubble * { transition: none; }
 }
 
 .group-summary-empty {
@@ -17865,7 +17870,6 @@ button.moment-private-chat-bubble.has-translation {
    heights. Pay cards keep their own sizing so existing themes can control it. */
 #imessage-view .active-chat-interface .chat-row .chat-bubble.im-card-bubble:is(
     .group-red-packet-bubble,
-    .group-poll-bubble,
     .im-contact-card-bubble,
     .voice-call-record-bubble
 ) {
@@ -18097,7 +18101,6 @@ button.moment-private-chat-bubble.has-translation {
 
 #imessage-view .active-chat-interface .chat-row .chat-bubble.im-card-bubble:is(
     .group-red-packet-bubble,
-    .group-poll-bubble,
     .voice-call-record-bubble
 ) {
     background: transparent !important;
@@ -18106,20 +18109,9 @@ button.moment-private-chat-bubble.has-translation {
     box-shadow: none !important;
 }
 
-#imessage-view .active-chat-interface .group-poll-row .group-poll-bubble {
-    width: min(232px, 64vw);
-    max-width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: visible !important;
-}
-
 #imessage-view .active-chat-interface .chat-row :is(
     .group-red-packet-card,
     .voice-call-record-card,
-    .group-poll-card,
     .chat-link-card,
     .im-chat-record-card
 ) {

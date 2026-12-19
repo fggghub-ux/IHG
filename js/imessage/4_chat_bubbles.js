@@ -2577,89 +2577,58 @@
         element_351.appendChild(row_7);
         window.imChat.scrollToBottom(element_351);
     }
+    function syncGroupPollChoices(row, message, group) {
+        const buttons = row.querySelectorAll('.group-poll-card-option');
+        const options = message.pollOptions || [];
+        if (buttons.length !== options.length || Array.from(buttons).some((button, index) =>
+            button.dataset.pollOptionId !== String(options[index].id) ||
+            button.querySelector('.group-poll-option-text').textContent !== options[index].text
+        )) return false;
+
+        const votes = Array.isArray(message.pollVotes) ? message.pollVotes : [];
+        buttons.forEach(button => {
+            const voters = votes.filter(vote => String(vote?.optionId) === button.dataset.pollOptionId);
+            const faces = button.querySelector('.group-poll-voters');
+            const previous = new Map(Array.from(faces.children, face => [face.dataset.voter, face]));
+            button.classList.toggle('has-votes', voters.length > 0);
+            button.setAttribute('aria-pressed', String(voters.some(vote => vote.voterType === 'user')));
+            voters.forEach((vote, index) => {
+                const user = vote.voterType === 'user';
+                const key = user ? '__user__' : String(vote.voterId);
+                let face = previous.get(key);
+                if (!face) {
+                    face = document.createElement('span');
+                    face.className = 'group-poll-voter' + (user ? ' is-user-voter' : '');
+                    if (row.isConnected && faces.childElementCount) face.classList.add('is-entering');
+                    face.dataset.voter = key;
+                    const image = document.createElement('img');
+                    image.alt = '';
+                    face.appendChild(image);
+                    faces.insertBefore(face, faces.children[index] || null);
+                }
+                previous.delete(key);
+                const avatar = user
+                    ? getEffectiveUserProfile(group, message)?.avatarUrl || vote.voterAvatarUrl
+                    : vote.voterAvatarUrl || window.imData.friends.find(item => String(item.id) === key)?.avatarUrl;
+                const src = avatar || 'assets/moren-thumb.jpg';
+                if (face.firstChild.getAttribute('src') !== src) face.firstChild.src = src;
+            });
+            previous.forEach(face => face.remove());
+        });
+        return true;
+    }
+
     function renderGroupPollBubble_2(msg_8, friend_14, container_4, timestamp_2 = Date.now()) {
         if (!msg_8 || !friend_14 || friend_14.type !== 'group' || !container_4) return;
-        const options_2 = Array.isArray(msg_8.pollOptions) ? msg_8.pollOptions : [],
-            votes = Array.isArray(msg_8.pollVotes) ? msg_8.pollVotes : [],
-            userVote = votes.find((vote) => vote?.voterType === 'user'),
-            status_3 = String(msg_8.pollStatus || 'completed'),
-            messageId_4 = window.imChat.ensureMessageId(msg_8, 'poll'),
-            join_202 = options_2
-                .map((option) => {
-                    const optionId_2 = String(option?.id || ''),
-                        optionVotes = votes.filter(
-                            (vote_2) => String(vote_2?.optionId || '') === optionId_2,
-                        ),
-                        join_393 = optionVotes
-                            .map((vote_3) => {
-                                const isUser_4 = vote_3?.voterType === 'user',
-                                    member_3 = isUser_4
-                                        ? null
-                                        : (window.imData?.friends || []).find(
-                                              (item_2) =>
-                                                  String(item_2.id) === String(vote_3?.voterId),
-                                          ),
-                                    profile_3 = isUser_4
-                                        ? getEffectiveUserProfile(friend_14, msg_8)
-                                        : null,
-                                    voterName_2 =
-                                        vote_3?.voterName ||
-                                        member_3?.nickname ||
-                                        member_3?.realName ||
-                                        (isUser_4 ? profile_3?.name : '群成员'),
-                                    avatarUrl_3 = isUser_4
-                                        ? profile_3?.avatarUrl
-                                        : vote_3?.voterAvatarUrl || member_3?.avatarUrl;
-                                return (
-                                    '<span class="group-poll-voter' +
-                                    (isUser_4 ? ' is-user-voter' : '') +
-                                    '"><img src="' +
-                                    escapeHtml(avatarUrl_3 || 'assets/moren-thumb.jpg') +
-                                    '" alt="">' +
-                                    escapeHtml(voterName_2) +
-                                    '</span>'
-                                );
-                            })
-                            .join('');
-                    return (
-                        `
-                <button type="button" class="group-poll-card-option` +
-                        (String(userVote?.optionId || '') === optionId_2
-                            ? ' is-user-selected'
-                            : '') +
-                        '" data-poll-option-id="' +
-                        escapeHtml(optionId_2) +
-                        `">
-                    <span class="group-poll-card-option-main">
-                        <span class="group-poll-radio"></span>
-                        <span class="group-poll-option-text">` +
-                        escapeHtml(option?.text || '') +
-                        `</span>
-                        <span class="group-poll-option-count">` +
-                        optionVotes.length +
-                        ` 票</span>
-                    </span>
-                    ` +
-                        (join_393
-                            ? '<span class="group-poll-voters">' + join_393 + '</span>'
-                            : '') +
-                        `
-                </button>
-            `
-                    );
-                })
-                .join('');
-        let value_388 = votes.length + ' 人已投';
-        if (status_3 === 'idle')
-            value_388 = userVote ? '已选择，发送群聊回复后角色会投票' : '请选择你的选项';
-        else {
-            if (status_3 === 'pending') value_388 = '等待群聊回复';
-            else
-                status_3 === 'error' &&
-                    (value_388 = userVote ? '已选择，发送群聊回复后角色会投票' : '请选择你的选项');
-        }
+        const messageId_4 = window.imChat.ensureMessageId(msg_8, 'poll');
+        const choices = (msg_8.pollOptions || []).map(option => `
+            <button type="button" class="group-poll-card-option" data-poll-option-id="${escapeHtml(String(option.id))}">
+                <span class="group-poll-option-text">${escapeHtml(option.text)}</span>
+                <span class="group-poll-radio"></span>
+                <span class="group-poll-voters"></span>
+            </button>`).join('');
         const row_8 = document.createElement('div');
-        row_8.className = 'chat-row user-row group-poll-row';
+        row_8.className = 'chat-row group-poll-row ' + (msg_8.role === 'assistant' ? 'ai-row' : 'user-row');
         row_8.setAttribute('data-timestamp', String(timestamp_2));
         row_8.setAttribute('data-message-id', messageId_4);
         handleAction_20(row_8, friend_14, msg_8);
@@ -2672,27 +2641,11 @@
             timestamp_2 +
             `" style="color:#c7c7cc;font-size:22px;"></i>
             </div>
-            <div class="group-poll-message-content">
-                <div class="group-poll-bubble-line">
-                    <div class="chat-bubble user-bubble im-card-bubble group-poll-bubble">
-                        <div class="group-poll-card">
-                            <div class="group-poll-card-head">
-                                <div class="group-poll-card-kicker"><i class="fas fa-poll-h"></i> 群投票 · 公开单选</div>
-                                <div class="group-poll-card-title">` +
-            escapeHtml(msg_8.pollQuestion || '群投票') +
-            `</div>
-                            </div>
-                            <div class="group-poll-card-options">` +
-            join_202 +
-            `</div>
-                            <div class="group-poll-card-footer"><span>` +
-            value_388 +
-            `</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+            <div class="group-poll-bubble">
+                ${choices}
+                <span class="group-poll-add" aria-hidden="true">Add Choice</span>
+            </div>`;
+        syncGroupPollChoices(row_8, msg_8, friend_14);
         row_8.querySelectorAll('.group-poll-card-option').forEach((button_2) => {
             button_2.addEventListener('click', (event_403) => {
                 event_403.preventDefault();
@@ -3845,6 +3798,12 @@ if (msg_10.type === "group_announcement") {
         options_4 = {},
     ) {
         if (!friend_24 || !container_14 || !msg_14) return false;
+        if (friend_24.type === 'group' && msg_14.type === 'group_poll' && options_4.scroll === false) {
+            const row = handleAction_66(container_14, descriptor);
+            if (row?.classList.contains('group-poll-row') &&
+                row.classList.contains('ai-row') === (msg_14.role === 'assistant') &&
+                syncGroupPollChoices(row, msg_14, friend_24)) return true;
+        }
         return rerenderChatContainer_2(friend_24, container_14, options_4);
     }
     function removeMessageFromContainer_3(value_578, value_579, value_580 = {}) {
