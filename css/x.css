@@ -690,9 +690,9 @@
     --profile-edge: clamp(10px, 2.8vw, 16px);
     --profile-width: 620px;
     --profile-muted: #59636d;
-    --profile-rule: #d4d9dc;
+    --profile-rule: #eff3f4;
     --bar-height: calc(var(--safe-top, 0px) + 57px);
-    --tabs-height: 50px;
+    --tabs-height: 48px;
     color: #0f1419;
     background: white;
     overflow-x: hidden;
@@ -1032,9 +1032,9 @@
 
 .x-unified-profile-tabs {
     --selected: 0;
-    --extra: 56px;
+    --extra: 54px;
     --cell: calc((100% - var(--extra)) / 4);
-    --line: min(104px, calc(var(--cell) + 18px));
+    --line: min(100px, calc(var(--cell) + 18px));
     display: flex;
     position: sticky;
     top: var(--bar-height);
@@ -1047,15 +1047,15 @@
 .x-profile-page .x-unified-profile-tabs button {
     flex: 1 0 0px;
     min-width: 0;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 750;
     color: #686868;
     transition: flex-basis .25s ease, color .2s ease;
 }
 
 .x-unified-profile-tabs button > svg {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
 }
 
 .x-unified-profile-tabs button > span {
@@ -1065,6 +1065,7 @@
 }
 
 .x-unified-profile-tabs button b {
+    width: 68px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1087,7 +1088,7 @@
 }
 
 .x-unified-profile-tabs button.active > span {
-    width: 70px;
+    width: 68px;
 }
 
 @keyframes x-profile-label-in {
@@ -1096,9 +1097,13 @@
 }
 
 .x-unified-profile-tabs button.active b {
-    animation: x-profile-label-in .25s ease;
+    transition: none;
     transform: translateX(0);
     opacity: 1;
+}
+
+.x-unified-profile-tabs.has-switched button.active b {
+    animation: x-profile-label-in .25s ease;
 }
 
 .x-unified-profile-tabs::after {

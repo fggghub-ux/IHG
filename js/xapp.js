@@ -1437,7 +1437,7 @@
       });
       scopeValue295(), scopeValue296(), scopeValue297(), scopeValue298(), scopeValue299(), scopeValue300(), scopeValue301(), scopeValue302(), scopeValue303(), scopeValue304(), scopeValue305(), scopeValue306(), scopeValue307(), scopeValue308(), scopeValue310(), scopeValue309(), scopeValue455(), scopeValue101 = document.getElementById("x-dm-list") || document.querySelector("#x-messages-tab .x-message-list");
       if (scopeValue101) scopeValue101.id = "x-dm-list";
-      for (const [prefix, lastField] of [["x-edit-", scopeValue68], ["x-char-edit-", document.getElementById("x-char-random-cover-btn")]]) {
+      for (const [prefix, lastField] of [["x-edit-", scopeValue68], ["x-char-edit-", document.getElementById("x-char-edit-followers")]]) {
         const container = lastField.closest(".x-edit-field") || lastField;
         container.insertAdjacentHTML("afterend", `
           <label class="x-edit-field x-premium-field">
@@ -7958,6 +7958,7 @@
             scopeValue2981 = scopeValue2959.closest("#x-profile-scroll, .x-dm-profile-scroll"),
             scopeValue2982 = Array.from(scopeValue2981?.querySelectorAll(".x-unified-profile-tabs button[data-x-profile-tab]") || []),
             scopeValue2983 = Array.from(scopeValue2981?.querySelectorAll(".x-profile-panel[data-x-profile-panel]") || []);
+          if (!scopeValue2959.classList.contains("active")) scopeValue2959.parentElement.classList.add("has-switched");
           scopeValue600(scopeValue2982, scopeValue2983, "data-x-profile-tab", "data-x-profile-panel", scopeValue2980);
           return;
         }
