@@ -439,7 +439,7 @@
     backdrop-filter: blur(16px);
     color: white;
     text-align: left;
-    font: 600 10px/12px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    font: 600 15px/1.4 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
     cursor: pointer;
     transition: width .38s cubic-bezier(.22, 1.18, .36, 1), background-color .24s ease;
 }
@@ -514,12 +514,10 @@
     margin: 9px 13px 0;
     color: white;
     font: 600 12px/16px -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
-    text-shadow: 0 1px 4px rgba(0,0,0,.65);
     pointer-events: none;
 }
 
 .group-poll-add::after {
-    filter: drop-shadow(0 1px 2px rgba(0,0,0,.7));
     content: '';
     width: 6px;
     height: 6px;
