@@ -824,6 +824,11 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 text_146 = '<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="聊天设置" title="聊天设置"><i class="fas fa-bars" aria-hidden="true"></i></button>';
             else
                 text_146 = `<button type="button" class="chat-menu-btn im-chat-icon-btn" aria-label="${isOfficialChat ? 'LHV 设置' : 'Chat Settings'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg></button>`;
+            if (isCharChat) {
+                text_146 += `<button type="button" class="im-chat-icon-btn reply-cancel-btn" aria-label="取消回复">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4L20 20M20 4L4 20"/></svg>
+                </button>`;
+            }
             const value_147_2 = isGroupChat
                 ? '<button type="button" class="chat-back-btn im-chat-back-btn im-chat-group-back-btn" aria-label="返回聊天列表" title="返回聊天列表"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>'
                 : usesSingleChatAppearance
@@ -901,10 +906,21 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         <button class="im-together-listening-control" type="button" data-together-listening-control="next" aria-label="下一首"><i class="fas fa-forward-step"></i></button>
                         <span class="im-together-listening-progress"></span>
                     </div>
+                    ${isCharChat ? `
+                    <div class="reply-preview-container im-reply-stage" style="display:none">
+                        <div class="im-reply-date">Mon, Feb 14 at 5:20 AM</div>
+                        <div class="chat-row ai-row">
+                            <div class="chat-bubble ai-bubble"><div class="reply-preview-text" dir="auto"></div></div>
+                        </div>
+                        <div class="im-reply-notice">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 1A11.7 11.7 0 0 0 23 15.4 11.5 11.5 0 1 1 8.6 1Z"/></svg>
+                            <span>Maybe: <bdi></bdi> has notification silenced</span>
+                        </div>
+                    </div>` : `
                     <div class="reply-preview-container" style="display:none; padding: 10px 14px; background: #e9e9ea; border-radius: 18px; margin-bottom: 10px; font-size: 13px; color: #8e8e93; position: relative; margin-left: 10px; margin-right: 10px; max-width: fit-content; border: 1px solid #e5e5ea; ">
                         <div class="reply-preview-text" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 24px; color: #333; max-width: 250px;"></div>
                         <button type="button" class="reply-cancel-btn" aria-label="取消回复" title="取消回复" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; background: #ccc; color: #fff; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 10px;"><i class="fas fa-times" aria-hidden="true"></i></button>
-                    </div>
+                    </div>`}
                     ` +
                 (isNpcChat || isOfficialChat
                     ? ''
@@ -1132,7 +1148,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     true,
                 );
             const replyCancelBtn = page_9.querySelector('.reply-cancel-btn');
-            if (friend_6.type === 'char' || isOfficialChat) {
+            if (isOfficialChat) {
                 const preview = page_9.querySelector('.reply-preview-container');
                 const messages = page_9.querySelector('.ins-chat-messages');
                 let replySpace = 0;

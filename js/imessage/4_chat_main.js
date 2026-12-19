@@ -110,7 +110,7 @@
         if (e_2.type === "touchstart") featureValue150 = Date.now();
         if (e_2.type === "mousedown" && Date.now() - featureValue150 < 700) return;
         const row = e_2.target.closest?.(".chat-row");
-        if (!row || row.classList.contains('unblock-request-row')) return;
+        if (!row || row.classList.contains('unblock-request-row') || row.closest('.im-reply-stage')) return;
         const featureValue157 = featureValue152(e_2);
         if (!featureValue157) return;
         const featureValue159 = featureValue145,
@@ -298,9 +298,17 @@
             const previewContainer = page_2.querySelector('.reply-preview-container'),
                 previewText = page_2.querySelector('.reply-preview-text'),
                 input = page_2.querySelector('.chat-input');
-            previewContainer &&
-                previewText &&
-                ((previewText.textContent = text_2), (previewContainer.style.display = 'block'));
+            if (previewContainer && previewText) {
+                const single = previewContainer.classList.contains('im-reply-stage');
+                const transcript = single && sourceMessage?.type === 'voice_message'
+                    ? String(sourceMessage.transcript || sourceMessage.text || '').trim() : '';
+                previewText.textContent = transcript || text_2;
+                if (single) {
+                    previewContainer.querySelector('bdi').textContent = window.imData.currentActiveFriend.nickname;
+                }
+                previewContainer.style.display = single ? 'flex' : 'block';
+                if (single) previewText.scrollTop = 0;
+            }
             if (focus) input?.focus();
         }
     return true;
