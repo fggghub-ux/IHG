@@ -302,12 +302,15 @@
                 const single = previewContainer.classList.contains('im-reply-stage');
                 const transcript = single && sourceMessage?.type === 'voice_message'
                     ? String(sourceMessage.transcript || sourceMessage.text || '').trim() : '';
-                previewText.textContent = transcript || text_2;
                 if (single) {
+                    const text = previewText.cloneNode(false);
+                    text.textContent = transcript || text_2;
+                    previewText.replaceWith(text);
                     previewContainer.querySelector('bdi').textContent = window.imData.currentActiveFriend.nickname;
+                } else {
+                    previewText.textContent = text_2;
                 }
                 previewContainer.style.display = single ? 'flex' : 'block';
-                if (single) previewText.scrollTop = 0;
             }
             if (focus) input?.focus();
         }
