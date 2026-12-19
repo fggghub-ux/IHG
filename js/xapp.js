@@ -79,8 +79,8 @@
         persona: "",
         avatar: "",
         banner: "",
-        following: 520,
-        followers: 13100,
+        following: 8,
+        followers: 190000,
         profileStatsEdited: false
       },
       scopeValue73 = [{
@@ -452,8 +452,7 @@
     }
     function scopeValue227(scopeValue651) {
       const scopeValue652 = Math.max(0, Number(scopeValue651) || 0);
-      if (scopeValue652 >= 10000) return (scopeValue652 / 10000).toFixed(scopeValue652 >= 100000 ? 0 : 1).replace(/\.0$/, "") + "万";
-      if (scopeValue652 >= 1000) return (scopeValue652 / 1000).toFixed(scopeValue652 >= 10000 ? 0 : 1).replace(/\.0$/, "") + "K";
+      if (scopeValue652 >= 1000) return (scopeValue652 / 1000).toFixed(1).replace(/\.0$/, "") + "K";
       return String(scopeValue652);
     }
     function scopeValue228(scopeValue653) {
@@ -1013,6 +1012,7 @@
           avatar: scopeValue236(scopeValue882.avatar || scopeValue882.authorAvatar, scopeValue886 + ":" + scopeValue885),
           bio: scopeValue223(scopeValue882.bio || scopeValue882.signature, "暂无简介"),
           persona: scopeValue223(scopeValue882.persona),
+          ...profileDetails(scopeValue882),
           coverSeed: scopeValue223(scopeValue882.coverSeed, scopeValue886 + "-" + scopeValue883 + "-cover"),
           coverImage: scopeValue223(scopeValue882.coverImage),
           avatarAssetId: scopeValue223(scopeValue882.avatarAssetId),
@@ -1431,14 +1431,9 @@
       scopeValue1028.forEach((scopeValue1034, scopeValue1035) => {
         scopeValue1034.textContent = scopeValue1029[scopeValue1035] || scopeValue1034.textContent;
       });
-      const scopeValue1030 = scopeValue2.querySelector("#x-me-tab .x-profile-cover-actions"),
-        scopeValue1031 = document.getElementById("x-profile-settings-btn");
-      if (scopeValue1030 && scopeValue1031 && !document.getElementById("x-profile-visitors-btn")) {
-        const scopeValue1036 = document.createElement("div");
-        scopeValue1036.className = "x-profile-cover-right-actions";
-        const scopeValue1037 = document.createElement("button");
-        scopeValue1037.className = "x-header-button", scopeValue1037.id = "x-profile-visitors-btn", scopeValue1037.type = "button", scopeValue1037.setAttribute("aria-label", "Profile visitors"), scopeValue1037.innerHTML = "<i class=\"fas fa-user-clock\"></i>", scopeValue1031.parentNode.insertBefore(scopeValue1036, scopeValue1031), scopeValue1036.append(scopeValue1037, scopeValue1031);
-      }
+      scopeValue2.querySelectorAll("[data-profile-icon]").forEach(button => {
+        button.insertAdjacentHTML("afterbegin", profileIcon(button.dataset.profileIcon));
+      });
       scopeValue295(), scopeValue296(), scopeValue297(), scopeValue298(), scopeValue299(), scopeValue300(), scopeValue301(), scopeValue302(), scopeValue303(), scopeValue304(), scopeValue305(), scopeValue306(), scopeValue307(), scopeValue308(), scopeValue310(), scopeValue309(), scopeValue455(), scopeValue101 = document.getElementById("x-dm-list") || document.querySelector("#x-messages-tab .x-message-list");
       if (scopeValue101) scopeValue101.id = "x-dm-list";
       addedValue142 = window.createXFanGroups?.({
@@ -1467,14 +1462,10 @@
         canGenerate: addedValue156 => !!addedValue156 && scopeValue450(addedValue156),
         compressAvatar: addedValue157 => scopeValue609(addedValue157, scopeValue77.avatar)
       });
-      if (addedValue142 && scopeValue1030?.contains(scopeValue1031)) {
-        const newValue798 = document.createElement("button");
-        newValue798.id = "x-profile-fan-groups-btn", newValue798.className = "x-header-button", newValue798.type = "button", newValue798.setAttribute("aria-label", "粉丝群"), newValue798.title = "粉丝群", newValue798.innerHTML = "<i class=\"fas fa-users\" aria-hidden=\"true\"></i>", newValue798.addEventListener("click", () => {
-          addedValue142.openList(), addedValue142.page.querySelector("[data-fan=\"back\"]")?.focus({
-            preventScroll: true
-          });
-        }), scopeValue1031.before(newValue798);
-      }
+      document.getElementById("x-profile-fan-groups-btn").addEventListener("click", () => {
+        addedValue142?.openList();
+        addedValue142?.page.querySelector('[data-fan="back"]')?.focus({ preventScroll: true });
+      });
       scopeValue350();
     }
     function scopeValue295() {
@@ -1537,7 +1528,7 @@
     function scopeValue303() {
       scopeValue113 = document.getElementById("x-char-edit-sheet");
       if (scopeValue113) return;
-      scopeValue113 = document.createElement("div"), scopeValue113.className = "bottom-sheet-overlay detail-sheet-overlay x-char-edit-overlay", scopeValue113.id = "x-char-edit-sheet", scopeValue113.style.zIndex = "278", scopeValue113.innerHTML = "\n                <div class=\"bottom-sheet x-char-edit-sheet\">\n                    <div class=\"sheet-handle\"></div>\n                    <div class=\"x-edit-sheet-header\">\n                        <button class=\"x-edit-sheet-text-btn\" id=\"x-char-edit-close-btn\" type=\"button\">取消</button>\n                        <strong>Edit Char</strong>\n                        <button class=\"x-edit-sheet-save\" id=\"x-char-edit-save-btn\" type=\"button\">保存</button>\n                    </div>\n                    <div class=\"x-char-edit-body\">\n                        <div class=\"x-edit-avatar-row\">\n                            <button class=\"x-edit-avatar-preview\" id=\"x-char-edit-avatar-preview\" type=\"button\" aria-label=\"上传 Char 头像\"><span>C</span></button>\n                            <input type=\"file\" id=\"x-char-edit-avatar-input\" accept=\"image/jpeg,image/png\" style=\"display:none;\">\n                            <div><strong>Avatar</strong><p>仅修改 X 中的资料。</p></div>\n                        </div>\n                        <div class=\"x-edit-banner-row\">\n                            <button class=\"x-edit-banner-preview\" id=\"x-char-edit-cover-preview\" type=\"button\" aria-label=\"上传 Char 主页背景\"><span>Cover</span></button>\n                            <input type=\"file\" id=\"x-char-edit-cover-input\" accept=\"image/jpeg,image/png\" style=\"display:none;\">\n                            <div><strong>Background</strong><p>上传图片，或使用下方随机背景。</p></div>\n                        </div>\n                        <label class=\"x-edit-field\"><span>Name</span><input id=\"x-char-edit-name\" type=\"text\" maxlength=\"32\"></label>\n                        <label class=\"x-edit-field\"><span>@ Account</span><input id=\"x-char-edit-handle\" type=\"text\" maxlength=\"32\"></label>\n                        <label class=\"x-edit-field\"><span>Signature</span><textarea id=\"x-char-edit-bio\" maxlength=\"160\"></textarea></label>\n                        <label class=\"x-edit-field\"><span id=\"x-char-edit-persona-label\">Persona</span><textarea id=\"x-char-edit-persona\" maxlength=\"800\"></textarea></label>\n                        <label class=\"x-edit-field\"><span>Following</span><input id=\"x-char-edit-following\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"></label>\n                        <label class=\"x-edit-field\"><span>Followers</span><input id=\"x-char-edit-followers\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"></label>\n                        <button class=\"x-char-random-cover-btn\" id=\"x-char-random-cover-btn\" type=\"button\"><i class=\"fas fa-image\"></i> 更换随机背景</button>\n                    </div>\n                </div>\n            ", scopeValue2.appendChild(scopeValue113);
+      scopeValue113 = document.createElement("div"), scopeValue113.className = "bottom-sheet-overlay detail-sheet-overlay x-char-edit-overlay", scopeValue113.id = "x-char-edit-sheet", scopeValue113.style.zIndex = "278", scopeValue113.innerHTML = "\n                <div class=\"bottom-sheet x-char-edit-sheet\">\n                    <div class=\"sheet-handle\"></div>\n                    <div class=\"x-edit-sheet-header\">\n                        <button class=\"x-edit-sheet-text-btn\" id=\"x-char-edit-close-btn\" type=\"button\">取消</button>\n                        <strong>Edit Char</strong>\n                        <button class=\"x-edit-sheet-save\" id=\"x-char-edit-save-btn\" type=\"button\">保存</button>\n                    </div>\n                    <div class=\"x-char-edit-body\">\n                        <div class=\"x-edit-avatar-row\">\n                            <button class=\"x-edit-avatar-preview\" id=\"x-char-edit-avatar-preview\" type=\"button\" aria-label=\"上传 Char 头像\"><span>C</span></button>\n                            <input type=\"file\" id=\"x-char-edit-avatar-input\" accept=\"image/jpeg,image/png\" style=\"display:none;\">\n                            <div><strong>Avatar</strong><p>仅修改 X 中的资料。</p></div>\n                        </div>\n                        <div class=\"x-edit-banner-row\">\n                            <button class=\"x-edit-banner-preview\" id=\"x-char-edit-cover-preview\" type=\"button\" aria-label=\"上传 Char 主页背景\"><span>Cover</span></button>\n                            <input type=\"file\" id=\"x-char-edit-cover-input\" accept=\"image/jpeg,image/png\" style=\"display:none;\">\n                            <div><strong>Background</strong><p>上传图片，或使用下方随机背景。</p></div>\n                        </div>\n                        <label class=\"x-edit-field\"><span>Name</span><input id=\"x-char-edit-name\" type=\"text\" maxlength=\"32\"></label>\n                        <label class=\"x-edit-field\"><span>@ Account</span><input id=\"x-char-edit-handle\" type=\"text\" maxlength=\"32\"></label>\n                        <label class=\"x-edit-field\"><span>Signature</span><textarea id=\"x-char-edit-bio\" maxlength=\"160\"></textarea></label>\n                        <label class=\"x-edit-field\"><span id=\"x-char-edit-persona-label\">Persona</span><textarea id=\"x-char-edit-persona\" maxlength=\"800\"></textarea></label>\n                        <label class=\"x-edit-field\"><span>Location</span><input id=\"x-char-edit-location\" type=\"text\" placeholder=\"Add your location\"></label>\n                    <label class=\"x-edit-field\"><span>Website</span><input id=\"x-char-edit-website\" type=\"text\" placeholder=\"Add your website\"></label>\n                    <label class=\"x-edit-field\"><span>Date Joined</span><input id=\"x-char-edit-dateJoined\" type=\"text\" placeholder=\"Add your date joined\"></label>\n                    <label class=\"x-edit-field\"><span>Following</span><input id=\"x-char-edit-following\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"></label>\n                        <label class=\"x-edit-field\"><span>Followers</span><input id=\"x-char-edit-followers\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\"></label>\n                        <button class=\"x-char-random-cover-btn\" id=\"x-char-random-cover-btn\" type=\"button\"><i class=\"fas fa-image\"></i> 更换随机背景</button>\n                    </div>\n                </div>\n            ", scopeValue2.appendChild(scopeValue113);
     }
     function scopeValue304() {
       scopeValue118 = document.getElementById("x-char-profile-generate-sheet");
@@ -1596,10 +1587,11 @@
         handle: scopeValue264(scopeValue1055, scopeValue1054.handle || scopeValue1053.handle),
         bio: scopeValue223(scopeValue1054.bio || scopeValue1054.signature, scopeValue1053.bio || ""),
         persona: scopeValue223(scopeValue1054.persona, scopeValue1053.persona || ""),
+        ...profileDetails(scopeValue1054),
         avatar: scopeValue236(scopeValue1054.avatar || scopeValue1054.avatarUrl || scopeValue1053.avatar, "me:" + (scopeValue1054.handle || scopeValue1053.handle || scopeValue1055)),
         banner: scopeValue223(scopeValue1054.banner || scopeValue1054.bannerUrl, scopeValue1053.banner || ""),
-        following: scopeValue226(scopeValue1054.profileStatsEdited === true ? scopeValue1054.following : 520, 520),
-        followers: scopeValue226(scopeValue1054.profileStatsEdited === true ? scopeValue1054.followers : 13100, 13100),
+        following: scopeValue226(scopeValue1054.profileStatsEdited === true ? scopeValue1054.following : null, scopeValue72.following),
+        followers: scopeValue226(scopeValue1054.profileStatsEdited === true ? scopeValue1054.followers : null, scopeValue72.followers),
         profileStatsEdited: scopeValue1054.profileStatsEdited === true
       };
     }
@@ -1615,25 +1607,87 @@
       if (["name", "handle", "avatar"].some(scopeValue1062 => scopeValue87[scopeValue1062] !== scopeValue1061[scopeValue1062])) scopeValue193++;
       return scopeValue87 = scopeValue1061, scopeValue314(document.getElementById("x-compose-author-avatar"), scopeValue87), scopeValue81.profile.avatar = scopeValue236(scopeValue87.avatar, "me:" + (scopeValue87.handle || scopeValue87.name)), scopeValue81.profile.name = scopeValue87.name, scopeValue81.profile.handle = scopeValue87.handle + " 路 pinned", scopeValue87;
     }
-    function scopeValue316({
-      identity: scopeValue1063,
-      posts = [],
-      stats = [],
-      actionsHtml = "",
-      isSelf = false
-    }) {
-      const scopeValue1068 = scopeValue1063 || {},
-        scopeValue1069 = scopeValue223(scopeValue1068.name, "User"),
-        scopeValue1070 = scopeValue264(scopeValue1069, scopeValue1068.handle),
-        scopeValue1071 = scopeValue223(scopeValue1068.bio, "暂无简介"),
-        scopeValue1072 = isSelf ? " id=\"x-profile-avatar\"" : "",
-        scopeValue1073 = isSelf ? " id=\"x-profile-name\"" : "",
-        scopeValue1074 = isSelf ? " id=\"x-profile-handle\"" : "",
-        scopeValue1075 = isSelf ? " id=\"x-profile-bio\"" : "",
-        scopeValue1076 = (Array.isArray(stats) ? stats : []).slice(0, 3),
-        scopeValue1077 = posts.slice(0, scopeValue169);
-      return "\n                <div class=\"x-profile-card x-unified-profile-card\">\n                    <div class=\"x-profile-avatar\"" + scopeValue1072 + ">" + scopeValue237(scopeValue1068.avatar, (scopeValue1068.id || scopeValue1070) + ":" + scopeValue1069) + "</div>\n                    <div class=\"x-dm-profile-heading-row\">\n                        <div class=\"x-dm-profile-identity\">\n                            <div class=\"x-profile-account-name-row\">\n                                <h2" + scopeValue1073 + ">" + scopeValue224(scopeValue1069) + "</h2>\n                                " + (isSelf ? "<button class=\"x-account-switch-trigger\" id=\"x-account-switch-trigger\" type=\"button\" aria-label=\"切换 X 账号\" aria-haspopup=\"dialog\"><i class=\"fas fa-chevron-down\"></i></button>" : "") + "\n                            </div>\n                            <span" + scopeValue1074 + ">" + scopeValue224(scopeValue1070) + "</span>\n                        </div>\n                        <div class=\"x-dm-profile-actions x-unified-profile-actions\">" + actionsHtml + "</div>\n                    </div>\n                    " + (isSelf ? "" : scopeValue453(scopeValue1068)) + "\n                    <p" + scopeValue1075 + ">" + scopeValue224(scopeValue1071) + "</p>\n                    <div class=\"x-profile-stats\">\n                        " + scopeValue1076.map(scopeValue1078 => "<div><strong>" + scopeValue224(scopeValue1078.value) + "</strong><span>" + scopeValue224(scopeValue1078.label) + "</span></div>").join("") + "\n                    </div>\n                </div>\n                <div class=\"x-profile-tabs x-unified-profile-tabs\">\n                    <button class=\"active\" type=\"button\" data-x-profile-tab=\"posts\">Posts</button>\n                    <button type=\"button\" data-x-profile-tab=\"photos\">Photos</button>\n                </div>\n                <div class=\"x-profile-panel active x-profile-posts-panel\" data-x-profile-panel=\"posts\">" + scopeValue474(scopeValue1077) + "</div>\n                <div class=\"x-profile-panel\" data-x-profile-panel=\"photos\">" + scopeValue477(posts) + "</div>\n            ";
+    const profileFields = ["location", "website", "dateJoined"];
+    function profileDetails(record) {
+      return Object.fromEntries(profileFields.map(key => [key, scopeValue223(record[key])]));
     }
+    function profileField(prefix, key) {
+      return document.getElementById(prefix + key + (prefix === "x-edit-" ? "-input" : ""));
+    }
+    function fillProfileFields(prefix, record) {
+      profileFields.forEach(key => { profileField(prefix, key).value = record[key] || ""; });
+    }
+    function readProfileFields(prefix) {
+      return Object.fromEntries(profileFields.map(key => [key, profileField(prefix, key).value.trim()]));
+    }
+    const profilePaths = {
+      back: "M15.5 4.5 8 12l7.5 7.5",
+      search: "M17.4 17.4 22 22M19.5 11a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0Z",
+      more: "M4 12h.1M12 12h.1M20 12h.1",
+      bell: "M12 2C7 2 5 5.8 4.3 10L3 17h18l-.8-4M7.8 17a4.2 4.2 0 0 0 8.4 0M18 2v7m-3.5-3.5h7",
+      share: "M12 15V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4",
+      location: "M20.5 10c0 5.5-5.6 10.1-8.5 12-2.9-1.9-8.5-6.5-8.5-12a8.5 8.5 0 1 1 17 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+      website: "m9 15 6-6m-5-3 2-2a5.66 5.66 0 0 1 8 8l-2 2m-4 4-2 2a5.66 5.66 0 0 1-8-8l2-2",
+      dateJoined: "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M7 3v4m10-4v4",
+      next: "m9 4 8 8-8 8",
+      down: "m5 9 7 7 7-7",
+      posts: "M7 3h10a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5ZM7.5 10h9m-9 4.5h5",
+      replies: "M10 18C5 18 2 15 2 10.5S5.8 3 12 3s10 3.3 10 7.5c0 4.8-4.2 7.6-12 11.5Z",
+      reposts: "M1.5 9 5 5.5 8.5 9M5 6v9a4 4 0 0 0 4 4h4m9.5-4L19 18.5 15.5 15M19 18V9a4 4 0 0 0-4-4h-4",
+      photos: "M8 3l9-1q4-.5 4.5 3.5l.6 7M2.5 10Q2 6 6 5.5l7-.8q4-.5 4.5 3.5l1 8q.5 4-3.5 4.5l-7 .9q-4 .5-4.5-3.5ZM4 17l5-5 8 7M13 9h.1",
+      heart: "M12 21C9 18 2 13.5 2 8a5.6 5.6 0 0 1 10-3 5.6 5.6 0 0 1 10 3c0 5.5-7 10-10 13Z",
+      views: "M4 21v-8m5.3 8V4m5.4 17v-6m5.3 6V9",
+      bookmark: "M4 22V5q0-3 3-3h10q3 0 3 3v17l-8-5Z"
+    };
+    function profileIcon(name) {
+      return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${name === "more" ? 4.8 : 2.1}" stroke-linecap="${name === "views" ? "butt" : "round"}" stroke-linejoin="round"><path d="${profilePaths[name]}"/></svg>`;
+    }
+    function renderProfile({ identity, posts, isSelf = false, following, followers, followed }) {
+      const name = scopeValue224(identity.name);
+      const id = scopeValue224(identity.id);
+      const info = profileFields.filter(key => identity[key]).map(key =>
+        `<span>${profileIcon(key)}<span class="x-info-${key}">${scopeValue224(identity[key])}</span>${key === "dateJoined" ? profileIcon("next") : ""}</span>`
+      ).join("");
+      const actions = isSelf ? `
+        <button type="button" disabled>Share Profile</button>
+        <button type="button" id="x-profile-edit-btn">Edit Profile</button>` : `
+        <button type="button" data-profile-message-id="${id}">Message</button>
+        <button type="button" data-profile-follow-id="${id}" aria-pressed="${followed}">${followed ? "Following" : "Follow"}</button>`;
+      const tabs = ["Posts", "Replies", "Reposts", "Photos"].map(label => {
+        const key = label.toLowerCase();
+        return `<button type="button" class="${key === "posts" ? "active" : ""}" aria-label="${label}" data-x-profile-tab="${key}">
+          ${profileIcon(key)}<span>${label}</span>${key === "posts" || key === "photos" ? profileIcon("down") : ""}
+        </button>`;
+      }).join("");
+      const empty = (title, subtitle) => `<div class="x-profile-empty"><strong>${title}</strong>${subtitle}</div>`;
+      const reposts = isSelf
+        ? empty("You haven't reposted yet", "When you do, your reposts will show up here.")
+        : empty(`@${name} hasn't reposted`, "When they do, their reposts will show up here.");
+      const replies = isSelf ? reposts : empty(`@${name} hasn't posted`, "When they do, their posts will show up here.");
+      const photos = isSelf
+        ? empty("Lights, camera...photos!", "Your photos will show up here.")
+        : empty(`@${name} hasn't posted photos`, "When they do, those photos will show up here.");
+      return `
+        <section class="x-profile-summary">
+          <div class="x-profile-avatar">${scopeValue237(identity.avatar, identity.id + ":" + identity.name)}</div>
+          <div class="x-profile-title">
+            <h2>${name}</h2>
+            ${isSelf ? `<button id="x-account-switch-trigger" type="button" aria-label="切换 X 账号" aria-haspopup="dialog">${profileIcon("down")}</button>` : ""}
+          </div>
+          <div class="x-profile-id">${scopeValue224(scopeValue264(identity.name, identity.handle))}</div>
+          ${isSelf ? "" : scopeValue453(identity)}
+          <p>${scopeValue224(scopeValue223(identity.bio, "暂无简介"))}</p>
+          ${info ? `<div class="x-profile-info">${info}</div>` : ""}
+          <div class="x-profile-counts"><span><b>${scopeValue227(following)}</b> Following</span><span><b>${scopeValue227(followers)}</b> Followers</span></div>
+          ${identity.id !== "me" || isSelf ? `<div class="x-profile-buttons">${actions}</div>` : ""}
+        </section>
+        <div class="x-unified-profile-tabs">${tabs}</div>
+        <div class="x-profile-panel active x-profile-posts-panel" data-x-profile-panel="posts">${scopeValue474(posts.slice(0, scopeValue169))}</div>
+        <div class="x-profile-panel" data-x-profile-panel="replies">${replies}</div>
+        <div class="x-profile-panel" data-x-profile-panel="reposts">${reposts}</div>
+        <div class="x-profile-panel" data-x-profile-panel="photos">${scopeValue477(posts, photos)}</div>`;
+    }
+
     function scopeValue317(scopeValue1079, scopeValue1080) {
       if (!scopeValue1079) return;
       scopeValue170.set(scopeValue1079, {
@@ -1655,21 +1709,20 @@
       }
       if (scopeValue1082.rendered >= scopeValue1082.posts.length) return;
       const scopeValue1084 = scopeValue1082.posts.slice(scopeValue1082.rendered, scopeValue1082.rendered + scopeValue169),
-        scopeValue1085 = scopeValue1081.querySelector(".x-profile-posts-panel");
-      if (scopeValue1085) {
-        if (scopeValue1082.rendered === 0) scopeValue1085.innerHTML = "";
-        scopeValue1085.insertAdjacentHTML("beforeend", scopeValue474(scopeValue1084)), Array.from(scopeValue1085.querySelectorAll(".x-profile-feed-card")).slice(-scopeValue1084.length).forEach(scopeValue603);
-      }
+        scopeValue1085 = scopeValue1081.querySelector(".x-profile-posts-panel.active");
+      if (!scopeValue1085) return;
+      scopeValue1085.insertAdjacentHTML("beforeend", scopeValue474(scopeValue1084)), Array.from(scopeValue1085.querySelectorAll(".x-profile-feed-card")).slice(-scopeValue1084.length).forEach(scopeValue603);
       scopeValue1082.rendered += scopeValue1084.length;
     }
     function scopeValue319(scopeValue1087 = scopeValue280()) {
       const scopeValue1088 = scopeValue315(scopeValue1087),
         scopeValue1089 = document.getElementById("x-profile-cover"),
         scopeValue1090 = document.getElementById("x-profile-scroll");
-      scopeValue1089 && (scopeValue1089.style.backgroundImage = scopeValue1088.banner ? "linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.34)), url(\"" + scopeValue1088.banner + "\")" : "");
+      scopeValue1089.style.backgroundImage = scopeValue1088.banner ? "url(" + JSON.stringify(scopeValue1088.banner) + ")" : "";
       if (scopeValue1090) {
         const scopeValue1091 = {
             id: "me",
+            ...profileDetails(scopeValue1088),
             kind: "me",
             name: scopeValue1088.name,
             handle: scopeValue1088.handle,
@@ -1677,22 +1730,12 @@
             bio: scopeValue1088.bio
           },
           scopeValue1092 = scopeValue473(scopeValue1091, scopeValue1087);
-        scopeValue1090.innerHTML = scopeValue316({
-          identity: scopeValue1091,
-          posts: scopeValue1092,
-          isSelf: true,
-          actionsHtml: "<button class=\"x-profile-edit\" id=\"x-profile-edit-btn\" type=\"button\">Edit profile</button>",
-          stats: [{
-            value: scopeValue1092.length,
-            label: "Posts"
-          }, {
-            value: scopeValue227(scopeValue1088.followers),
-            label: "Followers"
-          }, {
-            value: scopeValue227(scopeValue1088.following),
-            label: "Following"
-          }]
-        }), scopeValue317(scopeValue1090, scopeValue1092), scopeValue1090.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603);
+        document.getElementById("x-profile-content").innerHTML = renderProfile({
+          identity: scopeValue1091, posts: scopeValue1092, isSelf: true,
+          following: scopeValue1088.following, followers: scopeValue1088.followers
+        });
+        scopeValue317(scopeValue1090, scopeValue1092);
+        scopeValue1090.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603);
       }
     }
     function scopeValue320() {
@@ -1808,16 +1851,14 @@
         bio: "",
         persona: "",
         avatar: "",
-        banner: "",
-        following: 0,
-        followers: 0,
-        profileStatsEdited: true
+        banner: ""
       } : scopeValue87;
       scopeValue91 = scopeValue1123.avatar || "", scopeValue92 = scopeValue1123.banner || "";
       if (scopeValue63) scopeValue63.value = scopeValue1123.name;
       if (scopeValue64) scopeValue64.value = scopeValue1123.handle;
       if (scopeValue65) scopeValue65.value = scopeValue1123.bio;
       if (scopeValue66) scopeValue66.value = scopeValue1123.persona;
+      fillProfileFields("x-edit-", scopeValue1123);
       if (scopeValue67) scopeValue67.value = String(scopeValue226(scopeValue1123.following, 0));
       if (scopeValue68) scopeValue68.value = String(scopeValue226(scopeValue1123.followers, 0));
       const scopeValue1124 = scopeValue39?.querySelector(".x-edit-sheet-header strong");
@@ -1847,6 +1888,7 @@
         handle: scopeValue264(scopeValue1125, scopeValue64?.value || scopeValue87.handle),
         bio: scopeValue223(scopeValue65?.value, ""),
         persona: scopeValue223(scopeValue66?.value),
+        ...readProfileFields("x-edit-"),
         avatar: scopeValue91,
         banner: scopeValue92,
         following: scopeValue226(scopeValue1126, 0),
@@ -2889,6 +2931,15 @@
     }
     function scopeValue399(scopeValue1492, scopeValue1493) {
       const scopeValue1494 = scopeValue1492.querySelector(".x-feed-actions")?.children || [];
+      if (scopeValue1492.classList.contains("x-profile-feed-card")) {
+        const { commentsCount, reposts, likes, reposted, liked } = scopeValue1493;
+        [commentsCount, reposts, likes].forEach((count, i) => {
+          scopeValue1494[i].querySelector("span").textContent = scopeValue227(count);
+        });
+        scopeValue1494[1].classList.toggle("active", !!reposted);
+        scopeValue1494[2].classList.toggle("active", !!liked);
+        return;
+      }
       if (scopeValue1494[0]) scopeValue1494[0].innerHTML = "<i class=\"far fa-comment\"></i> " + scopeValue224(scopeValue227(scopeValue1493.commentsCount));
       scopeValue1494[1] && (scopeValue1494[1].classList.toggle("active", !!scopeValue1493.reposted), scopeValue1494[1].innerHTML = "<i class=\"fas fa-retweet\"></i> <span>" + scopeValue224(scopeValue227(scopeValue1493.reposts)) + "</span>"), scopeValue1494[2] && (scopeValue1494[2].classList.toggle("active", !!scopeValue1493.liked), scopeValue1494[2].innerHTML = "<i class=\"" + (scopeValue1493.liked ? "fas" : "far") + " fa-heart\"></i> " + scopeValue224(scopeValue227(scopeValue1493.likes)));
     }
@@ -3431,6 +3482,7 @@
           handle: scopeValue1692,
           bio: scopeValue223(scopeValue1686.bio || scopeValue1686.signature, "暂无签名"),
           persona: scopeValue223(scopeValue1686.persona || scopeValue1686.characterPersona || scopeValue1686.systemPrompt),
+          ...profileDetails(scopeValue1686),
           avatar: scopeValue1693,
           avatarAssetId: scopeValue223(scopeValue1686.avatarAssetId),
           boundBooks: scopeValue245(scopeValue1686),
@@ -3756,11 +3808,7 @@
       for (const scopeValue1797 of [scopeValue208, scopeValue209]) scopeValue1797.addEventListener("keydown", scopeValue1798 => {
         scopeValue1798.key === "Escape" && (scopeValue1798.stopPropagation(), scopeValue1797 === scopeValue208 ? scopeValue457() : scopeValue466());
       });
-      const scopeValue1787 = document.querySelector("#x-me-tab .x-profile-cover-right-actions");
-      if (scopeValue1787) {
-        const scopeValue1799 = document.createElement("button");
-        scopeValue1799.id = "x-official-inbox-btn", scopeValue1799.className = "x-header-button x-official-inbox-trigger", scopeValue1799.type = "button", scopeValue1799.setAttribute("aria-label", "官方通知"), scopeValue1799.innerHTML = "<i class=\"fas fa-inbox\" aria-hidden=\"true\"></i><span class=\"x-official-unread-dot\" hidden></span>", scopeValue1799.addEventListener("click", scopeValue463), scopeValue1787.prepend(scopeValue1799);
-      }
+      document.getElementById("x-official-inbox-btn").addEventListener("click", scopeValue463);
       window.mobileInputCompat?.registerFocusScope?.({
         selector: "#x-report-sheet.active",
         priority: 30,
@@ -4107,8 +4155,30 @@
       }), scopeValue1916;
     }
     function scopeValue474(scopeValue1920) {
-      if (!scopeValue1920.length) return "<div class=\"x-empty-state\">暂无帖子</div>";
-      return scopeValue1920.map(scopeValue1921 => "\n                <article class=\"x-feed-card x-generated-feed-card x-profile-feed-card\" data-post-id=\"" + scopeValue224(scopeValue1921.id) + "\" tabindex=\"0\">\n                    " + scopeValue351(scopeValue1921) + "\n                </article>\n            ").join("");
+      const threads = scopeValue280().xPostThreads;
+      return scopeValue1920.map(post => {
+        const id = scopeValue224(post.id);
+        const date = new Date(Number(post.createdAt) || post.createdAt);
+        const published = Number.isFinite(date.getTime()) ? ` · ${date.getMonth() + 1}/${date.getDate()}/${String(date.getFullYear()).slice(-2)}` : "";
+        const thread = threads[post.id];
+        return `<article class="x-feed-card x-generated-feed-card x-profile-feed-card" data-post-id="${id}" tabindex="0">
+          ${scopeValue238(post, "x-feed-avatar x-avatar")}
+          <div class="x-profile-post-body">
+            <div class="x-profile-byline"><strong>${scopeValue224(post.name)}</strong><span>${scopeValue224(post.handle)}</span><time>${published}</time></div>
+            <p>${scopeValue338(post)}</p>
+            ${scopeValue263(scopeValue260(post), post.id)}
+            <div class="x-feed-actions">
+              <span>${profileIcon("replies")}<span>${scopeValue224(post.comments || "0")}</span></span>
+              <button class="x-feed-forward-btn${thread?.reposted ? " active" : ""}" type="button" data-post-id="${id}" aria-label="转发帖子">${profileIcon("reposts")}<span>${scopeValue224(post.reposts || "0")}</span></button>
+              <span class="${thread?.liked ? "active" : ""}">${profileIcon("heart")}<span>${scopeValue224(post.likes || "0")}</span></span>
+              <span class="x-profile-static">${profileIcon("views")}0</span>
+              <span class="x-profile-static">${profileIcon("bookmark")}0</span>
+              <button class="x-feed-forward-btn" type="button" data-post-id="${id}" aria-label="分享帖子">${profileIcon("share")}</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
     }
     function scopeValue475(scopeValue1922) {
       if (scopeValue190.has(scopeValue1922)) return scopeValue190.get(scopeValue1922);
@@ -4121,9 +4191,9 @@
     function scopeValue476(scopeValue1926) {
       return scopeValue1926.map(scopeValue1927 => scopeValue262(scopeValue1927, scopeValue1927.postId)).join("");
     }
-    function scopeValue477(scopeValue1928) {
+    function scopeValue477(scopeValue1928, empty) {
       const scopeValue1929 = scopeValue476(scopeValue475(scopeValue1928).slice(0, scopeValue169));
-      return scopeValue1929 ? "<div class=\"x-super-post-grid x-profile-photo-grid\">" + scopeValue1929 + "</div>" : "<div class=\"x-empty-state\">暂无照片</div>";
+      return scopeValue1929 ? "<div class=\"x-super-post-grid x-profile-photo-grid\">" + scopeValue1929 + "</div>" : empty;
     }
     function scopeValue478(scopeValue1930, scopeValue1931 = null) {
       const scopeValue1932 = document.getElementById("x-dm-profile-body");
@@ -4152,40 +4222,49 @@
         scopeValue1942 = scopeValue1931 ? scopeValue226(scopeValue1931.followingCount, scopeValue1940.followingCount) : 80 + scopeValue229("following:" + scopeValue1939) % 1920,
         scopeValue1943 = scopeValue223(scopeValue1931?.coverSeed || scopeValue1930.coverSeed, scopeValue1930.id + "-cover"),
         scopeValue1944 = scopeValue223(scopeValue1931?.coverImage || scopeValue1930.coverImage) || scopeValue269(scopeValue1943, 1200, 480),
-        scopeValue1945 = scopeValue223(scopeValue87.banner),
-        scopeValue1946 = scopeValue1945 ? ",url('" + scopeValue224(scopeValue1945) + "')" : "",
         scopeValue1947 = scopeValue1936 ? scopeValue1931.isFollowing !== false : scopeValue1930.isFollowing !== false;
       scopeValue112 = {
         ...scopeValue1930,
         kind: scopeValue1936 ? "char" : scopeValue1937 ? "topic-char" : "account"
       };
-      const scopeValue1948 = scopeValue1930.id === "me" ? "" : "\n                <button class=\"x-profile-follow-btn " + (scopeValue1947 ? "active" : "") + "\" type=\"button\" data-profile-follow-id=\"" + scopeValue224(scopeValue1930.id) + "\">" + (scopeValue1947 ? "已关注" : "关注") + "</button>\n                <button class=\"x-profile-edit\" type=\"button\" data-profile-edit-id=\"" + scopeValue224(scopeValue1930.id) + "\">Edit</button>\n            ",
-        scopeValue1949 = scopeValue316({
-          identity: scopeValue1930,
-          posts: scopeValue1938,
-          actionsHtml: scopeValue1948,
-          stats: [{
-            value: scopeValue1938.length,
-            label: "Posts"
-          }, {
-            value: scopeValue227(scopeValue1941),
-            label: "Followers"
-          }, {
-            value: scopeValue227(scopeValue1942),
-            label: "Following"
-          }]
-        });
-      scopeValue1932.innerHTML = "\n                <div class=\"x-dm-profile-page-scroll\">\n                    <div class=\"x-profile-cover x-dm-profile-cover\" style=\"background-image:linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.35))" + scopeValue1946 + "\">\n                        <img class=\"x-dm-profile-cover-image\" src=\"" + scopeValue224(scopeValue1944) + "\" alt=\"\" onerror=\"this.remove()\">\n                        <div class=\"x-profile-cover-actions\">\n                            <button class=\"x-header-button\" id=\"x-dm-profile-back\" type=\"button\" aria-label=\"返回\"><i class=\"fas fa-chevron-left\"></i></button>\n                            <div class=\"x-profile-cover-right-actions\">\n                                <button class=\"x-header-button\" type=\"button\" data-profile-report-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"举报账号\" title=\"举报账号\"><i class=\"far fa-flag\" aria-hidden=\"true\"></i></button>\n                                <button class=\"x-header-button\" type=\"button\" data-profile-message-id=\"" + scopeValue224(scopeValue1930.id) + "\" aria-label=\"私信 " + scopeValue224(scopeValue1930.name) + "\" title=\"私信 " + scopeValue224(scopeValue1930.name) + "\"><i class=\"far fa-envelope\" aria-hidden=\"true\"></i></button>\n                                " + (scopeValue1936 && scopeValue1931?.kind === "bot" ? "<button class=\"x-header-button x-bot-inbox-trigger\" id=\"x-bot-inbox-btn\" type=\"button\" data-bot-id=\"" + scopeValue224(scopeValue1931.id) + "\" aria-label=\"打开投稿箱\" title=\"投稿箱\"><i class=\"fas fa-inbox\"></i></button>" : "<button class=\"x-header-button\" id=\"x-char-profile-generate-btn\" type=\"button\" aria-label=\"生成主页帖子\"><i class=\"fas fa-search\"></i></button>") + "\n                            </div>\n                        </div>\n                    </div>\n                    <div class=\"x-profile-scroll x-dm-profile-scroll\">\n                        " + scopeValue1949 + "\n                    </div>\n                </div>\n            ";
-      if (scopeValue1930.id === "me") scopeValue1932.querySelector(".x-profile-cover-right-actions")?.replaceChildren();
+      const profileId = scopeValue224(scopeValue1930.id);
+      const toolbar = scopeValue1930.id === "me" ? "" : `
+        ${scopeValue1936 && scopeValue1931?.kind === "bot"
+          ? `<button type="button" class="x-bot-inbox-trigger" id="x-bot-inbox-btn" data-bot-id="${profileId}" aria-label="打开投稿箱"><i class="fas fa-inbox"></i></button>`
+          : `<button type="button" id="x-char-profile-generate-btn" aria-label="生成主页帖子">${profileIcon("search")}</button>`}
+        <button type="button" data-profile-edit-id="${profileId}" aria-label="Edit">${profileIcon("more")}</button>`;
+      scopeValue1932.innerHTML = `
+        <div class="x-dm-profile-page-scroll x-profile-page">
+          <div class="x-profile-cover">
+            <img class="x-dm-profile-cover-image" src="${scopeValue224(scopeValue1944)}" alt="" onerror="this.remove()">
+            <div class="x-profile-cover-actions">
+              <button id="x-dm-profile-back" type="button" aria-label="返回">${profileIcon("back")}</button>
+              ${toolbar}
+            </div>
+            <div class="x-profile-tools">
+              ${toolbar ? `<button type="button" data-profile-report-id="${profileId}" aria-label="举报账号">${profileIcon("bell")}</button>` : ""}
+            </div>
+          </div>
+          <div class="x-dm-profile-scroll">
+            ${renderProfile({ identity: scopeValue1930, posts: scopeValue1938,
+              following: scopeValue1942, followers: scopeValue1941, followed: scopeValue1947 })}
+          </div>
+        </div>`;
       addedValue142?.mountCharacterProfile(scopeValue1932, {
         ...scopeValue1930,
         kind: scopeValue1931?.kind === "bot" ? "bot" : scopeValue1930.kind
-      }), scopeValue317(scopeValue1932.querySelector(".x-dm-profile-page-scroll"), scopeValue1938), scopeValue454(), scopeValue1932.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603), scopeValue110.classList.add("active"), scopeValue110.setAttribute("aria-hidden", "false");
-      if (scopeValue1935) scopeValue222(() => {
-        if (scopeValue145.at(-1)?.id !== String(scopeValue1930.id) || scopeValue145.at(-1)?.type !== "profile") return;
-        const scopeValue1950 = scopeValue1932.querySelector(".x-dm-profile-page-scroll"),
-          scopeValue1951 = scopeValue1935.tab || "posts";
-        scopeValue600(Array.from(scopeValue1932.querySelectorAll("[data-x-profile-tab]")), Array.from(scopeValue1932.querySelectorAll("[data-x-profile-panel]")), "data-x-profile-tab", "data-x-profile-panel", scopeValue1951);
+      }, profileIcon("share"));
+      const scopeValue1950 = scopeValue1932.querySelector(".x-dm-profile-page-scroll");
+      scopeValue317(scopeValue1950, scopeValue1938);
+      scopeValue454();
+      scopeValue1932.querySelectorAll(".x-profile-feed-card").forEach(scopeValue603);
+      scopeValue110.classList.add("active");
+      scopeValue110.setAttribute("aria-hidden", "false");
+      if (!scopeValue1935) return;
+      const scopeValue1951 = scopeValue1935.tab || "posts";
+      scopeValue600(Array.from(scopeValue1932.querySelectorAll("[data-x-profile-tab]")), Array.from(scopeValue1932.querySelectorAll("[data-x-profile-panel]")), "data-x-profile-tab", "data-x-profile-panel", scopeValue1951);
+      scopeValue222(() => {
+        if (!scopeValue1950.isConnected || scopeValue1950.querySelector(".x-profile-panel.active")?.dataset.xProfilePanel !== scopeValue1951) return;
         const scopeValue1952 = scopeValue1951 === "photos" ? "photosRendered" : "rendered",
           scopeValue1953 = scopeValue1951 === "photos" ? scopeValue1935.photoLimit : scopeValue1935.profileLimit;
         while ((scopeValue170.get(scopeValue1950)?.[scopeValue1952] || 0) < scopeValue1953) {
@@ -4562,6 +4641,7 @@
       if (scopeValue1992) scopeValue1992.value = scopeValue1990.handle;
       if (scopeValue1993) scopeValue1993.value = scopeValue1990.bio;
       if (scopeValue1994) scopeValue1994.value = scopeValue1990.persona;
+      fillProfileFields("x-char-edit-", scopeValue1990);
       const scopeValue1997 = document.getElementById("x-char-edit-persona-label");
       if (scopeValue1997) scopeValue1997.textContent = scopeValue1990.kind === "bot" ? "Bot 用处" : "Persona";
       if (scopeValue1995) scopeValue1995.value = String(scopeValue1990.followingCount);
@@ -4584,6 +4664,7 @@
         return;
       }
       const scopeValue2002 = scopeValue468(scopeValue114, scopeValue2004 => {
+          Object.assign(scopeValue2004, readProfileFields("x-char-edit-"));
           return scopeValue2004.name = scopeValue1999, scopeValue2004.handle = scopeValue264(scopeValue1999, document.getElementById("x-char-edit-handle")?.value), scopeValue2004.bio = scopeValue223(document.getElementById("x-char-edit-bio")?.value, "暂无签名"), scopeValue2004.persona = scopeValue223(document.getElementById("x-char-edit-persona")?.value), scopeValue2004.avatar = scopeValue115, scopeValue2004.coverSeed = scopeValue116, scopeValue2004.coverImage = scopeValue117, scopeValue2004.followingCount = scopeValue226(scopeValue2000, scopeValue1998?.followingCount || 0), scopeValue2004.followersCount = scopeValue226(scopeValue2001, scopeValue1998?.followersCount || 0), scopeValue2004;
         }),
         scopeValue2003 = scopeValue114;
@@ -7411,7 +7492,7 @@
       const scopeValue2863 = scopeValue2862.getAttribute("data-post-id");
       if (!scopeValue2863 || scopeValue2862.dataset.xBound === "true") return;
       scopeValue2862.dataset.xBound = "true", scopeValue2862.addEventListener("click", scopeValue2864 => {
-        if (scopeValue2864.target.closest(".x-post-image-thumb, .x-author-avatar-btn, .x-feed-forward-btn, .x-post-topic-link, .x-translation-toggle")) return;
+        if (scopeValue2864.target.closest(".x-profile-static, .x-post-image-thumb, .x-author-avatar-btn, .x-feed-forward-btn, .x-post-topic-link, .x-translation-toggle")) return;
         const scopeValue2865 = scopeValue2864.target.closest(".x-ref-post");
         if (scopeValue2865) {
           scopeValue2864.stopPropagation(), scopeValue601(scopeValue2865.dataset.refId);
@@ -7420,6 +7501,7 @@
         if (scopeValue2862.classList.contains("is-moment")) return;
         scopeValue601(scopeValue2863);
       }), scopeValue2862.addEventListener("keydown", scopeValue2866 => {
+        if (scopeValue2866.target.closest(".x-profile-feed-card button")) return;
         if (scopeValue2866.key === "Enter" || scopeValue2866.key === " ") {
           scopeValue2866.preventDefault();
           if (scopeValue2862.classList.contains("is-moment")) return;

@@ -1186,7 +1186,7 @@
             href="css/shopping.css?v=20261217-9"
         />
         <link rel="stylesheet" href="css/chat_mentions.css" />
-        <link rel="stylesheet" href="css/x.css?v=20261217-9" />
+        <link rel="stylesheet" href="css/x.css?v=20261219-1" />
 
         <!-- FontAwesome for Icons -->
         <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css" />
@@ -16532,28 +16532,22 @@
                     </section>
 
                     <section class="x-tab-content" id="x-me-tab" data-x-tab="me">
-                        <div class="x-profile-cover" id="x-profile-cover">
-                            <div class="x-profile-cover-actions">
-                                <button
-                                    class="x-header-button"
-                                    id="x-profile-close-btn"
-                                    type="button"
-                                    aria-label="Close X"
-                                >
-                                    <i class="fas fa-chevron-left"></i>
-                                </button>
-                                <button
-                                    class="x-header-button"
-                                    id="x-profile-settings-btn"
-                                    type="button"
-                                    aria-label="X settings"
-                                >
-                                    <i class="fas fa-gear"></i>
-                                </button>
+                        <div class="x-scroll-area x-profile-page" id="x-profile-scroll">
+                            <div class="x-profile-cover" id="x-profile-cover">
+                                <div class="x-profile-cover-actions">
+                                    <button type="button" id="x-profile-close-btn" aria-label="Close X" data-profile-icon="back"></button>
+                                    <button type="button" id="x-profile-visitors-btn" aria-label="主页访客" data-profile-icon="search"></button>
+                                    <button type="button" id="x-profile-settings-btn" aria-label="X Settings" data-profile-icon="more"></button>
+                                </div>
+                                <div class="x-profile-tools">
+                                    <button type="button" id="x-official-inbox-btn" class="x-official-inbox-trigger" aria-label="官方通知" data-profile-icon="bell">
+                                        <span class="x-official-unread-dot" hidden></span>
+                                    </button>
+                                    <button type="button" id="x-profile-fan-groups-btn" aria-label="粉丝群" data-profile-icon="share"></button>
+                                </div>
                             </div>
-                            <div class="x-profile-cover-mark">X</div>
+                            <div id="x-profile-content"></div>
                         </div>
-                        <div class="x-scroll-area x-profile-scroll" id="x-profile-scroll"></div>
                     </section>
                 </div>
 
@@ -16867,6 +16861,18 @@
                                     maxlength="600"
                                     placeholder="Private persona for role settings"
                                 ></textarea>
+                            </label>
+                            <label class="x-edit-field">
+                                <span>Location</span>
+                                <input id="x-edit-location-input" type="text" placeholder="Add your location" />
+                            </label>
+                            <label class="x-edit-field">
+                                <span>Website</span>
+                                <input id="x-edit-website-input" type="text" placeholder="Add your website" />
+                            </label>
+                            <label class="x-edit-field">
+                                <span>Date Joined</span>
+                                <input id="x-edit-dateJoined-input" type="text" placeholder="Add your date joined" />
                             </label>
                             <label class="x-edit-field">
                                 <span>Following</span>
@@ -21638,8 +21644,8 @@
         <script src="js/netflix.js?v=20261217-9"></script>
         <script src="js/shopping.js?v=20261217-9"></script>
         <script src="js/x_message_tools.js"></script>
-        <script src="js/x_fan_groups.js?v=20261217-9"></script>
-        <script src="js/xapp.js?v=20261217-9"></script>
+        <script src="js/x_fan_groups.js?v=20261219-1"></script>
+        <script src="js/xapp.js?v=20261219-1"></script>
         <script src="js/custom_app_template_source.js?v=20261217-9"></script>
         <script src="js/custom_app_runtime.js?v=20261217-9"></script>
         <script src="js/appstore.js?v=20261217-9"></script>

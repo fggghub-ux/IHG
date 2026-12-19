@@ -337,12 +337,12 @@
         preventScroll: true
       });
     }
-    function newValue215(newValue216, newValue217) {
+    function newValue215(newValue216, newValue217, shareIcon) {
       if (!newValue217 || newValue217.id === "me" || newValue217.kind === "bot" || newValue9(newValue217)) return;
-      const newValue218 = newValue216.querySelector(".x-profile-cover-right-actions");
+      const newValue218 = newValue216.querySelector(".x-profile-tools");
       if (!newValue218) return;
       const newValue219 = document.createElement("button");
-      newValue219.type = "button", newValue219.className = "x-header-button", newValue219.dataset.fanOwner = newValue217.id, newValue219.setAttribute("aria-label", "粉丝群"), newValue219.setAttribute("title", "粉丝群"), newValue219.setAttribute("aria-haspopup", "dialog"), newValue219.innerHTML = "<i class=\"fas fa-users\" aria-hidden=\"true\"></i>", newValue219.addEventListener("click", () => newValue210(newValue217.id)), newValue218.append(newValue219);
+      newValue219.type = "button", newValue219.dataset.fanOwner = newValue217.id, newValue219.setAttribute("aria-label", "粉丝群"), newValue219.setAttribute("title", "粉丝群"), newValue219.setAttribute("aria-haspopup", "dialog"), newValue219.innerHTML = shareIcon, newValue219.addEventListener("click", () => newValue210(newValue217.id)), newValue218.append(newValue219);
     }
     function newValue164() {
       newValue155(), newValue156(), newValue92 = true, newValue83 = null, newValue84 = "list", newValue85.innerHTML = newValue175("粉丝群") + "<main class=\"x-fan-body\"></main>", newValue198(newValue85.querySelector("main"));
