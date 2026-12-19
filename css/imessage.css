@@ -5943,7 +5943,8 @@ button.group-private-chat-detail-bubble {
 .pay-receipt-card-description { max-width: 100%; color: #8e8e93; font-size: 11px; text-align: center; overflow-wrap: anywhere; }
 
 .chat-bubble.voice-call-record-bubble {
-    min-width: 176px;
+    min-width: 0;
+    border-radius: 0;
     padding: 0;
     background: transparent;
     border: 0;
@@ -21499,4 +21500,75 @@ dialog.im-emoji-dialog {
 .im-emoji-actions button[type="submit"] { background: #111113; color: #fff; }
 @media (max-width: 380px) {
     dialog.im-emoji-dialog { padding: 18px; }
+}
+
+#imessage-view .active-chat-interface .chat-row .voice-call-record-bubble {
+    overflow: visible;
+    border-radius: 0 !important;
+}
+
+#imessage-view .active-chat-interface .chat-row .voice-call-record-card.im-call-summary {
+    position: relative;
+    box-sizing: border-box;
+    padding: 0 15px 7px 8px;
+    gap: 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    color: white !important;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.im-call-summary {
+    --call-top: #4bef8a;
+    --call-bottom: #00a942;
+}
+
+.im-call-summary.is-missed {
+    --call-top: #96979c;
+    --call-bottom: #76777c;
+}
+
+.im-call-shape {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+.im-call-summary:not(.is-user) .im-call-shape {
+    transform: scaleX(-1);
+}
+
+.im-call-copy {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 60px;
+    font: 400 11.5px/17px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0;
+}
+
+.im-call-copy strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.im-call-copy > span {
+    opacity: .7;
+}
+
+.im-call-icon {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 31px;
+    height: 31px;
+    padding: 5px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 14%);
+    fill: white;
 }
