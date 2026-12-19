@@ -43,6 +43,7 @@
 }
 .im-chat-group .reply-preview-container { background-color: var(--incoming) !important; border-color: var(--incoming) !important; }
 .im-chat-group .reply-preview-text { color: var(--incoming-ink) !important; }
+.im-chat-group .reply-preview-container .reply-cancel-btn { background-color: #393939 !important; color: #D1D1D1 !important; }
 .im-chat-group {
     --im-chat-message-top-space: 65px;
     --im-chat-message-padding-x: 11px;
