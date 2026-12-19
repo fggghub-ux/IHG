@@ -14,11 +14,12 @@
     const value = message.bubbleReaction;
     const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
     if (typeof emoji !== "string" || (emoji !== "HAHA" && !singleReactionEmoji.test(emoji))) return "";
+    const guidance = "，你可以结合当轮聊天、情绪及语境自然地对此作出回应。";
     const source = message.bubbleReactionSource;
-    if (source?.role === "user") return "[User 对此消息贴了 " + emoji + "]";
-    if (source?.role !== "assistant") return "[此消息贴图：" + emoji + "]";
+    if (source?.role === "user") return "[User 对此消息贴了 " + emoji + guidance + "]";
+    if (source?.role !== "assistant") return "[此消息贴图：" + emoji + guidance + "]";
     const name = String(source.name || "").replace(/[\r\n\[\]]/g, "").trim();
-    return "[Char" + (name ? "(" + name + ")" : "") + " 对此消息贴了 " + emoji + "]";
+    return "[Char" + (name ? "(" + name + ")" : "") + " 对此消息贴了 " + emoji + guidance + "]";
   }
 
   window.imChat.appendGroupReactionNotice = async function (group, target, value, source) {
@@ -45,7 +46,7 @@
   };
 
   function reactionPrompt(group) {
-    return '根据你的人设、当下情绪与聊天语境，自然决定是否给自己或对方的消息贴上 Emoji 回应。贴图属于偶尔使用的互动方式，无需每轮使用，避免频繁或刻意贴图。' +
+    return '根据你的人设、当下情绪与聊天语境，自然决定是否给自己或对方的消息贴上 Emoji 回应。贴图属于偶尔使用的互动方式，遵循你的自身想法决定是否贴图。' +
       '\n贴图时在 chat_json 数组中加入 {"type":"react","target":1,"emoji":"❤️"' +
       (group ? ',"speaker":"可发言的成员名"' : '') +
       '}。target 填目标消息或卡片的 [#编号] 数字，编号不写入正文或引用。emoji 可用任意单个 Emoji 或 HAHA。贴图不计入气泡数，可搭配正常回复，也可仅贴图，此时免除普通气泡数量要求。';
