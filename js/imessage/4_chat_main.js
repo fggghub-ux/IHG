@@ -363,6 +363,9 @@
             }, { silent: true }).catch(() => false);
             if (!saved) return window.showToast?.('贴图保存失败');
             window.imChat.renderBubbleReaction(row, value);
+            if (friend.type === 'group' && value) {
+                await window.imChat.appendGroupReactionNotice(friend, message, value, { role: 'user' });
+            }
         }
         if (action === 'custom') openReactionDialog(apply);
         else apply(action);

@@ -21,6 +21,29 @@
     return "[Char" + (name ? "(" + name + ")" : "") + " 对此消息贴了 " + emoji + "]";
   }
 
+  window.imChat.appendGroupReactionNotice = async function (group, target, value, source) {
+    if (group.type !== "group" || !target || !value) return;
+    const userName = window.imApp.getGroupUserIdentity(group).name || "User";
+    const actor = source.role === "user" ? userName : source.name || "群成员";
+    const author = target.role === "user" ? target.userIdentity?.name || userName :
+      target.speaker || target.senderName || window.imApp.getFriendById?.(target.speakerMemberId)?.nickname || "群成员";
+    const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
+    const text = actor + " 对 " + author + " 的消息贴了「" + emoji + "」";
+    const notice = {
+      id: window.imChat.createMessageId("notice"),
+      role: "system", type: "system_notice", noticeKind: "group_reaction",
+      text, content: text, timestamp: Date.now(), excludedFromContext: true
+    };
+    try {
+      const saved = await window.imApp.appendFriendMessage(group.id, notice, { silent: true });
+      if (!saved) return window.showToast?.("贴图提示保存失败");
+      const list = document.getElementById("chat-interface-" + group.id)?.querySelector(".ins-chat-messages");
+      if (list) window.imChat.appendMessageToContainer(window.imApp.getFriendById?.(group.id) || group, list, notice);
+    } catch (error) {
+      console.warn("[iMessage] Group reaction notice failed", error);
+    }
+  };
+
   function reactionPrompt(group) {
     return '根据你的人设、当下情绪与聊天语境，自然决定是否给自己或对方的消息贴上 Emoji 回应。贴图属于偶尔使用的互动方式，无需每轮使用，避免频繁或刻意贴图。' +
       '\n贴图时在 chat_json 数组中加入 {"type":"react","target":1,"emoji":"❤️"' +
@@ -53,10 +76,12 @@
       source.name = speaker.nickname || speaker.realName || action.speaker || "";
     }
     const { id, value } = action;
+    let target;
     const saved = await window.imApp.updateFriendMessage(friend.id, message =>
       String(message?.id) === id && active() && ["user", "assistant"].includes(message.role) &&
       !["system_notice", "action_narration", "unblock_request", "group_unmute_request", "memory_request"].includes(message.type),
       message => {
+        target = message;
         message.bubbleReaction = value;
         message.bubbleReactionSource = source;
       }, { silent: true });
@@ -64,6 +89,7 @@
     const list = document.getElementById("chat-interface-" + friend.id)?.querySelector(".ins-chat-messages");
     const row = list?.querySelector('.chat-row[data-message-id="' + CSS.escape(id) + '"]');
     if (row) window.imChat.renderBubbleReaction(row, value);
+    if (friend.type === "group") await window.imChat.appendGroupReactionNotice(friend, target, value, source);
     return true;
   }
 
