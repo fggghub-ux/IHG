@@ -41,6 +41,8 @@
     --quote-ink: #777;
     --quote-author: #5f5f5f;
 }
+.im-chat-group .reply-preview-container { background-color: var(--incoming) !important; border-color: var(--incoming) !important; }
+.im-chat-group .reply-preview-text { color: var(--incoming-ink) !important; }
 .im-chat-group {
     --im-chat-message-top-space: 65px;
     --im-chat-message-padding-x: 11px;
