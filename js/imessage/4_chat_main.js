@@ -82,7 +82,7 @@
         const drag = featureValue148;
         if (drag?.offset) {
           drag.row.style.removeProperty('translate');
-          drag.row.animate?.([{ translate: drag.offset + 'px' }, { translate: '0px' }],
+          if (!drag.openedSingleReply) drag.row.animate?.([{ translate: drag.offset + 'px' }, { translate: '0px' }],
             { duration: 180, easing: 'ease-out' });
         }
         if (window.imData.longPressTimer) clearTimeout(window.imData.longPressTimer);
@@ -162,11 +162,15 @@
       movePress = event => {
         const drag = featureValue148;
         if (!drag || (event.pointerId != null && event.pointerId !== drag.pointerId)) return;
+        if (drag.horizontal && ['pointerup', 'mouseup', 'touchend'].includes(event.type)) {
+          featureValue149 = { id: drag.pointerId };
+          if (Math.abs(drag.offset) > 64 && !window.imData.batchSelectMode) {
+            const page = handleAction_9();
+            if (page?.contains(drag.row))
+              drag.openedSingleReply = prepareReply(drag.row, false) && page.classList.contains('im-chat-single');
+          }
+        }
         featureValue151();
-        if (!drag.horizontal || !['pointerup', 'mouseup', 'touchend'].includes(event.type)) return;
-        featureValue149 = { id: drag.pointerId };
-        if (Math.abs(drag.offset) > 64 && !window.imData.batchSelectMode &&
-            handleAction_9()?.contains(drag.row)) prepareReply(drag.row, false);
       };
     window.PointerEvent ? (window.addEventListener("pointerdown", featureValue154, {
       capture: true,
@@ -302,15 +306,12 @@
                 const single = previewContainer.classList.contains('im-reply-stage');
                 const transcript = single && sourceMessage?.type === 'voice_message'
                     ? String(sourceMessage.transcript || sourceMessage.text || '').trim() : '';
+                previewText.textContent = transcript || text_2;
                 if (single) {
-                    const text = previewText.cloneNode(false);
-                    text.textContent = transcript || text_2;
-                    previewText.replaceWith(text);
                     previewContainer.querySelector('bdi').textContent = window.imData.currentActiveFriend.nickname;
-                } else {
-                    previewText.textContent = text_2;
                 }
                 previewContainer.style.display = single ? 'flex' : 'block';
+                if (previewText._replyScrolled) previewText.scrollTop = 0;
             }
             if (focus) input?.focus();
         }

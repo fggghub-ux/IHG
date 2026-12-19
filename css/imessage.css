@@ -19333,34 +19333,52 @@ button.moment-private-chat-bubble.has-translation {
 .im-chat-single.im-chat-char .im-chat-actions .reply-cancel-btn {
     display: none;
 }
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) :is(.im-chat-back-btn, .im-chat-back-restore-hotspot, .chat-menu-btn, .im-chat-scroll-latest, .im-together-listening-player, .im-sticker-suggestion-panel),
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) .chat-sticky-container.is-friend::before,
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn::after {
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) :is(.im-chat-back-btn, .im-chat-back-restore-hotspot, .chat-menu-btn, .im-chat-scroll-latest, .im-together-listening-player, .im-sticker-suggestion-panel),
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) .chat-sticky-container.is-friend::before,
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn::after {
     display: none !important;
 }
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn {
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn {
     display: flex;
     pointer-events: auto;
 }
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn svg {
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) .im-chat-actions .reply-cancel-btn svg {
     display: block;
     stroke: currentColor;
     stroke-width: 2.2;
 }
-.im-chat-single.im-chat-char:has(> .im-reply-stage[style*="flex"]) .im-chat-header-main .ins-chat-name::before {
+.im-chat-single.im-chat-char:has(> .im-reply-layout > .im-reply-stage[style*="flex"]) .im-chat-header-main .ins-chat-name::before {
     content: 'Maybe: ';
 }
-.im-chat-single.im-chat-char > .im-reply-stage {
+.im-chat-single.im-chat-char > .im-reply-layout {
+    display: contents;
+}
+.im-chat-single.im-chat-char > .im-reply-layout:has(> .im-reply-stage[style*="flex"]) {
+    display: flex;
     position: absolute;
     inset: 0;
     z-index: 19;
     box-sizing: border-box;
-    padding: calc(var(--im-bar-top) + 100px) 16px calc(var(--im-chat-input-space) + 27px);
+    padding-top: calc(var(--im-bar-top) + 100px);
     flex-direction: column;
     justify-content: flex-end;
+}
+.im-chat-single.im-chat-char > .im-reply-layout:has(> .im-reply-stage[style*="flex"])::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: rgba(128,128,128,.04);
     -webkit-backdrop-filter: blur(18px) saturate(100%);
     backdrop-filter: blur(18px) saturate(100%);
+}
+.im-chat-single.im-chat-char .im-reply-stage[style*="flex"] + .ins-chat-input-container {
+    position: relative;
+}
+.im-chat-single.im-chat-char .im-reply-stage {
+    flex-direction: column;
+    min-height: 0;
+    margin: 0 16px 17px;
     color: #8e8e93;
     text-align: center;
     font: 400 13px/16px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;

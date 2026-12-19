@@ -897,16 +897,17 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     <i class="fas fa-chevron-down" aria-hidden="true"></i>
                 </button>
                 ${isCharChat ? `
-                <div class="reply-preview-container im-reply-stage" style="display:none">
-                    <div class="im-reply-date">Mon, Feb 14 at 5:20 AM</div>
-                    <div class="chat-row ai-row">
-                        <div class="chat-bubble ai-bubble"><div class="reply-preview-text" dir="auto"></div></div>
-                    </div>
-                    <div class="im-reply-notice">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 1A11.7 11.7 0 0 0 23 15.4 11.5 11.5 0 1 1 8.6 1Z"/></svg>
-                        <span>Maybe: <bdi></bdi> has notification silenced</span>
-                    </div>
-                </div>` : ''}
+                <div class="im-reply-layout">
+                    <div class="reply-preview-container im-reply-stage" style="display:none">
+                        <div class="im-reply-date">Mon, Feb 14 at 5:20 AM</div>
+                        <div class="chat-row ai-row">
+                            <div class="chat-bubble ai-bubble"><div class="reply-preview-text" dir="auto"></div></div>
+                        </div>
+                        <div class="im-reply-notice">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 1A11.7 11.7 0 0 0 23 15.4 11.5 11.5 0 1 1 8.6 1Z"/></svg>
+                            <span>Maybe: <bdi></bdi> has notification silenced</span>
+                        </div>
+                    </div>` : ''}
                 <div class="ins-chat-input-container">
                     <div class="im-together-listening-player" hidden>
                         <button class="im-together-listening-main" type="button" aria-label="打开正在播放">
@@ -966,6 +967,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                     : '') +
                 `
                 </div>
+                ${isCharChat ? '</div>' : ''}
             `;
             if (chatsContent_2) chatsContent_2.appendChild(page_9);
             handleAction_20_128.shell?.remove();
@@ -1150,6 +1152,10 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 );
             const replyCancelBtn = page_9.querySelector('.reply-cancel-btn');
             const replyStage = isCharChat && page_9.querySelector('.im-reply-stage');
+            if (replyStage) {
+                const text = replyStage.querySelector('.reply-preview-text');
+                text.onscroll = () => { text._replyScrolled = text.scrollTop > 0; };
+            }
             if (isOfficialChat) {
                 const preview = page_9.querySelector('.reply-preview-container');
                 const messages = page_9.querySelector('.ins-chat-messages');
