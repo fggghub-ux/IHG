@@ -351,10 +351,15 @@
         if (!message || action === undefined) return;
         const ref = { id: message.id || row.dataset.messageId, timestamp: message.timestamp || row.dataset.timestamp };
         async function apply(value) {
-            if ((message.bubbleReaction || '') === value) return;
+            if ((message.bubbleReaction || '') === value && (!value || message.bubbleReactionSource?.role === 'user')) return;
             const saved = await window.imApp.updateFriendMessage(friend.id, ref, target => {
-                if (value) target.bubbleReaction = value;
-                else delete target.bubbleReaction;
+                if (value) {
+                    target.bubbleReaction = value;
+                    target.bubbleReactionSource = { role: 'user' };
+                } else {
+                    delete target.bubbleReaction;
+                    delete target.bubbleReactionSource;
+                }
             }, { silent: true }).catch(() => false);
             if (!saved) return window.showToast?.('贴图保存失败');
             window.imChat.renderBubbleReaction(row, value);

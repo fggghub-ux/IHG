@@ -2724,8 +2724,10 @@ window.imApp.buildApiContextMessages = function (chatCoreScopeValue768, chatCore
       expandLinkContent: chatCoreScopeValue776 && chatCoreScopeValue776.type === "fake_link" ? chatCoreScopeValue777 === chatCoreScopeValue773 : chatCoreScopeValue769.expandLinkContent
     });
     if (!chatCoreScopeValue778 || !chatCoreScopeValue769.includeContextMetadata) return chatCoreScopeValue778;
+    const reaction = chatCoreScopeValue776?.bubbleReaction && chatCoreScopeValue769.formatReaction?.(chatCoreScopeValue776);
     return {
       ...chatCoreScopeValue778,
+      ...(reaction && chatCoreScopeValue778.content?.trim() ? { content: chatCoreScopeValue778.content + "\n" + reaction } : {}),
       _contextMessageId: String(chatCoreScopeValue776?.id || ""),
       _contextTimestamp: Number(chatCoreScopeValue776?.timestamp) || 0
     };

@@ -9,6 +9,18 @@
     singleReactionEmoji = /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
   }
 
+  const reactionLabels = { heart: "❤️", up: "👍", down: "👎", laugh: "HAHA" };
+  function reactionContext(message) {
+    const value = message.bubbleReaction;
+    const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
+    if (typeof emoji !== "string" || (emoji !== "HAHA" && !singleReactionEmoji.test(emoji))) return "";
+    const source = message.bubbleReactionSource;
+    if (source?.role === "user") return "[User 对此消息贴了 " + emoji + "]";
+    if (source?.role !== "assistant") return "[此消息贴图：" + emoji + "]";
+    const name = String(source.name || "").replace(/[\r\n\[\]]/g, "").trim();
+    return "[Char" + (name ? "(" + name + ")" : "") + " 对此消息贴了 " + emoji + "]";
+  }
+
   function reactionPrompt(group) {
     return '根据你的人设、当下情绪与聊天语境，自然决定是否给自己或对方的消息贴上 Emoji 回应。贴图属于偶尔使用的互动方式，无需每轮使用，避免频繁或刻意贴图。' +
       '\n贴图时在 chat_json 数组中加入 {"type":"react","target":1,"emoji":"❤️"' +
@@ -32,17 +44,22 @@
 
   async function applyChatReaction(friend, action, active) {
     if (!friend || !active() || friend.blockState?.userBlocksChar) return false;
+    const source = { role: "assistant" };
     if (friend.type === "group") {
       if (!action.speaker && !action.speakerMemberId) return false;
       await window.imApp.reconcileGroupMutes?.(friend);
       const speaker = window.imChat.normalizeGroupSpeaker(friend, action.speaker, action.speakerMemberId || null);
       if (!speaker || window.imApp.isGroupMemberMuted?.(friend, speaker.id)) return false;
+      source.name = speaker.nickname || speaker.realName || action.speaker || "";
     }
     const { id, value } = action;
     const saved = await window.imApp.updateFriendMessage(friend.id, message =>
       String(message?.id) === id && active() && ["user", "assistant"].includes(message.role) &&
       !["system_notice", "action_narration", "unblock_request", "group_unmute_request", "memory_request"].includes(message.type),
-      message => { message.bubbleReaction = value; }, { silent: true });
+      message => {
+        message.bubbleReaction = value;
+        message.bubbleReactionSource = source;
+      }, { silent: true });
     if (!saved) return false;
     const list = document.getElementById("chat-interface-" + friend.id)?.querySelector(".ins-chat-messages");
     const row = list?.querySelector('.chat-row[data-message-id="' + CSS.escape(id) + '"]');
@@ -6888,6 +6905,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       if (window.imApp.buildApiContextMessages) {
         const localValue3603 = {};
         localValue3603.userName = localValue3179, localValue3603.includeTime = localValue3085, localValue3603.includeContextMetadata = true;
+        if (["char", "group"].includes(localValue2768.type)) localValue3603.formatReaction = reactionContext;
         const localValue3604 = window.imApp.buildApiContextMessages(localValue2768, localValue3603);
         if (Array.isArray(localValue3604) && localValue2.FroVU(localValue3604.length, 0)) {
           const localValue3605 = localValue3604.map(localValue3607 => {
