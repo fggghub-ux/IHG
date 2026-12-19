@@ -261,7 +261,7 @@
           silent: apk119Value93.silent
         });
         if (apk119Value95) return true;
-        return window.showBannerNotification?.(apk119Value84.friend || {}, apk119Value87, {
+        return !apk119Value84.bannerShown && window.showBannerNotification?.(apk119Value84.friend || {}, apk119Value87, {
           force: true
         }), false;
       }
@@ -277,7 +277,7 @@
         window.focus(), apk119Value94.close();
       }, true;
     } catch (apk119Value98) {
-      return console.warn("[system_notifications] Failed to show notification:", apk119Value98), apk119Value8() && window.showBannerNotification?.(apk119Value84.friend || {}, apk119Value87, {
+      return console.warn("[system_notifications] Failed to show notification:", apk119Value98), apk119Value8() && !apk119Value84.bannerShown && window.showBannerNotification?.(apk119Value84.friend || {}, apk119Value87, {
         force: true
       }), false;
     }
@@ -303,6 +303,18 @@
     clearCustomSound: apk119Value21,
     playNotificationSound: apk119Value25,
     stopNotificationSound: apk119Value24,
+    notifyCalendar(title, body, tag, avatarUrl) {
+      const settings = apk119Value18();
+      if (!settings.enabled) return false;
+      const icon = { nickname: title, avatarUrl };
+      const bannerShown = !document.hidden && window.showBannerNotification?.(icon, body);
+      if (settings.permission === "granted") {
+        void apk119Value29({ friend: icon, bannerShown }, settings, title, body, tag, { app: "calendar" });
+      } else if (settings.hasCustomSound) {
+        void apk119Value25();
+      }
+      return true;
+    },
     notifyIncomingMessage: apk119Value30
   }, window.addEventListener("u2-storage-ready", apk119Value17, {
     once: true

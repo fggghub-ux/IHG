@@ -4518,6 +4518,7 @@
         },
         entries: []
       },
+      calendar: {schemaVersion: 1, fired: {}},
       travel: {schemaVersion: 1, trips: [], templates: [], boundWorldBookIds: []},
       treasure: {
         schemaVersion: 1,
@@ -4610,6 +4611,7 @@
         ...scopeValue1558.diary,
         ...(scopeValue1559.diary && typeof scopeValue1559.diary === "object" ? scopeValue1559.diary : {})
       },
+      calendar: { ...scopeValue1558.calendar, ...scopeValue1559.calendar },
       travel: {
         ...scopeValue1558.travel,
         ...(scopeValue1559.travel && typeof scopeValue1559.travel === "object" ? scopeValue1559.travel : {})
@@ -4761,6 +4763,10 @@
         imessageChatCssEnabled: false,
         imessageChatCss: "",
         apps: [{
+          id: "app-icon-calendar",
+          name: "Calendar",
+          icon: null
+        }, {
           id: "app-icon-1",
           name: "Pay",
           icon: null
@@ -6541,6 +6547,10 @@
     name: "Cphone",
     metaPrefixes: ["cphone:"]
   }, {
+    id: "calendar",
+    name: "Calendar",
+    domains: ["calendar"]
+  }, {
     id: "travel",
     name: "Travel",
     domains: ["travel"]
@@ -6925,7 +6935,7 @@
     for (const newScope2439 of [scopeValue9.imFriends, scopeValue9.imMessages, scopeValue9.imMomentMessages, scopeValue9.appDomains, scopeValue9.storageCheckpoints]) {
       for (const newScope2440 of newScope2426[newScope2439] || []) {
         if (newScope2439 === scopeValue9.appDomains && !["imessage", "call"].includes(newScope2440.name)) continue;
-        if (newScope2439 === scopeValue9.storageCheckpoints && ["domain:treasure", "domain:travel"].includes(newScope2440.id)) continue;
+        if (newScope2439 === scopeValue9.storageCheckpoints && ["domain:treasure", "domain:travel", "domain:calendar"].includes(newScope2440.id)) continue;
         const newScope2441 = scopeValue47(newScope2440);
         if (newScope321(newScope2441, newScope2427)) newScope2428.push({
           name: newScope2439,

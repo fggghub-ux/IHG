@@ -1494,6 +1494,10 @@
                         </div>
                     </div>
 
+                        <div class="app-item" id="app-calendar-btn" onclick="window.calendarApp.open()">
+                            <div class="app-icon icon-placeholder" id="app-icon-calendar"></div>
+                            <span class="app-name">Calendar</span>
+                        </div>
                         <!-- Apps and Pet Widget (Bottom) -->
                         <div
                             class="app-item"
@@ -2631,6 +2635,7 @@
                 </div>
             </div>
 
+            <div class="app-view" id="calendar-view" role="application" aria-label="Calendar" aria-hidden="true" inert style="padding-top:0;background:white"></div>
             <div class="app-view travel-view" id="travel-view" role="application" aria-label="Travel" aria-hidden="true" inert></div>
             <div class="app-view treasure-view" id="treasure-view" role="application" aria-label="Treasure" aria-hidden="true" inert>
                 <header class="treasure-topbar">
@@ -21522,13 +21527,13 @@
         <script src="js/ios_backup.js?v=20261217-9"></script>
         <script src="js/vendor/native_bridge.js?v=20261217-9"></script>
         <script src="js/ios_navigation.js?v=20261217-9"></script>
-        <script id="app-storage-loader" src="js/storage/app_storage.js?v=20261217-11"></script>
+        <script id="app-storage-loader" src="js/storage/app_storage.js?v=20261219-cal1"></script>
         <script>window.u2StartupLock?.restoreWallpaperPhoto();</script>
         <script src="js/storage/imessage_storage.js?v=20261217-9"></script>
         <script src="js/gallery_data.js?v=20261217-9"></script>
         <script src="storage.js?v=20261217-9"></script>
         <script src="js/lazy_vendor_loader.js?v=20261217-9"></script>
-        <script src="js/app_state_bridge.js?v=20261217-9"></script>
+        <script src="js/app_state_bridge.js?v=20261219-cal1"></script>
         <script src="js/cycle_data.js?v=20261217-9"></script>
         <script src="js/api_console.js?v=20261217-9"></script>
         <script src="js/api_stream_transport.js?v=20261217-9"></script>
@@ -21544,7 +21549,7 @@
         <script src="js/ipad_scroll.js?v=20261217-9"></script>
         <script src="js/mobile_input_compat.js?v=20261217-9"></script>
         <script src="js/background_activity.js?v=20261217-9"></script>
-        <script src="js/system_notifications.js?v=20261217-9"></script>
+        <script src="js/system_notifications.js?v=20261219-cal1"></script>
 
         <!-- 引入 iMessage 模块分段代码 -->
         <script src="js/imessage/game.js?v=20261217-9"></script>
@@ -21615,7 +21620,8 @@
         <script src="js/ui_translation.js?v=20261217-9"></script>
         <script src="js/lock_screen_editor.js?v=20261217-9"></script>
         <script src="js/lock_screen_settings.js?v=20261217-9"></script>
-        <script src="js/settings.js?v=20261218-gray1"></script>
+        <script src="js/calendar.js?v=1"></script>
+        <script src="js/settings.js?v=20261219-cal1"></script>
         <script src="js/api_console_view.js?v=20261217-9"></script>
         <script src="js/imessage/official_accounts.js?v=20261217-9"></script>
         <script src="js/vendor/mcp_client_sdk.js?v=20261217-9"></script>
@@ -21657,7 +21663,7 @@
         <script src="js/diary.js?v=20261217-9"></script>
         <script src="js/ao3.js?v=20261217-9"></script>
         <script src="js/treasure.js?v=20261218-blue1"></script>
-<script src="js/home_desktop.js?v=20261219-2"></script>
+<script src="js/home_desktop.js?v=20261219-cal1"></script>
         <script src="js/home_widget_panel_enhance.js?v=20261219-2"></script>
         <!-- 引入主逻辑脚本 -->
         <script src="script.js?v=20261217-9"></script>

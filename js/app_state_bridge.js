@@ -68,6 +68,7 @@
         },
         entries: []
       },
+      calendar: {schemaVersion: 1, fired: {}},
       travel: {schemaVersion: 1, trips: [], templates: [], boundWorldBookIds: []},
       treasure: {
         schemaVersion: 1,
@@ -303,6 +304,7 @@
         ...scopeValue68.diary,
         ...(scopeValue5(scopeValue69.diary) ? scopeValue69.diary : {})
       },
+      calendar: { ...scopeValue68.calendar, ...scopeValue69.calendar },
       travel: {
         ...scopeValue68.travel,
         ...(scopeValue5(scopeValue69.travel) ? scopeValue69.travel : {})
@@ -400,7 +402,7 @@
       const state = scopeValue20;
       const domains = scopeValue19.size > 0 ? [...scopeValue19] : Object.keys(state);
       const revisions = new Map(domains.map(domain => [domain, window.getAppStateRevision(domain)]));
-      await Promise.all(domains.filter(domain => domain !== "treasure" && domain !== "travel").map(async domain => {
+      await Promise.all(domains.filter(domain => domain !== "calendar" && domain !== "treasure" && domain !== "travel").map(async domain => {
         const value = state[domain];
         const delta = domain === "x" ? buildXDelta(persistedXState, value) : null;
         if (delta && window.appStorage.commitXDelta) {
@@ -412,6 +414,7 @@
         if (revisions.get(domain) === window.getAppStateRevision(domain)) scopeValue19.delete(domain);
       }));
       scopeValue19.delete("treasure");
+      scopeValue19.delete("calendar");
       scopeValue19.delete("travel");
       scopeValue18 = scopeValue19.size > 0;
       return true;

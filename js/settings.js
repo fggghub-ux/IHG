@@ -166,6 +166,10 @@
     bgUrl: null,
     uiChineseEnabled: false,
     apps: [{
+      id: "app-icon-calendar",
+      name: "Calendar",
+      icon: null
+    }, {
       id: "app-icon-1",
       name: "Pay",
       icon: null
@@ -4434,6 +4438,10 @@
       const scopeValue1229 = (scopeValue1231, scopeValue1232 = "") => {
         return scopeValue1227.innerHTML = "<i class=\"" + scopeValue1231 + "\" style=\"" + scopeValue1232 + "\"></i>", scopeValue1227.querySelector("i");
       };
+      if (scopeValue1224.id === "app-icon-calendar") {
+        window.calendarApp.drawIcon(scopeValue1227);
+        return;
+      }
       if (scopeValue1224.id === "app-icon-18" && travelGlyph) {
         scopeValue1227.style.background = "#fff";
         scopeValue1227.style.border = "none";

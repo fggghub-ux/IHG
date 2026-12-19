@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 15;
+    const schemaVersion_3 = 16;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -776,10 +776,31 @@
         widgets[id] = findPermanentWidgetPageIndex_2(id);
         pages[0].push(item);
     }
+    function placeCalendar(pages, dock, widgets) {
+        const id = 'app-calendar-btn';
+        if ([...pages.flat(), ...dock].some(item => item.id === id)) return;
+        const app = { kind: 'app', id };
+        const first = pages[0] || [];
+        const fixed = first.filter(item => item.kind === 'widget');
+        const apps = first.filter(item => item.kind === 'app');
+        if (!handleAction_119([...fixed, app], widgets)) {
+            pages.unshift([app]);
+        } else {
+            const layout = [...fixed, app, ...apps];
+            if (!handleAction_119(layout, widgets)) {
+                const displaced = layout.pop();
+                const next = pages.slice(1).find(page => handleAction_119([...page, displaced], widgets));
+                if (next) next.push(displaced);
+                else pages.push([displaced]);
+            }
+            pages[0] = layout;
+        }
+        desktopStateNeedsSave = true;
+    }
     function handleAction_26() {
         const pages_2 = [...document.querySelectorAll('.main-grid')].map((grid) => {
                 return [...grid.children]
-                    .filter((child) => !child.classList.contains('empty-slot'))
+                    .filter((child) => !child.classList.contains('empty-slot') && child.id !== 'app-calendar-btn')
                     .map((child_2) => describeNode(child_2))
                     .filter(Boolean);
             }),
@@ -813,6 +834,7 @@
             handleAction_42(pages_2, widgets_13),
             prependBioPage(pages_2, widgets_13),
             addDefaultDays(pages_2, widgets_13),
+            placeCalendar(pages_2, dock_2, widgets_13),
             {
                 schemaVersion: schemaVersion_3,
                 pages: pages_2,
@@ -990,6 +1012,7 @@
             addDefaultDays(pages, widgets_3);
             desktopStateNeedsSave = true;
         }
+        if (value_169 && Number(safe.schemaVersion || 0) < 16) placeCalendar(pages, dock_3, widgets_3);
         return {
             schemaVersion: schemaVersion_3,
             pages: pages.map((page) => handleAction_29(page, widgets_3)),
