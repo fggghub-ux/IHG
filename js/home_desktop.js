@@ -2,7 +2,7 @@
     const PAGE_EDGE_PX = 44;
     const count_2 = 24;
     const DOCK_CAPACITY = 4;
-    const schemaVersion_3 = 16;
+    const schemaVersion_3 = 17;
     const count_5 = 1;
     const count_6 = 450;
     const count_7 = window.matchMedia('(pointer: coarse)').matches ? 12 : 8;
@@ -797,10 +797,28 @@
         }
         desktopStateNeedsSave = true;
     }
+    function moveDefaultDiary(pages, widgets) {
+        const source = pages[3];
+        const diary = source?.find(item => item.id === 'app-diary-btn');
+        if (!diary || (diary.position && (diary.position.row !== 4 || diary.position.col !== 0))) return;
+        const first = handleAction_29(pages[0], widgets);
+        const calendar = first.find(item => item.id === 'app-calendar-btn');
+        if (!calendar || calendar.position.row !== 4 || calendar.position.col !== 0) return;
+        const position = { row: 4, col: 1 };
+        const grid = handleAction_120();
+        for (const item of first) {
+            const span = handleAction_121(item, widgets);
+            handleAction_125(grid, item.position.row, item.position.col, span.rows, span.cols);
+        }
+        if (grid[position.row][position.col]) return;
+        source.splice(source.indexOf(diary), 1);
+        pages[0].push({ ...diary, position });
+        desktopStateNeedsSave = true;
+    }
     function handleAction_26() {
         const pages_2 = [...document.querySelectorAll('.main-grid')].map((grid) => {
                 return [...grid.children]
-                    .filter((child) => !child.classList.contains('empty-slot') && child.id !== 'app-calendar-btn')
+                    .filter((child) => !child.classList.contains('empty-slot') && child.id !== 'app-calendar-btn' && child.id !== 'app-diary-btn')
                     .map((child_2) => describeNode(child_2))
                     .filter(Boolean);
             }),
@@ -835,6 +853,7 @@
             prependBioPage(pages_2, widgets_13),
             addDefaultDays(pages_2, widgets_13),
             placeCalendar(pages_2, dock_2, widgets_13),
+            pages_2[0].push({ kind: 'app', id: 'app-diary-btn', position: { row: 4, col: 1 } }),
             {
                 schemaVersion: schemaVersion_3,
                 pages: pages_2,
@@ -1013,6 +1032,7 @@
             desktopStateNeedsSave = true;
         }
         if (value_169 && Number(safe.schemaVersion || 0) < 16) placeCalendar(pages, dock_3, widgets_3);
+        if (value_169 && Number(safe.schemaVersion || 0) < 17) moveDefaultDiary(pages, widgets_3);
         return {
             schemaVersion: schemaVersion_3,
             pages: pages.map((page) => handleAction_29(page, widgets_3)),

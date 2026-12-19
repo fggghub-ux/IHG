@@ -47,7 +47,7 @@
             if (!shadow.firstChild) {
                 const sheet = document.createElement('link');
                 sheet.rel = 'stylesheet';
-                sheet.href = 'css/calendar.css?v=1';
+                sheet.href = 'css/calendar.css?v=2';
                 const ready = new Promise((resolve,reject) => {
                     sheet.onload = resolve;
                     sheet.onerror = () => { shadow.replaceChildren(); reject(new Error('Calendar styles unavailable')); };

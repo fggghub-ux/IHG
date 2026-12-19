@@ -1168,3 +1168,8 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='
 @media (max-width: 374px) {
     .cal2 .year-day {font-size:clamp(9px,2.8vw,10.5px);}
 }
+
+/* Override the inline overscroll shorthand only on detected iPad scrollports. */
+.app-ipad-scrollport {
+    overscroll-behavior-y: none !important;
+}

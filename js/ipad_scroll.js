@@ -1,7 +1,10 @@
 (function () {
     if (!document.documentElement.classList.contains('app-ipad-layout')) return;
 
-    function scrollports(target) {
+    function scrollports(event) {
+        const target = event.target?.id === 'calendar-view'
+            ? event.composedPath()[0]
+            : event.target;
         for (let node = target?.nodeType === 1 ? target : target?.parentElement;
             node && node !== document.body && node !== document.documentElement;
             node = node.parentElement) {
@@ -12,10 +15,10 @@
     }
     document.addEventListener('touchstart', (event) => {
         if (event.touches.length !== 1) return;
-        scrollports(event.target);
+        scrollports(event);
     }, { passive: true, capture: true });
     // Apply the same CSS boundary rule before an iPad trackpad starts scrolling.
     document.addEventListener('wheel', (event) => {
-        scrollports(event.target);
+        scrollports(event);
     }, { passive: true, capture: true });
 })();
