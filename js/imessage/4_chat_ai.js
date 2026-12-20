@@ -10,11 +10,17 @@
   }
 
   const reactionLabels = { heart: "❤️", up: "👍", down: "👎", laugh: "HAHA" };
-  function reactionContext(message) {
+  const reactionGuidance = "贴图是无言的触碰。结合当前语境与 User 贴的 Emoji，你可以视自身状态或情绪选择回贴、简短回应或不说话。对 User 对你的消息贴了该 Emoji 的行为作出自然反应。";
+  function reactionEmoji(message) {
     const value = message.bubbleReaction;
     const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
     if (typeof emoji !== "string" || (emoji !== "HAHA" && !singleReactionEmoji.test(emoji))) return "";
-    const guidance = "贴图是无言的触碰。结合当前语境与 User 贴的 Emoji，你可以视自身状态或情绪选择回贴、简短回应或不说话。对 User 对你的消息贴了该 Emoji 的行为作出自然反应。";
+    return emoji;
+  }
+  function reactionContext(message) {
+    const emoji = reactionEmoji(message);
+    if (!emoji) return "";
+    const guidance = reactionGuidance;
     const source = message.bubbleReactionSource;
     if (source?.role === "user") return "[User 对此消息贴了 " + emoji + guidance + "]";
     if (source?.role !== "assistant") return "[此消息贴图：" + emoji + guidance + "]";
@@ -6929,11 +6935,28 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       const localValue3190 = [],
         localValue3191 = [];
       let localValue3192 = null;
+      const reactionTurn = localValue2768.type === "char" && !localValue3079 && !localValue2771.userPhoneAuto && !localValue2771.awayReturn
+        ? localValue2768.reactionTurn || {} : null;
+      const reactionSince = reactionTurn?.through || 0;
+      const newReactions = reactionTurn ? new Map() : null;
       localValue3118 && localValue2.FcvgZ(localValue2768.type, "group") && localValue3161("data", localValue3118);
       if (window.imApp.buildApiContextMessages) {
         const localValue3603 = {};
         localValue3603.userName = localValue3179, localValue3603.includeTime = localValue3085, localValue3603.includeContextMetadata = true;
-        if (["char", "group"].includes(localValue2768.type)) localValue3603.formatReaction = reactionContext;
+        if (reactionTurn) {
+          localValue3603.formatReaction = message => {
+            const source = message.bubbleReactionSource;
+            if (message.id && source?.role === "user" && source.at &&
+                ["assistant", "user"].includes(message.role) && message.type !== "system_notice") {
+              const emoji = reactionEmoji(message);
+              if (!emoji) return "";
+              if (source.at <= reactionSince) return "[User 对此消息贴了 " + emoji + "]";
+              newReactions.set(String(message.id), { at: source.at, emoji });
+              return "";
+            }
+            return reactionContext(message);
+          };
+        } else if (["char", "group"].includes(localValue2768.type)) localValue3603.formatReaction = reactionContext;
         const localValue3604 = window.imApp.buildApiContextMessages(localValue2768, localValue3603);
         if (Array.isArray(localValue3604) && localValue2.FroVU(localValue3604.length, 0)) {
           const localValue3605 = localValue3604.map(localValue3607 => {
@@ -6970,11 +6993,14 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       await localValue53();
       if (!localValue2792()) return;
       const reactionTargets = new Map();
+      const currentReactions = [];
       const allowReactions = ["char", "group"].includes(localValue2768.type) && !localValue3079 && !localValue2771.userPhoneAuto;
       localValue3191.forEach(localValue3617 => {
         if (allowReactions && localValue3617._contextTraceMessageId && !localValue3617._contextTraceMessageId.startsWith("pat-") && ["user", "assistant"].includes(localValue3617.role)) {
           const number = reactionTargets.size + 1;
           reactionTargets.set(number, localValue3617._contextTraceMessageId);
+          const pending = newReactions?.get(localValue3617._contextTraceMessageId);
+          if (pending) currentReactions.push({ number, ...pending });
           localValue3617.content = "[#" + number + "] " + localValue3617.content;
         }
         delete localValue3617._contextTraceMessageId, delete localValue3617._contextTraceTimestamp;
@@ -7021,6 +7047,12 @@ Clear-headed / restrained: Can participate in social situations and develop rela
             }
           }
         }
+      }
+      if (currentReactions.length) {
+        currentReactions.sort((a, b) => a.at - b.at);
+        const input = currentReactions.map(({ number, emoji }) => "[User 对 [#" + number + "] 消息贴了 " + emoji + "]").join("\n") + "\n" + reactionGuidance;
+        if (localValue3197 === localValue3194) localValue3197.content += "\n" + input;
+        else localValue3197 = { role: "user", content: input };
       }
       localValue3169 && localValue3161("runtime", localValue2771.source === "left_group_continue" ? "This turn was triggered by Continue Story while User is outside the group. Let members keep chatting without User participating or knowing they are observed." : "User has left the group. Do not treat User as an online participant in later replies.");
       localValue2.SvVnO(localValue2768.type, "char") && window.imChat.awayActivity && localValue3161("runtime", window.imChat.awayActivity.prompt(localValue2768, Date.now(), !!localValue2771.awayReturn));
@@ -9051,6 +9083,12 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       localValue3278.silent = true, await localValue70(localValue3276.id || localValue2768.id, localValue3278);
       const localValue3279 = (localValue5(localValue2768.id)?.["messages"] || []).filter(localValue4143 => localValue4143.role === "assistant" && localValue4143.type !== "system_notice" && localValue4143.deliveryStatus !== "blocked" && String(localValue4143.apiRunId) === String(localValue2788));
       localValue2.ZJdoR(localValue2768.type, "char") && localValue3214?.["action"] && localValue3279.length && localValue2792() && (await window.imChat.awayActivity.apply(localValue2768.id, localValue3214.action, localValue2788), localValue3276 = localValue5(localValue2768.id) || localValue3276);
+      if (currentReactions.length && (reacted || localValue3279.length) && localValue2792()) {
+        const through = currentReactions[currentReactions.length - 1].at;
+        await window.imApp.commitScopedFriendChange(localValue3276, friend => {
+          friend.reactionTurn = { through, previous: reactionSince, runId: localValue2788 };
+        }, { metaOnly: true, silent: true });
+      }
       window.imChat?.["maybeAutoSummarize"] && void window.imChat.maybeAutoSummarize(localValue3276.id || localValue2768.id);
       if (localValue2770) localValue2770.style.opacity = "1";
       return window.imApp.updateChatsView && (!window.imData.currentActiveFriend || String(window.imData.currentActiveFriend.id) !== String(localValue3276.id)) && window.imApp.updateChatsView(), {
@@ -9151,6 +9189,9 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         if (localValue4166) localValue26(localValue4198, localValue4166);else {
           if (typeof localValue4168 === "string") localValue4198.relationship = localValue4168;
           if (localValue4169) localValue4198.awayActivity = localValue23(localValue4169.awayActivityBefore);
+        }
+        if (localValue4198.type === "char" && localValue4198.reactionTurn?.runId === localValue4162) {
+          localValue4198.reactionTurn = { through: localValue4198.reactionTurn.previous };
         }
         window.imApp.restoreGroupManagementRun?.(localValue4198, localValue4167);
         const localValue4199 = localValue4167.find(localValue4200 => localValue4200.type === "group_announcement");

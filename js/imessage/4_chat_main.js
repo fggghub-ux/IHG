@@ -363,7 +363,9 @@
             const saved = await window.imApp.updateFriendMessage(friend.id, ref, target => {
                 if (value) {
                     target.bubbleReaction = value;
-                    target.bubbleReactionSource = { role: 'user' };
+                    target.bubbleReactionSource = friend.type === 'char'
+                        ? { role: 'user', at: Date.now() }
+                        : { role: 'user' };
                 } else {
                     delete target.bubbleReaction;
                     delete target.bubbleReactionSource;

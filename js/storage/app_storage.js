@@ -2647,6 +2647,8 @@
       type: scopeValue1107.type || "text",
       ...scopeValue170(scopeValue1107),
       ...(typeof scopeValue1107.bubbleReaction === "string" && scopeValue1107.bubbleReaction ? { bubbleReaction: scopeValue1107.bubbleReaction } : {}),
+      ...(scopeValue1107.bubbleReaction && scopeValue1107.bubbleReactionSource?.role === "user" && Number.isFinite(scopeValue1107.bubbleReactionSource.at)
+        ? { bubbleReactionSource: { role: "user", at: scopeValue1107.bubbleReactionSource.at } } : {}),
       ...(scopeValue1107.type === "location" ? {
         locationName: String(scopeValue1107.locationName || scopeValue1107.name || "").slice(0, 80),
         locationAddress: String(scopeValue1107.locationAddress || scopeValue1107.address || "").slice(0, 160),
@@ -2879,6 +2881,8 @@
       type: scopeValue1137.type,
       ...scopeValue170(scopeValue1137),
       ...(typeof scopeValue1137.bubbleReaction === "string" && scopeValue1137.bubbleReaction ? { bubbleReaction: scopeValue1137.bubbleReaction } : {}),
+      ...(scopeValue1137.bubbleReaction && scopeValue1137.bubbleReactionSource?.role === "user" && Number.isFinite(scopeValue1137.bubbleReactionSource.at)
+        ? { bubbleReactionSource: { role: "user", at: scopeValue1137.bubbleReactionSource.at } } : {}),
       ...(scopeValue1137.type === "location" ? {
         locationName: String(scopeValue1137.locationName || ""),
         locationAddress: String(scopeValue1137.locationAddress || ""),
