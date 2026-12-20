@@ -2889,7 +2889,7 @@
 .netflix-hub-actions button.is-primary {
     grid-column: 1 / -1;
     min-height: 96px;
-    background: var(--nf-red);
+    background: linear-gradient(110deg, rgba(229, 9, 20, 0.91), rgba(168, 7, 16, 0.91));
 }
 
 .netflix-hub-actions button > i {
