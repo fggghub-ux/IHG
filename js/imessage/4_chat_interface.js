@@ -106,6 +106,8 @@
         if (count_2) count_2.textContent = '已选择 ' + selectedCount + ' 条';
         const batchTreasureButton = activePage.querySelector('.batch-treasure-btn');
         if (batchTreasureButton) { batchTreasureButton.disabled = selectedCount === 0; batchTreasureButton.style.opacity = selectedCount ? '1' : '0.4'; }
+        const shotButton = activePage.querySelector('.batch-shot-btn');
+        if (shotButton) shotButton.disabled = !selectedCount;
         const batchDeleteBtnElement = activePage.querySelector('.batch-delete-btn'),
             batchForwardBtnElement = activePage.querySelector('.batch-forward-btn');
         batchForwardBtnElement &&
@@ -915,6 +917,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         <div class="chat-batch-actions">
                             <button type="button" class="batch-forward-btn" aria-label="转发" title="转发"><i class="fas fa-share" aria-hidden="true"></i></button>
                             <button type="button" class="batch-treasure-btn" aria-label="收藏到 Treasure" title="收藏到 Treasure"><i class="far fa-bookmark" aria-hidden="true"></i></button>
+                            ${isCharChat ? '<button type="button" class="batch-shot-btn" aria-label="截图" title="截图" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h3L9 3.5h6l2.5 3h3a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-17a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.3"/></svg></button>' : ''}
                             <button type="button" class="batch-delete-btn" aria-label="删除" title="删除"><i class="far fa-trash-can" aria-hidden="true"></i></button>
                         </div>
                     </div>
@@ -1020,6 +1023,17 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                 cancelBatchBtn.addEventListener('click', () => {
                     exitBatchSelectMode_3();
                 });
+            page_9.querySelector('.batch-shot-btn')?.addEventListener('click', async () => {
+                try {
+                    const { openChatShot } = await import('./chat_shot.js');
+                    if (!page_9.classList.contains('batch-selection-active') ||
+                        String(window.imData.batchSelectionFriendId) !== String(friend_6.id)) return;
+                    const friend = window.imApp.getFriendById?.(friend_6.id) || friend_6;
+                    openChatShot(page_9, friend, ensureBatchSelectionMap());
+                } catch (error) {
+                    window.showToast?.(error.message || '截图加载失败');
+                }
+            });
             const batchTreasureButton = page_9.querySelector('.batch-treasure-btn');
             batchTreasureButton?.addEventListener('click', async () => {
                 if (batchTreasureButton.disabled || String(window.imData.batchSelectionFriendId || '') !== String(friend_6.id)) return;
