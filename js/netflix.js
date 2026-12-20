@@ -6,6 +6,7 @@ class NetflixApp {
         this.isOpen = false;
         this.activeTab = 'home';
         this.setupDraft = null;
+        this.draftDirty = false;
         this.availableCharacters = [];
         this.isBusy = false;
         this.isSearchBusy = false;
@@ -245,6 +246,7 @@ class NetflixApp {
             if (typeof window.setAppState === 'function')
                 window.setAppState('netflix', this.state, {
                     silent: true,
+                    returnState: false,
                 });
             else
                 window.appStorage?.commitDomain &&
@@ -252,8 +254,13 @@ class NetflixApp {
                         critical: true,
                         reason: 'netflix-visual-novel',
                     }));
-            if (options_2.flush && typeof window.saveGlobalData === 'function')
-                await window.saveGlobalData();
+            if (options_2.flush && typeof window.saveGlobalData === 'function') {
+                const saved = await window.saveGlobalData();
+                if (options_2.draft && saved === false) {
+                    this.toast('开局草稿写入失败，请稍后重试');
+                    return false;
+                }
+            }
             return true;
         } catch (error_3) {
             return (
@@ -470,6 +477,7 @@ class NetflixApp {
             this.handleMapPointerUp(value_47),
         );
         window.addEventListener('pagehide', () => {
+            this.saveDraft();
             if (this.state.activeRun && !this.isBusy) this.updateAutoSave(false);
         });
     }
@@ -565,6 +573,9 @@ class NetflixApp {
         const run_2 = this.getEditableSetup();
         if (!run_2) return;
         const field = event_8.target.dataset.setupField;
+        if (this.hubDraftOpen && event_8.target.matches(
+            '[data-setup-field], [data-attribute-field], [data-cast-field], [data-worldbook-content]',
+        )) this.draftDirty = true;
         if (field) run_2[field] = event_8.target.value;
         const worldbookContent_52 = event_8.target.dataset.worldbookContent;
         if (worldbookContent_52) {
@@ -655,8 +666,22 @@ class NetflixApp {
             activeRun_76.setup
         );
     }
+    ['saveDraft']() {
+        if (!this.hubDraftOpen || !this.draftDirty || !this.setupDraft) return;
+        const draft = this.setupDraft;
+        this.state.setupDrafts[draft.sourceId] = this.core.clone(draft);
+        this.draftDirty = false;
+        return this.saveState({ flush: true, draft: true }).then((saved) => {
+            if (!saved && this.setupDraft === draft) this.draftDirty = true;
+            return saved;
+        });
+    }
     ['persistLiveSetup']() {
-        if (this.hubDraftOpen || !this.state.activeRun) return;
+        if (this.hubDraftOpen) {
+            this.draftDirty = true;
+            return;
+        }
+        if (!this.state.activeRun) return;
         const pendingRun = this.state.activeRun;
         pendingRun.cast = this.core.normalizeCast(pendingRun.setup.cast);
         pendingRun.attributes = this.core.normalizeAttributes(
@@ -841,7 +866,7 @@ class NetflixApp {
                 '确定从片库删除《' +
                     value_105.title +
                     `》吗？
-存档和已解锁结局会保留。`,
+开局草稿将一并删除，存档和已解锁结局会保留。`,
             )
         )
             return;
@@ -858,6 +883,8 @@ class NetflixApp {
             {},
         );
         this.state.homeCatalog = catalog_3;
+        delete this.state.setupDrafts[id_6];
+        this.draftDirty = false;
         await this.saveState({
             flush: true,
         });
@@ -995,7 +1022,10 @@ class NetflixApp {
     }
     ['openSetup'](item_6) {
         if (!item_6) return;
-        this.setupDraft = this.createSetupDraft(item_6);
+        this.saveDraft();
+        const saved = this.state.setupDrafts[item_6.id];
+        this.setupDraft = saved ? this.core.clone(saved) : this.createSetupDraft(item_6);
+        this.draftDirty = false;
         this.hubDraftOpen = true;
         this.hubOpen = true;
         this.setupView.classList.remove('is-active');
@@ -1296,7 +1326,8 @@ class NetflixApp {
         if (this.hubOpen) this.renderGameHub();
     }
     ['closeInfo']() {
-        if (['故事', '关系', '属性'].includes(this.infoTitle.textContent)) this.persistLiveSetup();
+        if (this.hubDraftOpen) this.saveDraft();
+        else if (['故事', '关系', '属性'].includes(this.infoTitle.textContent)) this.persistLiveSetup();
         this.closeSheet(this.infoSheet);
         if (this.hubOpen) this.renderGameHub();
     }
@@ -1368,6 +1399,7 @@ class NetflixApp {
         }
         if (this.state.saveSlots.auto && !window.confirm('开始新游戏会覆盖当前自动档，是否继续？'))
             return;
+        this.saveDraft();
         this.closeSheet(this.infoSheet);
         const pendingRun_2 = this.createRunFromDraft();
         this.pendingRunPreview = pendingRun_2;
@@ -2403,7 +2435,7 @@ class NetflixApp {
     }
     ['renderDeleteStoryButton'](value_291) {
         if (!value_291 || !this.findCatalogItem(value_291)) return '';
-        return '<section class="netflix-hub-delete-section"><button type="button" data-action="delete-title"><i class="fas fa-trash-alt"></i> Delete Story</button><p>存档和已解锁结局会保留。</p></section>';
+        return '<section class="netflix-hub-delete-section"><button type="button" data-action="delete-title"><i class="fas fa-trash-alt"></i> Delete Story</button><p>开局草稿将一并删除，存档和已解锁结局会保留。</p></section>';
     }
     async ['saveHubBackground']() {
         const map_2 = this.hubDraftOpen ? this.setupDraft : this.state.activeRun;
@@ -2421,8 +2453,9 @@ class NetflixApp {
             return this.toast('请输入有效的 HTTP/HTTPS 图片 URL');
         map_2.homeBackgroundUrl = value_294.href;
         if (this.hubDraftOpen) {
+            this.draftDirty = true;
             this.renderGameHub();
-            this.toast('主界面背景已设置，开始剧情后会随故事保存');
+            if (await this.saveDraft()) this.toast('主界面背景已保存');
             return;
         }
         const value_295 = await this.updateAutoSave(true);
@@ -2435,9 +2468,10 @@ class NetflixApp {
         if (!map_3 || this.isBusy) return;
         map_3.homeBackgroundUrl = '';
         if (this.hubDraftOpen) {
+            this.draftDirty = true;
             this.showGameSettings();
             this.renderGameHub();
-            this.toast('已恢复故事封面');
+            if (await this.saveDraft()) this.toast('已恢复故事封面');
             return;
         }
         const value_298 = await this.updateAutoSave(true);
@@ -3763,6 +3797,7 @@ class NetflixApp {
             !window.confirm('读取“' + snapshot_4.title + '”？当前进度会由自动档保存后切换。')
         )
             return;
+        this.saveDraft();
         if (this.state.activeRun) await this.updateAutoSave(true);
         this.state.activeRun = this.core.clone(snapshot_4.run);
         this.state.saveSlots.auto = this.createSnapshot(this.state.activeRun);
@@ -4045,6 +4080,7 @@ class NetflixApp {
     }
     ['returnToNetflix']() {
         if (this.isBusy) return;
+        this.saveDraft();
         if (this.state.activeRun) this.updateAutoSave(true);
         this.closeSheet(this.menuSheet);
         this.closeSheet(this.saveSheet);
@@ -4160,6 +4196,7 @@ class NetflixApp {
     }
     ['close']() {
         if (this.isBusy) return this.toast('剧情生成中，请稍候');
+        this.saveDraft();
         if (this.state.activeRun) this.updateAutoSave(true);
         this.isOpen = false;
         this.view.classList.remove('active');

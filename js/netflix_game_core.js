@@ -1072,6 +1072,7 @@
         return {
             schemaVersion: SCHEMA_VERSION_2,
             homeCatalog: value_274 && typeof value_274 === 'object' ? clone_3(value_274) : null,
+            setupDrafts: Object.create(null),
             activeRun: null,
             saveSlots: createEmptySaveSlots_2(),
             mediaLibrary: {},
@@ -1088,6 +1089,10 @@
             migrated_2 = version !== SCHEMA_VERSION_2,
             defaults_3 = createDefaultState_2(source_7.homeCatalog || fallbackHomeCatalog),
             value_281 = version >= 2;
+        for (const [id, draft] of Object.entries(source_7.setupDrafts || {})) {
+            if (draft?.sourceId === id && Array.isArray(draft.cast) && Array.isArray(draft.attributes))
+                defaults_3.setupDrafts[id] = clone_3(draft);
+        }
         return {
             state: {
                 ...defaults_3,
