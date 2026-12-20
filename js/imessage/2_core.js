@@ -2445,6 +2445,11 @@ window.imApp.formatSystemNoticeForApiContext = function (chatCoreScopeValue676, 
   if (chatCoreScopeValue679 === "offline_meeting_active") return "";
   if (chatCoreScopeValue679 === "group_private_to_user") return "[系统事件：有群成员向 User 发送了私信。其他群成员默认不知道私信内容。]";
   if (chatCoreScopeValue679 === "group_friend_private_chat") return "[系统事件：有群成员与自己的好友进行了私聊。私聊内容只属于该成员，其他群成员默认不知道。]";
+  if (chatCoreScopeValue679 === "pat" || chatCoreScopeValue679 === "pat_change") {
+    if (!window.imPat.enabled(chatCoreScopeValue677)) return "";
+    if (chatCoreScopeValue679 === "pat_change") return "[系统事件：" + chatCoreScopeValue678.content + "]";
+    return "[拍一拍：" + window.imPat.describe(chatCoreScopeValue677, chatCoreScopeValue678.payload, true) + "]";
+  }
   if (chatCoreScopeValue679 === "message_recalled") {
     if (chatCoreScopeValue678.actorRole === "user") {
       const recalledMessage = chatCoreScopeValue678.payload?.recalledMessage;
@@ -2562,7 +2567,7 @@ window.imApp.formatMessageForApiContext = function (chatCoreScopeValue705, chatC
     };
   }
   if (chatCoreScopeValue709.type === "system_notice") return {
-    role: "system",
+    role: chatCoreScopeValue709.noticeKind === "pat" ? chatCoreScopeValue709.actorRole : "system",
     content: window.imApp.formatSystemNoticeForApiContext(chatCoreScopeValue709, chatCoreScopeValue706)
   };
   if (chatCoreScopeValue709.type === "chat_record_forward") chatCoreScopeValue711 = window.imApp.formatChatRecordForwardForApiContext ? window.imApp.formatChatRecordForwardForApiContext(chatCoreScopeValue709) : "[User 转发了一份聊天记录]";else {

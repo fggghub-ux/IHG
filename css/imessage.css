@@ -21775,7 +21775,7 @@ dialog.im-emoji-dialog {
     text-overflow: ellipsis;
 }
 
-#chat-avatar-options {
+#chat-avatar-options, #chat-pat-options {
     display: flex;
     align-items: center;
     min-height: 31px;
@@ -21786,7 +21786,7 @@ dialog.im-emoji-dialog {
     font-size: 16px;
     cursor: pointer;
 }
-#chat-avatar-options span { padding-right: 5px; }
+#chat-avatar-options span, #chat-pat-options span { padding-right: 5px; }
 #chat-avatar-sheet { z-index: 501; }
 #chat-avatar-sheet .bottom-sheet {
     width: 100%;
@@ -21977,3 +21977,43 @@ dialog.im-emoji-dialog {
 .af-editor footer { display: flex; gap: 8px; border-top: 1px solid #eee; padding: 8px 16px calc(6px + var(--sab,0px)); }
 .af-editor footer button { flex: 1; border: 1px solid #e5e5e5; border-radius: 12px; height: 58px; }
 .af-editor footer button:last-child { background: #111; color: white; border-color: #111; }
+
+.im-chat-char .pat-enabled :is(.im-message-avatar, .chat-header-avatar) {
+    pointer-events: auto;
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+}
+.im-chat-char .pat-enabled :is(.im-message-avatar, .chat-header-avatar) img {
+    pointer-events: none;
+}
+.im-pat-dialog .im-emoji-header button { display: grid; place-items: center; }
+.im-pat-dialog section {
+    margin-top: 14px;
+    padding: 15px;
+    border: 1px solid #e5e5ea;
+    border-radius: 20px;
+}
+.im-pat-dialog h3 { margin: 0; font-size: 14px; color: #85858b; font-weight: 550; }
+.im-pat-dialog output {
+    display: block;
+    width: fit-content;
+    margin: 12px auto;
+    padding: 8px 12px;
+    background: #f5f5f7;
+    color: #626267;
+    border-radius: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+.im-pat-dialog .pat-fields {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+    gap: 9px;
+    align-items: center;
+    color: #626267;
+}
+.im-pat-dialog .im-emoji-field { padding: 0 10px; margin: 0; border-radius: 13px; }
+.im-pat-dialog .im-emoji-field input { height: 46px; font-size: 16px; font-weight: 500; }
+.im-pat-dialog .toast-bubble { bottom: 12%; max-width: min(92vw,380px); box-shadow: 0 6px 26px #0002; }

@@ -470,6 +470,7 @@
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
         if (friend?.type === 'group') return;
+        if (friend?.type === 'char') window.imPat.bind(friend, container);
         if ((isTwo && friend.avatarFrames) || container.hasAttribute('data-framed')) {
             window.imAvatarFrames.sync(friend, container);
         }
@@ -1948,12 +1949,15 @@
             window.imChat.scrollToBottom(container_3);
             return row_6;
         }
-        if (noticeKind_2 === 'message_recalled') {
+        const patNotice = noticeKind_2 === 'pat' || noticeKind_2 === 'pat_change';
+        if (noticeKind_2 === 'message_recalled' || patNotice) {
             const isUserRecall = msg_6.actorRole === 'user';
             const actorName_2 = String(
                 msg_6.actorName || friend_11?.nickname || friend_11?.realName || '对方',
             ).trim();
-            const value_300_2 = isUserRecall ? '你撤回了一条消息' : actorName_2 + '撤回了一条消息';
+            const value_300_2 = patNotice
+                ? (noticeKind_2 === 'pat' ? window.imPat.describe(friend_11, msg_6.payload) : msg_6.content)
+                : isUserRecall ? '你撤回了一条消息' : actorName_2 + '撤回了一条消息';
             const recalledContent_2 = !isUserRecall
                 ? String(msg_6.payload?.recalledContent || '').trim()
                 : '';
