@@ -766,8 +766,6 @@ playerBackBtn &&
         if (chatInput && document.activeElement === chatInput) chatInput.blur();
         if (ytScCustomInput && document.activeElement === ytScCustomInput) ytScCustomInput.blur();
         if (ytScInput && document.activeElement === ytScInput) ytScInput.blur();
-        if (typeof window.releaseYtChatKeyboardLock === 'function')
-            window.releaseYtChatKeyboardLock();
         playerView.classList.remove('active');
         playerHistoryRenderToken++;
         playerHistoryRenderActive = false;
@@ -776,7 +774,6 @@ playerBackBtn &&
         playerView.classList.remove('yt-char-live-mode');
         setYtReplayCommentsButtonState(false);
         setYtPlayerDeleteVideoButtonState(false);
-        window.resetYtViewportOffset?.();
         if (chatInterval) clearInterval(chatInterval);
         window.ytLiveTimeouts &&
             (window.ytLiveTimeouts.forEach(clearTimeout), (window.ytLiveTimeouts = []));
@@ -1980,8 +1977,6 @@ function openVideoPlayer(video_5) {
         playerHistoryRenderActive = false;
         pendingPlayerHistoryChunk = null;
         pendingPlayerChatRows = [];
-        if (typeof window.releaseYtChatKeyboardLock === 'function')
-            window.releaseYtChatKeyboardLock(playerView);
         const userLiveView = document.getElementById('yt-user-live-view');
         if (userLiveView) userLiveView.classList.remove('active');
         currentVideoData = video_5;
@@ -3567,8 +3562,6 @@ async function generateLiveSummary() {
         }
         saveYoutubeData();
         if (window.showToast) window.showToast('直播总结生成完毕并已保存');
-        if (typeof window.releaseYtChatKeyboardLock === 'function')
-            window.releaseYtChatKeyboardLock();
         if (playerView) playerView.classList.remove('active');
         if (chatInterval) clearInterval(chatInterval);
         clearCharLiveBubbles();
@@ -3649,22 +3642,6 @@ if (ytPlayerChatContainer) {
             if (chatInput && document.activeElement === chatInput) chatInput.blur();
         });
 }
-chatInput &&
-    (chatInput.addEventListener('focus', () => {
-        if (typeof window.setYtChatKeyboardLock === 'function')
-            window.setYtChatKeyboardLock(playerView, true);
-        else {
-            if (playerView) playerView.classList.add('keyboard-open');
-        }
-    }),
-    chatInput.addEventListener('blur', () => {
-        if (typeof window.setYtChatKeyboardLock === 'function')
-            window.setYtChatKeyboardLock(playerView, false);
-        else {
-            if (playerView) playerView.classList.remove('keyboard-open');
-        }
-        window.resetYtViewportOffset?.();
-    }));
 function syncPlayerChatInputMode(isLive_4) {
     chatInput &&
         ((chatInput.placeholder = isLive_4 ? '发送消息...' : '发表评论...'),
@@ -3695,13 +3672,10 @@ if (chatSend && chatInput) {
         event_494.preventDefault();
         sendAction();
     });
-    window.mobileInputCompat?.register({
+    window.inputActions?.register({
         input: chatInput,
-        root: playerView,
-        scrollContainer: ytPlayerChatContainer,
         onSend: sendAction,
         allowEmpty: true,
-        openClasses: ['keyboard-open', 'yt-chat-keyboard-lock'],
     });
 }
 function findLatestPlayerUserMessage(isLive_6) {
@@ -3886,7 +3860,6 @@ function finishCurrentYtCharLive() {
     playerView?.classList.remove('active', 'yt-char-live-mode');
     ytCharSpeechBubble &&
         ((ytCharSpeechBubble.innerHTML = ''), (ytCharSpeechBubble.style.display = 'none'));
-    if (typeof window.releaseYtChatKeyboardLock === 'function') window.releaseYtChatKeyboardLock();
     currentVideoData = null;
     currentSubChannelData = canonicalChannel_2;
     const channelView = document.getElementById('sub-channel-view');
@@ -3966,7 +3939,7 @@ ytGiftBtn &&
 ytScCloseBtn?.addEventListener('click', () => {
     ytScCustomInput?.blur();
     ytScInput?.blur();
-    ytScSheet?.classList.remove('active', 'keyboard-open');
+    ytScSheet?.classList.remove('active');
 });
 function updateScBtn() {
     applyYtSuperChatTheme(currentScAmount);
@@ -3997,27 +3970,6 @@ ytScCustomInput &&
                 element_531.style.removeProperty('color');
             }),
             updateScBtn());
-    }),
-    ytScCustomInput.addEventListener('focus', () => {
-        if (ytScSheet) ytScSheet.classList.add('keyboard-open');
-    }),
-    ytScCustomInput.addEventListener('blur', () => {
-        if (ytScSheet) ytScSheet.classList.remove('keyboard-open');
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
-    }));
-ytScInput &&
-    (ytScInput.addEventListener('focus', () => {
-        if (ytScSheet) ytScSheet.classList.add('keyboard-open');
-    }),
-    ytScInput.addEventListener('blur', () => {
-        if (ytScSheet) ytScSheet.classList.remove('keyboard-open');
-        window.scrollTo({
-            top: 0,
-            behavior: 'smooth',
-        });
     }));
 ytSendScBtn &&
     ytSendScBtn.addEventListener('click', async () => {

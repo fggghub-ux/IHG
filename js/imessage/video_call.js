@@ -726,117 +726,6 @@
       handleAction_7_312 = getVideoCallAsrConfig_2();
     formElement.elements.endpoint.value = handleAction_7_312.endpoint, formElement.elements.apiKey.value = handleAction_7_312.apiKey, formElement.elements.model.value = handleAction_7_312.model, formElement.elements.observeSeconds.value = String(value_311.observeSeconds), imVideoCallConfigElement.classList.add("open");
   }
-    function bindIPadCallKeyboard(session, input) {
-        const view = session.view;
-        const viewport = window.visualViewport;
-        let frame = 0;
-        let keyboardOpen = false;
-        let disposed = false;
-        let timers = [];
-        const update = () => {
-            frame = 0;
-            if (disposed || !handleAction_15(session)) return;
-            if (viewport && Math.abs(viewport.scale - 1) > 0.02) return;
-            const fullHeight = view.clientHeight || window.innerHeight;
-            const visibleHeight = viewport?.height || window.innerHeight;
-            if (fullHeight <= 0 || visibleHeight <= 0) return;
-            const focused = document.activeElement === input;
-            const next = (focused || keyboardOpen) &&
-                fullHeight - visibleHeight > (keyboardOpen ? 72 : 100);
-            if (next === keyboardOpen) return;
-            keyboardOpen = next;
-            // Reuse the call's compact UI only. Safari continues to own the
-            // page pan; neither this view nor the app frame is repositioned.
-            view.classList.toggle('im-video-call-keyboard-open', keyboardOpen);
-            if (keyboardOpen) handleAction_22(session);
-        };
-        const schedule = () => {
-            if (!disposed && !frame) frame = requestAnimationFrame(update);
-        };
-        const settle = () => {
-            timers.forEach(clearTimeout);
-            schedule();
-            timers = [80, 200, 450].map(delay => setTimeout(schedule, delay));
-        };
-        input.addEventListener('focus', settle);
-        input.addEventListener('blur', settle);
-        viewport?.addEventListener('resize', schedule, { passive: true });
-        window.addEventListener('resize', schedule, { passive: true });
-        schedule();
-        return () => {
-            disposed = true;
-            if (frame) cancelAnimationFrame(frame);
-            timers.forEach(clearTimeout);
-            input.removeEventListener('focus', settle);
-            input.removeEventListener('blur', settle);
-            viewport?.removeEventListener('resize', schedule);
-            window.removeEventListener('resize', schedule);
-            view.classList.remove('im-video-call-keyboard-open');
-        };
-    }
-  function handleAction_49(value_313, value_314) {
-    if (window.appViewport?.managed) return () => {};
-    if (document.documentElement.classList.contains('app-ipad-layout')) return bindIPadCallKeyboard(value_313, value_314);
-    if (!window.mobileInputCompat?.isAndroid) return () => {};
-    const view_315 = value_313.view,
-      visualViewport_316 = window.visualViewport,
-      options_317 = {
-        height: view_315.style.height,
-        top: view_315.style.top,
-        bottom: view_315.style.bottom
-      };
-    let round_318 = Math.round(window.innerHeight || visualViewport_316?.height || 0),
-      max_319 = Math.max(round_318, Math.round(visualViewport_316?.height || 0)),
-      round_320 = Math.round((window.scrollY || 0) + (visualViewport_316?.offsetTop || 0)),
-      round_321 = Math.round(visualViewport_316?.width || window.innerWidth || 0),
-      enabled_322 = false,
-      count_323 = 0;
-    const items_324 = [],
-      value_325 = () => {
-        view_315.style.height = options_317.height, view_315.style.top = options_317.top, view_315.style.bottom = options_317.bottom, view_315.classList.remove("im-video-call-keyboard-open");
-      },
-      value_326 = () => {
-        if (!handleAction_15(value_313)) return;
-        const round_329 = Math.round(window.innerHeight || 0),
-          round_330 = Math.round(visualViewport_316?.height || round_329),
-          round_331 = Math.round(visualViewport_316?.width || window.innerWidth || 0),
-          round_332 = Math.round((window.scrollY || 0) + (visualViewport_316?.offsetTop || 0));
-        if (round_330 <= 0) return;
-        if (Math.abs(round_331 - round_321) > 48) {
-          round_321 = round_331, round_318 = round_329, max_319 = Math.max(round_329, round_330), round_320 = round_332, enabled_322 = false, value_325();
-          return;
-        }
-        const value_333 = round_318 - round_329 > 100,
-          value_334 = value_333 ? round_329 : round_330,
-          value_335 = document.activeElement === value_314,
-          value_336 = value_335 && (max_319 - value_334 > 100 || Math.abs(round_332 - round_320) > 72);
-        if (value_336) {
-          enabled_322 = true, view_315.style.height = value_334 + "px", view_315.style.top = Math.max(0, round_332) + "px", view_315.style.bottom = "auto", view_315.classList.add("im-video-call-keyboard-open"), handleAction_22(value_313);
-          return;
-        }
-        if (enabled_322 && !value_335 && max_319 - value_334 > 72) return;
-        enabled_322 = false, value_325(), !value_335 && (round_318 = Math.max(round_318, round_329), max_319 = Math.max(max_319, value_334), round_320 = round_332);
-      },
-      value_327 = () => {
-        if (count_323) cancelAnimationFrame(count_323);
-        count_323 = requestAnimationFrame(() => {
-          count_323 = 0, value_326();
-        });
-      },
-      handleBlur = () => {
-        value_327(), [80, 200, 450].forEach(callValue431 => items_324.push(setTimeout(value_327, callValue431)));
-      };
-    return value_314.addEventListener("focus", value_327), value_314.addEventListener("blur", handleBlur), visualViewport_316?.addEventListener("resize", value_327, {
-      passive: true
-    }), visualViewport_316?.addEventListener("scroll", value_327, {
-      passive: true
-    }), window.addEventListener("resize", value_327, {
-      passive: true
-    }), () => {
-      if (count_323) cancelAnimationFrame(count_323);
-      items_324.forEach(clearTimeout), value_314.removeEventListener("focus", value_327), value_314.removeEventListener("blur", handleBlur), visualViewport_316?.removeEventListener("resize", value_327), visualViewport_316?.removeEventListener("scroll", value_327), window.removeEventListener("resize", value_327), value_325();
-    };
-  }
   function handleAction_50(value_338) {
     const root_2 = value_338.view,
       input_2 = root_2.querySelector(".im-video-call-input"),
@@ -845,27 +734,13 @@
         if (document.activeElement === input_2) callValue432.preventDefault();
       };
     dataActionSendElement.addEventListener("pointerdown", handlePointerdown);
-    let value_341;
-    if (window.mobileInputCompat?.register) value_341 = window.mobileInputCompat.register({
+    const unbindSend = window.inputActions.register({
       input: input_2,
-      root: root_2,
-      scrollContainer: root_2.querySelector(".im-video-call-captions"),
-      enterKeyHint: "send",
-      managesOwnViewport: true,
-      restoreWindowScroll: false,
-      blurAfterSend: false,
       onSend: () => dataActionSendElement.click()
-    });else {
-      const handleKeydown = event_344 => {
-        if (event_344.key !== "Enter" || event_344.isComposing || event_344.keyCode === 229 || event_344.shiftKey || event_344.ctrlKey || event_344.altKey || event_344.metaKey) return;
-        event_344.preventDefault();
-        if (input_2.value.trim()) dataActionSendElement.click();
-      };
-      input_2.addEventListener("keydown", handleKeydown), value_341 = () => input_2.removeEventListener("keydown", handleKeydown);
-    }
-    const handleAction_49_342 = handleAction_49(value_338, input_2);
+    });
     return () => {
-      value_341(), handleAction_49_342(), dataActionSendElement.removeEventListener("pointerdown", handlePointerdown);
+      unbindSend();
+      dataActionSendElement.removeEventListener("pointerdown", handlePointerdown);
     };
   }
   function handleAction_51(value_345) {

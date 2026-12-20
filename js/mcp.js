@@ -524,10 +524,6 @@
     const fieldValue1 = handleAction_29();
     handleAction_29().filter(Boolean).forEach(fieldValue2 => fieldValue2.setAttribute("enterkeyhint", "done")), fieldValue1.slice(0, -1).forEach(fieldValue3 => fieldValue3.setAttribute("enterkeyhint", "next"));
   }
-  function handleAction_31(value_124) {
-    if (typeof window.mobileInputCompat?.isSendEnter === 'function') return window.mobileInputCompat.isSendEnter(value_124);
-    return value_124?.key === 'Enter' && !value_124.isComposing && value_124.keyCode !== 229 && !value_124.shiftKey && !value_124.ctrlKey && !value_124.metaKey && !value_124.altKey;
-  }
   function handleAction_32(value_125) {
     const activeElement_126 = document.activeElement;
     if (activeElement_126 && value_125?.contains(activeElement_126) && typeof activeElement_126.blur === 'function') activeElement_126.blur();
@@ -548,25 +544,13 @@
     });
   }
   function handleModal_formKeydown(event_129) {
-    const value_130 = !!window.mobileInputCompat?.isAndroid || /Android/i.test(navigator.userAgent || ''),
+    const value_130 = /Android/i.test(navigator.userAgent || ''),
       target_131 = event_129.target;
-    if (!value_130 || !target_131?.matches?.('input[type="text"], input[type="url"], input[type="password"]') || !handleAction_31(event_129)) return;
+    if (!value_130 || !target_131?.matches?.('input[type="text"], input[type="url"], input[type="password"]') || !window.inputActions.isSendEnter(event_129)) return;
     event_129.preventDefault();
     const handleAction_29_132 = handleAction_29(),
       value_133 = handleAction_29_132[handleAction_29_132.indexOf(target_131) + 1];
     if (value_133) handleAction_33(value_133);else target_131.blur?.();
-  }
-  function handleAction_35() {
-    window.mobileInputCompat?.registerFocusScope?.({
-      selector: '#mcp-modal:not([hidden])',
-      priority: 30,
-      preferFocusScope: true,
-      resolveScrollContainer: (value_134, element_135) => element_135.querySelector('.mcp-modal-form'),
-      scrollBehavior: 'focus',
-      viewportClassName: 'u2-android-mcp-viewport-sized',
-      viewportHeightCssVariable: '--u2-android-mcp-viewport-height',
-      viewportTopCssVariable: '--u2-android-mcp-viewport-top'
-    });
   }
   function appendHeaderRow(fieldValue1 = {}) {
   if (options.header_list.children.length >= 20) return handleAction_12("最多添加 20 项请求头");
@@ -829,7 +813,6 @@ Streamable HTTP
   function handleDOMContentLoaded() {
     handleAction_7();
     if (!options.view) return;
-    handleAction_35();
     handleAction_47();
     handleAction_17();
     void window.mcpIntegration?.ready?.().then(handleAction_17)['catch'](value_168 => handleAction_12(value_168.message || 'MCP 服务器读取失败'));

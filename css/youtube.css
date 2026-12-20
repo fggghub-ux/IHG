@@ -2329,31 +2329,14 @@
     transform: none !important;
 }
 
-#yt-video-player-view.keyboard-open .ins-chat-input-container,
-#yt-user-live-view.keyboard-open .ins-chat-input-container,
-#yt-community-detail-view.keyboard-open .ins-chat-input-container,
-:is(#yt-bubble-chat-view, #yt-group-chat-view).keyboard-open .ins-chat-input-container,
-#yt-video-player-view.yt-chat-keyboard-lock .ins-chat-input-container,
-#yt-user-live-view.yt-chat-keyboard-lock .ins-chat-input-container,
-#yt-community-detail-view.yt-chat-keyboard-lock .ins-chat-input-container,
-:is(#yt-bubble-chat-view, #yt-group-chat-view).yt-chat-keyboard-lock .ins-chat-input-container {
-    padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px));
-    transform: none !important;
-}
-
 @supports (-webkit-touch-callout: none) {
     @media (hover: none) and (pointer: coarse) {
-        #app.yt-ios-scroll-locked {
-            overflow: hidden !important;
-        }
-
         #youtube-view {
             contain: paint;
             overflow: hidden;
         }
 
         @supports (overflow: clip) {
-            #app.yt-ios-scroll-locked,
             #youtube-view {
                 overflow: clip !important;
             }

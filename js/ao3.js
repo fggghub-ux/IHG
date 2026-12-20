@@ -86,8 +86,7 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
     newScope16 = null,
     scopeValue16 = null,
     scopeValue17 = null,
-    scopeValue18 = null,
-    scopeValue19 = null;
+    scopeValue18 = null;
   const scopeValue20 = new Set();
   function scopeValue21(scopeValue177, scopeValue178 = "", scopeValue179 = 500) {
     const scopeValue180 = String(scopeValue177 == null ? "" : scopeValue177).trim().slice(0, scopeValue179);
@@ -573,10 +572,6 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
       toast: document.getElementById("ao3-toast")
     };
   }
-  function scopeValue57(scopeValue361) {
-    if (typeof window.mobileInputCompat?.isSendEnter === "function") return window.mobileInputCompat.isSendEnter(scopeValue361);
-    return scopeValue361?.key === "Enter" && !scopeValue361.isComposing && scopeValue361.keyCode !== 229 && !scopeValue361.shiftKey && !scopeValue361.ctrlKey && !scopeValue361.metaKey && !scopeValue361.altKey;
-  }
   function scopeValue58(scopeValue362) {
     const scopeValue363 = document.activeElement;
     if (scopeValue363 && scopeValue362?.contains(scopeValue363) && typeof scopeValue363.blur === "function") scopeValue363.blur();
@@ -612,42 +607,17 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
     });
   }
   function scopeValue61(scopeValue371) {
-    if (scopeValue371.target !== scopeValue8?.profilePseud || !scopeValue57(scopeValue371)) return;
+    if (scopeValue371.target !== scopeValue8?.profilePseud || !window.inputActions.isSendEnter(scopeValue371)) return;
     scopeValue371.preventDefault();
     scopeValue60(scopeValue8.profileBio, scopeValue8.profileForm);
   }
   function scopeValue62(scopeValue372) {
     const scopeValue373 = scopeValue372.target;
-    if (!scopeValue57(scopeValue372) || !scopeValue373?.matches?.("input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"file\"]):not([type=\"hidden\"])")) return;
+    if (!window.inputActions.isSendEnter(scopeValue372) || !scopeValue373?.matches?.("input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"file\"]):not([type=\"hidden\"])")) return;
     scopeValue372.preventDefault();
     const scopeValue374 = [...scopeValue8.composerForm.querySelectorAll("input:not([type=\"checkbox\"]):not([type=\"radio\"]):not([type=\"file\"]):not([type=\"hidden\"]), textarea, select")].filter(scopeValue376 => !scopeValue376.disabled && !scopeValue376.closest("[hidden]")),
       scopeValue375 = scopeValue374[scopeValue374.indexOf(scopeValue373) + 1];
     if (scopeValue375) scopeValue60(scopeValue375, scopeValue59(scopeValue375));
-  }
-  function scopeValue63() {
-    if (scopeValue19 || typeof window.mobileInputCompat?.registerFocusScope !== "function") return;
-    scopeValue19 = window.mobileInputCompat.registerFocusScope({
-      selector: "#ao3-view.active",
-      priority: 30,
-      preferFocusScope: true,
-      resolveScrollContainer: (scopeValue377, scopeValue378) => scopeValue59(scopeValue377, scopeValue378),
-      scrollBehavior: "focus",
-      viewportClassName: "u2-android-ao3-viewport-sized",
-      viewportHeightCssVariable: "--u2-android-ao3-viewport-height",
-      viewportTopCssVariable: "--u2-android-ao3-viewport-top"
-    }), window.mobileInputCompat.registerFocusScope({
-      selector: "#ao3-view.active #ao3-chapter-edit-overlay:not([hidden])",
-      priority: 40,
-      preferFocusScope: true,
-      preserveVisibleTarget: true,
-      followViewportOrigin: true,
-      resolveViewportRoot: () => scopeValue8.view,
-      resolveScrollContainer: (newScope401, newScope402) => scopeValue59(newScope401, newScope402),
-      scrollBehavior: "focus",
-      viewportClassName: "u2-android-ao3-viewport-sized",
-      viewportHeightCssVariable: "--u2-android-ao3-viewport-height",
-      viewportTopCssVariable: "--u2-android-ao3-viewport-top"
-    });
   }
   function scopeValue64(scopeValue379 = "ao3-update") {
     if (!window.appStorage?.["commitDomain"]) return Promise.resolve(false);
@@ -1579,7 +1549,7 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
   function newScope135(newScope710 = {}) {
     if (!scopeValue8?.["chapterEditOverlay"] || newScope16?.["saving"] && !newScope710.force) return;
     const newScope711 = newScope16;
-    scopeValue58(scopeValue8.chapterEditOverlay), window.mobileInputCompat?.["releaseForOverlay"]?.(scopeValue8.chapterEditOverlay), scopeValue8.chapterEditOverlay.hidden = true, scopeValue8.chapterEditOverlay.inert = true, newScope711?.["backgrounds"]["forEach"](({
+    scopeValue58(scopeValue8.chapterEditOverlay), scopeValue8.chapterEditOverlay.hidden = true, scopeValue8.chapterEditOverlay.inert = true, newScope711?.["backgrounds"]["forEach"](({
       element: newScope712,
       inert: newScope713
     }) => {
@@ -1656,7 +1626,7 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
     }), scopeValue102("Chapter saved. / 本章已保存");
   }
   function newScope139(newScope735) {
-    newScope735.target === scopeValue8.chapterEditTitle && scopeValue57(newScope735) && (newScope735.preventDefault(), scopeValue60(scopeValue8.chapterEditContent));
+    newScope735.target === scopeValue8.chapterEditTitle && window.inputActions.isSendEnter(newScope735) && (newScope735.preventDefault(), scopeValue60(scopeValue8.chapterEditContent));
     if (newScope735.key !== "Tab") return;
     const newScope736 = [...scopeValue8.chapterEditForm.querySelectorAll("input, textarea, button")].filter(newScope739 => !newScope739.disabled),
       newScope737 = newScope736[0],
@@ -2524,7 +2494,6 @@ Keep sentences clean and concrete. Let the reader infer what the characters feel
     if (!scopeValue8.view) return;
     scopeValue9 = scopeValue41();
     scopeValue175();
-    scopeValue63();
     void scopeValue65();
   }
   window.ao3App = {

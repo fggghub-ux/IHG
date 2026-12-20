@@ -1018,13 +1018,6 @@
     }
 }
 
-.app-view.gallery-view.gallery-keyboard-open {
-    position: fixed !important;
-    top: var(--gallery-viewport-top, 0px) !important;
-    height: var(--gallery-viewport-height) !important;
-    min-height: 0 !important;
-    bottom: auto !important;
-}
 
 .gallery-view :is(input, textarea) { touch-action: manipulation; }
 
@@ -1058,5 +1051,3 @@
 .gallery-preview.is-editing-description .gallery-preview-toolbar { display: none; }
 
 .gallery-preview.is-editing-description .gallery-preview-description { flex-shrink: 0; }
-
-.gallery-keyboard-open .gallery-floating-nav { display: none; }

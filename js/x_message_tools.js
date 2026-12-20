@@ -90,15 +90,7 @@
     canModify = () => true
   }) {
     const localValue45 = document.createElement("div");
-    localValue45.className = "x-message-tools", localValue45.hidden = true, localValue45.innerHTML = "<section class=\"x-message-tools-panel\" role=\"dialog\" aria-modal=\"true\" aria-label=\"消息操作\">\n            <div class=\"x-message-tools-actions\"><button type=\"button\" data-tool=\"reply\"><i class=\"fas fa-reply\" aria-hidden=\"true\"></i><span>回复</span></button><button type=\"button\" data-tool=\"edit\"><i class=\"fas fa-pen\" aria-hidden=\"true\"></i><span>编辑</span></button><button type=\"button\" data-tool=\"delete\" class=\"danger\"><i class=\"far fa-trash-alt\" aria-hidden=\"true\"></i><span>删除</span></button></div>\n            <form hidden><label>原文<textarea name=\"text\" rows=\"4\"></textarea></label><label>中文翻译<textarea name=\"translation\" rows=\"2\"></textarea></label><p class=\"x-tools-error\" role=\"status\"></p><button type=\"submit\">保存修改</button></form>\n            <button type=\"button\" data-tool=\"close\">取消</button></section>", localValue39.appendChild(localValue45), window.mobileInputCompat?.registerFocusScope?.({
-      selector: ".x-message-tools:not([hidden])",
-      priority: 40,
-      preferFocusScope: true,
-      preferNativeResize: true,
-      followViewportOrigin: true,
-      resolveScrollContainer: (localValue46, localValue47) => localValue47.querySelector(".x-message-tools-panel"),
-      scrollBehavior: "focus"
-    });
+    localValue45.className = "x-message-tools", localValue45.hidden = true, localValue45.innerHTML = "<section class=\"x-message-tools-panel\" role=\"dialog\" aria-modal=\"true\" aria-label=\"消息操作\">\n            <div class=\"x-message-tools-actions\"><button type=\"button\" data-tool=\"reply\"><i class=\"fas fa-reply\" aria-hidden=\"true\"></i><span>回复</span></button><button type=\"button\" data-tool=\"edit\"><i class=\"fas fa-pen\" aria-hidden=\"true\"></i><span>编辑</span></button><button type=\"button\" data-tool=\"delete\" class=\"danger\"><i class=\"far fa-trash-alt\" aria-hidden=\"true\"></i><span>删除</span></button></div>\n            <form hidden><label>原文<textarea name=\"text\" rows=\"4\"></textarea></label><label>中文翻译<textarea name=\"translation\" rows=\"2\"></textarea></label><p class=\"x-tools-error\" role=\"status\"></p><button type=\"submit\">保存修改</button></form>\n            <button type=\"button\" data-tool=\"close\">取消</button></section>", localValue39.appendChild(localValue45);
     let localValue48 = null,
       localValue49 = null,
       localValue50 = null,

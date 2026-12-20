@@ -52,7 +52,6 @@ window.lovesApp = {
     _realTimeJobsStarted: false,
     _realTimeTimer: null,
     _momentReplyQueues: new Map(),
-    _androidFocusScopeCleanup: null,
     moodOptions: [
         {
             id: 'happy',
@@ -790,38 +789,10 @@ window.lovesApp = {
         this.view = document.getElementById('lovers-space-view');
         this.backBtn = document.getElementById('lovers-space-back-btn');
         if (!this.view) return;
-        this.bindAndroidInputFocusScope();
         this.bindEvents();
         this.bindLauncherButton();
         this.initialized = true;
         this.startRealTimeJobs();
-    },
-    bindAndroidInputFocusScope: function () {
-        if (!window.mobileInputCompat?.registerFocusScope) return;
-        !this._androidFocusScopeCleanup &&
-            (this._androidFocusScopeCleanup = window.mobileInputCompat.registerFocusScope({
-                selector:
-                    '#lovers-space-view, #lovers-savings-view, #lovers-friend-phone-view, #lovers-friend-computer-view, .bottom-sheet-overlay[id^="lovers-"], .bottom-sheet-overlay[id^="friend-"]',
-            }));
-        !this._androidSavingsFocusScopeCleanup &&
-            (this._androidSavingsFocusScopeCleanup = window.mobileInputCompat.registerFocusScope({
-                selector:
-                    '#lovers-savings-settings-sheet, #lovers-savings-deposit-sheet, #lovers-savings-withdraw-sheet',
-                priority: 20,
-                preferFocusScope: true,
-                resolveScrollContainer: (value_170, element_171) =>
-                    element_171?.querySelector('.bottom-sheet') || null,
-                scrollBehavior: 'focus',
-            }));
-        !this._androidMoodFocusScopeCleanup &&
-            (this._androidMoodFocusScopeCleanup = window.mobileInputCompat.registerFocusScope({
-                selector: '#lovers-mood-editor:not([hidden])',
-                priority: 20,
-                preferFocusScope: true,
-                resolveScrollContainer: (value_8, element) =>
-                    element?.querySelector('.lovers-mood-form') || null,
-                scrollBehavior: 'focus',
-            }));
     },
     bindEvents: function () {
         this.backBtn &&
@@ -2398,15 +2369,7 @@ window.lovesApp = {
         });
         list.querySelectorAll('.loves-moment-comment-input').forEach((input) => {
             input.addEventListener('keydown', (e_4) => {
-                const isSendEnter_2 = window.mobileInputCompat?.isSendEnter
-                    ? window.mobileInputCompat.isSendEnter(e_4)
-                    : e_4.key === 'Enter' &&
-                      !e_4.shiftKey &&
-                      !e_4.ctrlKey &&
-                      !e_4.metaKey &&
-                      !e_4.altKey &&
-                      !e_4.isComposing &&
-                      e_4.keyCode !== 229;
+                const isSendEnter_2 = window.inputActions.isSendEnter(e_4);
                 if (!isSendEnter_2) return;
                 e_4.preventDefault();
                 const idx = parseInt(input.dataset.momentIdx, 10);

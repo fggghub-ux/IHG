@@ -422,13 +422,6 @@
               apk119Value194 = apk119Value192.at(-1);
             if (apk119Value190.shiftKey && (document.activeElement === apk119Value193 || !apk119Value192.includes(document.activeElement))) apk119Value190.preventDefault(), apk119Value194?.["focus"]();else !apk119Value190.shiftKey && document.activeElement === apk119Value194 && (apk119Value190.preventDefault(), apk119Value193?.["focus"]());
           }
-        }), window.mobileInputCompat?.["registerFocusScope"]?.({
-          selector: "#friend-phonecall-view.active",
-          priority: 40,
-          preferFocusScope: true,
-          followViewportOrigin: true,
-          resolveScrollContainer: apk119Value196 => apk119Value196.closest(".cphone-call-generate-card"),
-          scrollBehavior: "focus"
         });
         for (const apk119Value197 of ["account-updated", "user-state-updated", "u2:friend-account-binding-changed", "u2:char-user-remark-changed", "u2:linked-accounts-changed", "u2:friend-removed"]) {
           window.addEventListener(apk119Value197, () => {

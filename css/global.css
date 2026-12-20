@@ -50,7 +50,7 @@ body {
 
 #app {
   width: 100%;
-  height: 100vh;
+  height: 100%;
   position: relative;
   overflow: hidden;
   display: flex;
@@ -59,13 +59,6 @@ body {
   background-image: url('../assets/home/bizhi.jpg');
   background-size: cover;
   background-position: center;
-}
-
-/* The native Android host resizes the WebView itself for the IME. Percentage
-   height follows that resized host; 100vh can remain tied to the pre-keyboard
-   viewport on some MIUI WebView builds and make the page pan upward. */
-.u2-native-android #app {
-    height: 100%;
 }
 
 .app-header {
@@ -608,58 +601,6 @@ textarea,
     pointer-events: auto;
 }
 
-.bottom-sheet-overlay.u2-android-input-locked {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    max-width: 100vw;
-    height: 100%;
-    overflow-x: hidden;
-    overscroll-behavior: none;
-    touch-action: none;
-}
-
-.bottom-sheet-overlay.u2-android-input-locked .bottom-sheet {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-    overflow-x: hidden;
-}
-
-.bottom-sheet-overlay.u2-android-input-locked .detail-sheet-content,
-.bottom-sheet-overlay.u2-android-input-locked
-    :is(.form-group, .settings-group, .form-item, .settings-item) {
-    max-width: 100%;
-    min-width: 0;
-    overflow-x: hidden;
-}
-
-.bottom-sheet-overlay.u2-android-input-locked :is(input, textarea, select) {
-    min-width: 0;
-    max-width: 100%;
-}
-
-/* Android WebViews may pan the layout before the software keyboard changes
-   visualViewport. Scoped input roots stay anchored while that transition runs. */
-.u2-android-focus-locked {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    overflow-x: hidden !important;
-    overscroll-behavior: none;
-}
-
-.u2-android-focus-locked.u2-android-keyboard-open {
-    bottom: auto !important;
-}
-
-.u2-android-focus-locked :is(input, textarea, select, [contenteditable='true']) {
-    min-width: 0;
-    max-width: 100%;
-}
-
 .detail-sheet-overlay {
     z-index: 250;
 }
@@ -921,51 +862,24 @@ textarea,
     }
 }
 
-/* Web viewport: keep the desktop and every app in the same visible frame. */
-html.app-viewport-managed {
-    overflow: hidden;
-    overscroll-behavior: none;
-}
 /* Standalone iPad reports a shorter initial containing block than 100vh
    (1148px vs 1180px on the affected device). Its clipping root must use the
    same full height as #app, without a second fixed-position clipping box. */
 html.app-ipad-layout {
     height: 100vh;
 }
-.app-viewport-managed:not(.app-ipad-layout) body {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-    touch-action: manipulation;
-}
-.app-viewport-managed:not(.app-ipad-layout) #app {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100vh;
+html:not(.app-ipad-layout) #app {
     min-height: 0;
+    overscroll-behavior: none;
+    overflow: clip;
 }
-/* Contain scrolling only at the app frame. Do not apply this to descendants:
-   clipped avatars, text and cards must pass gestures to their scrollable parent. */
-.app-viewport-managed #app {
-    overscroll-behavior-y: none;
-}
-/* Hidden overflow still permits focus/scrollIntoView to pan the entire app.
-   Clip the web frame only; its nested pages and sheets retain their scrollports. */
-@supports (overflow: clip) {
-    .app-viewport-managed #app {
-        overflow: clip;
-    }
-}
-.app-viewport-managed.app-keyboard-open #app {
-    top: var(--app-viewport-top, 0px);
-    height: var(--app-viewport-height, 100%);
-}
-.app-keyboard-open {
+
+#u2-login-screen.fit-visible-area,
+#app > .fit-visible-area {
+    top: var(--visible-top) !important;
+    bottom: auto !important;
+    height: var(--visible-height) !important;
+    min-height: 0 !important;
     --safe-bottom: 0px;
 }
 

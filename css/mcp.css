@@ -622,11 +622,6 @@
         calc(16px + env(safe-area-inset-left));
     overflow-y: auto;
 }
-.mcp-modal.u2-android-mcp-viewport-sized {
-    top: var(--u2-android-mcp-viewport-top, 0px) !important;
-    bottom: auto !important;
-    height: var(--u2-android-mcp-viewport-height, 100dvh) !important;
-}
 .mcp-form-card {
     padding: 4px 14px 14px;
     margin-bottom: 12px;

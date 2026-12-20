@@ -2711,11 +2711,6 @@
     background: rgba(0, 0, 0, 0.38);
 }
 
-.api-preset-overlay.u2-android-api-preset-viewport-sized {
-    top: var(--u2-android-api-preset-viewport-top, 0px);
-    bottom: auto;
-    height: var(--u2-android-api-preset-viewport-height, 100%);
-}
 
 .api-preset-overlay .api-preset-sheet {
     width: min(100%, 520px);

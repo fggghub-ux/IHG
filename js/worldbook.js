@@ -8,8 +8,7 @@ let worldBooks = [],
   draftIsGlobal = false,
   editorInitialSnapshot = "",
   editingGroupName = null,
-  wbFolderEditMode = false,
-  wbEditorExitPending = false;
+  wbFolderEditMode = false;
 const wbBookTokenCache = new Map();
 function getWbElement(scopeValue79) {
   return document.getElementById(scopeValue79);
@@ -324,54 +323,10 @@ function showEditorPage() {
   getWbElement("wb-files-group-page")?.classList.remove("active");
   getWbElement("wb-files-editor-page")?.classList.add("active");
 }
-function isWorldBookEditableElement(scopeValue150) {
-  if (!scopeValue150 || scopeValue150.disabled) return false;
-  const scopeValue151 = String(scopeValue150.tagName || "").toUpperCase();
-  return scopeValue151 === "INPUT" || scopeValue151 === "TEXTAREA" || scopeValue151 === "SELECT" || scopeValue150.isContentEditable || scopeValue150.getAttribute?.("contenteditable") === "true";
-}
-function waitForWorldBookKeyboardToClose(scopeValue152 = 460) {
-  const scopeValue153 = getWbElement("wb-files-editor-page"),
-    scopeValue154 = document.activeElement,
-    scopeValue155 = !!window.mobileInputCompat?.isAndroid || /Android/i.test(navigator.userAgent || "");
-  if (!scopeValue153 || !scopeValue155 || !scopeValue154 || !scopeValue153.contains(scopeValue154) || !isWorldBookEditableElement(scopeValue154)) return Promise.resolve();
-  scopeValue154.blur();
-  const scopeValue156 = window.visualViewport;
-  if (!scopeValue156) return new Promise(scopeValue161 => window.setTimeout(scopeValue161, 280));
-  const scopeValue157 = Date.now(),
-    scopeValue158 = Math.round(scopeValue156.height || 0);
-  let scopeValue159 = scopeValue158,
-    scopeValue160 = 0;
-  return new Promise(scopeValue162 => {
-    let scopeValue163 = false;
-    const scopeValue164 = () => {
-        if (scopeValue163) return;
-        scopeValue163 = true;
-        scopeValue162();
-      },
-      scopeValue165 = window.setTimeout(scopeValue164, scopeValue152),
-      scopeValue166 = () => {
-        if (scopeValue163) return;
-        const scopeValue167 = Math.round(scopeValue156.height || 0);
-        scopeValue160 = Math.abs(scopeValue167 - scopeValue159) <= 1 ? scopeValue160 + 1 : 0;
-        scopeValue159 = scopeValue167;
-        const scopeValue168 = scopeValue167 >= scopeValue158 + 72;
-        if (scopeValue168 && scopeValue160 >= 2 || Date.now() - scopeValue157 >= scopeValue152) {
-          window.clearTimeout(scopeValue165);
-          scopeValue164();
-          return;
-        }
-        window.requestAnimationFrame(scopeValue166);
-      };
-    window.requestAnimationFrame(scopeValue166);
-  });
-}
-function leaveWorldBookEditor(scopeValue169) {
-  if (wbEditorExitPending) return;
-  wbEditorExitPending = true;
-  waitForWorldBookKeyboardToClose()["finally"](() => {
-    wbEditorExitPending = false;
-    scopeValue169();
-  });
+function leaveWorldBookEditor(onExit) {
+  const editor = getWbElement("wb-files-editor-page");
+  if (editor?.contains(document.activeElement)) document.activeElement.blur();
+  onExit();
 }
 function getBooksInGroup(scopeValue170) {
   const scopeValue171 = normalizeGroupName(scopeValue170);
@@ -601,7 +556,6 @@ function renderEntries() {
   scopeValue223.replaceChildren(scopeValue224);
 }
 function finishEditor() {
-  if (wbEditorExitPending) return;
   const scopeValue240 = String(getWbElement("add-book-name-input")?.value || "").trim(),
     scopeValue241 = normalizeGroupName(getWbElement("add-book-group-input")?.value);
   if (!scopeValue240) {
@@ -657,7 +611,6 @@ function finishEditor() {
   });
 }
 function requestCloseEditor() {
-  if (wbEditorExitPending) return;
   if (!isEditorDirty()) {
     leaveWorldBookEditor(() => activeWbGroupName ? openWbGroupPage(activeWbGroupName) : showWbMainPage());
     return;
@@ -671,7 +624,7 @@ function requestCloseEditor() {
   });
 }
 function deleteCurrentBook() {
-  if (editingBookId == null || wbEditorExitPending) return;
+  if (editingBookId == null) return;
   showCenteredConfirm({
     title: "删除世界书",
     message: "确定要删除这本世界书吗？此操作不可恢复。",
@@ -1025,15 +978,6 @@ let wbSearchTimer = null;
 const WB_SEARCH_DEBOUNCE_MS = 200;
 function initializeWorldBookUi() {
   if (typeof UI !== "undefined") UI.views.worldBook = getWbElement("world-book-view");
-  window.mobileInputCompat?.registerFocusScope?.({
-    selector: "#world-book-view",
-    priority: 20,
-    preferFocusScope: true,
-    resolveScrollContainer(scopeValue353, scopeValue354) {
-      return scopeValue354?.querySelector("#wb-files-editor-page.active .wb-editor-scroll") || null;
-    },
-    scrollBehavior: "focus"
-  });
   getWbElement("world-book-back-btn")?.addEventListener("click", () => closeWbOverlay("world-book-view"));
   getWbElement("wb-folder-add-btn")?.addEventListener("click", () => openGroupNameDialog());
   getWbElement("wb-help-btn")?.addEventListener("click", openWorldBookGuide);

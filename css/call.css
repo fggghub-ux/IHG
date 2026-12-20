@@ -632,22 +632,6 @@
     }
 }
 
-#call-view.u2-android-call-viewport-sized {
-    top: var(--u2-android-call-viewport-top, 0px);
-    bottom: auto;
-    height: var(--u2-android-call-viewport-height, 100%);
-}
-#call-view.u2-android-call-viewport-sized .call-shell,
-#call-view.u2-android-call-viewport-sized .call-thread-page {
-    height: 100%;
-    min-height: 0;
-}
-#call-view.u2-android-call-viewport-sized .call-thread-messages {
-    min-height: 0;
-}
-#call-view.u2-android-call-viewport-sized .call-thread-composer {
-    padding-bottom: 12px;
-}
 
 @media (max-width: 360px) {
     .call-top-filter span {

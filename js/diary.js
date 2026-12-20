@@ -1184,24 +1184,6 @@
       operation: "日记生成"
     });
   }
-  function scopeValue100() {
-    ["#diary-detail:not([hidden])", "#diary-composer:not([hidden])", "#diary-profile-editor:not([hidden])", "#diary-generator-modal:not([hidden])"].forEach(scopeValue383 => {
-      window.mobileInputCompat?.registerFocusScope?.({
-        selector: scopeValue383,
-        priority: 35,
-        preferFocusScope: true,
-        resolveScrollContainer: (scopeValue384, scopeValue385) => scopeValue385.querySelector(".diary-detail-scroll, .diary-editor-form, .diary-profile-form, .diary-generator-body"),
-        scrollBehavior: "focus",
-        viewportClassName: "u2-android-diary-viewport-sized",
-        viewportHeightCssVariable: "--u2-android-diary-viewport-height",
-        viewportTopCssVariable: "--u2-android-diary-viewport-top"
-      });
-    });
-  }
-  function scopeValue101(scopeValue386) {
-    if (typeof window.mobileInputCompat?.isSendEnter === "function") return window.mobileInputCompat.isSendEnter(scopeValue386);
-    return scopeValue386?.key === "Enter" && !scopeValue386.isComposing && scopeValue386.keyCode !== 229 && !scopeValue386.shiftKey && !scopeValue386.ctrlKey && !scopeValue386.metaKey && !scopeValue386.altKey;
-  }
   function scopeValue102(scopeValue387) {
     if (!scopeValue387 || scopeValue387.disabled) return;
     scopeValue387.focus?.({
@@ -1213,9 +1195,9 @@
     }));
   }
   function scopeValue103(scopeValue388) {
-    const scopeValue389 = !!window.mobileInputCompat?.isAndroid || /Android/i.test(navigator.userAgent || ""),
+    const scopeValue389 = /Android/i.test(navigator.userAgent || ""),
       scopeValue390 = scopeValue388.target;
-    if (!scopeValue389 || scopeValue390 === scopeValue3.generator_prompt || !scopeValue390?.matches?.("input[type=\"number\"]") || !scopeValue101(scopeValue388)) return;
+    if (!scopeValue389 || scopeValue390 === scopeValue3.generator_prompt || !scopeValue390?.matches?.("input[type=\"number\"]") || !window.inputActions.isSendEnter(scopeValue388)) return;
     scopeValue388.preventDefault();
     if (scopeValue390 === scopeValue3.generator_length) scopeValue102(scopeValue3.generator_context);else scopeValue390.blur?.();
   }
@@ -1347,7 +1329,6 @@
     scopeValue34();
     if (!scopeValue3.view) return;
     scopeValue104();
-    scopeValue100();
     scopeValue105();
     window.addEventListener("user-state-updated", () => {
       if (scopeValue5) scopeValue52();

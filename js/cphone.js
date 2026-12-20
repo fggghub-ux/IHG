@@ -157,16 +157,6 @@
                 if (target !== this.phoneView && target !== this.smsView && target.matches('.app-view'))
                     this.messagesOpenSequence += 1;
             });
-            window.mobileInputCompat?.registerFocusScope?.({
-                selector: '#friend-imessage-view.active',
-                priority: 40,
-                preferFocusScope: true,
-                followViewportOrigin: true,
-                resolveScrollContainer: (value_25) =>
-                    value_25.closest('.cphone-create-group-card') ||
-                    this.smsView.querySelector('.cphone-sms-scroll'),
-                scrollBehavior: 'focus',
-            });
             this.phoneView.querySelector('.cphone-home-indicator').addEventListener('click', () => {
                 window.closeView(this.phoneView);
             });
@@ -413,16 +403,7 @@
             void this.migrateLegacyGroups();
         },
         handleInputEnter(event_49) {
-                const value_50 =
-                    window.mobileInputCompat?.isSendEnter?.(event_49) ??
-                    (event_49?.key === 'Enter' &&
-                        !event_49.isComposing &&
-                        event_49.keyCode !== 229 &&
-                        !event_49.shiftKey &&
-                        !event_49.ctrlKey &&
-                        !event_49.metaKey &&
-                        !event_49.altKey);
-                if (!value_50) return;
+                if (!window.inputActions.isSendEnter(event_49)) return;
                 const value_51_2 = {
                     'cphone-create-group-name': 'cphone-create-group-count',
                     'cphone-create-group-count': 'cphone-create-group-purpose',

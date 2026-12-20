@@ -3943,15 +3943,6 @@ button.group-private-chat-detail-bubble {
     overflow: hidden;
 }
 
-/* Android Chromium keeps the layout viewport full-height while the software
-   keyboard shrinks only visualViewport. Anchor the outer iMessage view rather
-   than a chat nested below the transformed/contained app view; Via and similar
-   WebView shells otherwise pan that containing block and move the whole chat. */
-#imessage-view.u2-android-chat-viewport-sized {
-    top: var(--u2-android-chat-viewport-top, 0px);
-    bottom: auto;
-    height: var(--u2-android-chat-viewport-height, 100%);
-}
 
 .im-chat-loading-shell {
     background: #fff;
@@ -6090,22 +6081,8 @@ button.group-private-chat-detail-bubble {
     opacity: 1;
 }
 
-#offline-chat-view.u2-android-chat-viewport-sized {
-    top: var(--u2-android-chat-viewport-top, 0px);
-    bottom: auto;
-    height: var(--u2-android-chat-viewport-height, 100%);
-    min-height: 0;
-    overflow: hidden;
-}
 
-#offline-chat-view.u2-android-chat-viewport-sized .offline-chat-content {
-    min-height: 0;
-}
 
-#offline-chat-view.u2-android-chat-viewport-sized .offline-chat-input-area {
-    flex-shrink: 0;
-    padding-bottom: 12px;
-}
 
 .offline-chat-header {
     height: calc(54px + env(safe-area-inset-top, 0px));
@@ -7174,9 +7151,6 @@ button.group-private-chat-detail-bubble {
     );
 }
 
-.keyboard-open .ins-chat-input-container {
-    padding: 8px 12px;
-}
 
 .im-sticker-suggestion-panel {
     position: absolute;
@@ -10285,12 +10259,6 @@ button.moment-private-chat-bubble.has-translation {
     overflow: hidden;
 }
 
-/* Match the chat composer on Android where only visualViewport shrinks. */
-.im-theme-config-view.u2-android-theme-viewport-sized {
-    top: var(--u2-android-theme-viewport-top, 0px);
-    bottom: auto;
-    height: var(--u2-android-theme-viewport-height, 100%);
-}
 
 .im-theme-header {
     min-height: calc(58px + env(safe-area-inset-top, 0px));
@@ -14367,11 +14335,6 @@ button.moment-private-chat-bubble.has-translation {
 
 .sticker-name-input:focus {
     border-color: #c7c7cc;
-}
-
-/* Keyboard stability: avoid focus-triggered smooth scrolling on mobile */
-#chat-message-input:focus {
-    scroll-behavior: auto;
 }
 
 .custom-minimal-tabs {

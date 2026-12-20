@@ -106,8 +106,6 @@ userLiveBackBtn &&
             isDestructive: true,
             onConfirm: () => {
                 archiveAllUserLiveConnections();
-                if (typeof window.releaseYtChatKeyboardLock === 'function')
-                    window.releaseYtChatKeyboardLock();
                 userLiveView.classList.remove('active');
                 document.getElementById('yt-summary-views').textContent = userLiveTotalViews;
                 document.getElementById('yt-summary-hot').textContent = userLiveMaxHot;
@@ -1849,15 +1847,12 @@ function restoreActiveUserLiveState() {
     scheduleUserLiveConnectionRestore();
 }
 window.openYtUserLiveView = function () {
-    if (typeof window.releaseYtChatKeyboardLock === 'function')
-        window.releaseYtChatKeyboardLock(userLiveView);
     const playerView = document.getElementById('yt-video-player-view');
     if (playerView) playerView.classList.remove('active', 'yt-char-live-mode');
     if (userLiveView) userLiveView.classList.add('active');
     window.refreshYtUserLiveUi();
     requestAnimationFrame(positionUserLiveLotteryStatus);
     scheduleUserLiveConnectionRestore();
-    window.resetYtViewportOffset?.();
 };
 window.addEventListener('resize', positionUserLiveLotteryStatus);
 window.visualViewport?.addEventListener('resize', positionUserLiveLotteryStatus);
@@ -1918,22 +1913,6 @@ userLiveBackBtn &&
         if (userLiveChatInput && document.activeElement === userLiveChatInput)
             userLiveChatInput.blur();
     });
-userLiveChatInput &&
-    (userLiveChatInput.addEventListener('focus', () => {
-        if (typeof window.setYtChatKeyboardLock === 'function')
-            window.setYtChatKeyboardLock(userLiveView, true);
-        else {
-            if (userLiveView) userLiveView.classList.add('keyboard-open');
-        }
-    }),
-    userLiveChatInput.addEventListener('blur', () => {
-        if (typeof window.setYtChatKeyboardLock === 'function')
-            window.setYtChatKeyboardLock(userLiveView, false);
-        else {
-            if (userLiveView) userLiveView.classList.remove('keyboard-open');
-        }
-        window.resetYtViewportOffset?.();
-    }));
 restoreActiveUserLiveState();
 window.youtubeDataReadyPromise &&
     typeof window.youtubeDataReadyPromise.then === 'function' &&
@@ -1963,8 +1942,6 @@ startUserLiveBtn &&
     });
 userLiveMinimizeBtn &&
     userLiveMinimizeBtn.addEventListener('click', () => {
-        if (typeof window.releaseYtChatKeyboardLock === 'function')
-            window.releaseYtChatKeyboardLock();
         if (userLiveView) userLiveView.classList.remove('active');
         stopUserLiveConnectionTimers();
         if (window.showToast) window.showToast('直播已最小化并在后台运行');
@@ -2195,13 +2172,10 @@ if (userLiveChatSend && userLiveChatInput) {
         event_287.preventDefault();
         sendAction();
     });
-    window.mobileInputCompat?.register({
+    window.inputActions?.register({
         input: userLiveChatInput,
-        root: userLiveView,
-        scrollContainer: userLiveChatContainer,
         onSend: sendAction,
         allowEmpty: true,
-        openClasses: ['keyboard-open', 'yt-chat-keyboard-lock'],
     });
 }
 function buildUserLiveAudiencePrompt() {

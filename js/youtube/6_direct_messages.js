@@ -69,7 +69,7 @@
     ytActiveDm = {
       channelId: String(newValue63.id),
       origin: origin
-    }, setYtDmReply(null), window.releaseYtChatKeyboardLock?.(dmView);
+    }, setYtDmReply(null);
     if (dmTitle) dmTitle.textContent = newValue63.name;
     if (dmInput) dmInput.value = "";
     return renderYtDmHistory(), dmView.classList.add("active"), updateYtDmLoading(), saveYoutubeData(), renderMessagesList(), newValue63;
@@ -77,7 +77,11 @@
   function closeYtDirectMessage() {
     dismissYtDmMessageActions(), setYtDmReply(null);
     if (document.activeElement === dmInput) dmInput.blur();
-    window.releaseYtChatKeyboardLock?.(), dmView?.classList.remove("active"), dmSettingsSheet?.classList.remove("active"), document.getElementById("yt-offer-detail-sheet")?.classList.remove("active"), ytActiveDm = null, renderMessagesList();
+    dmView?.classList.remove("active");
+    dmSettingsSheet?.classList.remove("active");
+    document.getElementById("yt-offer-detail-sheet")?.classList.remove("active");
+    ytActiveDm = null;
+    renderMessagesList();
   }
   function renderYtDmHistory({
     scrollToEnd = true
@@ -264,13 +268,10 @@
     if (getCurrentYtDmChannel()) dmSettingsSheet?.classList.add("active");
   }), dmSendBtn?.addEventListener("click", () => sendYtDirectMessage(dmInput?.value.trim())), dmApiBtn?.addEventListener("click", () => triggerYtDmAPI(dmInput?.value.trim() || "")), dmRerollBtn?.addEventListener("click", () => triggerYtDmAPI("", {
     reroll: true
-  })), document.getElementById("yt-dm-reply-cancel")?.addEventListener("click", () => setYtDmReply(null)), window.mobileInputCompat?.register({
+  })), document.getElementById("yt-dm-reply-cancel")?.addEventListener("click", () => setYtDmReply(null)), window.inputActions?.register({
     input: dmInput,
-    root: dmView,
-    scrollContainer: dmContainer,
     onSend: () => dmSendBtn?.click(),
     allowEmpty: false,
-    openClasses: ["keyboard-open", "yt-chat-keyboard-lock"]
   });
   function normalizeYtChatReply(newValue121) {
     if (typeof normalizeYtGeneratedMessage === "function") return normalizeYtGeneratedMessage(newValue121);
@@ -460,16 +461,6 @@
       if (dmInput && document.activeElement === dmInput) dmInput.blur();
     });
   }
-  dmInput && (dmInput.addEventListener("focus", () => {
-    if (typeof window.setYtChatKeyboardLock === "function") window.setYtChatKeyboardLock(dmView, true);else {
-      if (dmView) dmView.classList.add("keyboard-open");
-    }
-  }), dmInput.addEventListener("blur", () => {
-    if (typeof window.setYtChatKeyboardLock === "function") window.setYtChatKeyboardLock(dmView, false);else {
-      if (dmView) dmView.classList.remove("keyboard-open");
-    }
-    window.resetYtViewportOffset?.();
-  }));
   const dmSettingsSheet = document.getElementById("yt-dm-settings-sheet"),
     dmGoHomeBtn = document.getElementById("yt-dm-go-home-btn"),
     dmClearHistoryBtn = document.getElementById("yt-dm-clear-history-btn"),
