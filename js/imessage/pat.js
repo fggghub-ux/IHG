@@ -30,10 +30,10 @@ window.imPat = (() => {
                         <label class="im-emoji-field"><input name="${target}Suffix" aria-label="${title}的后缀" placeholder="${hint}" maxlength="12"></label>
                     </div>
                 </section>`;
-            dialog.innerHTML = `<form autocomplete="off">
+            dialog.innerHTML = `<form autocomplete="off" tabindex="-1" autofocus>
                 <div class="im-emoji-header">
                     <button type="button" aria-label="填写说明"></button>
-                    <h2 tabindex="-1" autofocus>拍一拍</h2>
+                    <h2>拍一拍</h2>
                     <button type="button" aria-label="取消"><i class="fas fa-times"></i></button>
                 </div>
                 ${section('char','user','TA 拍你时','你','的小腹')}
@@ -141,22 +141,19 @@ window.imPat = (() => {
             JSON.stringify({ self: { verb: verb(p,'char'), suffix: suffix(p,'char') }, user: { verb: verb(p,'user'), suffix: suffix(p,'user') } });
     }
 
-    let audio;
+    const shakeTimers = new WeakMap();
     function feedback(avatar) {
-        avatar.animate?.([0,-8,7,-5,3,0].map(angle => ({rotate: angle + 'deg'})), {duration: 350, easing:'ease-out'});
-        navigator.vibrate?.(18);
-        try {
-            audio ??= new AudioContext();
-            if (audio.state === 'suspended') audio.resume().catch(() => {});
-            const tone = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime;
-            tone.frequency.setValueAtTime(280,t);
-            tone.frequency.exponentialRampToValueAtTime(100,t+.08);
-            gain.gain.setValueAtTime(.09,t);
-            gain.gain.exponentialRampToValueAtTime(.001,t+.09);
-            tone.connect(gain).connect(audio.destination);
-            tone.start(t);
-            tone.stop(t+.1);
-        } catch { /* Audio may be unavailable in a web view. */ }
+        requestAnimationFrame(() => {
+            clearTimeout(shakeTimers.get(avatar));
+            avatar.classList.remove('poke-avatar-shake');
+            void avatar.offsetWidth;
+            avatar.classList.add('poke-avatar-shake');
+            shakeTimers.set(avatar, setTimeout(() => {
+                avatar.classList.remove('poke-avatar-shake');
+                shakeTimers.delete(avatar);
+            }, 650));
+            try { navigator.vibrate?.(5); } catch { /* 设备可能禁用触感反馈 */ }
+        });
     }
 
     const taps = new WeakMap();
