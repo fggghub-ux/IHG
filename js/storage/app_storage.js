@@ -3830,6 +3830,12 @@
         const scopeValue1327 = scopeValue156(scopeValue1312.galleryAlbumImages || []);
         scopeValue1316 = Array.from(scopeValue1326).filter(scopeValue1328 => !scopeValue1327.has(scopeValue1328));
       }
+      if (scopeValue1312.avatarFrames) {
+        const retained = scopeValue156(scopeValue1312.avatarFrames);
+        for (const id of scopeValue156(scopeValue1322.avatarFrames)) {
+          if (!retained.has(id)) scopeValue1316.push(id);
+        }
+      }
       for (const [scopeValue1329, scopeValue1330] of scopeValue178) {
         if (!Object.prototype.hasOwnProperty.call(scopeValue1312, scopeValue1329)) continue;
         const scopeValue1331 = scopeValue1312[scopeValue1329];
@@ -4070,13 +4076,51 @@
     }
     return true;
   }
+  async function storeFrameImages(state, ownerId) {
+    const hasUpload = item => item?.char?.src?.startsWith('data:image/') || item?.user?.src?.startsWith('data:image/');
+    if (!hasUpload(state.draft) && !state.items.some(hasUpload)) return state;
+    const ids = new Map();
+    async function store(item) {
+      if (!item) return item;
+      const next = { ...item };
+      for (const side of ['char', 'user']) {
+        const frame = item[side];
+        if (!frame?.src?.startsWith('data:image/')) continue;
+        const { src, ...fit } = frame;
+        if (!ids.has(src)) {
+          const id = 'im_frame_' + crypto.getRandomValues(new Uint32Array(4)).join('_');
+          const saved = await scopeValue140(id, src, { ownerType: 'im_friend', ownerId, field: 'avatarFrames' });
+          if (!saved) throw new Error('头像框图片保存失败');
+          ids.set(src, id);
+        }
+        next[side] = { ...fit, assetId: ids.get(src) };
+      }
+      return next;
+    }
+    const items = [];
+    for (const item of state.items) items.push(await store(item));
+    const draft = await store(state.draft);
+    return { ...state, items, draft };
+  }
   async function scopeValue208() {
     const [scopeValue1438, scopeValue1439] = await Promise.all([scopeValue87(scopeValue9.imFriends), scopeValue87(scopeValue9.imChatSummaries)]);
     const scopeValue1440 = new Map(scopeValue1439.map(scopeValue1442 => [String(scopeValue1442.friendId), scopeValue1442]));
     const scopeValue1441 = await Promise.all(scopeValue1438.map(async scopeValue1443 => {
-      const scopeValue1444 = scopeValue190(scopeValue1443);
+      let scopeValue1444 = scopeValue190(scopeValue1443);
       if (scopeValue1444 !== scopeValue1443) {
         await scopeValue85(scopeValue9.imFriends, scopeValue1444);
+      }
+      if (scopeValue1444.type === 'char' && scopeValue1444.avatarFrames?.items) {
+        try {
+          const frames = await storeFrameImages(scopeValue1444.avatarFrames, scopeValue1444.id);
+          if (frames !== scopeValue1444.avatarFrames) {
+            const migrated = { ...scopeValue1444, avatarFrames: frames };
+            await scopeValue85(scopeValue9.imFriends, migrated);
+            scopeValue1444 = migrated;
+          }
+        } catch (error) {
+          console.warn('保留原头像框数据', error);
+        }
       }
       const scopeValue1445 = await scopeValue180(scopeValue1444);
       const scopeValue1446 = scopeValue1440.get(String(scopeValue1443.id)) || scopeValue1443;
@@ -8267,6 +8311,7 @@
     measureRuntimeCacheUsage: scopeValue61,
     formatBytes: scopeValue286,
     getUsageSummary: scopeValue288,
+    storeFrameImages,
     saveAssetFromDataUrl: scopeValue140,
     saveAssetFromBlob: scopeValue141,
     getAssetBlob: scopeValue142,

@@ -12,6 +12,16 @@ window.imAvatarFrames = (() => {
     }
     function paint(node, frame, prefix = 'af') {
         const set = (key, value) => node.style.setProperty('--' + prefix + '-' + key, value);
+        if (frame?.assetId) {
+            set('image', '');
+            position(node, frame, prefix);
+            window.appStorage.getAssetUrl(frame.assetId).then(url => {
+                if (url && (prefix === 'af' || applied.get(node)?.[prefix.slice(3)] === frame)) {
+                    set('image', 'url("' + url + '")');
+                }
+            }).catch(() => {});
+            return;
+        }
         if (!frame || !valid(frame.src)) {
             for (const key of ['image', 'size', 'x', 'y']) set(key, '');
             return;
@@ -21,7 +31,7 @@ window.imAvatarFrames = (() => {
     }
     const applied = new WeakMap();
     function sync(friend, container) {
-        const item = friend?.showAvatar && friend.type === 'char' ? selected(friend.avatarFrames) : null;
+        const item = friend?.showAvatar && friend.avatarDisplayMode === 'two' && friend.type === 'char' ? selected(friend.avatarFrames) : null;
         if (applied.has(container) && applied.get(container) === item) return;
         applied.set(container, item);
         const sides = ['char', 'user'].filter(key => item?.[key]);
@@ -33,6 +43,7 @@ window.imAvatarFrames = (() => {
         const box = document.createElement('span');
         box.className = 'af-portrait';
         box.style.width = width + 'px';
+        box.style.setProperty('--preview-size', width + 'px');
         const img = new Image();
         const account = window.imApp.getBoundAccountByFriend(friend) || window.userState;
         img.src = (key === 'char' ? friend.avatarUrl :
@@ -50,21 +61,41 @@ window.imAvatarFrames = (() => {
         const list = document.getElementById('chat-frame-list');
         let busy = false;
         const state = () => current()?.avatarFrames || { items: [] };
-        function expand(open) {
+        let animation;
+        function expand(open, animate = true) {
             toggle.setAttribute('aria-expanded', String(open));
-            list.hidden = !open;
-            list.replaceChildren();
-            refresh();
+            const start = list.getBoundingClientRect().height;
+            const opacity = list.hidden ? 0 : getComputedStyle(list).opacity;
+            animation?.cancel();
+            if (open && list.hidden) {
+                list.hidden = false;
+                refresh();
+            }
+            function finish() {
+                animation = null;
+                if (!open) {
+                    list.hidden = true;
+                    list.replaceChildren();
+                }
+            }
+            if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+            animation = list.animate([
+                { height: start + 'px', opacity },
+                { height: (open ? list.offsetHeight : 0) + 'px', opacity: open ? 1 : 0 }
+            ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+            animation.onfinish = finish;
         }
         row.onclick = e => {
             if (e.target.closest('label')) return;
-            expand(list.hidden);
+            expand(toggle.getAttribute('aria-expanded') !== 'true');
         };
         async function update(next) {
             const friend = current();
             if (busy || friend?.type !== 'char') return;
             busy = true;
             try {
+                next = await window.appStorage.storeFrameImages(next, friend.id);
+                if (friend.id !== current()?.id) return;
                 const saved = await commit(target => { target.avatarFrames = next; }, { silent: true });
                 if (!saved) throw new Error();
                 if (friend.id !== current()?.id) return;
@@ -91,12 +122,15 @@ window.imAvatarFrames = (() => {
         }
         function duplicate(item) {
             const s = state();
-            return update({ ...s, items: [...s.items, { ...item, id: uid(), name: item.name + ' 副本' }] });
+            const copy = { ...item, id: uid(), name: item.name + ' 副本' };
+            if (item.char) copy.char = { ...item.char };
+            if (item.user) copy.user = { ...item.user };
+            return update({ ...s, items: [...s.items, copy] });
         }
         function menu(title, actions) {
             const overlay = document.createElement('div');
             overlay.className = 'bottom-sheet-overlay af-menu';
-            overlay.innerHTML = '<section class="bottom-sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-title"></div><div class="af-actions"></div><button type="button" class="af-actions">cancel</button></section>';
+            overlay.innerHTML = '<section class="bottom-sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-title"></div><div class="af-actions"></div></section>';
             overlay.querySelector('.sheet-title').textContent = title;
             const id = current().id;
             function close() {
@@ -105,7 +139,6 @@ window.imAvatarFrames = (() => {
                 setTimeout(() => overlay.remove(), 360);
             }
             overlay.onclick = e => { if (e.target === overlay) close(); };
-            overlay.querySelector('button').onclick = close;
             for (const [label, action] of actions) {
                 const button = document.createElement('button');
                 button.textContent = label;
@@ -121,7 +154,8 @@ window.imAvatarFrames = (() => {
         }
         function refresh() {
             const s = state();
-            row.classList.toggle('af-on', !!selected(s));
+            const friend = current();
+            row.classList.toggle('af-on', !!(friend?.showAvatar && friend.avatarDisplayMode === 'two' && selected(s)));
             if (list.hidden) return;
             list.replaceChildren();
             function option(item, label, note, draft = false) {
@@ -191,7 +225,7 @@ window.imAvatarFrames = (() => {
                 else page.inert = false;
             }
             function collect() {
-                if ((!frames.char && !frames.user) || Object.values(frames).some(f => f && !valid(f.src))) {
+                if ((!frames.char && !frames.user) || Object.values(frames).some(f => f && !f.assetId && !valid(f.src))) {
                     toast('请上传头像框或填写有效的图片链接');
                     return;
                 }
@@ -228,7 +262,8 @@ window.imAvatarFrames = (() => {
         return { refresh, reset(friend) {
             row.hidden = friend.type !== 'char';
             sheet.parentElement.querySelectorAll('.af-editor,.af-menu').forEach(el => el.remove());
-            expand(false);
+            expand(false, false);
+            refresh();
         }};
     }
     function mountControls(page, friend, frames, toast) {
@@ -279,7 +314,7 @@ window.imAvatarFrames = (() => {
                 tab.setAttribute('aria-pressed', String(side === key));
                 tab.classList.toggle('af-on', !!frames[side]);
             });
-            const uploaded = frame?.src.startsWith('data:');
+            const uploaded = frame?.assetId || frame?.src?.startsWith('data:');
             image.firstChild.textContent = uploaded ? 'Replace Image' : 'Image';
             image.children[1].textContent = uploaded ? 'Uploaded' : 'PNG';
             if (document.activeElement !== url || uploaded) url.value = uploaded ? '' : frame?.src || '';
@@ -292,6 +327,7 @@ window.imAvatarFrames = (() => {
         tabs.forEach((tab, i) => tab.onclick = () => { key = i ? 'user' : 'char'; render(); });
         url.oninput = () => {
             const src = url.value.trim();
+            if (frames[key]) delete frames[key].assetId;
             frames[key] = src ? { ...defaults, ...frames[key], src } : null;
             render();
         };
@@ -310,6 +346,7 @@ window.imAvatarFrames = (() => {
                     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
                     canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
                     bitmap.close();
+                    if (frames[side]) delete frames[side].assetId;
                     frames[side] = { ...defaults, ...frames[side], src: canvas.toDataURL('image/png') };
                     if (side === key) render();
                 } catch { toast('图片读取失败'); }

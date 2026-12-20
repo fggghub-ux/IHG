@@ -470,7 +470,7 @@
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
         if (friend?.type === 'group') return;
-        if (friend?.avatarFrames || container.hasAttribute('data-framed')) {
+        if ((isTwo && friend.avatarFrames) || container.hasAttribute('data-framed')) {
             window.imAvatarFrames.sync(friend, container);
         }
         const size = isTwo && friend?.avatarOptions?.size;

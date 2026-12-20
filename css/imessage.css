@@ -21854,22 +21854,21 @@ dialog.im-emoji-dialog {
 .im-chat-char .im-message-avatar[data-shape="square"] { border-radius: 0; }
 
 /* Single chat avatar frames */
-.im-chat-char [data-framed~="char"] :is(.im-message-avatar.is-assistant,.ai-header .chat-header-avatar) {
+.im-chat-char [data-framed~="char"] .im-message-avatar.is-assistant {
     --af-image: var(--af-char-image);
     --af-size: var(--af-char-size);
     --af-x: var(--af-char-x);
     --af-y: var(--af-char-y);
 }
-.im-chat-char [data-framed~="user"] :is(.im-message-avatar.is-user,.user-header .chat-header-avatar) {
+.im-chat-char [data-framed~="user"] .im-message-avatar.is-user {
     --af-image: var(--af-user-image);
     --af-size: var(--af-user-size);
     --af-x: var(--af-user-x);
     --af-y: var(--af-user-y);
 }
-.im-chat-char [data-framed] .chat-header-avatar { position: relative; }
-.im-chat-char [data-framed] :is(.chat-header-avatar,.im-message-avatar) { overflow: visible !important; }
-.im-chat-char [data-framed] :is(.chat-header-avatar,.im-message-avatar) > img { display: block; border-radius: inherit; }
-.im-chat-char [data-framed] :is(.chat-header-avatar,.im-message-avatar)::after,
+.im-chat-char [data-framed] .im-message-avatar { overflow: visible !important; }
+.im-chat-char [data-framed] .im-message-avatar > img { display: block; border-radius: inherit; }
+.im-chat-char [data-framed] .im-message-avatar::after,
 .af-portrait::after {
     content: "";
     position: absolute;
@@ -21890,9 +21889,15 @@ dialog.im-emoji-dialog {
 }
 #chat-frame-toggle { min-height: 31px; padding-left: 24px; color: #8e8e93; }
 #chat-frame-toggle[aria-expanded=true] i { transform: rotate(90deg); }
-.af-on:is(.af-tabs button)::after, #chat-frame-row.af-on label::after { content: " ●"; font-size: .8em; }
-#chat-frame-list { background: white; padding: 0 16px; color: #111; text-align: left; }
+.af-on:is(.af-tabs button)::after { content: " ●"; font-size: .8em; }
+#chat-frame-row.af-on #chat-frame-toggle::before {
+    content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px;
+    background: #111; border-radius: 50%; vertical-align: middle;
+}
+#chat-frame-toggle i { transition: transform .26s cubic-bezier(.2,.8,.2,1); }
+#chat-frame-list { overflow: hidden; border-bottom: 1px solid var(--separator-color); background: white; padding: 0 16px; color: #111; text-align: left; }
 #chat-frame-list > div { display: flex; align-items: center; border-top: 1px solid #eee; }
+#chat-frame-list > div:first-child { border-top: none; }
 #chat-frame-list button { display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 48px; }
 #chat-frame-list button:first-child { text-align: left; flex: 1; min-width: 0; padding: 10px 0; }
 #chat-frame-list button + button { width: 36px; justify-content: end; color: #888; }
@@ -21914,12 +21919,13 @@ dialog.im-emoji-dialog {
 .af-menu .af-actions { border: 1px solid rgba(17,17,17,.06); border-radius: 18px; }
 .af-menu button { width: 100%; min-height: 52px; font-size: 16px; font-weight: 650; }
 .af-menu button + button { border-top: 1px solid #eee; }
-.af-menu button.af-actions { margin-top: 12px; }
+
 .af-editor button.af-danger, .af-menu button.af-danger { color: #ff2d37; }
 .af-editor {
     position: absolute; inset: 0; z-index: 502; background: #fff; display: flex; flex-direction: column;
     color: #111; font-size: 16px; padding-top: var(--sat,0px); text-align: left;
 }
+.app-ipad-layout .af-editor { padding-top: max(24px, var(--safe-top, 0px)); }
 .af-editor header {
     position: relative; text-align: center; font-size: 17px; line-height: 48px; border-bottom: 1px solid #e9e9e9;
 }
@@ -21948,6 +21954,7 @@ dialog.im-emoji-dialog {
     background: repeating-conic-gradient(#f1f1f1 0 25%,white 0 50%) center / 16px 16px;
 }
 .af-preview > div .af-portrait { max-width: 53%; }
+.af-preview aside .af-portrait { height: var(--preview-size); }
 .af-preview aside { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .af-image span + span { margin-left: auto; color: #777; }
 .af-image i { margin: 0 6px 0 14px; color: #888; }
