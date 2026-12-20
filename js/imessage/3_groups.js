@@ -492,15 +492,7 @@
             quote.className = 'fas fa-quote-left';
             quote.setAttribute('aria-hidden', 'true');
             body.prepend(quote);
-            const publisher = document.createElement('span');
-            publisher.textContent = `发布: ${notice.publishedBy?.name || '群成员'}`;
-            meta.append(publisher);
-            if (notice.publishedAt > 0) {
-                const date = new Date(Number(notice.publishedAt));
-                const time = document.createElement('time');
-                time.textContent = `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
-                meta.append(time);
-            }
+            window.imApp.renderAnnouncementMeta(meta, notice);
             card.append(body, meta);
         } else {
             card.textContent = '暂无群公告';

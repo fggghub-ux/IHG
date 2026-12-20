@@ -94,53 +94,144 @@
         "reason": "save_failed"
       };
     }
-  }, (localValue1.u2OnStorageReady || (localValue40 => localValue1.document.addEventListener("DOMContentLoaded", localValue40)))(() => {
-    const localValue41 = localValue1.document.getElementById("group-announcement-sheet");
-    if (!localValue41) return;
-    const localValue42 = localValue50 => localValue1.document.getElementById("group-announcement-" + localValue50);
-    let localValue43 = "",
-      localValue44 = null,
-      localValue45 = false,
-      localValue46 = false,
-      localValue47 = null;
-    const localValue48 = () => {
-      localValue1.closeView(localValue41), localValue47?.["focus"]?.();
-    };
-    function localValue49() {
-      const localValue51 = localValue3(localValue43),
-        localValue52 = localValue45 ? localValue44 : localValue51?.["groupAnnouncement"],
-        localValue53 = !localValue45 && localValue2.canPublishGroupAnnouncement(localValue51, {
-          "role": "user"
-        });
-      localValue42("title").textContent = localValue45 ? "群公告 · 历史记录" : "群公告", localValue42("meta").textContent = localValue52?.["content"] ? ["发布：" + (localValue52.publishedBy?.["name"] || "群成员") + " · " + localValue5(localValue52.publishedAt), localValue52.updatedAt ? "修改：" + (localValue52.updatedBy?.["name"] || "群成员") + " · " + localValue5(localValue52.updatedAt) : ""].filter(Boolean).join("\n") : "", localValue42("content").textContent = localValue52?.["content"] || "暂无群公告", localValue42("content").hidden = localValue46, localValue42("input").hidden = !localValue46, localValue42("input-label").hidden = !localValue46, localValue42("edit").hidden = localValue46 || !localValue53, localValue42("save").hidden = !localValue46 || !localValue53, localValue42("cancel").hidden = !localValue46, localValue42("edit").textContent = localValue52 ? "修改公告" : "发布公告", localValue42("save").textContent = localValue52 ? "保存修改" : "发布公告", localValue42("save").disabled = !localValue42("input").value.trim();
+  };
+
+  localValue2.renderAnnouncementMeta = function (meta, notice, editing = false) {
+    meta.replaceChildren();
+    meta.hidden = !notice?.content;
+    if (meta.hidden) return;
+    const revised = editing && notice.updatedAt;
+    const author = revised ? notice.updatedBy : notice.publishedBy;
+    const timestamp = revised ? notice.updatedAt : notice.publishedAt;
+    const publisher = document.createElement('span');
+    publisher.textContent = (editing ? '上次发布: ' : '发布: ') + (author?.name || '群成员');
+    meta.append(publisher);
+    if (timestamp > 0) {
+      const date = new Date(Number(timestamp));
+      const time = document.createElement('time');
+      time.textContent = `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+      meta.append(time);
     }
-    localValue2.openGroupAnnouncement = function (localValue54, localValue55) {
-      const localValue56 = localValue3(localValue54);
-      if (!localValue56 || localValue56.type !== "group") return false;
-      return localValue43 = String(localValue56.id), localValue45 = !!localValue55, localValue44 = localValue4(localValue55), localValue46 = false, localValue47 = localValue1.document.activeElement, localValue49(), localValue1.openView(localValue41), localValue42("close").focus(), true;
-    }, localValue42("close").addEventListener("click", localValue48), localValue41.addEventListener("click", localValue57 => {
-      if (localValue57.target === localValue41) localValue48();
-    }), localValue41.addEventListener("keydown", localValue58 => {
-      localValue58.key === "Escape" && (localValue58.stopPropagation(), localValue48());
-    }), localValue42("edit").addEventListener("click", () => {
-      const localValue59 = localValue3(localValue43);
-      if (!localValue2.canPublishGroupAnnouncement(localValue59, {
-        "role": "user"
-      })) return;
-      localValue46 = true, localValue42("input").value = localValue59.groupAnnouncement?.["content"] || "", localValue49(), localValue42("input").focus();
-    }), localValue42("cancel").addEventListener("click", () => {
-      localValue46 = false, localValue49();
-    }), localValue42("input").addEventListener("input", () => {
-      localValue42("save").disabled = !localValue42("input").value.trim();
-    }), localValue42("save").addEventListener("click", async () => {
-      if (localValue42("save").disabled) return;
-      localValue42("save").disabled = true;
-      const localValue60 = await localValue2.publishGroupAnnouncement(localValue43, {
-        "role": "user"
-      }, localValue42("input").value);
-      localValue60.success ? (localValue46 = false, localValue49(), localValue1.showToast?.(localValue60.unchanged ? "公告内容未变化" : "群公告已保存")) : (localValue42("save").disabled = false, localValue1.showToast?.(localValue60.reason === "forbidden" ? "当前无法发布群公告" : "群公告保存失败"));
-    }), localValue1.addEventListener("u2:group-announcement-updated", localValue61 => {
-      if (String(localValue61.detail?.["groupId"]) === localValue43 && !localValue46 && !localValue45) localValue49();
+  };
+
+  (localValue1.u2OnStorageReady || (callback => document.addEventListener('DOMContentLoaded', callback)))(() => {
+    const app = localValue2;
+    const sheet = document.getElementById('group-announcement-sheet');
+    if (!sheet) return;
+    const panel = sheet.querySelector('.im-group-announcement-panel');
+    const field = name => document.getElementById('group-announcement-' + name);
+    const input = field('input');
+    const actor = { role: 'user' };
+    let groupId, snapshot, opener, editing, session;
+    let busy = false;
+
+    function close() {
+      session++;
+      localValue1.closeView(sheet);
+      opener?.focus?.();
+    }
+
+    function updateButtons() {
+      const original = localValue3(groupId)?.groupAnnouncement?.content || '';
+      const text = input.value.trim();
+      field('save').disabled = busy || !text || text === original;
+      field('cancel').disabled = busy;
+    }
+
+    function render() {
+      const group = localValue3(groupId);
+      const notice = snapshot || group?.groupAnnouncement;
+      const writable = !snapshot && app.canPublishGroupAnnouncement(group, actor);
+      panel.classList.toggle('is-editing', editing);
+      field('content').textContent = notice?.content || '暂无群公告';
+      field('content').hidden = editing;
+      field('content').scrollTop = 0;
+      input.hidden = !editing;
+      field('done').hidden = writable;
+      field('edit').hidden = editing || !writable;
+      field('save').hidden = field('cancel').hidden = !editing;
+      app.renderAnnouncementMeta(field('meta'), notice, editing);
+      updateButtons();
+    }
+
+    session = 0;
+    app.openGroupAnnouncement = (target, history) => {
+      const group = localValue3(target);
+      if (group?.type !== 'group') return false;
+      session++;
+      groupId = String(group.id);
+      snapshot = localValue4(history);
+      opener = document.activeElement;
+      busy = editing = false;
+      render();
+      localValue1.openView(sheet);
+      field('close').focus();
+      return true;
+    };
+    field('close').onclick = field('done').onclick = close;
+    sheet.addEventListener('click', event => {
+      if (event.target === sheet) close();
+    });
+    sheet.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close();
+      }
+    });
+    field('edit').onclick = () => {
+      const group = localValue3(groupId);
+      if (snapshot || !app.canPublishGroupAnnouncement(group, actor)) return;
+      editing = true;
+      input.value = group.groupAnnouncement?.content || '';
+      render();
+      input.focus();
+    };
+    input.addEventListener('input', updateButtons);
+
+    async function clearAnnouncement(id) {
+      return app.runFriendPersistenceTask(id, async () => {
+        const group = localValue3(id);
+        if (!app.canPublishGroupAnnouncement(group, actor)) return false;
+        if (await localValue1.imStorage.patchFriendMeta(id, { groupAnnouncement: null }) === false) return false;
+        const current = localValue3(id) || group;
+        current.groupAnnouncement = null;
+        app.syncActiveFriendReference?.(current);
+        app.syncSettingsFriendReference?.(current);
+        localValue1.dispatchEvent(new CustomEvent('u2:group-announcement-updated', { detail: { groupId: id } }));
+        return true;
+      });
+    }
+
+    async function submit(clear) {
+      if (!editing || busy || snapshot || (!clear && field('save').disabled)) return;
+      if (clear && !localValue3(groupId)?.groupAnnouncement?.content) return close();
+      const active = session;
+      busy = true;
+      updateButtons();
+      try {
+        const success = clear ? await clearAnnouncement(groupId)
+          : (await app.publishGroupAnnouncement(groupId, actor, input.value)).success;
+        if (!success) throw new Error('Announcement update failed');
+        if (active !== session) return;
+        if (clear) close();
+        else {
+          editing = false;
+          render();
+        }
+        localValue1.showToast?.(clear ? '群公告已清除' : '群公告已保存');
+      } catch {
+        if (active === session) localValue1.showToast?.(clear ? '群公告清除失败' : '群公告保存失败');
+      } finally {
+        if (active === session) {
+          busy = false;
+          updateButtons();
+        }
+      }
+    }
+    field('cancel').onclick = () => submit(true);
+    field('save').onclick = () => submit(false);
+    localValue1.addEventListener('u2:group-announcement-updated', event => {
+      if (String(event.detail?.groupId) === groupId && !snapshot && !editing) render();
     });
   });
 })(typeof window !== "undefined" ? window : globalThis);
