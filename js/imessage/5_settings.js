@@ -5421,7 +5421,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const chatTtsBody = document.getElementById('chat-tts-settings-body');
         const chatTtsVoiceInput = document.getElementById('chat-tts-voice-id-input');
         const chatTtsSpeedInput = document.getElementById('chat-tts-speed-input');
-        avatarStatus.textContent = friend_57.showAvatar ? '开启' : 'Off';
+        avatarStatus.textContent = friend_57.showAvatar ? 'On' : 'Off';
         if (apk110New_1227) apk110New_1227.checked = friend_57.continuousBubbles !== false;
         for (const [id, key] of [['chat-thought-status-toggle', 'thoughtStatusEnabled'], ['chat-cherished-memory-toggle', 'allowCharCherishedMemory']]) {
             const toggle = document.getElementById(id);
@@ -6366,6 +6366,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
                             <input class="theme-font-size-slider" type="range" min="24" max="60" aria-label="头像大小">
                             <span class="theme-font-size-symbol is-large">A</span>
                             <output class="theme-font-size-value"></output>
+                            <button class="avatar-size-reset" type="button">Reset</button>
                         </div>
                     </div>
                     <button class="avatar-done" type="submit">Done</button>
@@ -6374,9 +6375,15 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const form = overlay.querySelector('form');
         const details = form.querySelector('.avatar-details');
         const size = form.querySelector('input[type=range]');
-        size.value = options.size ?? 37;
-        size.oninput = () => { form.querySelector('output').value = size.value + 'px'; };
-        size.oninput();
+        const defaultSize = 37;
+        const sizeLabel = form.querySelector('output');
+        const updateSize = value => {
+            size.value = value;
+            sizeLabel.value = size.value + 'px';
+        };
+        updateSize(options.size ?? defaultSize);
+        size.oninput = () => updateSize(size.value);
+        form.querySelector('.avatar-size-reset').onclick = () => updateSize(defaultSize);
         const draft = {};
         function segments(key, labels, selected, changed) {
             const group = form.querySelector('[data-key="' + key + '"]');
@@ -6450,7 +6457,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             close();
             const current = window.imData.currentSettingsFriend;
             if (current?.id !== friend.id) return;
-            avatarStatus.textContent = current.showAvatar ? '开启' : 'Off';
+            avatarStatus.textContent = current.showAvatar ? 'On' : 'Off';
             const page = document.getElementById(`chat-interface-${current.id}`);
             const messages = page?.querySelector('.ins-chat-messages');
             if (messages) window.imChat.rerenderChatContainer(current, messages, { scroll: false });

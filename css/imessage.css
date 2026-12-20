@@ -21815,6 +21815,15 @@ dialog.im-emoji-dialog {
     font-weight: 600;
     box-shadow: 0 1px 3px #0000001f;
 }
+#chat-avatar-sheet .theme-font-size-slider { min-width: 0; width: 0; }
+#chat-avatar-sheet .avatar-size-reset {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #f2f2f2;
+    color: #141414;
+    font-size: 12px;
+    font-weight: 600;
+}
 .avatar-done {
     width: 100%;
     height: 46px;
@@ -21832,8 +21841,3 @@ dialog.im-emoji-dialog {
 .im-chat-char .im-message-avatar[data-shape]:not([data-shape="default"]) { border: 0; }
 .im-chat-char .im-message-avatar[data-shape="round"] { border-radius: 22%; }
 .im-chat-char .im-message-avatar[data-shape="square"] { border-radius: 0; }
-/* Only adjacent visible avatars need extra room at larger sizes. */
-.im-chat-char .avatar-mode-two .chat-row:has(> .im-message-avatar[data-position="all"]),
-.im-chat-char .avatar-mode-two .chat-row:not(.has-prev, .has-next):has(> .im-message-avatar[data-position]) {
-    min-height: max(0px, calc(var(--im-message-avatar-size) - 12px * var(--theme-font-scale, 1)));
-}
