@@ -10,7 +10,7 @@
   }
 
   const reactionLabels = { heart: "❤️", up: "👍", down: "👎", laugh: "HAHA" };
-  const reactionGuidance = "贴图是无言的触碰。结合当前语境与 User 贴的 Emoji，你可以视自身状态或情绪选择回贴、简短回应或不说话。对 User 对你的消息贴了该 Emoji 的行为作出自然反应。";
+  const reactionGuidance = "贴图是无言的触碰。结合当前语境与 User 贴的 Emoji，你可以视自身状态或情绪选择给用户的消息贴个、简短回应或不说话。对 User 对你的消息贴了该 Emoji 的行为作出自然反应。";
   function reactionEmoji(message) {
     const value = message.bubbleReaction;
     const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
