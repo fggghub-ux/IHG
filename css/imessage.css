@@ -21460,7 +21460,15 @@ button.moment-private-chat-bubble.has-translation {
 .chat-row .im-reaction-host {
     position: relative;
     overflow: visible !important;
-    margin-top: 28px !important;
+    margin-top: var(--im-reaction-inset, 28px) !important;
+}
+/* Reserve the reaction space above both the bubble and its avatar. */
+.im-chat-char .ins-chat-messages.avatar-mode-two .chat-row:not(.im-quoted-row):has(> .im-message-avatar):has(.im-reaction-host):not(:has(.msg-reply-quote)) {
+    margin-top: var(--im-reaction-space, 32px) !important;
+    --im-reaction-inset: 0px;
+}
+.im-chat-char .ins-chat-messages.avatar-mode-two .chat-row:first-child:has(.im-reaction-host) {
+    --im-reaction-space: 28px;
 }
 #msg-context-bubble-clone .im-reaction-host { margin-top: 0 !important; }
 #msg-context-bubble-clone .im-reaction { display: none; }
