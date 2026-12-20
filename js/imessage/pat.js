@@ -137,7 +137,7 @@ window.imPat = (() => {
 
     function prompt(friend) {
         const p = friend.pat;
-        return '拍一拍是无言的触碰，不是一句话。注意 User 拍你或拍自己的每次互动，结合当前语境自然反应，可以回拍动作，也可以说话，看你此刻是什么状态；当没发生过是不对的。chat_json 可单独或搭配消息使用 {"type":"pat","target":"user"}，拍自己用 "self"。可选 verb（动作≤6字）、suffix（后缀≤12字）仅本次生效，省略用发起人的动作和被拍者的后缀。永久修改用 {"type":"pat_update","target":"self","verb":"拍了拍","suffix":"的脸"}，target 为 self 或 user，只填要改的字段，空串重置。拍一拍可单独成轮，免除气泡数量要求。当前设置 ' +
+        return '拍一拍是无言的触碰，不是一句话。注意 User 拍你或拍自己的每次互动，结合当前语境自然反应，可以回拍动作，也可以说话，看你此刻是什么状态；当没发生过是不对的。\n你可以偶尔使用 {"type":"pat","target":"user"} 主动拍用户，也可用 {"type":"pat","target":"self"} 拍自己。拍一拍无需每轮使用，但应自然融入日常互动，避免长期缺乏主动性或对 User 的拍一拍无动于衷。\n以上动作写入 chat_json 数组，可单独使用或搭配消息。可选 verb（动作≤6字）、suffix（后缀≤12字）仅本次生效，省略用发起人的动作和被拍者的后缀。永久修改用 {"type":"pat_update","target":"self","verb":"拍了拍","suffix":"的脸"}，target 为 self 或 user，只填要改的字段，空串重置。拍一拍可单独成轮，免除气泡数量要求。当前设置 ' +
             JSON.stringify({ self: { verb: verb(p,'char'), suffix: suffix(p,'char') }, user: { verb: verb(p,'user'), suffix: suffix(p,'user') } });
     }
 
