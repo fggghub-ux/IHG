@@ -469,6 +469,13 @@
             friend?.type === 'group' || ((!friend?.type || friend.type === 'char') &&
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
+        if (friend?.type === 'group') return;
+        const size = isTwo && friend?.avatarOptions?.size;
+        if (size && size !== 37) {
+            container.style.setProperty('--im-message-avatar-size', 'calc(' + size + 'px * var(--theme-font-scale, 1))');
+        } else {
+            container.style.removeProperty('--im-message-avatar-size');
+        }
     }
     function decorateMessageRowAvatar(row, friend, message = {}) {
         const isGroup = friend?.type === 'group';
@@ -490,6 +497,9 @@
             return row;
 
         const isUser = message.role === 'user' || row.classList.contains('user-row');
+        const options = !isGroup && friend?.avatarOptions;
+        const side = options?.[isUser ? 'user' : 'char'];
+        if (side?.enabled === false) return row;
         let profile;
         if (isUser) {
             profile = getEffectiveUserProfile(friend, message);
@@ -504,6 +514,8 @@
 
         const avatar = document.createElement('span');
         avatar.className = `im-message-avatar ${isUser ? 'is-user' : 'is-assistant'}`;
+        if (side?.position) avatar.dataset.position = side.position;
+        if (options?.shape) avatar.dataset.shape = options.shape;
         avatar.setAttribute('aria-hidden', 'true');
         avatar.dataset.messageRole = isUser ? 'user' : 'assistant';
         avatar.innerHTML = `<img src="${escapeHtml(profile.avatarUrl || 'assets/moren-thumb.jpg')}" alt="" loading="lazy" decoding="async" onerror="this.src='assets/moren-thumb.jpg'">`;
@@ -3273,6 +3285,7 @@ if (msg_10.type === "group_announcement") {
             friend_18?.showAvatar ? 1 : 0,
             friend_18?.showGroupUserAvatar ? 1 : 0,
             String(friend_18?.avatarDisplayMode || 'one'),
+            JSON.stringify(friend_18?.avatarOptions || null),
             getChatTranslationStyle(friend_18),
             friend_18?.continuousBubbles === false ? 0 : 1,
             String(friend_18?.replyStyle || 'outside'),

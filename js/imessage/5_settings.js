@@ -5401,7 +5401,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const timestampPositionSelectElement_913 = document.getElementById(
             'timestamp-position-select',
         );
-        const chatAvatarToggleElement_914 = document.getElementById('chat-avatar-toggle');
         const apk110New_1227 = document.getElementById('chat-continuous-bubbles-toggle');
         const apk110New_1228 = document.getElementById('chat-reply-style-select');
         const chatLanguageSelect = document.getElementById('chat-language-select');
@@ -5422,8 +5421,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const chatTtsBody = document.getElementById('chat-tts-settings-body');
         const chatTtsVoiceInput = document.getElementById('chat-tts-voice-id-input');
         const chatTtsSpeedInput = document.getElementById('chat-tts-speed-input');
-        chatAvatarToggleElement_914 &&
-            (chatAvatarToggleElement_914.checked = !!friend_57.showAvatar);
+        avatarStatus.textContent = friend_57.showAvatar ? '开启' : 'Off';
         if (apk110New_1227) apk110New_1227.checked = friend_57.continuousBubbles !== false;
         for (const [id, key] of [['chat-thought-status-toggle', 'thoughtStatusEnabled'], ['chat-cherished-memory-toggle', 'allowCharCherishedMemory']]) {
             const toggle = document.getElementById(id);
@@ -5431,10 +5429,6 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         }
         if (apk110New_1228)
             apk110New_1228.value = friend_57.replyStyle !== 'inside' ? 'outside' : 'inside';
-        const avatarBody = document.getElementById('avatar-position-body');
-        const avatarSelect = document.getElementById('avatar-position-select');
-        if (avatarBody) avatarBody.style.display = friend_57.showAvatar ? 'flex' : 'none';
-        if (avatarSelect) avatarSelect.value = friend_57.avatarDisplayMode === 'two' ? 'two' : 'one';
         const translationStyleSelect = document.getElementById('chat-translation-style-select');
         if (translationStyleSelect) {
             translationStyleSelect.closest('.form-item').style.display = friend_57.type === 'char' ? '' : 'none';
@@ -6347,54 +6341,123 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             e_7.target.value = value_12_2;
             await saveChatTtsField('speed', value_12_2, e_7.target, previousValue_5);
         }));
-    const chatAvatarToggle = document.getElementById('chat-avatar-toggle');
-    const avatarPositionBody = document.getElementById('avatar-position-body');
-    const avatarPositionSelect = document.getElementById('avatar-position-select');
-    const rerenderAvatarSettingPreview = () => {
-        if (!window.imChat?.rerenderChatContainer) return;
+    const avatarButton = document.getElementById('chat-avatar-options');
+    const avatarStatus = avatarButton.querySelector('span');
+    avatarButton.addEventListener('click', () => {
         const friend = window.imData.currentSettingsFriend;
-        const page = friend ? document.getElementById(`chat-interface-${friend.id}`) : null;
-        const msgContainer = page?.querySelector('.ins-chat-messages');
-        if (friend && msgContainer) window.imChat.rerenderChatContainer(friend, msgContainer, { scroll: false });
-    };
-    if (chatAvatarToggle && chatAvatarToggle.dataset.bound !== 'true') {
-        chatAvatarToggle.dataset.bound = 'true';
-        chatAvatarToggle.addEventListener('change', async (e) => {
-            if (window.imData.currentSettingsFriend) {
-                const previousValue = !!window.imData.currentSettingsFriend.showAvatar;
-                const nextValue = e.target.checked;
-
-                const saved = await commitSettingsFriendChange((targetFriend) => {
-                    targetFriend.showAvatar = nextValue;
-                }, { silent: true });
-
-                if (!saved) {
-                    e.target.checked = previousValue;
-                    showToast_2('头像设置保存失败');
-                    return;
+        if (!friend || document.getElementById('chat-avatar-sheet')) return;
+        const options = friend.avatarOptions || {};
+        const mode = !friend.showAvatar ? 'off' : friend.avatarDisplayMode === 'two' ? 'two' : 'one';
+        const overlay = document.createElement('div');
+        overlay.id = 'chat-avatar-sheet';
+        overlay.className = 'bottom-sheet-overlay';
+        overlay.innerHTML = `
+            <section class="bottom-sheet" role="dialog" aria-modal="true" aria-label="AVATAR">
+                <div class="sheet-handle"></div>
+                <div class="sheet-title">AVATAR</div>
+                <form>
+                    <h4>Display</h4>
+                    <div class="avatar-segments" data-key="mode"></div>
+                    <div class="avatar-details" hidden>
+                        <h4>形状</h4>
+                        <div class="avatar-segments" data-key="shape"></div>
+                        <div class="theme-font-size-row">
+                            <span class="theme-font-size-symbol">A</span>
+                            <input class="theme-font-size-slider" type="range" min="24" max="60" aria-label="头像大小">
+                            <span class="theme-font-size-symbol is-large">A</span>
+                            <output class="theme-font-size-value"></output>
+                        </div>
+                    </div>
+                    <button class="avatar-done" type="submit">Done</button>
+                </form>
+            </section>`;
+        const form = overlay.querySelector('form');
+        const details = form.querySelector('.avatar-details');
+        const size = form.querySelector('input[type=range]');
+        size.value = options.size ?? 37;
+        size.oninput = () => { form.querySelector('output').value = size.value + 'px'; };
+        size.oninput();
+        const draft = {};
+        function segments(key, labels, selected, changed) {
+            const group = form.querySelector('[data-key="' + key + '"]');
+            function select(value) {
+                draft[key] = value;
+                for (const button of group.children) {
+                    button.setAttribute('aria-pressed', String(button.value === value));
                 }
-                if (avatarPositionBody) avatarPositionBody.style.display = nextValue ? 'flex' : 'none';
-                rerenderAvatarSettingPreview();
+                changed?.(value);
             }
+            for (const [value, label] of Object.entries(labels)) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.value = value;
+                button.textContent = label;
+                button.onclick = () => select(value);
+                group.append(button);
+            }
+            select(selected);
+        }
+        segments('mode', {off: 'Off', one: 'Grouped', two: 'Individual'}, mode, value => {
+            details.hidden = value !== 'two';
         });
-    }
-    if (avatarPositionSelect && avatarPositionSelect.dataset.bound !== 'true') {
-        avatarPositionSelect.dataset.bound = 'true';
-        avatarPositionSelect.addEventListener('change', async (e) => {
-            if (!window.imData.currentSettingsFriend) return;
-            const previousValue = window.imData.currentSettingsFriend.avatarDisplayMode === 'two' ? 'two' : 'one';
-            const nextValue = e.target.value === 'two' ? 'two' : 'one';
-            const saved = await commitSettingsFriendChange((targetFriend) => {
-                targetFriend.avatarDisplayMode = nextValue;
+        const shapeTitle = details.querySelector('h4');
+        for (const [key, name] of [['char', '对方'], ['user', '我方']]) {
+            const block = document.createElement('div');
+            block.innerHTML = `
+                <h4>显示${name}头像<label class="toggle-switch">
+                    <input type="checkbox" name="${key}Enabled" aria-label="显示${name}头像">
+                    <span class="slider"></span>
+                </label></h4>
+                <div>
+                    <h4>${name}头像</h4>
+                    <div class="avatar-segments" data-key="${key}"></div>
+                </div>`;
+            details.insertBefore(block, shapeTitle);
+            const toggle = block.querySelector('input');
+            toggle.checked = options[key]?.enabled !== false;
+            toggle.onchange = () => { block.lastElementChild.hidden = !toggle.checked; };
+            toggle.onchange();
+            segments(key, {first: '首条', last: '尾条', all: '全部'}, options[key]?.position || 'all');
+        }
+        segments('shape', {default: '默认', circle: '圆形', round: '圆角', square: '方形'}, options.shape || 'default');
+
+        function close() {
+            overlay.classList.remove('active');
+            setTimeout(() => overlay.remove(), 360);
+        }
+        overlay.onclick = event => {
+            if (event.target === overlay && !form.inert) close();
+        };
+        form.onsubmit = async event => {
+            event.preventDefault();
+            if (form.inert || window.imData.currentSettingsFriend?.id !== friend.id) return;
+            form.inert = true;
+            const side = key => ({ enabled: form.elements[key + 'Enabled'].checked, position: draft[key] });
+            const saved = await commitSettingsFriendChange(target => {
+                target.showAvatar = draft.mode !== 'off';
+                if (target.showAvatar) target.avatarDisplayMode = draft.mode;
+                if (draft.mode === 'two') {
+                    target.avatarOptions = {
+                        char: side('char'), user: side('user'), shape: draft.shape, size: size.valueAsNumber,
+                    };
+                }
             }, { silent: true });
             if (!saved) {
-                e.target.value = previousValue;
-                showToast_2('头像样式保存失败');
+                form.inert = false;
+                showToast_2('头像设置保存失败');
                 return;
             }
-            rerenderAvatarSettingPreview();
-        });
-    }
+            close();
+            const current = window.imData.currentSettingsFriend;
+            if (current?.id !== friend.id) return;
+            avatarStatus.textContent = current.showAvatar ? '开启' : 'Off';
+            const page = document.getElementById(`chat-interface-${current.id}`);
+            const messages = page?.querySelector('.ins-chat-messages');
+            if (messages) window.imChat.rerenderChatContainer(current, messages, { scroll: false });
+        };
+        chatSettingsSheet.after(overlay);
+        requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('active')));
+    });
     const translationStyleSelect = document.getElementById('chat-translation-style-select');
     if (translationStyleSelect && translationStyleSelect.dataset.bound !== 'true') {
         translationStyleSelect.dataset.bound = 'true';
