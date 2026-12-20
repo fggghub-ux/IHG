@@ -5421,6 +5421,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
         const chatTtsBody = document.getElementById('chat-tts-settings-body');
         const chatTtsVoiceInput = document.getElementById('chat-tts-voice-id-input');
         const chatTtsSpeedInput = document.getElementById('chat-tts-speed-input');
+        framePicker.reset(friend_57);
         avatarStatus.textContent = friend_57.showAvatar ? 'On' : 'Off';
         if (apk110New_1227) apk110New_1227.checked = friend_57.continuousBubbles !== false;
         for (const [id, key] of [['chat-thought-status-toggle', 'thoughtStatusEnabled'], ['chat-cherished-memory-toggle', 'allowCharCherishedMemory']]) {
@@ -6341,6 +6342,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             e_7.target.value = value_12_2;
             await saveChatTtsField('speed', value_12_2, e_7.target, previousValue_5);
         }));
+    const framePicker = window.imAvatarFrames.setup(chatSettingsSheet, commitSettingsFriendChange, showToast_2);
     const avatarButton = document.getElementById('chat-avatar-options');
     const avatarStatus = avatarButton.querySelector('span');
     avatarButton.addEventListener('click', () => {
@@ -6457,6 +6459,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             close();
             const current = window.imData.currentSettingsFriend;
             if (current?.id !== friend.id) return;
+            framePicker.refresh();
             avatarStatus.textContent = current.showAvatar ? 'On' : 'Off';
             const page = document.getElementById(`chat-interface-${current.id}`);
             const messages = page?.querySelector('.ins-chat-messages');

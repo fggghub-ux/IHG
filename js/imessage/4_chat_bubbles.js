@@ -470,6 +470,9 @@
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
         if (friend?.type === 'group') return;
+        if (friend?.avatarFrames || container.hasAttribute('data-framed')) {
+            window.imAvatarFrames.sync(friend, container);
+        }
         const size = isTwo && friend?.avatarOptions?.size;
         if (size && size !== 37) {
             container.style.setProperty('--im-message-avatar-size', 'calc(' + size + 'px * var(--theme-font-scale, 1))');
