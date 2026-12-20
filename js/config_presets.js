@@ -179,7 +179,7 @@
       }), localValue54.addEventListener("input", localValue67), localValue57.addEventListener("click", () => void localValue66(async () => {
         const localValue95 = await localValue49.save(localValue53.value, localValue50());
         localValue63("预设“" + localValue95.preset.name + "”已" + (localValue95.updated ? "更新" : "保存")), localValue61 = false, localValue65();
-      })), localValue1.inputActions?.["register"] ? localValue1.inputActions.register({
+      })), localValue1.mobileInputCompat?.["register"] ? localValue1.mobileInputCompat.register({
         "input": localValue53,
         "onSend": () => localValue57.click(),
         "enterKeyHint": "done"

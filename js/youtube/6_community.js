@@ -73,6 +73,8 @@ communityDetailBackBtn &&
         if (postChatInput && document.activeElement === postChatInput) postChatInput.blur();
         clearYtPostReplyTarget();
         stopYtPostLikeGrowthTimer();
+        if (typeof window.releaseYtChatKeyboardLock === 'function')
+            window.releaseYtChatKeyboardLock();
     });
 postReplyCancel &&
     postReplyCancel.addEventListener('click', (event) => {
@@ -80,6 +82,22 @@ postReplyCancel &&
         event.stopPropagation();
         clearYtPostReplyTarget();
     });
+postChatInput &&
+    (postChatInput.addEventListener('focus', () => {
+        if (typeof window.setYtChatKeyboardLock === 'function')
+            window.setYtChatKeyboardLock(communityDetailView, true);
+        else {
+            if (communityDetailView) communityDetailView.classList.add('keyboard-open');
+        }
+    }),
+    postChatInput.addEventListener('blur', () => {
+        if (typeof window.setYtChatKeyboardLock === 'function')
+            window.setYtChatKeyboardLock(communityDetailView, false);
+        else {
+            if (communityDetailView) communityDetailView.classList.remove('keyboard-open');
+        }
+        window.resetYtViewportOffset?.();
+    }));
 function getCurrentYtCommunityUser() {
     if (typeof window.getYtEffectiveUserState === 'function')
         return window.getYtEffectiveUserState() || {};
@@ -570,6 +588,8 @@ communityDetailBackBtn &&
     });
 function openPostDetail(value_94) {
     if (!communityDetailView || !communityDetailContent || !currentSubChannelData) return;
+    if (typeof window.releaseYtChatKeyboardLock === 'function')
+        window.releaseYtChatKeyboardLock(communityDetailView);
     currentActivePost = value_94;
     clearYtPostReplyTarget();
     syncYtPostLikeGrowth(value_94);
@@ -1134,10 +1154,13 @@ postChatSend &&
             }
         }
     }),
-    window.inputActions?.register({
+    window.mobileInputCompat?.register({
         input: postChatInput,
+        root: communityDetailView,
+        scrollContainer: communityDetailContent,
         onSend: () => postChatSend.click(),
         allowEmpty: true,
+        openClasses: ['keyboard-open', 'yt-chat-keyboard-lock'],
     }));
 function refreshYtUserCommunityPosts(value_174 = false) {
     const profileMainTabsYtSlidingTabActiveDataTargetCommunityElement = document.querySelector(
@@ -1719,7 +1742,25 @@ if (groupChatContainer) {
 groupChatBackBtn &&
     groupChatBackBtn.addEventListener('click', () => {
         if (groupChatInput && document.activeElement === groupChatInput) groupChatInput.blur();
+        if (typeof window.releaseYtChatKeyboardLock === 'function')
+            window.releaseYtChatKeyboardLock();
     });
+groupChatInput &&
+    (groupChatInput.addEventListener('focus', () => {
+        if (typeof window.setYtChatKeyboardLock === 'function')
+            window.setYtChatKeyboardLock(groupChatView, true);
+        else {
+            if (groupChatView) groupChatView.classList.add('keyboard-open');
+        }
+    }),
+    groupChatInput.addEventListener('blur', () => {
+        if (typeof window.setYtChatKeyboardLock === 'function')
+            window.setYtChatKeyboardLock(groupChatView, false);
+        else {
+            if (groupChatView) groupChatView.classList.remove('keyboard-open');
+        }
+        window.resetYtViewportOffset?.();
+    }));
 function sendGroupChatMessageOnly(text_7) {
     if (!text_7 || !currentSubChannelData || !groupChatTitle) return false;
     const effectiveYtUser_4 = getCurrentYtCommunityUser(),
@@ -2272,6 +2313,8 @@ dmDeleteFriendBtn &&
     });
 function openFanGroupChat(groupData) {
     if (!groupChatView || !currentSubChannelData) return;
+    if (typeof window.releaseYtChatKeyboardLock === 'function')
+        window.releaseYtChatKeyboardLock(groupChatView);
     groupChatTitle &&
         (groupChatTitle.textContent =
             groupData.name + ' (' + formatYtGroupMemberCount(groupData.memberCount || 1) + ')');
@@ -2284,6 +2327,8 @@ function openFanGroupChat(groupData) {
 function openYtBusinessChat(value_303) {
     if (!groupChatView || !value_303?.isBusiness) return;
     currentSubChannelData = value_303;
+    if (typeof window.releaseYtChatKeyboardLock === 'function')
+        window.releaseYtChatKeyboardLock(groupChatView);
     groupChatTitle && (groupChatTitle.textContent = '' + value_303.name);
     renderGroupChatHistory(true);
     groupChatView.classList.add('active');
@@ -2878,10 +2923,13 @@ groupChatSendBtn &&
         event_353.preventDefault();
         groupChatSendBtn.click();
     }),
-    window.inputActions?.register({
+    window.mobileInputCompat?.register({
         input: groupChatInput,
+        root: groupChatView,
+        scrollContainer: groupChatContainer,
         onSend: () => sendGroupChatMessageOnly(groupChatInput.value.trim()),
         allowEmpty: true,
+        openClasses: ['keyboard-open', 'yt-chat-keyboard-lock'],
     }));
 groupChatApiBtn &&
     groupChatInput &&

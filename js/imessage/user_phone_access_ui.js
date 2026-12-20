@@ -96,7 +96,7 @@
                 ),
                 loversUserPhoneAccessSheetElement.addEventListener('click', (event) => {
                     if (event.target !== loversUserPhoneAccessSheetElement) return;
-                    window.inputActions?.unregister?.(
+                    window.mobileInputCompat?.unregister?.(
                         loversUserPhoneAccessSheetElement.querySelector(
                             '.lovers-user-phone-search',
                         ),
@@ -159,7 +159,7 @@
                     '.lovers-user-phone-scroll',
                 ),
                 max_27 = Math.max(0, Number(loversUserPhoneScrollElement?.scrollTop) || 0);
-            window.inputActions?.unregister?.(
+            window.mobileInputCompat?.unregister?.(
                 loversUserPhoneAccessPanelElement.querySelector('.lovers-user-phone-search'),
             );
             const result_28 = (window.imData?.friends || []).find(
@@ -374,7 +374,7 @@
             loversUserPhoneAccessPanelElement
                 .querySelector('.lovers-user-phone-cancel')
                 ?.addEventListener('click', () => {
-                    window.inputActions?.unregister?.(
+                    window.mobileInputCompat?.unregister?.(
                         loversUserPhoneAccessPanelElement.querySelector(
                             '.lovers-user-phone-search',
                         ),
@@ -480,13 +480,18 @@
                 loversUserPhoneCharListElement &&
                     ((loversUserPhoneCharListElement.innerHTML = value_35(filter_62)), value_38());
             });
-            input_2 && typeof window.inputActions?.register === 'function'
-                ? window.inputActions.register({
+            input_2 && typeof window.mobileInputCompat?.register === 'function'
+                ? window.mobileInputCompat.register({
                       input: input_2,
+                      root: root_2,
+                      scrollContainer: loversUserPhoneAccessPanelElement.querySelector(
+                          '.lovers-user-phone-scroll',
+                      ),
                       onSend: () => {},
                       allowEmpty: true,
                       enterKeyHint: 'search',
                       blurAfterSend: true,
+                      restoreWindowScroll: false,
                   })
                 : input_2?.addEventListener('keydown', (event_65) => {
                       const value_66 =
@@ -528,7 +533,7 @@
                     'lovers-user-phone-access-sheet',
                 );
                 loversUserPhoneAccessSheetElement_77 &&
-                    (window.inputActions?.unregister?.(
+                    (window.mobileInputCompat?.unregister?.(
                         loversUserPhoneAccessSheetElement_77.querySelector(
                             '.lovers-user-phone-search',
                         ),
@@ -616,7 +621,7 @@
             const loversUserPhoneAccessSheetElement_75 = document.getElementById(
                 'lovers-user-phone-access-sheet',
             );
-            window.inputActions?.unregister?.(
+            window.mobileInputCompat?.unregister?.(
                 loversUserPhoneAccessSheetElement_75?.querySelector('.lovers-user-phone-search'),
             );
             window.closeView

@@ -307,7 +307,7 @@
   function localValue46() {
     closeFileReader?.();
     closeFileReader = null;
-    localValue43(), localValue11++, localValue24(false), localValue23++, localValue4("status-content").replaceChildren(), localValue21?.["disconnect"]();
+    localValue43(), localValue11++, localValue24(false), localValue23++, localValue4("status-content").replaceChildren(), localValue21?.["disconnect"](), window.mobileInputCompat?.["releaseForOverlay"]?.(localValue4("view"));
     for (const localValue181 of ["picker", "confirm", "image-preview", "offline-detail", "status-detail"]) localValue4(localValue181).hidden = true;
     const localValue180 = localValue4("view");
     if (localValue180.contains(document.activeElement)) document.activeElement.blur?.();
@@ -316,7 +316,18 @@
   }
   function localValue47() {
     if (!localValue4("view")) return;
-    localValue4("back").addEventListener("click", localValue46), localValue4("category-button").addEventListener("click", () => {
+    window.mobileInputCompat?.["registerFocusScope"]?.({
+      "selector": "#treasure-view",
+      "priority": 20,
+      "preferFocusScope": true,
+      "preferNativeResize": true,
+      "preserveVisibleTarget": true,
+      "scrollBehavior": "focus",
+      "resolveScrollContainer": (localValue182, localValue183) => localValue183.querySelector(".treasure-scroll"),
+      "viewportClassName": "treasure-keyboard-open",
+      "viewportHeightCssVariable": "--treasure-viewport-height",
+      "viewportTopCssVariable": "--treasure-viewport-top"
+    }), localValue4("back").addEventListener("click", localValue46), localValue4("category-button").addEventListener("click", () => {
       localValue4("search-input").blur(), localValue24(!localValue22);
     }), localValue4("menu-backdrop").addEventListener("click", localValue184 => {
       localValue184.preventDefault(), localValue184.stopPropagation(), localValue24(false, {

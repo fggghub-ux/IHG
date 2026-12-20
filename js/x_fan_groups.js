@@ -198,6 +198,15 @@
       newValue149 = newValue147.querySelector("[data-fan-modal=\"close\"]");
     let newValue150 = null,
       newValue151 = null;
+    window.mobileInputCompat?.registerFocusScope?.({
+      selector: ".x-fan-page:not([hidden])",
+      priority: 30,
+      preferFocusScope: true,
+      preferNativeResize: true,
+      followViewportOrigin: true,
+      resolveScrollContainer: (newValue152, newValue153) => newValue153.querySelector(".x-fan-body, .x-fan-messages"),
+      scrollBehavior: "focus"
+    });
     let newValue154 = null;
     function newValue155() {
       newValue154?.destroy(), newValue154 = null;
@@ -208,7 +217,7 @@
         top: newValue85.querySelector(".x-fan-messages")?.scrollTop || 0
       });
       newValue93?.destroy(), newValue93 = null;
-      if (newValue94) window.inputActions?.unregister(newValue94);
+      if (newValue94) window.mobileInputCompat?.unregister(newValue94);
       newValue94 = null, newValue96 = newValue97 = null;
     }
     function newValue156() {
@@ -644,9 +653,12 @@
       });
       const newValue352 = newValue104.get(newValue321);
       newValue352 && (newValue94.value = newValue352.value, newValue96 = newValue352.reply);
-      window.inputActions?.register({
+      window.mobileInputCompat?.register({
         input: newValue94,
+        root: newValue85,
+        scrollContainer: newValue326,
         onSend: newValue353,
+        blurAfterSend: false
       }), newValue202(!newValue352);
       if (newValue352) newValue326.scrollTop = newValue352.top;
       newValue163();

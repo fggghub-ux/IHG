@@ -610,6 +610,11 @@
     background: #f7f7f8;
 }
 
+.diary-fullscreen.u2-android-diary-viewport-sized {
+    top: var(--u2-android-diary-viewport-top, 0) !important;
+    bottom: auto !important;
+    height: var(--u2-android-diary-viewport-height, 100dvh) !important;
+}
 
 .diary-editor-header {
     min-height: 54px;
@@ -939,6 +944,11 @@
     justify-content: center;
     background: rgba(20, 20, 23, 0.22);
 }
+.diary-profile-modal.u2-android-diary-viewport-sized {
+    top: var(--u2-android-diary-viewport-top, 0) !important;
+    bottom: auto !important;
+    height: var(--u2-android-diary-viewport-height, 100dvh) !important;
+}
 .diary-profile-modal-card {
     width: 100%;
     max-width: 360px;
@@ -972,6 +982,11 @@
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     background: rgba(20, 20, 23, 0.22);
+}
+.diary-generator-modal.u2-android-diary-viewport-sized {
+    top: var(--u2-android-diary-viewport-top, 0) !important;
+    bottom: auto !important;
+    height: var(--u2-android-diary-viewport-height, 100dvh) !important;
 }
 .diary-generator-card {
     width: 100%;

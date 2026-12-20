@@ -4,12 +4,50 @@
 )(() => {
     const { apiConfig: apiConfig_2, userState: userState_2 } = window;
     window.imChat = window.imChat || {};
-    const imChat_2 = window.imChat;
+    const imChat_2 = window.imChat,
+        isAndroid = /Android/i.test(navigator.userAgent || ''),
+        nativeInsetsOnly_2 = isAndroid && window.u2NativeBridge?.isNativeAndroid?.() === true;
     function escapeChatIdentity(value) {
         return String(value ?? '').replace(/[&<>"']/g, character => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
         })[character]);
     }
+    isAndroid &&
+        window.mobileInputCompat?.registerFocusScope &&
+        !imChat_2._androidChatFocusScopeCleanup &&
+        (imChat_2._androidChatFocusScopeCleanup = window.mobileInputCompat.registerFocusScope({
+            selector: '.active-chat-interface',
+            priority: 40,
+            preferFocusScope: true,
+            nativeInsetsOnly: nativeInsetsOnly_2,
+            followViewportOrigin: true,
+            resolveViewportRoot: (value_27, value_28) =>
+                value_28?.closest('#imessage-view') || value_28,
+            resolveScrollContainer: (value_29, element) =>
+                element?.querySelector('.ins-chat-messages') || null,
+            scrollBehavior: 'latest',
+            viewportClassName: 'u2-android-chat-viewport-sized',
+            viewportHeightCssVariable: '--u2-android-chat-viewport-height',
+            viewportTopCssVariable: '--u2-android-chat-viewport-top',
+        }));
+    isAndroid &&
+        window.mobileInputCompat?.registerFocusScope &&
+        !imChat_2._androidOfflineFocusScopeCleanup &&
+        (imChat_2._androidOfflineFocusScopeCleanup = window.mobileInputCompat.registerFocusScope({
+            selector: '#offline-chat-view',
+            priority: 40,
+            preferFocusScope: true,
+            nativeInsetsOnly: nativeInsetsOnly_2,
+            followViewportOrigin: true,
+            resolveScrollContainer: (value_30, element_31) =>
+                value_30?.id === 'offline-chat-input'
+                    ? null
+                    : element_31?.querySelector('.offline-chat-content'),
+            scrollBehavior: 'focus',
+            viewportClassName: 'u2-android-chat-viewport-sized',
+            viewportHeightCssVariable: '--u2-android-chat-viewport-height',
+            viewportTopCssVariable: '--u2-android-chat-viewport-top',
+        }));
     function getBatchRowDescriptor_2(row_2) {
         if (
             !row_2 ||
@@ -1370,6 +1408,7 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
             plusBtn && plusBtn.addEventListener('click', handleClick_2);
             input_2 &&
                 (input_2.addEventListener('focus', () => {
+                    page_9.classList.add('keyboard-open');
                     const attachmentSheet = document.getElementById('chat-attachment-sheet');
                     if (attachmentSheet) {
                         const overlay_2 = attachmentSheet.querySelector('.sheet-overlay'),
@@ -1378,8 +1417,10 @@ const IM_CHAT_BACK_BADGE_DEFAULT = '2991';
                         if (content_2) content_2.style.transform = 'translateY(100%)';
                         attachmentSheet.style.display = 'none';
                     }
+                    setTimeout(() => window.imChat?.followOnlineChatBottom?.(msgContainer_3), 100);
                 }),
                 input_2.addEventListener('blur', (value_100) => {
+                    page_9.classList.remove('keyboard-open');
                     const imStickerSuggestionPanelElement_101 = page_9.querySelector(
                         '.im-sticker-suggestion-panel',
                     );

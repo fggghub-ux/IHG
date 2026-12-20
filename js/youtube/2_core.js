@@ -705,6 +705,95 @@ window.createStableYtChannelId = createStableYtChannelId;
 window.buildYtChannelFromTrendingItem = buildYtChannelFromTrendingItem;
 window.mergeYtChannelIntoSubscriptions = mergeYtChannelIntoSubscriptions;
 window.saveYoutubeData = saveYoutubeData;
+const ytChatKeyboardViewIds = ["yt-video-player-view", "yt-user-live-view", "yt-community-detail-view", "yt-bubble-chat-view", "yt-group-chat-view"],
+  isYtIOSWebKit = (() => {
+    const scopeValue310 = navigator.userAgent || "",
+      scopeValue311 = /iPad|iPhone|iPod/i.test(scopeValue310) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+    return scopeValue311 && /AppleWebKit/i.test(scopeValue310);
+  })();
+let ytViewportResetFrame = 0,
+  ytRootScrollGuardBound = false;
+function hasFocusedTextInput() {
+  const scopeValue312 = document.activeElement;
+  if (!scopeValue312 || !scopeValue312.matches?.("input, textarea, [contenteditable=\"true\"]")) return false;
+  return true;
+}
+function cancelYtViewportReset() {
+  if (ytViewportResetFrame) cancelAnimationFrame(ytViewportResetFrame);
+  ytViewportResetFrame = 0;
+}
+function resetYtManagedContainerScroll() {
+  const scopeValue314 = document.getElementById("app"),
+    scopeValue315 = document.getElementById("youtube-view");
+  [scopeValue314, scopeValue315].forEach(scopeValue316 => {
+    if (!scopeValue316) return;
+    scopeValue316.scrollTop = 0;
+    scopeValue316.scrollLeft = 0;
+  });
+}
+function guardYtRootScroll() {
+  if (!isYtIOSWebKit) return;
+  const scopeValue317 = document.getElementById("app");
+  if (!scopeValue317?.classList.contains("yt-ios-scroll-locked")) return;
+  resetYtManagedContainerScroll();
+}
+function bindYtRootScrollGuard() {
+  if (!isYtIOSWebKit || ytRootScrollGuardBound) return;
+  const scopeValue323 = document.getElementById("app"),
+    newScope321 = document.getElementById("youtube-view");
+  [scopeValue323, newScope321].forEach(newScope322 => {
+    newScope322?.["addEventListener"]("scroll", guardYtRootScroll, {
+      passive: true
+    });
+  });
+  ytRootScrollGuardBound = true;
+}
+function setYtIOSAppScrollLock(newScope323) {
+  if (!isYtIOSWebKit) return;
+  const newScope324 = document.getElementById("app");
+  if (!newScope324) return;
+  if (newScope323) {
+    newScope324.classList.add("yt-ios-scroll-locked"), bindYtRootScrollGuard(), resetYtManagedContainerScroll(), requestAnimationFrame(resetYtManagedContainerScroll);
+    return;
+  }
+  resetYtManagedContainerScroll(), newScope324.classList.remove("yt-ios-scroll-locked");
+}
+function resetYtScrollPositions() {
+  resetYtManagedContainerScroll(), window.scrollTo(0, 0), document.documentElement.scrollTop = 0, document.documentElement.scrollLeft = 0, document.body.scrollTop = 0, document.body.scrollLeft = 0;
+}
+window.resetYtViewportOffset = function () {
+  if (!isYtIOSWebKit) return;
+  cancelYtViewportReset();
+  ytViewportResetFrame = requestAnimationFrame(() => {
+    ytViewportResetFrame = 0;
+    if (!hasFocusedTextInput()) resetYtScrollPositions();
+  });
+};
+function clearYtKeyboardViewState(scopeValue325) {
+  if (!scopeValue325) return;
+  scopeValue325.classList.remove("keyboard-open", "yt-chat-keyboard-lock");
+  delete scopeValue325.dataset.ytKeyboardScrollTop;
+}
+window.releaseYtChatKeyboardLock = function (scopeValue326 = null) {
+  const scopeValue327 = document.activeElement,
+    scopeValue328 = scopeValue326 || null;
+  ytChatKeyboardViewIds.forEach(scopeValue329 => {
+    const scopeValue330 = document.getElementById(scopeValue329);
+    if (!scopeValue330 || scopeValue330 === scopeValue328) return;
+    if (scopeValue327 && scopeValue330.contains(scopeValue327) && typeof scopeValue327.blur === "function") scopeValue327.blur();
+    clearYtKeyboardViewState(scopeValue330);
+  });
+};
+window.setYtChatKeyboardLock = function (scopeValue331, scopeValue332) {
+  if (!scopeValue331) return;
+  if (scopeValue332) {
+    window.releaseYtChatKeyboardLock(scopeValue331);
+    isYtIOSWebKit ? (scopeValue331.classList.add("keyboard-open", "yt-chat-keyboard-lock"), resetYtManagedContainerScroll()) : clearYtKeyboardViewState(scopeValue331);
+    return;
+  }
+  clearYtKeyboardViewState(scopeValue331);
+  if (isYtIOSWebKit) window.resetYtViewportOffset();
+};
 const ytView = document.getElementById("youtube-view"),
   subChannelView = document.getElementById("sub-channel-view"),
   dockIconYt = document.getElementById("dock-icon-youtube"),
@@ -784,8 +873,9 @@ dockIconYt && ytView && dockIconYt.addEventListener("click", scopeValue333 => {
   const newScope353 = ++navSwitchToken;
   if (typeof window.ensureYtUserState === "function") ytUserState = window.ensureYtUserState();else !ytUserState && (ytUserState = {});
   syncYtProfile();
+  setYtIOSAppScrollLock(true);
   if (window.openView) window.openView(ytView);else ytView.classList.add("active");
-  requestAnimationFrame(() => setTimeout(() => {
+  resetYtManagedContainerScroll(), requestAnimationFrame(() => setTimeout(() => {
     if (newScope353 !== navSwitchToken || !ytView.classList.contains("active")) return;
     document.getElementById("yt-home-tab")?.["classList"]["contains"]("active") && (renderSubscriptions(), renderVideos());
     if (document.getElementById("yt-messages-tab")?.["classList"]["contains"]("active")) renderMessagesList();
@@ -793,8 +883,10 @@ dockIconYt && ytView && dockIconYt.addEventListener("click", scopeValue333 => {
   }, 0));
 });
 backBtn && ytView && backBtn.addEventListener("click", () => {
-  navSwitchToken++;
+  navSwitchToken++, window.releaseYtChatKeyboardLock?.();
   if (window.closeView) window.closeView(ytView);else ytView.classList.remove("active");
+  window.resetYtViewportOffset?.();
+  setYtIOSAppScrollLock(false);
 });
 ytView?.["addEventListener"]("u2:view-closing", () => {
   navSwitchToken++;

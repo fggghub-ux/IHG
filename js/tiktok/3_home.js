@@ -1767,6 +1767,7 @@
       sheet_3 = null, delete _value55.dataset.tkCharId;
       if (!_value55.classList.contains("active")) return;
       if (_value55.contains(document.activeElement)) document.activeElement.blur?.();
+      window.mobileInputCompat?.releaseForOverlay?.(_value55);
       const feedValue790 = ++feedValue789,
         feedValue791 = () => {
           if (feedValue790 !== feedValue789) return;

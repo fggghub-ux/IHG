@@ -569,8 +569,10 @@
       text: text_3
     }), appendWtMessage("user", text_3), wtChatInput.value = "";
   }
-  wtSendBtn && wtChatInput && (wtSendBtn.addEventListener("click", onSend_2), window.inputActions?.register({
+  wtSendBtn && wtChatInput && (wtSendBtn.addEventListener("click", onSend_2), window.mobileInputCompat?.register({
     input: wtChatInput,
+    root: document.getElementById("tk-watch-together-bubble"),
+    scrollContainer: wtChatContainer,
     onSend: onSend_2,
     allowEmpty: true
   }));
@@ -1196,8 +1198,10 @@
         replyTo: chatValue438
       } : {})
     }), chatInput.value = "", chatValue335(null), chatValue409();
-  }), window.inputActions?.register({
+  }), window.mobileInputCompat?.register({
     input: chatInput,
+    root: chatView,
+    scrollContainer: chatValue279,
     onSend: () => chatSendBtn.click(),
     allowEmpty: true
   }), chatInput.addEventListener("input", chatValue326));

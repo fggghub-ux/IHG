@@ -3868,7 +3868,15 @@
         scopeValue1798.key === "Escape" && (scopeValue1798.stopPropagation(), scopeValue1797 === scopeValue208 ? scopeValue457() : scopeValue466());
       });
       document.getElementById("x-official-inbox-btn").addEventListener("click", scopeValue463);
-      scopeValue462();
+      window.mobileInputCompat?.registerFocusScope?.({
+        selector: "#x-report-sheet.active",
+        priority: 30,
+        preferFocusScope: true,
+        preferNativeResize: true,
+        followViewportOrigin: true,
+        resolveScrollContainer: () => scopeValue208.querySelector(".x-moderation-body"),
+        scrollBehavior: "focus"
+      }), scopeValue462();
     }
     function scopeValue456(scopeValue1800) {
       const scopeValue1801 = scopeValue467(scopeValue1800);
@@ -7746,7 +7754,15 @@
     }
     function scopeValue612() {
       if (scopeValue151) return;
-      scopeValue151 = true, scopeValue294(), scopeValue69.forEach(scopeValue2917 => scopeValue2917.addEventListener("click", scopeValue606)), scopeValue4.forEach((scopeValue2918, scopeValue2919) => scopeValue2918.addEventListener("click", () => scopeValue599(scopeValue2919))), scopeValue2.querySelectorAll(".x-feed-card[data-post-id]").forEach(scopeValue603), scopeValue8?.addEventListener("click", scopeValue602), scopeValue10?.addEventListener("click", scopeValue357), scopeValue11?.addEventListener("click", scopeValue358), scopeValue42?.addEventListener("click", scopeValue333), document.getElementById("x-profile-visitors-btn")?.addEventListener("click", scopeValue440), document.getElementById("x-visitors-close-btn")?.addEventListener("click", scopeValue441), document.getElementById("x-add-dm-btn")?.addEventListener("click", scopeValue442), document.getElementById("x-add-bot-header-btn")?.addEventListener("click", scopeValue444), document.getElementById("x-add-bot-close-btn")?.addEventListener("click", scopeValue445), document.getElementById("x-bot-add-btn")?.addEventListener("click", scopeValue446), document.getElementById("x-add-dm-close-btn")?.addEventListener("click", scopeValue443), document.getElementById("x-manual-char-add-btn")?.addEventListener("click", scopeValue447), scopeValue70?.addEventListener("click", scopeValue569), document.getElementById("x-home-guide-btn")?.addEventListener("click", scopeValue611), document.getElementById("x-search-generate-btn")?.addEventListener("click", () => scopeValue555("home")), document.getElementById("x-discover-search-btn")?.addEventListener("click", () => scopeValue555("discover")), document.getElementById("x-search-generate-close-btn")?.addEventListener("click", scopeValue556), document.getElementById("x-search-generate-run-btn")?.addEventListener("click", scopeValue563), document.getElementById("x-home-mount-single-chat")?.addEventListener("change", () => scopeValue554()), document.getElementById("x-advance-close-btn")?.addEventListener("click", scopeValue570), document.getElementById("x-advance-run-btn")?.addEventListener("click", scopeValue596), ["x-advance-strangers-toggle", "x-advance-trends-toggle", "x-advance-posts-toggle"].forEach(scopeValue2920 => {
+      scopeValue151 = true, scopeValue294(), window.mobileInputCompat?.registerFocusScope?.({
+        selector: "#x-image-preview-overlay.active",
+        priority: 30,
+        preferFocusScope: true,
+        preferNativeResize: true,
+        followViewportOrigin: true,
+        resolveScrollContainer: (scopeValue2915, scopeValue2916) => scopeValue2916,
+        scrollBehavior: "focus"
+      }), scopeValue69.forEach(scopeValue2917 => scopeValue2917.addEventListener("click", scopeValue606)), scopeValue4.forEach((scopeValue2918, scopeValue2919) => scopeValue2918.addEventListener("click", () => scopeValue599(scopeValue2919))), scopeValue2.querySelectorAll(".x-feed-card[data-post-id]").forEach(scopeValue603), scopeValue8?.addEventListener("click", scopeValue602), scopeValue10?.addEventListener("click", scopeValue357), scopeValue11?.addEventListener("click", scopeValue358), scopeValue42?.addEventListener("click", scopeValue333), document.getElementById("x-profile-visitors-btn")?.addEventListener("click", scopeValue440), document.getElementById("x-visitors-close-btn")?.addEventListener("click", scopeValue441), document.getElementById("x-add-dm-btn")?.addEventListener("click", scopeValue442), document.getElementById("x-add-bot-header-btn")?.addEventListener("click", scopeValue444), document.getElementById("x-add-bot-close-btn")?.addEventListener("click", scopeValue445), document.getElementById("x-bot-add-btn")?.addEventListener("click", scopeValue446), document.getElementById("x-add-dm-close-btn")?.addEventListener("click", scopeValue443), document.getElementById("x-manual-char-add-btn")?.addEventListener("click", scopeValue447), scopeValue70?.addEventListener("click", scopeValue569), document.getElementById("x-home-guide-btn")?.addEventListener("click", scopeValue611), document.getElementById("x-search-generate-btn")?.addEventListener("click", () => scopeValue555("home")), document.getElementById("x-discover-search-btn")?.addEventListener("click", () => scopeValue555("discover")), document.getElementById("x-search-generate-close-btn")?.addEventListener("click", scopeValue556), document.getElementById("x-search-generate-run-btn")?.addEventListener("click", scopeValue563), document.getElementById("x-home-mount-single-chat")?.addEventListener("change", () => scopeValue554()), document.getElementById("x-advance-close-btn")?.addEventListener("click", scopeValue570), document.getElementById("x-advance-run-btn")?.addEventListener("click", scopeValue596), ["x-advance-strangers-toggle", "x-advance-trends-toggle", "x-advance-posts-toggle"].forEach(scopeValue2920 => {
         document.getElementById(scopeValue2920)?.addEventListener("change", () => {
           scopeValue566(), scopeValue568();
         });
@@ -7782,10 +7798,13 @@
       };
       document.getElementById("x-dm-chat-send-btn")?.addEventListener("pointerdown", scopeValue2908), document.getElementById("x-dm-chat-send-btn")?.addEventListener("mousedown", scopeValue2908), document.getElementById("x-dm-chat-api-btn")?.addEventListener("click", addedValue239), document.getElementById("x-dm-reroll-btn")?.addEventListener("click", () => addedValue239({
         reroll: true
-      })), window.inputActions?.register({
+      })), window.mobileInputCompat?.register({
         input: document.getElementById("x-dm-chat-input"),
+        root: scopeValue106,
+        scrollContainer: scopeValue107,
         onSend: scopeValue529,
         allowEmpty: true,
+        blurAfterSend: false
       }), document.getElementById("x-image-preview-close")?.addEventListener("click", scopeValue540), document.getElementById("x-image-description-input")?.addEventListener("input", scopeValue539), document.getElementById("x-image-description-done")?.addEventListener("click", scopeValue540), document.getElementById("x-image-download-btn")?.addEventListener("click", scopeValue544), document.getElementById("x-image-regenerate-btn")?.addEventListener("click", scopeValue545), document.getElementById("x-image-delete-btn")?.addEventListener("click", scopeValue546), document.getElementById("x-reply-submit-btn")?.addEventListener("click", scopeValue408), document.getElementById("x-reply-cancel-btn")?.addEventListener("click", () => scopeValue407(null)), document.getElementById("x-reply-input")?.addEventListener("keydown", scopeValue2930 => {
         scopeValue2930.key === "Enter" && !scopeValue2930.shiftKey && !scopeValue2930.ctrlKey && !scopeValue2930.altKey && !scopeValue2930.isComposing && scopeValue2930.keyCode !== 229 && (scopeValue2930.preventDefault(), scopeValue408(), scopeValue2930.target.blur());
       }), scopeValue43?.addEventListener("click", scopeValue330), scopeValue44?.addEventListener("click", scopeValue331), scopeValue45?.addEventListener("click", scopeValue334), scopeValue46?.addEventListener("click", scopeValue336), document.getElementById("x-settings-clear-data-btn")?.addEventListener("click", scopeValue335), scopeValue47?.addEventListener("click", scopeValue345), scopeValue48?.addEventListener("click", scopeValue346), scopeValue53?.addEventListener("click", () => scopeValue55?.click()), scopeValue54?.addEventListener("click", () => {

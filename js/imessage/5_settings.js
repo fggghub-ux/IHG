@@ -8,6 +8,13 @@
     } = window;
     const chatSettingsSheet = document.getElementById('chat-settings-sheet');
     const npcChatSettingsSheet = document.getElementById('npc-chat-settings-sheet');
+    window.mobileInputCompat?.registerFocusScope?.({
+        selector: '#chat-location-profile-modal',
+        priority: 20,
+        preferFocusScope: true,
+        resolveScrollContainer: (value_106, value_107) => value_107?.firstElementChild || null,
+        scrollBehavior: 'focus',
+    });
     window.imData.currentSettingsFriend = null;
     const bindWorldBookSheet = document.getElementById('bind-world-book-sheet');
     const bindWorldBookList = document.getElementById('bind-world-book-list');

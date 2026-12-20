@@ -318,7 +318,13 @@
       scopeValue11 = true;
     }), window.addEventListener("u2:native-resume", () => {
       scopeValue11 = false, scopeValue155();
-    }), document.addEventListener("visibilitychange", scopeValue155), window.addEventListener("u2:native-bridge-ready", scopeValue19), scopeValue13("back-btn")?.["addEventListener"]("click", scopeValue37), document.querySelectorAll("[data-cycle-tab]").forEach(scopeValue157 => scopeValue157.addEventListener("click", () => scopeValue24(scopeValue157.dataset.cycleTab))), scopeValue13("prev-month")?.["addEventListener"]("click", () => {
+    }), document.addEventListener("visibilitychange", scopeValue155), window.addEventListener("u2:native-bridge-ready", scopeValue19), window.mobileInputCompat?.["registerFocusScope"]?.({
+      selector: "#cycle-view.active",
+      priority: 30,
+      preferFocusScope: true,
+      resolveScrollContainer: scopeValue156 => scopeValue156.closest(".cycle-editor-form, .cycle-page-scroll"),
+      scrollBehavior: "focus"
+    }), scopeValue13("back-btn")?.["addEventListener"]("click", scopeValue37), document.querySelectorAll("[data-cycle-tab]").forEach(scopeValue157 => scopeValue157.addEventListener("click", () => scopeValue24(scopeValue157.dataset.cycleTab))), scopeValue13("prev-month")?.["addEventListener"]("click", () => {
       scopeValue6 = new Date(scopeValue6.getFullYear(), scopeValue6.getMonth() - 1, 1), scopeValue21();
     }), scopeValue13("next-month")?.["addEventListener"]("click", () => {
       scopeValue6 = new Date(scopeValue6.getFullYear(), scopeValue6.getMonth() + 1, 1), scopeValue21();

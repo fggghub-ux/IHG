@@ -11,6 +11,11 @@
     font-family: Arial, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
+.app-view.ao3-view.u2-android-ao3-viewport-sized {
+    top: var(--u2-android-ao3-viewport-top, 0) !important;
+    bottom: auto !important;
+    height: var(--u2-android-ao3-viewport-height, 100%) !important;
+}
 
 .ao3-view button,
 .ao3-view input,

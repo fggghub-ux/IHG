@@ -49,6 +49,18 @@
         value_11 = null;
     const value_12 = () => onlinePrompts_3.normalizePresets(window.imData.onlinePromptPresets),
         value_13 = () => value_5 && JSON.stringify(value_5) !== text;
+    window.mobileInputCompat?.registerFocusScope &&
+        window.mobileInputCompat.registerFocusScope({
+            selector: '#chat-online-prompt-sheet',
+            priority: 30,
+            preferFocusScope: true,
+            resolveScrollContainer: (value_42, element) =>
+                element.querySelector('.online-prompt-body'),
+            scrollBehavior: 'focus',
+            viewportClassName: 'u2-android-online-prompt-viewport-sized',
+            viewportHeightCssVariable: '--u2-android-online-prompt-viewport-height',
+            viewportTopCssVariable: '--u2-android-online-prompt-viewport-top',
+        });
     function handleAction_14(value_43, className_2, textContent_2) {
         const element_46 = document.createElement(value_43);
         if (className_2) element_46.className = className_2;

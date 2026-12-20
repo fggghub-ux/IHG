@@ -84,7 +84,10 @@ function openSubChannelView(sub_2) {
                   subChannelSubscribeBtn.classList.add('subscribed'))
                 : ((subChannelSubscribeBtn.textContent = '订阅'),
                   subChannelSubscribeBtn.classList.remove('subscribed')));
+        if (typeof window.releaseYtChatKeyboardLock === 'function')
+            window.releaseYtChatKeyboardLock();
         subChannelView.classList.add('active');
+        window.resetYtViewportOffset?.();
         renderGeneratedContent('live');
     } catch (e_2) {
         console.error('Error opening sub channel view:', e_2);
@@ -93,7 +96,10 @@ function openSubChannelView(sub_2) {
 }
 subChannelBackBtn &&
     subChannelBackBtn.addEventListener('click', () => {
+        if (typeof window.releaseYtChatKeyboardLock === 'function')
+            window.releaseYtChatKeyboardLock();
         if (subChannelView) subChannelView.classList.remove('active');
+        window.resetYtViewportOffset?.();
     });
 subChannelSubscribeBtn &&
     subChannelSubscribeBtn.addEventListener('click', function () {

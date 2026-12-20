@@ -11,7 +11,9 @@
         friendId_5 = '',
         text_9 = 'recents',
         enabled = false,
-        count_11 = 0;
+        value_10 = null,
+        count_11 = 0,
+        items = [];
     function handleAction_12(value_78, value_79 = count_4) {
         return String(value_78 == null ? '' : value_78)
             .trim()
@@ -508,6 +510,8 @@
     function handleAction_32() {
         if (!value_6?.threadMessages) return;
         if (count_11) cancelAnimationFrame(count_11);
+        items.forEach((value_197) => clearTimeout(value_197));
+        items = [];
         const value_196 = () => {
             if (!value_6?.threadMessages) return;
             value_6.threadMessages.scrollTop = value_6.threadMessages.scrollHeight;
@@ -516,6 +520,10 @@
         count_11 = requestAnimationFrame(() => {
             count_11 = 0;
             value_196();
+            requestAnimationFrame(value_196);
+        });
+        [60, 180, 360].forEach((value_198) => {
+            items.push(setTimeout(value_196, value_198));
         });
     }
     async function buildPrompt_2(value_199, value_200, value_201) {
@@ -1469,6 +1477,8 @@
         if (!value_6?.thread || value_6.thread.hidden) return;
         if (count_11) cancelAnimationFrame(count_11);
         count_11 = 0;
+        items.forEach((value_392) => clearTimeout(value_392));
+        items = [];
         if (value_6.thread.contains(document.activeElement)) document.activeElement?.blur?.();
         value_6.thread.inert = true;
         value_6.thread.setAttribute('aria-hidden', 'true');
@@ -1986,6 +1996,7 @@
             event_470.preventDefault();
             void handleAction_56();
         });
+        value_6.input?.addEventListener('focus', handleAction_32);
         value_6.aiButton?.addEventListener('click', (event_471) => {
             event_471.preventDefault();
             void handleAction_59();
@@ -2056,10 +2067,31 @@
             }
         });
     }
+    function handleAction_76() {
+        const test_482 = /Android/i.test(navigator.userAgent || '');
+        if (!test_482 || !window.mobileInputCompat?.registerFocusScope || value_10) return;
+        const nativeInsetsOnly_2 = window.u2NativeBridge?.isNativeAndroid?.() === true;
+        value_10 = window.mobileInputCompat.registerFocusScope({
+            selector: '#call-thread-page',
+            priority: 40,
+            preferFocusScope: true,
+            nativeInsetsOnly: nativeInsetsOnly_2,
+            followViewportOrigin: true,
+            resolveViewportRoot: (value_484, value_485) =>
+                value_485?.closest('#call-view') || value_485,
+            resolveScrollContainer: (value_486, element_487) =>
+                element_487?.querySelector('.call-thread-messages') || null,
+            scrollBehavior: 'latest',
+            viewportClassName: 'u2-android-call-viewport-sized',
+            viewportHeightCssVariable: '--u2-android-call-viewport-height',
+            viewportTopCssVariable: '--u2-android-call-viewport-top',
+        });
+    }
     function handleAction_77() {
         handleAction_62();
         if (!value_6.view) return;
         handleAction_75();
+        handleAction_76();
         switchTab_2('recents');
     }
     window.imApp = window.imApp || {};

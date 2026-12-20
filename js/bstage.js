@@ -893,7 +893,15 @@
         editingPresetId = null,
         activeCharacterChatInputCleanup = null,
         autoActivityIntervals = {};
-    const isBstageAndroid = /Android/i.test(navigator.userAgent || '');
+    const isBstageAndroid =
+            !!window.mobileInputCompat?.isAndroid || /Android/i.test(navigator.userAgent || ''),
+        pendingBstageKeyboardCloses = new WeakSet();
+    function isBstageEditableElement(element_14) {
+        if (!element_14 || !element_14.matches) return false;
+        return element_14.matches(
+            'input:not([type="file"]):not([type="hidden"]), textarea, select, [contenteditable="true"]',
+        );
+    }
     function bindBstageFocusPreservingAction(element_15, value_118) {
         if (!element_15 || typeof value_118 !== 'function') return function () {};
         let lastPointerActivationAt = 0;
@@ -939,6 +947,106 @@
                 element_15.removeEventListener('click', handleClick);
                 element_15.removeEventListener('keydown', handleKeydown);
             }
+        );
+    }
+    function handleAction_37(value_126, timeout = 460) {
+        const activeElement_127 = document.activeElement;
+        if (
+            !value_126 ||
+            !isBstageAndroid ||
+            !activeElement_127 ||
+            !value_126.contains(activeElement_127) ||
+            !isBstageEditableElement(activeElement_127)
+        )
+            return Promise.resolve();
+        activeElement_127.blur();
+        const viewport = window.visualViewport;
+        if (!viewport) return new Promise((resolve_2) => setTimeout(resolve_2, 280));
+        const startedAt = Date.now(),
+            startingHeight = Math.round(viewport.height || 0);
+        let lastHeight = startingHeight,
+            stableFrames = 0;
+        return new Promise((resolve_3) => {
+            let finished = false;
+            const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    resolve_3();
+                },
+                hardTimeout = setTimeout(finish, timeout),
+                check = () => {
+                    if (finished) return;
+                    const height_2 = Math.round(viewport.height || 0);
+                    stableFrames = Math.abs(height_2 - lastHeight) <= 1 ? stableFrames + 1 : 0;
+                    lastHeight = height_2;
+                    const keyboardHasRetreated = height_2 >= startingHeight + 72;
+                    if (
+                        (keyboardHasRetreated && stableFrames >= 2) ||
+                        Date.now() - startedAt >= timeout
+                    ) {
+                        clearTimeout(hardTimeout);
+                        finish();
+                        return;
+                    }
+                    requestAnimationFrame(check);
+                };
+            requestAnimationFrame(check);
+        });
+    }
+    const value_38 =
+        window.mobileInputCompat?.registerFocusScope?.({
+            selector:
+                '#bstage-view, #bstage-chat-view, #bstage-fan-chat-view, .bstage-center-modal-overlay, .bottom-sheet-overlay[id^="bstage-"]',
+            resolveScrollContainer(target_2, root_2) {
+                if (!target_2 || !root_2) return null;
+                if (root_2.id === 'bstage-chat-view')
+                    return document.getElementById('bstage-chat-content');
+                if (root_2.id === 'bstage-fan-chat-view')
+                    return document.getElementById('bstage-fan-chat-content');
+                if (
+                    root_2.id === 'bstage-video-detail-modal' &&
+                    target_2.id === 'bstage-vid-comment-input'
+                )
+                    return root_2.querySelector('.bstage-video-detail-scroll');
+                return null;
+            },
+        }) || function () {};
+    function registerBstageSendInput(input_2, onSend_2, options_2 = {}) {
+        if (!input_2 || typeof onSend_2 !== 'function') return function () {};
+        if (window.mobileInputCompat?.register)
+            return window.mobileInputCompat.register({
+                input: input_2,
+                root: options_2.root || null,
+                scrollContainer: options_2.scrollContainer || null,
+                onSend: onSend_2,
+                blurAfterSend: false,
+                enterKeyHint: 'send',
+                restoreWindowScroll: false,
+                onRestore: options_2.onRestore || null,
+            });
+        const handleKeydown_2 = (event_6) => {
+            if (
+                event_6.key !== 'Enter' ||
+                event_6.shiftKey ||
+                event_6.ctrlKey ||
+                event_6.metaKey ||
+                event_6.altKey ||
+                event_6.isComposing ||
+                event_6.keyCode === 229
+            )
+                return;
+            event_6.preventDefault();
+            if (!String(input_2.value || '').trim()) return;
+            onSend_2({
+                event: event_6,
+                input: input_2,
+                text: input_2.value.trim(),
+            });
+        };
+        return (
+            input_2.setAttribute('enterkeyhint', 'send'),
+            input_2.addEventListener('keydown', handleKeydown_2),
+            () => input_2.removeEventListener('keydown', handleKeydown_2)
         );
     }
     function handleAction_40(value_138) {
@@ -1935,6 +2043,30 @@
     loadBstageData({
         persistNormalized: false,
     });
+    const originalCloseView = window.closeView;
+    window.closeView = function (view) {
+        if (!originalCloseView) return;
+        const activeElement_2 = document.activeElement,
+            shouldWaitForKeyboard = !!(
+                view &&
+                isBstageAndroid &&
+                view.id &&
+                view.id.startsWith('bstage-') &&
+                activeElement_2 &&
+                view.contains(activeElement_2) &&
+                isBstageEditableElement(activeElement_2)
+            );
+        if (!shouldWaitForKeyboard) {
+            originalCloseView(view);
+            return;
+        }
+        if (pendingBstageKeyboardCloses.has(view)) return;
+        pendingBstageKeyboardCloses.add(view);
+        handleAction_37(view)['finally'](() => {
+            pendingBstageKeyboardCloses['delete'](view);
+            originalCloseView(view);
+        });
+    };
     function flushBstageDataNow() {
         saveBstageData();
         typeof window.saveGlobalData === 'function' && window.saveGlobalData();
@@ -3699,7 +3831,10 @@
             }
         });
         if (activeCharacterChatInputCleanup) activeCharacterChatInputCleanup();
-        activeCharacterChatInputCleanup = window.inputActions.register({ input: inputArea, onSend: sendMsg });
+        activeCharacterChatInputCleanup = registerBstageSendInput(inputArea, sendMsg, {
+            root: bstageChatView,
+            scrollContainer: content_4,
+        });
         window.openView(document.getElementById('bstage-chat-view'));
     }
     async function triggerChatApi(member_11, contentContainer_3, isAuto = false) {
@@ -5281,7 +5416,10 @@ After Role Rules:
             }
         };
         bindBstageFocusPreservingAction(vidSendBtn, sendVideoComment);
-        window.inputActions.register({ input: vidInput, onSend: sendVideoComment });
+        registerBstageSendInput(vidInput, sendVideoComment, {
+            root: videoDetailModal,
+            scrollContainer: videoDetailModal.querySelector('.bstage-video-detail-scroll'),
+        });
     }
     async function triggerVideoCommentReplyApi(value_699, userComment) {
         if (!value_699 || !userComment) return;
@@ -6367,7 +6505,10 @@ After Role Rules:
         fanChatSendBtn = document.getElementById('bstage-fan-chat-send-btn'),
         bstageFanChatApiBtnElement = document.getElementById('bstage-fan-chat-api-btn');
     fanChatInput &&
-        window.inputActions.register({ input: fanChatInput, onSend: sendFanChatMessage });
+        registerBstageSendInput(fanChatInput, sendFanChatMessage, {
+            root: bstageFanChatView,
+            scrollContainer: document.getElementById('bstage-fan-chat-content'),
+        });
     fanChatSendBtn && bindBstageFocusPreservingAction(fanChatSendBtn, sendFanChatMessage);
     bstageFanChatApiBtnElement &&
         bindBstageFocusPreservingAction(bstageFanChatApiBtnElement, handleAction_111);

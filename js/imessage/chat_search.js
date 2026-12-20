@@ -324,6 +324,10 @@
       scopeValue109 = false;
     const scopeValue110 = 250,
       scopeValue111 = 60;
+    scopeValue0.mobileInputCompat?.registerFocusScope?.({
+      selector: "#chat-history-search-view",
+      preferFocusScope: true
+    });
     function scopeValue112() {
       if (!scopeValue100) return null;
       return scopeValue0.imApp?.getFriendById ? scopeValue0.imApp.getFriendById(scopeValue100) : (scopeValue0.imData?.friends || []).find(scopeValue126 => String(scopeValue126.id) === scopeValue100) || null;

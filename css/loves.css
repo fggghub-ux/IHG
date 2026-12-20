@@ -1585,6 +1585,12 @@
     background: #fff;
 }
 
+#lovers-savings-settings-sheet.u2-android-keyboard-open .bottom-sheet,
+#lovers-savings-deposit-sheet.u2-android-keyboard-open .bottom-sheet,
+#lovers-savings-withdraw-sheet.u2-android-keyboard-open .bottom-sheet {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
 .lovers-savings-deposit-header {
     padding: 0 16px 14px;

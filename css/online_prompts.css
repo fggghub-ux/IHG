@@ -8,6 +8,11 @@
     color: #111;
 }
 
+.app-view.online-prompt-view.u2-android-online-prompt-viewport-sized {
+    top: var(--u2-android-online-prompt-viewport-top, 0px);
+    bottom: auto;
+    height: var(--u2-android-online-prompt-viewport-height, 100%);
+}
 
 .online-prompt-panel,
 .online-prompt-panel * {

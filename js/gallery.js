@@ -270,7 +270,7 @@
     if (!scopeValue1?.albumDetail) return;
     const scopeValue157 = document.activeElement;
     if (scopeValue157 && scopeValue1.albumDetail.contains(scopeValue157) && typeof scopeValue157.blur === "function") scopeValue157.blur();
-    newScope17 = false, scopeValue1.albumDetail.inert = true, scopeValue1.albumDetail.setAttribute("aria-hidden", "true"), scopeValue1.albumDetail.hidden = true, scopeValue1.shell?.["classList"]["remove"]("album-detail-open"), scopeValue13 = "";
+    window.mobileInputCompat?.["releaseForOverlay"]?.(scopeValue1.albumDetail), newScope17 = false, scopeValue1.albumDetail.inert = true, scopeValue1.albumDetail.setAttribute("aria-hidden", "true"), scopeValue1.albumDetail.hidden = true, scopeValue1.shell?.["classList"]["remove"]("album-detail-open"), scopeValue13 = "";
   }
   async function scopeValue38(scopeValue158, scopeValue159) {
     if (!scopeValue158?.id) throw new Error("gallery_album_missing");
@@ -467,7 +467,7 @@
   }
   function scopeValue50() {
     if (scopeValue1?.["previewDescriptionEditor"]?.["contains"](document.activeElement)) document.activeElement.blur?.();
-    newScope17 = false;
+    window.mobileInputCompat?.["releaseForOverlay"]?.(scopeValue1?.["previewDescriptionEditor"]), newScope17 = false;
     if (scopeValue1?.["previewDescriptionEditor"]) scopeValue1.previewDescriptionEditor.hidden = true;
     if (scopeValue1?.["previewDescriptionText"]) scopeValue1.previewDescriptionText.hidden = false;
     if (scopeValue1?.["previewDescriptionEdit"]) scopeValue1.previewDescriptionEdit.disabled = false;
@@ -770,7 +770,7 @@
         preventScroll: true
       });else typeof scopeValue260.blur === "function" && scopeValue260.blur();
     }
-    scopeValue1.preview.inert = true, scopeValue1.preview.setAttribute("aria-hidden", "true"), scopeValue1.preview.hidden = true;
+    window.mobileInputCompat?.["releaseForOverlay"]?.(scopeValue1.preview), scopeValue1.preview.inert = true, scopeValue1.preview.setAttribute("aria-hidden", "true"), scopeValue1.preview.hidden = true;
     scopeValue1.previewImage && (scopeValue1.previewImage.removeAttribute("src"), scopeValue1.previewImage.alt = "");
     scopeValue1.previewThumbnail?.removeAttribute("src");
     if (scopeValue1.previewDescriptionText) scopeValue1.previewDescriptionText.textContent = "";
@@ -799,7 +799,7 @@
     if (!scopeValue1?.view) return;
     const scopeValue261 = document.activeElement;
     if (scopeValue261 && scopeValue1.view.contains(scopeValue261) && typeof scopeValue261.blur === "function") scopeValue261.blur();
-    newScope17 = false, scopeValue7 += 1, scopeValue63(), scopeValue37(), scopeValue64(), scopeValue3 = "library", scopeValue44("library"), scopeValue1.view.inert = true, scopeValue1.view.setAttribute("aria-hidden", "true");
+    window.mobileInputCompat?.["releaseForOverlay"]?.(scopeValue1.view), newScope17 = false, scopeValue7 += 1, scopeValue63(), scopeValue37(), scopeValue64(), scopeValue3 = "library", scopeValue44("library"), scopeValue1.view.inert = true, scopeValue1.view.setAttribute("aria-hidden", "true");
     if (typeof window.closeView === "function") window.closeView(scopeValue1.view);else scopeValue1.view.classList.remove("active");
   }
   function scopeValue67() {
@@ -862,7 +862,22 @@
           }
         }
       }
-    }), scopeValue49();
+    }), scopeValue49(), window.mobileInputCompat?.["registerFocusScope"]?.({
+      selector: "#gallery-view",
+      priority: 20,
+      preferFocusScope: true,
+      preferNativeResize: true,
+      preserveVisibleTarget: true,
+      scrollBehavior: "focus",
+      "resolveScrollContainer"(newScope287, newScope288) {
+        if (newScope287.closest("#gallery-preview")) return newScope288.querySelector(".gallery-preview-sheet");
+        if (newScope287.closest("#gallery-album-detail")) return newScope288.querySelector(".gallery-album-detail-scroll");
+        return newScope288.querySelector("#gallery-search-page .gallery-page-scroll");
+      },
+      viewportClassName: "gallery-keyboard-open",
+      viewportHeightCssVariable: "--gallery-viewport-height",
+      viewportTopCssVariable: "--gallery-viewport-top"
+    });
   }
   function scopeValue68() {
     scopeValue26();

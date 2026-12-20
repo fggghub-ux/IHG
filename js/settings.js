@@ -1188,6 +1188,15 @@
       if (scopeValue655 === "theme-tab-offline") return "offline";
       return "bubble";
     }
+    scopeValue78 && window.mobileInputCompat?.registerFocusScope && window.mobileInputCompat.registerFocusScope({
+      selector: "#theme-config-sheet",
+      preferFocusScope: true,
+      resolveScrollContainer: (scopeValue656, scopeValue657) => scopeValue657.querySelector(".im-theme-content"),
+      scrollBehavior: "focus",
+      viewportClassName: "u2-android-theme-viewport-sized",
+      viewportHeightCssVariable: "--u2-android-theme-viewport-height",
+      viewportTopCssVariable: "--u2-android-theme-viewport-top"
+    });
     async function scopeValue100(scopeValue658 = scopeValue99()) {
       const scopeValue659 = scopeValue658 || scopeValue99();
       if (scopeValue659 === "home") {
@@ -3162,18 +3171,35 @@
     scopeValue221("chat", scopeValue124, scopeValue125, scopeValue126, scopeValue119);
     scopeValue221("group", scopeValue127, scopeValue128, scopeValue129, scopeValue121);
     scopeValue221("status", scopeValue147, scopeValue148, scopeValue149, scopeValue146);
+    function scopeValue222(scopeValue892) {
+      if (typeof window.mobileInputCompat?.isSendEnter === "function") return window.mobileInputCompat.isSendEnter(scopeValue892);
+      return scopeValue892?.key === "Enter" && !scopeValue892.isComposing && scopeValue892.keyCode !== 229 && !scopeValue892.shiftKey && !scopeValue892.ctrlKey && !scopeValue892.metaKey && !scopeValue892.altKey;
+    }
     function scopeValue223(scopeValue893, scopeValue894) {
       if (!scopeValue893 || !scopeValue894) return;
-      window.inputActions.register({
-        input: scopeValue893,
-        onSend: () => scopeValue894.click(),
-        enterKeyHint: "done"
+      scopeValue893.setAttribute("enterkeyhint", "done");
+      const scopeValue895 = () => scopeValue894.click();
+      if (typeof window.mobileInputCompat?.register === "function") {
+        window.mobileInputCompat.register({
+          input: scopeValue893,
+          onSend: scopeValue895,
+          enterKeyHint: "done",
+          blurAfterSend: false,
+          restoreWindowScroll: false
+        });
+        return;
+      }
+      scopeValue893.addEventListener("keydown", scopeValue896 => {
+        if (!scopeValue222(scopeValue896)) return;
+        scopeValue896.preventDefault();
+        if (!String(scopeValue893.value || "").trim()) return;
+        scopeValue895();
       });
     }
     [[scopeValue111, scopeValue110], [scopeValue125, scopeValue124], [scopeValue118, scopeValue117], [scopeValue128, scopeValue127], [scopeValue151, scopeValue150], [scopeValue148, scopeValue147]].forEach(([scopeValue897, scopeValue898]) => scopeValue223(scopeValue897, scopeValue898));
     scopeValue131?.setAttribute("enterkeyhint", "next");
     scopeValue131?.addEventListener("keydown", scopeValue899 => {
-      if (!window.inputActions.isSendEnter(scopeValue899)) return;
+      if (!scopeValue222(scopeValue899)) return;
       scopeValue899.preventDefault();
       scopeValue132?.focus({
         preventScroll: true
@@ -3395,7 +3421,23 @@
       scopeValue244 = document.getElementById("desktop-preset-count"),
       scopeValue245 = document.getElementById("desktop-preset-status"),
       scopeValue246 = document.getElementById("desktop-preset-switch-dialog"),
-      scopeValue247 = document.getElementById("desktop-preset-dialog-name");
+      scopeValue247 = document.getElementById("desktop-preset-dialog-name"),
+      newScope243 = window.u2NativeBridge?.["isNativeAndroid"]?.() === true;
+    window.mobileInputCompat?.["isAndroid"] && scopeValue242 && window.mobileInputCompat?.["registerFocusScope"] && window.mobileInputCompat.registerFocusScope({
+      selector: "#desktop-preset-name",
+      priority: 50,
+      nativeInsetsOnly: true
+    });
+    scopeValue246 && window.mobileInputCompat?.["registerFocusScope"] && window.mobileInputCompat.registerFocusScope({
+      selector: "#desktop-preset-switch-dialog",
+      preferFocusScope: true,
+      nativeInsetsOnly: newScope243,
+      resolveScrollContainer: (newScope958, newScope959) => newScope959,
+      scrollBehavior: "focus",
+      viewportClassName: "u2-android-desktop-preset-viewport-sized",
+      viewportHeightCssVariable: "--u2-android-desktop-preset-viewport-height",
+      viewportTopCssVariable: "--u2-android-desktop-preset-viewport-top"
+    });
     let scopeValue248 = false,
       scopeValue249 = false,
       scopeValue250 = {
@@ -3875,7 +3917,7 @@
           });
         };
         const scopeValue1104 = scopeValue1107 => {
-          if (scopeValue1107.key === "Escape") scopeValue1103("cancel");else scopeValue1107.target === scopeValue247 && window.inputActions.isSendEnter(scopeValue1107) && (scopeValue1107.preventDefault(), scopeValue1103("save"));
+          if (scopeValue1107.key === "Escape") scopeValue1103("cancel");else scopeValue1107.target === scopeValue247 && scopeValue222(scopeValue1107) && (scopeValue1107.preventDefault(), scopeValue1103("save"));
         };
         scopeValue1100.onclick = () => scopeValue1103("cancel");
         scopeValue1101.onclick = () => scopeValue1103("discard");
@@ -4015,7 +4057,7 @@
     scopeValue255();
     document.getElementById("desktop-preset-save")?.addEventListener("click", () => scopeValue269(scopeValue242?.value));
     scopeValue242?.addEventListener("keydown", scopeValue1142 => {
-      if (!window.inputActions.isSendEnter(scopeValue1142)) return;
+      if (!scopeValue222(scopeValue1142)) return;
       scopeValue1142.preventDefault();
       const scopeValue1143 = scopeValue242.value;
       scopeValue242.blur();
@@ -7121,15 +7163,29 @@
         scopeValue481.disabled = false;
       }
     });
-    UI.inputs.presetName && typeof window.inputActions?.register === "function" && window.inputActions.register({
+    UI.inputs.presetName && typeof window.mobileInputCompat?.register === "function" && window.mobileInputCompat.register({
       input: UI.inputs.presetName,
       onSend: () => scopeValue481?.click(),
       enterKeyHint: "done",
+      blurAfterSend: false,
+      restoreWindowScroll: false
     });
-    scopeValue482 && typeof window.inputActions?.register === "function" && window.inputActions.register({
+    scopeValue482 && typeof window.mobileInputCompat?.register === "function" && window.mobileInputCompat.register({
       input: scopeValue482,
       onSend: () => scopeValue489(),
       enterKeyHint: "search",
+      blurAfterSend: false,
+      restoreWindowScroll: false
+    });
+    typeof window.mobileInputCompat?.registerFocusScope === "function" && window.mobileInputCompat.registerFocusScope({
+      selector: ".api-preset-overlay.active",
+      priority: 30,
+      preferFocusScope: true,
+      resolveScrollContainer: (scopeValue1760, scopeValue1761) => scopeValue1761.querySelector(".api-preset-list"),
+      scrollBehavior: "focus",
+      viewportClassName: "u2-android-api-preset-viewport-sized",
+      viewportHeightCssVariable: "--u2-android-api-preset-viewport-height",
+      viewportTopCssVariable: "--u2-android-api-preset-viewport-top"
     });
     scopeValue480 && scopeValue480.addEventListener("click", () => {
       if (scopeValue482) scopeValue482.value = "";

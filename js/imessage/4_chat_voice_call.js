@@ -10,7 +10,7 @@
         value_4 = null,
         activeSingleCallContext = null;
     const isAndroidCallInput =
-        /Android/i.test(navigator.userAgent || '');
+        !!window.mobileInputCompat?.isAndroid || /Android/i.test(navigator.userAgent || '');
     window.imChat.getActiveSingleCallContext = function (friendOrId) {
         if (!activeSingleCallContext?.connected) return null;
         const friendId_2 =
@@ -62,6 +62,322 @@
                 element.removeEventListener('pointerdown', handlePointerDown);
                 element.removeEventListener('click', handleClick);
             }
+        );
+    }
+    function handleAction_6(input_2, timeout = 460) {
+        if (!isAndroidCallInput || !input_2 || document.activeElement !== input_2)
+            return Promise.resolve();
+        input_2.blur();
+        const viewport = window.visualViewport;
+        if (!viewport) return new Promise((resolve_2) => setTimeout(resolve_2, 280));
+        const startingHeight = Math.round(viewport.height || 0);
+        let lastHeight = startingHeight,
+            stableFrames = 0;
+        return new Promise((resolve_3) => {
+            let finished = false;
+            const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    resolve_3();
+                },
+                hardTimeout = setTimeout(finish, timeout),
+                check = () => {
+                    if (finished) return;
+                    const height_2 = Math.round(viewport.height || 0);
+                    stableFrames = Math.abs(height_2 - lastHeight) <= 1 ? stableFrames + 1 : 0;
+                    lastHeight = height_2;
+                    if (height_2 >= startingHeight + 72 && stableFrames >= 2) {
+                        clearTimeout(hardTimeout);
+                        finish();
+                        return;
+                    }
+                    requestAnimationFrame(check);
+                };
+            requestAnimationFrame(check);
+        });
+    }
+    function bindCallVisualViewport(input_3, root_2, options_2 = {}) {
+        if (
+            window.appViewport?.managed ||
+            !window.mobileInputCompat?.isAndroid ||
+            !input_3 ||
+            !root_2
+        )
+            return function () {};
+        const viewport_2 = window.visualViewport,
+            text_2 = options_2.keepRootAnchored === true,
+            root_3 = text_2 ? options_2.viewportContent || root_2 : root_2,
+            bottomControls_2 = options_2.bottomControls || null,
+            collapseElements_2 = (options_2.collapseElements || []).filter(Boolean),
+            originalRoot = {
+                height: root_2.style.height,
+                top: root_2.style.top,
+                bottom: root_2.style.bottom,
+            },
+            originalRoot_2 = {
+                height: root_3.style.height,
+                top: root_3.style.top,
+                bottom: root_3.style.bottom,
+            },
+            paddingBottom_2 = bottomControls_2?.style.paddingBottom || '',
+            originalDisplays = collapseElements_2.map((element_2) => element_2.style.display),
+            items_43 = [];
+        let scrollLeft_2 = Math.round(
+                window.scrollX ||
+                    document.documentElement?.scrollLeft ||
+                    document.body?.scrollLeft ||
+                    0,
+            ),
+            scrollTop_2 = Math.round(
+                window.scrollY ||
+                    document.documentElement?.scrollTop ||
+                    document.body?.scrollTop ||
+                    0,
+            ),
+            callFriend_2 = false;
+        const value_46 = () => {
+                if (!text_2 || !callFriend_2) return;
+                try {
+                    window.scrollTo(scrollLeft_2, scrollTop_2);
+                } catch (value_61) {}
+                document.documentElement &&
+                    ((document.documentElement.scrollLeft = scrollLeft_2),
+                    (document.documentElement.scrollTop = scrollTop_2));
+                document.body &&
+                    ((document.body.scrollLeft = scrollLeft_2),
+                    (document.body.scrollTop = scrollTop_2));
+            },
+            value_47 = () => {
+                if (!text_2 || !callFriend_2) return;
+                items_43.splice(0).forEach((value_62) => clearTimeout(value_62));
+                requestAnimationFrame(value_46);
+                [0, 60, 180, 360].forEach((value_63) => {
+                    items_43.push(setTimeout(value_46, value_63));
+                });
+            },
+            value_48 = () => {
+                if (!text_2 || !callFriend_2) return;
+                value_47();
+                items_43.push(
+                    setTimeout(() => {
+                        value_46();
+                        callFriend_2 = false;
+                    }, 420),
+                );
+            },
+            value_49 = () => {
+                const layoutHeight_2 = Math.round(window.innerHeight || viewport_2?.height || 0),
+                    visualHeight_2 = Math.round(viewport_2?.height || layoutHeight_2),
+                    viewportOffsetTop = Math.round(viewport_2?.offsetTop || 0),
+                    documentScrollTop = Math.round(
+                        window.scrollY ||
+                            document.documentElement?.scrollTop ||
+                            document.body?.scrollTop ||
+                            0,
+                    );
+                return {
+                    layoutHeight: layoutHeight_2,
+                    visualHeight: visualHeight_2,
+                    origin: Math.max(0, documentScrollTop + viewportOffsetTop),
+                };
+            },
+            initialViewport = value_49();
+        let restingHeight = Math.max(initialViewport.layoutHeight, initialViewport.visualHeight),
+            restingLayoutHeight = initialViewport.layoutHeight,
+            restingViewportOrigin = initialViewport.origin,
+            keyboardWasOpen = false;
+        const captureRestingViewport = (value_68 = {}) => {
+                const metrics = value_49();
+                restingHeight = Math.max(restingHeight, metrics.layoutHeight, metrics.visualHeight);
+                restingLayoutHeight = Math.max(restingLayoutHeight, metrics.layoutHeight);
+                text_2 &&
+                    !keyboardWasOpen &&
+                    value_68.refreshScroll !== false &&
+                    ((scrollLeft_2 = Math.round(
+                        window.scrollX ||
+                            document.documentElement?.scrollLeft ||
+                            document.body?.scrollLeft ||
+                            0,
+                    )),
+                    (scrollTop_2 = Math.round(
+                        window.scrollY ||
+                            document.documentElement?.scrollTop ||
+                            document.body?.scrollTop ||
+                            0,
+                    )));
+                value_68.refreshOrigin !== false &&
+                    !keyboardWasOpen &&
+                    (restingViewportOrigin = metrics.origin);
+            },
+            value_56 = (value_70 = false) => {
+                text_2
+                    ? ((root_3.style.height = originalRoot_2.height),
+                      (root_3.style.top = originalRoot_2.top),
+                      (root_3.style.bottom = originalRoot_2.bottom))
+                    : ((root_2.style.height = originalRoot.height),
+                      (root_2.style.top = originalRoot.top),
+                      (root_2.style.bottom = originalRoot.bottom));
+                root_2.classList.remove('im-call-keyboard-open');
+                if (bottomControls_2) bottomControls_2.style.paddingBottom = paddingBottom_2;
+                collapseElements_2.forEach((element_3, index) => {
+                    element_3.style.display = originalDisplays[index];
+                });
+                value_70 &&
+                    requestAnimationFrame(() => {
+                        options_2.scrollContainer &&
+                            (options_2.scrollContainer.scrollTop =
+                                options_2.scrollContainer.scrollHeight);
+                    });
+            },
+            applyViewport = () => {
+                text_2 &&
+                    (document.activeElement === input_3 || keyboardWasOpen) &&
+                    ((callFriend_2 = true), value_46());
+                const metrics_2 = value_49(),
+                    layoutAlreadyResized = restingLayoutHeight - metrics_2.layoutHeight > 100,
+                    viewportHeight = layoutAlreadyResized
+                        ? metrics_2.layoutHeight
+                        : metrics_2.visualHeight,
+                    viewportOrigin = metrics_2.origin;
+                if (viewportHeight <= 0) return;
+                const focused = document.activeElement === input_3,
+                    heightReduced = restingHeight - viewportHeight > 100,
+                    originMoved = Math.abs(viewportOrigin - restingViewportOrigin) > 72,
+                    value_79 = focused && (heightReduced || (!text_2 && originMoved));
+                if (!value_79) {
+                    const value_80 =
+                        keyboardWasOpen &&
+                        !focused &&
+                        (restingHeight - viewportHeight > 72 ||
+                            (!text_2 && Math.abs(viewportOrigin - restingViewportOrigin) > 48));
+                    if (value_80) return;
+                    const value_81 = keyboardWasOpen;
+                    keyboardWasOpen = false;
+                    value_56(value_81);
+                    (!focused || viewportHeight >= restingHeight - 72) &&
+                        captureRestingViewport({
+                            refreshScroll: !text_2,
+                        });
+                    !focused && value_48();
+                    return;
+                }
+                keyboardWasOpen = true;
+                text_2
+                    ? ((root_3.style.height = viewportHeight + 'px'),
+                      (root_3.style.top = '0px'),
+                      (root_3.style.bottom = 'auto'),
+                      value_47())
+                    : ((root_2.style.height = viewportHeight + 'px'),
+                      (root_2.style.top = viewportOrigin + 'px'),
+                      (root_2.style.bottom = 'auto'));
+                root_2.classList.add('im-call-keyboard-open');
+                bottomControls_2 && (bottomControls_2.style.paddingBottom = '10px');
+                collapseElements_2.forEach((element_4, index_2) => {
+                    element_4.style.display = 'none';
+                });
+                requestAnimationFrame(() => {
+                    options_2.scrollContainer &&
+                        (options_2.scrollContainer.scrollTop =
+                            options_2.scrollContainer.scrollHeight);
+                });
+            };
+        viewport_2 &&
+            (viewport_2.addEventListener('resize', applyViewport, {
+                passive: true,
+            }),
+            viewport_2.addEventListener('scroll', applyViewport, {
+                passive: true,
+            }));
+        const handleFocus = () => {
+                captureRestingViewport({
+                    refreshOrigin: false,
+                    refreshScroll: false,
+                });
+                callFriend_2 = text_2;
+                value_47();
+                applyViewport();
+            },
+            handleBlur = () => {
+                const metrics_3 = value_49(),
+                    visibleStateStillShifted =
+                        restingHeight - metrics_3.visualHeight > 72 ||
+                        Math.abs(metrics_3.origin - restingViewportOrigin) > 48;
+                if (keyboardWasOpen && visibleStateStillShifted) return;
+                const value_86 = keyboardWasOpen;
+                keyboardWasOpen = false;
+                value_56(value_86);
+                value_48();
+            };
+        return (
+            input_3.addEventListener('pointerdown', captureRestingViewport, {
+                passive: true,
+            }),
+            input_3.addEventListener('touchstart', captureRestingViewport, {
+                passive: true,
+            }),
+            input_3.addEventListener('focus', handleFocus),
+            input_3.addEventListener('blur', handleBlur),
+            value_56(),
+            () => {
+                viewport_2?.removeEventListener('resize', applyViewport);
+                viewport_2?.removeEventListener('scroll', applyViewport);
+                input_3.removeEventListener('pointerdown', captureRestingViewport);
+                input_3.removeEventListener('touchstart', captureRestingViewport);
+                input_3.removeEventListener('focus', handleFocus);
+                input_3.removeEventListener('blur', handleBlur);
+                keyboardWasOpen = false;
+                value_56();
+                callFriend_2 = true;
+                value_46();
+                callFriend_2 = false;
+                items_43.splice(0).forEach((value_87) => clearTimeout(value_87));
+            }
+        );
+    }
+    function handleAction_8(input_4, options_3 = {}) {
+        if (!input_4 || typeof options_3.onSend !== 'function') return function () {};
+        const dismissAfterSend_2 = options_3.dismissAfterSend !== false,
+            sendAndMaybeDismiss = () => {
+                const sent = options_3.onSend();
+                if (dismissAfterSend_2 && sent !== false) input_4.blur();
+                return sent;
+            };
+        if (window.mobileInputCompat?.register) {
+            const inputCleanup = window.mobileInputCompat.register({
+                    input: input_4,
+                    root: options_3.root || null,
+                    scrollContainer: options_3.scrollContainer || null,
+                    onSend: sendAndMaybeDismiss,
+                    blurAfterSend: false,
+                    enterKeyHint: 'send',
+                    restoreWindowScroll: false,
+                    managesOwnViewport: true,
+                }),
+                viewportCleanup = bindCallVisualViewport(input_4, options_3.root, options_3);
+            return () => {
+                inputCleanup();
+                viewportCleanup();
+            };
+        }
+        const handleKeydown = (event_3) => {
+            if (
+                event_3.key !== 'Enter' ||
+                event_3.shiftKey ||
+                event_3.ctrlKey ||
+                event_3.metaKey ||
+                event_3.altKey ||
+                event_3.isComposing ||
+                event_3.keyCode === 229
+            )
+                return;
+            event_3.preventDefault();
+            if (!String(input_4.value || '').trim()) return;
+            sendAndMaybeDismiss();
+        };
+        return (
+            input_4.setAttribute('enterkeyhint', 'send'),
+            input_4.addEventListener('keydown', handleKeydown),
+            () => input_4.removeEventListener('keydown', handleKeydown)
         );
     }
     function formatTime(seconds) {
@@ -421,7 +737,7 @@
         async function handleClick_2() {
             if (enabled_130) return;
             enabled_130 = true;
-            newInput?.blur();
+            await handleAction_6(newInput);
             if (dialTimeout) clearTimeout(dialTimeout);
             value_3 && (value_3(), (value_3 = null));
             const duration_2 = isConnected ? callSeconds : 0,
@@ -479,7 +795,7 @@
             minimizedFloat &&
             mainContent &&
             newMinimizeBtn.addEventListener('click', async () => {
-                newInput?.blur();
+                await handleAction_6(newInput);
                 activeSingleCallContext?.sessionId === sessionId_2 &&
                     (activeSingleCallContext.minimized = true);
                 mainContent.style.opacity = '0';
@@ -963,8 +1279,14 @@ Current voice-call context:
             });
         newInput &&
             newSendBtn &&
-            (value_3 = window.inputActions.register({
-                input: newInput,
+            (value_3 = handleAction_8(newInput, {
+                root: newView_2,
+                scrollContainer: newMessagesArea,
+                bottomControls: newInputRow?.parentElement,
+                collapseElements: [infoArea, newActionsRow],
+                keepRootAnchored: true,
+                viewportContent: mainContent,
+                dismissAfterSend: false,
                 onSend: () => {
                     if (!isConnected || !newInput.value.trim()) return false;
                     return (newSendBtn.click(), true);
@@ -1200,7 +1522,7 @@ Current voice-call context:
         const handleClick_4 = async () => {
             if (enabled_42) return;
             enabled_42 = true;
-            inputEl?.blur();
+            await handleAction_6(inputEl);
             value_4 && (value_4(), (value_4 = null));
             const formatTime_235 = formatTime(groupCallSeconds),
                 callMessages_4 = [...groupCallMessages],
@@ -1278,7 +1600,7 @@ Current voice-call context:
         if (hangupBtn) hangupBtn.addEventListener('click', handleClick_4);
         minimizeBtn &&
             minimizeBtn.addEventListener('click', async () => {
-                inputEl?.blur();
+                await handleAction_6(inputEl);
                 const groupCallMainContentElement_246 = newView.querySelector(
                     '#group-call-main-content',
                 );
@@ -1305,8 +1627,12 @@ Current voice-call context:
             });
         inputEl &&
             sendBtn &&
-            (value_4 = window.inputActions.register({
-                input: inputEl,
+            (value_4 = handleAction_8(inputEl, {
+                root: newView,
+                scrollContainer: messagesArea,
+                bottomControls: inputEl.parentElement?.parentElement,
+                collapseElements: [groupCallAvatarsGridElement, actionsRow],
+                dismissAfterSend: false,
                 onSend: () => {
                     if (!inputEl.value.trim()) return false;
                     return (sendBtn.click(), true);
