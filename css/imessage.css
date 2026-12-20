@@ -21582,29 +21582,56 @@ dialog.im-emoji-dialog {
     background: var(--separator-color, #c6c6c8);
 }
 
+#group-more-announcement .group-summary-empty {
+    position: relative;
+    background: rgba(0, 0, 0, .05);
+}
+
+.group-more-notice .fa-quote-left {
+    position: absolute;
+    top: 5px;
+    left: 14px;
+    color: #5856d6;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
 .group-summary-empty.group-more-notice {
     flex: none;
     flex-direction: column;
     align-items: stretch;
     justify-content: space-between;
-    padding: 14px;
-    gap: 12px;
+    padding: 25px 14px 10px;
+    gap: 8px;
     color: #1c1c1e;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
 .group-more-notice small {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+    border-top: .5px solid var(--separator-color, #c6c6c8);
+    padding-top: 8px;
     color: #8e8e93;
     font-size: 11px;
 }
 
+.group-more-notice time {
+    flex: none;
+    white-space: nowrap;
+}
+
 .im-chat-group.has-group-notice .ins-chat-messages {
-    padding-top: calc(var(--im-chat-message-top-space) + 48px + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--im-chat-message-top-space) + 53px + env(safe-area-inset-top, 0px));
 }
 
 .im-chat-group .group-pinned-notice {
-    position: relative;
+    position: absolute;
+    top: 100%;
+    left: 0;
     z-index: 2;
     display: flex;
     align-items: center;
@@ -21614,9 +21641,9 @@ dialog.im-emoji-dialog {
     box-sizing: border-box;
     margin: 8px 12px 0;
     padding: 0 12px 0 8px;
-    border: 1px solid #e5e5ea;
-    border-radius: 16px;
-    background: #fff;
+    border: 0;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .98);
     box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 0 14px rgba(0,0,0,.055);
     color: #1c1c1c;
     text-align: left;

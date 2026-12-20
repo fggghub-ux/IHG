@@ -488,11 +488,19 @@
             const body = document.createElement('div');
             body.textContent = notice.content;
             const meta = document.createElement('small');
-            const date = new Date(Number(notice.publishedAt));
-            const time = notice.publishedAt > 0
-                ? ` · ${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`
-                : '';
-            meta.textContent = `发布: ${notice.publishedBy?.name || '群成员'}${time}`;
+            const quote = document.createElement('i');
+            quote.className = 'fas fa-quote-left';
+            quote.setAttribute('aria-hidden', 'true');
+            body.prepend(quote);
+            const publisher = document.createElement('span');
+            publisher.textContent = `发布: ${notice.publishedBy?.name || '群成员'}`;
+            meta.append(publisher);
+            if (notice.publishedAt > 0) {
+                const date = new Date(Number(notice.publishedAt));
+                const time = document.createElement('time');
+                time.textContent = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                meta.append(time);
+            }
             card.append(body, meta);
         } else {
             card.textContent = '暂无群公告';
