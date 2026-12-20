@@ -21584,14 +21584,14 @@ dialog.im-emoji-dialog {
 
 #group-more-announcement .group-summary-empty {
     position: relative;
-    background: rgba(0, 0, 0, .05);
+    background: #fafafc;
 }
 
 .group-more-notice .fa-quote-left {
     position: absolute;
     top: 5px;
     left: 14px;
-    color: #5856d6;
+    color: #c7c7cc;
     font-size: 13px;
     line-height: 1.4;
 }
@@ -21603,7 +21603,7 @@ dialog.im-emoji-dialog {
     justify-content: space-between;
     padding: 25px 14px 10px;
     gap: 8px;
-    color: #1c1c1e;
+    color: #333333;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
@@ -21613,7 +21613,7 @@ dialog.im-emoji-dialog {
     justify-content: space-between;
     align-items: flex-end;
     gap: 8px;
-    border-top: .5px solid var(--separator-color, #c6c6c8);
+    border-top: .5px solid #e5e5ea;
     padding-top: 8px;
     color: #8e8e93;
     font-size: 11px;
@@ -21625,7 +21625,7 @@ dialog.im-emoji-dialog {
 }
 
 .im-chat-group.has-group-notice .ins-chat-messages {
-    padding-top: calc(var(--im-chat-message-top-space) + 53px + env(safe-area-inset-top, 0px));
+    padding-top: calc(var(--im-chat-message-top-space) + 51px + env(safe-area-inset-top, 0px));
 }
 
 .im-chat-group .group-pinned-notice {
@@ -21639,7 +21639,7 @@ dialog.im-emoji-dialog {
     width: calc(100% - 24px);
     height: 40px;
     box-sizing: border-box;
-    margin: 8px 12px 0;
+    margin: 6px 12px 0;
     padding: 0 12px 0 8px;
     border: 0;
     border-radius: 14px;

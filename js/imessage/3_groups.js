@@ -498,7 +498,7 @@
             if (notice.publishedAt > 0) {
                 const date = new Date(Number(notice.publishedAt));
                 const time = document.createElement('time');
-                time.textContent = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                time.textContent = `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
                 meta.append(time);
             }
             card.append(body, meta);
