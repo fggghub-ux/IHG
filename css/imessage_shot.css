@@ -114,3 +114,13 @@
     animation: none !important;
     transition: none !important;
 }
+
+@supports (-webkit-backdrop-filter: blur(1px)) or (-webkit-touch-callout: none) {
+    #im-shot-chat .chat-top-bar :is(.im-chat-back-btn, .im-chat-icon-btn, .im-chat-title-wrap),
+    #im-shot-chat .ins-chat-input-wrapper .ins-input-icon,
+    #im-shot-chat .ins-chat-input-wrapper::before {
+        box-shadow: none !important;
+        outline: 1px solid rgba(42,46,52,.15) !important;
+        outline-offset: -1px !important;
+    }
+}
