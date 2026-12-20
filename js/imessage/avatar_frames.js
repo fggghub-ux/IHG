@@ -61,29 +61,14 @@ window.imAvatarFrames = (() => {
         const list = document.getElementById('chat-frame-list');
         let busy = false;
         const state = () => current()?.avatarFrames || { items: [] };
-        let animation;
-        function expand(open, animate = true) {
+        const fold = list.parentElement;
+        sheet.querySelector('.char-settings-tab[data-tab="theme"]').addEventListener('click', () => {
+            if (!row.hidden && !list.childElementCount) refresh();
+        });
+        function expand(open) {
             toggle.setAttribute('aria-expanded', String(open));
-            const start = list.getBoundingClientRect().height;
-            const opacity = list.hidden ? 0 : getComputedStyle(list).opacity;
-            animation?.cancel();
-            if (open && list.hidden) {
-                list.hidden = false;
-                refresh();
-            }
-            function finish() {
-                animation = null;
-                if (!open) {
-                    list.hidden = true;
-                    list.replaceChildren();
-                }
-            }
-            if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-            animation = list.animate([
-                { height: start + 'px', opacity },
-                { height: (open ? list.offsetHeight : 0) + 'px', opacity: open ? 1 : 0 }
-            ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
-            animation.onfinish = finish;
+            fold.inert = !open;
+            if (open && !list.childElementCount) refresh();
         }
         row.onclick = e => {
             if (e.target.closest('label')) return;
@@ -152,12 +137,12 @@ window.imAvatarFrames = (() => {
             sheet.after(overlay);
             requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('active')));
         }
-        function refresh() {
+        function refresh(prepare = true) {
             const s = state();
             const friend = current();
-            row.classList.toggle('af-on', !!(friend?.showAvatar && friend.avatarDisplayMode === 'two' && selected(s)));
-            if (list.hidden) return;
+            toggle.firstElementChild.textContent = friend?.showAvatar && friend.avatarDisplayMode === 'two' && selected(s) ? 'On' : '';
             list.replaceChildren();
+            if (fold.inert && !prepare) return;
             function option(item, label, note, draft = false) {
                 const line = document.createElement('div');
                 line.innerHTML = '<button type="button"><span class="af-thumb"></span><span><b></b><small></small></span></button>';
@@ -262,8 +247,8 @@ window.imAvatarFrames = (() => {
         return { refresh, reset(friend) {
             row.hidden = friend.type !== 'char';
             sheet.parentElement.querySelectorAll('.af-editor,.af-menu').forEach(el => el.remove());
-            expand(false, false);
-            refresh();
+            expand(false);
+            refresh(false);
         }};
     }
     function mountControls(page, friend, frames, toast) {

@@ -21882,20 +21882,26 @@ dialog.im-emoji-dialog {
 }
 .af-portrait { position: relative; display: block; aspect-ratio: 1; flex: none; }
 .af-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-#chat-frame-row[hidden], #chat-frame-list[hidden], .af-editor [hidden] { display: none !important; }
+#chat-frame-row[hidden], .af-editor [hidden] { display: none !important; }
 #chat-frame-row, #chat-frame-row label { cursor: pointer; }
 #chat-frame-toggle, #chat-frame-list button, .af-editor button, .af-menu button {
     border: none; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer;
 }
-#chat-frame-toggle { min-height: 31px; padding-left: 24px; color: #8e8e93; }
+#chat-frame-toggle { display: flex; align-items: center; font-size: 16px; min-height: 31px; padding-left: 24px; color: #8e8e93; }
 #chat-frame-toggle[aria-expanded=true] i { transform: rotate(90deg); }
 .af-on:is(.af-tabs button)::after { content: " ●"; font-size: .8em; }
-#chat-frame-row.af-on #chat-frame-toggle::before {
-    content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 8px;
-    background: #111; border-radius: 50%; vertical-align: middle;
-}
+#chat-frame-toggle span:not(:empty) { padding-right: 5px; }
 #chat-frame-toggle i { transition: transform .26s cubic-bezier(.2,.8,.2,1); }
-#chat-frame-list { overflow: hidden; border-bottom: 1px solid var(--separator-color); background: white; padding: 0 16px; color: #111; text-align: left; }
+#chat-frame-fold {
+    display: grid; grid-template-rows: 0fr; opacity: 0;
+    transition: grid-template-rows .26s cubic-bezier(.2,.8,.2,1), opacity .26s cubic-bezier(.2,.8,.2,1);
+}
+#chat-frame-fold:not([inert]) { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+    #chat-frame-fold, #chat-frame-toggle i { transition: none; }
+}
+#chat-frame-list > div:last-child { border-bottom: 1px solid var(--separator-color); }
+#chat-frame-list { min-height: 0; overflow: hidden; background: white; padding: 0 16px; color: #111; text-align: left; }
 #chat-frame-list > div { display: flex; align-items: center; border-top: 1px solid #eee; }
 #chat-frame-list > div:first-child { border-top: none; }
 #chat-frame-list button { display: flex; align-items: center; gap: 12px; font-size: 15px; min-height: 48px; }
