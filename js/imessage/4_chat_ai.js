@@ -14,7 +14,7 @@
     const value = message.bubbleReaction;
     const emoji = Object.hasOwn(reactionLabels, value) ? reactionLabels[value] : value;
     if (typeof emoji !== "string" || (emoji !== "HAHA" && !singleReactionEmoji.test(emoji))) return "";
-    const guidance = "结合当轮聊天、情绪及语境，你可以选择对 User 对你的消息贴了该 Emoji 此行为作出自然的语言回应。";
+    const guidance = "贴图是无言的触碰。结合当前语境与 User 贴的 Emoji，你可以视自身状态或情绪选择回贴、简短回应或不说话。对 User 对你的消息贴了该 Emoji 的行为作出自然反应。";
     const source = message.bubbleReactionSource;
     if (source?.role === "user") return "[User 对此消息贴了 " + emoji + guidance + "]";
     if (source?.role !== "assistant") return "[此消息贴图：" + emoji + guidance + "]";
