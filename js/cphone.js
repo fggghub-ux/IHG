@@ -2403,7 +2403,7 @@ User 从未加入这个群，不能发言，也不能被当作群成员。群里
                                 content: content_2,
                             },
                         ],
-                        temperature: 0.85,
+                        temperature: 1,
                     }),
                 });
                 if (!value_313.ok) {
