@@ -330,7 +330,7 @@ trendRefreshBtn &&
                                 content: content_2,
                             },
                         ],
-                        temperature: 0.9,
+                        temperature: 1,
                         response_format: {
                             type: 'json_object',
                         },
