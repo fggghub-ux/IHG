@@ -5534,7 +5534,7 @@ Char 已存：` +
                             content: value_372,
                         },
                     ],
-                    temperature: 0.7,
+                    temperature: 1,
                 }),
             });
             if (!response_3.ok) {
