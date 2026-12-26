@@ -6408,7 +6408,7 @@ Field rules: Keep summary.memoryPoints as summary detail. summary.memoryTags is 
             }
             select(selected);
         }
-        segments('mode', {off: 'Off', one: 'Grouped', two: 'Individual'}, mode, value => {
+        segments('mode', {off: 'Off', one: 'Default', two: 'Custom'}, mode, value => {
             details.hidden = value !== 'two';
         });
         const shapeTitle = details.querySelector('h4');
