@@ -335,8 +335,8 @@ export function Rename({
             onChange: e => set(e.target.value)
         }));
 }
-import {writeDiary} from './generate.js?v=3';
-import {picturePrompt,lV as preferences} from './model.js?v=3';
+import {writeDiary} from './generate.js?v=6';
+import {picturePrompt,lV as preferences} from './model.js?v=6';
 export function DiarySwitch({name,trip}) {
     const {state}=useTravel(),job=useTask('diary-'+trip.id);
     const [open,set]=useState(false);

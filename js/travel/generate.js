@@ -10,7 +10,7 @@ import {
     qd as design,
     qe as parse,
     ek as clean
-} from './model.js?v=3';
+} from './model.js?v=6';
 
 function worldBooks(ids, trigger, position) {
     const bound = new Set((ids || []).map(String));
@@ -44,7 +44,9 @@ async function request(state, char, task, signal, purpose) {
         }),
         worldBooks([...state.travel.boundWorldBookIds||[],...actor?.boundBooks||[]], trigger)
     ].filter(Boolean).join('\n');
-    const messages = [{role:'system',content:[context,...task.filter(m=>m.role==='system').map(m=>m.content)].join('\n\n')},...task.filter(m=>m.role!=='system')];
+    const language = window.imDataUtils?.getChatLanguageName?.(actor?.language) || actor?.language || 'Chinese';
+    const output = 'Write all user-facing content in ' + language + ', including destination names, titles, itinerary, notes and dialogue. Keep JSON keys, enum values, codes and explicit English fields unchanged. Use USD ($) for all prices.';
+    const messages = [{role:'system',content:[context,...task.filter(m=>m.role==='system').map(m=>m.content),output].join('\n\n')},...task.filter(m=>m.role!=='system')];
     return decode(await complete(messages,signal,purpose));
 }
 async function complete(messages,signal,purpose){
@@ -92,16 +94,22 @@ export async function genSuggest(state, char, options, signal) {
     if (!rows.length) throw Error('没有得到推荐，请重试');
     return rows;
 }
-export const genPlan = (s, c, t, signal) => request(s, c, plan(origin(t), t), signal, '生成行程');
-export const genAdjust = (s, c, t, n, signal) => request(s, c, adjust(origin(t), t, n), signal, '调整行程');
+export const genPlan = async (s, c, t, signal) => ({
+    ...await request(s, c, plan(origin(t), t), signal, '生成行程'),
+    planLanguage: window.imDataUtils?.normalizeChatLanguage?.(c?.language) || c?.language || "zh"
+});
+export const genAdjust = async (s, c, t, n, signal) => ({
+    ...await request(s, c, adjust(origin(t), t, n), signal, '调整行程'),
+    planLanguage: window.imDataUtils?.normalizeChatLanguage?.(c?.language) || c?.language || "zh"
+});
 export const genConsult = (s, c, t, n, signal) => request(s, c, consult(origin(t), t, n), signal, '商量行程');
 export const genPrepTalk = (s, c, t, n, o, a, signal) => request(s, c, talk(origin(t), t, n, o, a), signal, '行程对话');
 export const genJournal = (s, c, t, options, signal) => request(s, c, journal(origin(t), t, {
     charName: c.name,
     meName: s.me.name
 }), signal, '整理手账');
-export async function genTemplate(state, direction, signal) {
-    const result = template(await request(state, null, design(direction), signal, '手账模板'));
+export async function genTemplate(state, char, direction, signal) {
+    const result = template(await request(state, char, design(direction), signal, '手账模板'));
     if (!result) throw Error('模板生成失败，请重试');
     return {
         ...result,
@@ -172,9 +180,9 @@ export async function generateScene(state,char,trip,scene,ability,signal){
     const language=window.imDataUtils?.getChatLanguageName?.(char.language)||char.language||'Chinese';
     const entries=history(trip).slice(-60).map(m=>({role:m.who==='char'?'assistant':'user',content:m.who==='note'?'[旅途记录] '+m.text:m.text}));
     const style=window.imApp?.travelWriting?.(char,state.travel.sceneWriting?.[char.id])||'';
-    const books=worldBooks([...state.travel.boundWorldBookIds||[],...char.boundBooks||[]],[char.persona,scene,...entries.map(m=>m.content)].join('\n'));
+    const books=worldBooks([...state.travel.boundWorldBookIds||[],...char.boundBooks||[]],[char.persona,scene,...entries.map(m=>m.content),output].join('\n'));
     const system=[style,'Char: '+char.name+' '+(char.persona||char.signature||''),'User: '+user.name+' '+(user.persona||''),char.relationship,books,scene,ability,
-        '按现场情节续写。正文使用 '+language+'，对白用「」标记，内心独白用星号标记。仅返回 JSON 对象 {"content":"正文与实际触发的旅行标签","translationZh":"非中文正文的简体中文翻译，中文时留空"}。旅行标签只放在 content 末尾。'].filter(Boolean).join('\n\n');
+        '按现场情节续写。正文和旅行标签中的自然语言使用 '+language+'，金额使用美元（$），对白用「」标记，内心独白用星号标记。仅返回 JSON 对象 {"content":"正文与实际触发的旅行标签","translationZh":"非中文正文的简体中文翻译，中文时留空"}。旅行标签只放在 content 末尾。'].filter(Boolean).join('\n\n');
     if(entries.at(-1)?.role!=='user') entries.push({role:'user',content:'继续此刻的旅途。'});
     const raw=await complete([{role:'system',content:system},...entries],signal,'旅途现场');
     if(!/^\s*(?:\x60{3}|\{)/.test(raw))return {content:raw};

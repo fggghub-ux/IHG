@@ -1,4 +1,4 @@
-import {Scene,Album} from "./parts.js?v=5";
+import {Scene,Album} from "./parts.js?v=6";
 import {
     r as w,
     j as s,
@@ -44,7 +44,7 @@ import {
     lV as Xs,
     lW as Pe,
     lX as We
-} from "./model.js?v=3";
+} from "./model.js?v=6";
 import {
     u as Y,
     A as V,
@@ -63,7 +63,7 @@ import {
     h as gs,
     j as Ge,
     k as Je
-} from "./parts.js?v=5";
+} from "./parts.js?v=6";
 import {
     genSuggest as Xe,
     genPrepTalk as Ze,
@@ -71,7 +71,7 @@ import {
     genAdjust as ce,
     genJournal as st,
     genTemplate as et
-} from "./generate.js?v=3";
+} from "./generate.js?v=6";
 import {
     toastHook as hs,
     useTask as is,
@@ -87,7 +87,7 @@ import {
     DiarySwitch,
     issuePictures,
     Back
-} from "./host.js?v=3";
+} from "./host.js?v=6";
 
 function at({
     char: e,
@@ -1146,7 +1146,7 @@ function Cs({
                     children: "两人票价"
                 }), s.jsxs("b", {
                     className: "tn",
-                    children: ["¥", (cs(e, t) * 2).toLocaleString()]
+                    children: ["$", (cs(e, t) * 2).toLocaleString()]
                 })]
             })]
         }), (r == null ? void 0 : r.used) && s.jsx("span", {
@@ -1222,7 +1222,7 @@ function oe({
                 children: [t.room, t.breakfast].filter(Boolean).join(" · ") || "标准间"
             }), t.price > 0 && s.jsxs("span", {
                 className: "tn",
-                children: ["¥", (t.price * n).toLocaleString()]
+                children: ["$", (t.price * n).toLocaleString()]
             })]
         }), (h == null ? void 0 : h.text) && s.jsx("span", {
             className: "tv-pc-stamp soft",
@@ -1388,14 +1388,14 @@ function mt({
                     children: [r === "train" ? "车票" : "机票", " · 两人往返"]
                 }), s.jsxs("span", {
                     className: "tn",
-                    children: ["¥", f.toLocaleString()]
+                    children: ["$", f.toLocaleString()]
                 })]
             }), S > 0 && s.jsxs("div", {
                 children: [s.jsxs("span", {
                     children: ["住宿 · ", j, " 晚"]
                 }), s.jsxs("span", {
                     className: "tn",
-                    children: ["¥", S.toLocaleString()]
+                    children: ["$", S.toLocaleString()]
                 })]
             }), s.jsxs("div", {
                 className: "sum",
@@ -1403,7 +1403,7 @@ function mt({
                     children: "合计"
                 }), s.jsxs("b", {
                     className: "tn",
-                    children: ["¥", (f + S).toLocaleString()]
+                    children: ["$", (f + S).toLocaleString()]
                 })]
             })]
 
@@ -2970,7 +2970,7 @@ function kt({
                                     fontSize: 13,
                                     fontWeight: 600
                                 },
-                                children: ["¥", (Number(o.price) || 0).toLocaleString(), s.jsx("span", {
+                                children: ["$", (Number(o.price) || 0).toLocaleString(), s.jsx("span", {
                                     className: "tv-s",
                                     children: "/晚"
                                 })]
@@ -3018,7 +3018,7 @@ function kt({
                     children: "合计"
                 }), s.jsxs("span", {
                     className: "tn",
-                    children: ["¥", ((Number(n.price) || 0) * r).toLocaleString(), " · ", r, " 晚"]
+                    children: ["$", ((Number(n.price) || 0) * r).toLocaleString(), " · ", r, " 晚"]
                 })]
             }), s.jsxs("div", {
                 className: "tv-field",
@@ -3227,7 +3227,7 @@ function se({
                             children: c ? s.jsx("span", {
                                 className: "tv-past-tag",
                                 children: "已乘坐"
-                            }) : `¥${cs(e,k).toLocaleString()}`
+                            }) : `$${cs(e,k).toLocaleString()}`
                         })]
                     })
                 }, k.id))]
@@ -3395,7 +3395,7 @@ function se({
                     children: "票价"
                 }), s.jsxs("span", {
                     className: "tn",
-                    children: ["¥", ((cs(e, y) + cs(e, D)) * 2).toLocaleString(), " · 两人往返"]
+                    children: ["$", ((cs(e, y) + cs(e, D)) * 2).toLocaleString(), " · 两人往返"]
                 })]
             })]
         }), s.jsxs(fs, {
@@ -3827,7 +3827,7 @@ function Ct({
                             children: "Total"
                         }), s.jsxs("b", {
                             className: "tn",
-                            children: ["¥", ((Number(d.price) || 0) * o).toLocaleString()]
+                            children: ["$", ((Number(d.price) || 0) * o).toLocaleString()]
                         })]
                     })]
                 }), s.jsxs("div", {
@@ -4547,7 +4547,7 @@ function Ft({
             M != null && M.error && i(M.error.message || String(M.error), "error")
         }),
         A = () => f.run(async u => {
-            const M = await et(h, g, u);
+            const M = await et(h, t, g, u);
             return r(b => ({
                 templates: [...b.templates, M]
             })), n(l.id, b => ({

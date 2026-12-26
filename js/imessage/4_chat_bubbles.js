@@ -554,7 +554,8 @@
     function renderBubbleReaction(row, value) {
         const bubble = row.querySelector('.chat-bubble, .sticker-message-wrap, .travel-invite');
         if (!bubble) return;
-        bubble.querySelector(':scope > .im-reaction')?.remove();
+        const host = bubble.querySelector('.photo-batch-stack') || bubble;
+        host.querySelector(':scope > .im-reaction')?.remove();
         bubble.classList.toggle('im-reaction-host', !!value);
         if (!value) return;
         const badge = document.createElement('span');
@@ -563,7 +564,7 @@
         badge.innerHTML = '<svg viewBox="-2 -2 108 123"><path d="M83 76 A46.5 46.5 0 1 0 63 90 A13.6 13.6 0 1 0 83 76Z"/><circle cx="95" cy="111" r="6.7"/></svg>';
         if (Object.hasOwn(reactionIcons, value)) badge.insertAdjacentHTML('beforeend', reactionIcons[value]);
         else badge.dataset.emoji = value;
-        bubble.append(badge);
+        host.append(badge);
     }
     window.imChat.renderBubbleReaction = renderBubbleReaction;
   function handleAction_19(message_4, friend_5, value_127) {
@@ -2900,7 +2901,7 @@ if (msg_10.type === "group_announcement") {
         if (
             msg_10.type === 'gift' ||
             (msg_10.type === 'html' &&
-                /Gift Received/i.test(`${msg_10.text || ''} ${msg_10.content || ''}`))
+                (msg_10.shopGift || /Gift Received/i.test(`${msg_10.text || ''} ${msg_10.content || ''}`)))
         ) {
             window.imChat.renderGiftBubble(msg_10, friend_16, container_6, msgTime);
             return handleAction_19(msg_10, friend_16, container_6);
@@ -2962,8 +2963,8 @@ if (msg_10.type === "group_announcement") {
             'Gift';
         const legacyValue = raw.match(/(?:Value|Price)\s*\$\s*([\d.]+)/i)?.[1];
         return {
-            name: String(msg?.giftName || legacyName || 'Gift').trim(),
-            value: Math.max(0, Number(msg?.giftValue ?? legacyValue) || 0),
+            name: String(msg?.giftName || msg?.shopGift?.itemName || legacyName || 'Gift').trim(),
+            value: Math.max(0, Number((msg?.type === 'html' ? msg.shopGift?.price : msg?.giftValue) ?? legacyValue) || 0),
             description: String(msg?.giftDescription || msg?.description || '').trim(),
         };
     }

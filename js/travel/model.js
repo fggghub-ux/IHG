@@ -214,6 +214,7 @@ function FHe(e, t = {}) {
     const n = {
         ...e
     };
+    if (t.planLanguage) n.planLanguage = t.planLanguage;
     if (t.dest && (n.dest = {
             ...e.dest,
             ...KC(t.dest),
@@ -461,16 +462,33 @@ const zU = e => {
 };
 const YU = e => (e.stays || []).find(t => t.id === e.stayId) || null;
 
+const routeLabels = {
+    zh: ["出门", "车站", "机场", "自驾", "列车", "航班", "入住", "回到", "夜晚", "退房", "到家", "出发地", "目的地"],
+    en: ["Leave for", "Station", "Airport", "Drive", "Train", "Flight", "Check in", "Return to", "Evening", "Check out", "Arrive home", "Origin", "Destination"],
+    ja: ["出発", "駅", "空港", "ドライブ", "列車", "フライト", "チェックイン", "戻る", "夜", "チェックアウト", "帰宅", "出発地", "目的地"],
+    ko: ["출발", "역", "공항", "자가용", "열차", "항공편", "체크인", "복귀", "저녁", "체크아웃", "귀가", "출발지", "목적지"],
+    fr: ["Départ", "Gare", "Aéroport", "Voiture", "Train", "Vol", "Arrivée", "Retour", "Soir", "Départ", "Retour à la maison", "Origine", "Destination"],
+    de: ["Abfahrt", "Bahnhof", "Flughafen", "Autofahrt", "Zug", "Flug", "Check-in", "Rückkehr", "Abend", "Check-out", "Ankunft zu Hause", "Start", "Ziel"],
+    es: ["Salida", "Estación", "Aeropuerto", "Coche", "Tren", "Vuelo", "Entrada", "Regreso", "Noche", "Salida", "Llegada a casa", "Origen", "Destino"],
+    it: ["Partenza", "Stazione", "Aeroporto", "Auto", "Treno", "Volo", "Check-in", "Rientro", "Sera", "Check-out", "Rientro a casa", "Origine", "Destinazione"],
+    pt: ["Saída", "Estação", "Aeroporto", "Carro", "Trem", "Voo", "Check-in", "Retorno", "Noite", "Check-out", "Chegada em casa", "Origem", "Destino"],
+    ru: ["Выезд", "Вокзал", "Аэропорт", "Авто", "Поезд", "Рейс", "Заселение", "Возвращение", "Вечер", "Выселение", "Возвращение домой", "Откуда", "Куда"],
+    ar: ["المغادرة", "المحطة", "المطار", "بالسيارة", "قطار", "رحلة جوية", "تسجيل الوصول", "العودة", "المساء", "تسجيل المغادرة", "الوصول إلى المنزل", "المنطلق", "الوجهة"],
+    yue: ["出門", "車站", "機場", "自駕", "列車", "航班", "入住", "返去", "夜晚", "退房", "返到屋企", "出發地", "目的地"]
+};
+
 function qU(e) {
     var m, p, f, y;
     const t = ((m = e.plan) == null ? void 0 : m.days) || [];
     if (!t.length) return e;
+    const [leave, station, airport, drive, train, flight, checkIn, back, evening, checkOut, home, origin, destination] =
+        routeLabels[e.planLanguage || "zh"] || routeLabels.en;
     const n = ((p = e.transport) == null ? void 0 : p.mode) || "flight",
         o = e0(e),
         a = zU(e),
         i = YU(e),
-        r = ((f = e.origin) == null ? void 0 : f.name) || "出发地",
-        l = ((y = e.dest) == null ? void 0 : y.name) || "目的地",
+        r = ((f = e.origin) == null ? void 0 : f.name) || origin,
+        l = ((y = e.dest) == null ? void 0 : y.name) || destination,
         c = t.length,
         d = (g, w, v) => {
             const k = {
@@ -498,33 +516,33 @@ function qU(e) {
                 v.push(d(1, "leave", {
                     time: wf(A),
                     kind: "transit",
-                    title: `出门 · 去${(o==null?void 0:o.from)||(n==="train"?"车站":"机场")}`
+                    title: `${leave} · ${(o==null?void 0:o.from)||(n==="train"?station:airport)}`
                 }))
             }
             if (g.day === 1 && v.push(d(1, "go", {
                     time: u ? "08:00" : (o == null ? void 0 : o.dep) || "08:00",
                     kind: "transit",
-                    title: u ? `自驾 · ${r} → ${l}` : `${n==="train"?"列车":"航班"} · ${(o==null?void 0:o.from)||r} → ${(o==null?void 0:o.to)||l}`,
+                    title: u ? `${drive} · ${r} → ${l}` : `${n==="train"?train:flight} · ${(o==null?void 0:o.from)||r} → ${(o==null?void 0:o.to)||l}`,
                     note: u ? "" : [o == null ? void 0 : o.code, o == null ? void 0 : o.dur].filter(Boolean).join(" · ")
                 })), i && g.day === 1 && v.push(d(1, "in", {
                     time: "15:00",
                     kind: "stay",
-                    title: `${i.name} · 入住`,
+                    title: `${i.name} · ${checkIn}`,
                     place: i.name,
                     lat: i.lat,
                     lng: i.lng
                 })), i && g.day < c && v.push(d(g.day, "night", {
                     time: "21:30",
                     kind: "stay",
-                    title: `回到${i.name}`,
+                    title: `${back} · ${i.name}`,
                     place: i.name,
                     lat: i.lat,
                     lng: i.lng,
-                    note: "夜晚"
+                    note: evening
                 })), i && g.day === c && c > 1 && v.push(d(c, "out", {
                     time: "11:00",
                     kind: "stay",
-                    title: `${i.name} · 退房`,
+                    title: `${i.name} · ${checkOut}`,
                     place: i.name,
                     lat: i.lat,
                     lng: i.lng
@@ -533,12 +551,12 @@ function qU(e) {
                 v.push(d(c, "ret", {
                     time: S,
                     kind: "ret",
-                    title: u ? `自驾 · ${l} → ${r}` : `${n==="train"?"列车":"航班"} · ${(a==null?void 0:a.from)||l} → ${(a==null?void 0:a.to)||r}`,
+                    title: u ? `${drive} · ${l} → ${r}` : `${n==="train"?train:flight} · ${(a==null?void 0:a.from)||l} → ${(a==null?void 0:a.to)||r}`,
                     note: u ? "" : [a == null ? void 0 : a.code, a == null ? void 0 : a.dur].filter(Boolean).join(" · ")
                 })), v.push(d(c, "home", {
                     time: wf((Xo(u ? S : (a == null ? void 0 : a.arr) || S) ?? 1080) + (u ? 240 : 90)),
                     kind: "home",
-                    title: "到家"
+                    title: home
                 }))
             }
             const k = new Map((g.items || []).filter(S => S.auto).map(S => [S.id, S])),
@@ -1160,7 +1178,7 @@ function fCt(e, {
 } = {}) {
     return [{
         role: "system",
-        content: ["You are planning a trip for the two of you. Suggest three destinations you would actually want to take her to, chosen the way you yourself would choose.", "Real places only. Each one is your own pick for your own reasons; the reason line is in your voice, plain and short (not a slogan, not a sales line).", `Output only JSON: {"items":[{"name":"<city, in Chinese>","en":"<city in English, uppercase>","country":"<country>","lat":0,"lng":0,"days":<n>,"tags":["<2–3 short words on the feel of the trip>"],"look":"<one of: ${aH.join("|")}>","quote":"<your reason, one sentence, in your voice>"}]}`, `Trip length she has in mind: about ${t||3} days${n?`, in ${n}`:""}.`, KN].join(`
+        content: ["You are planning a trip for the two of you. Suggest three destinations you would actually want to take her to, chosen the way you yourself would choose.", "Real places only. Each one is your own pick for your own reasons; the reason line is in your voice, plain and short (not a slogan, not a sales line).", `Output only JSON: {"items":[{"name":"<city in the requested language>","en":"<city in English, uppercase>","country":"<country>","lat":0,"lng":0,"days":<n>,"tags":["<2–3 short words on the feel of the trip>"],"look":"<one of: ${aH.join("|")}>","quote":"<your reason, one sentence, in your voice>"}]}`, `Trip length she has in mind: about ${t||3} days${n?`, in ${n}`:""}.`, KN].join(`
 `)
     }, {
         role: "user",
@@ -1183,7 +1201,7 @@ function gCt(e) {
     })).filter(n => n.name)
 }
 const rH = `{
- "dest":{"name":"<real destination name in Chinese, keep the specific place, no tagline>","en":"<CITY>","country":"<country>","lat":0,"lng":0,"look":"<the one word that best fits how this place looks: ${aH.join("|")}>"},
+ "dest":{"name":"<real destination name in the requested language, keep the specific place, no tagline>","en":"<CITY>","country":"<country>","lat":0,"lng":0,"look":"<the one word that best fits how this place looks: ${aH.join("|")}>"},
  "origin":{"name":"<city you set out from>","en":"<CITY>","lat":0,"lng":0},
  "days":[{"day":1,"items":[{"time":"HH:MM","title":"<stop or activity>","kind":"sight|meal|shop|free","place":"<place name>","lat":0,"lng":0,"note":"<practical note, short>","quote":"<optional: one line from you about it, only where you have something of your own to say>"}]}],
  "stays":[{"name":"<real or plausible place to stay>","area":"<area · walking distance>","price":<per night>,"room":"<room type>","breakfast":"<breakfast>","desc":"<one line>","quote":"<why you picked it, your voice>","pick":"<what you say to her if she chooses this one>","lat":0,"lng":0}],
@@ -1191,7 +1209,7 @@ const rH = `{
    "options":{"flight":{"go":[<2 options>],"ret":[<2 options>]},"train":{"go":[<2 options>],"ret":[<2 options>]}},
    "cabin":{"flight":"economy|premium|business|first","train":"second|first|business"},
    "drivers":{"1":"you|her"}},
- "nearby":[{"near":"<a stop name from the itinerary>","food":[{"name":"<restaurant>","type":"<cuisine · feature>","price":"¥|¥¥|¥¥¥","quote":"<optional, your voice>"}],"shops":[{"name":"<shop or street>","items":[{"name":"<thing>","price":<n>,"note":"<2–4 chars>"}]}]}],
+ "nearby":[{"near":"<a stop name from the itinerary>","food":[{"name":"<restaurant>","type":"<cuisine · feature>","price":"$|$$|$$$","quote":"<optional, your voice>"}],"shops":[{"name":"<shop or street>","items":[{"name":"<thing>","price":<n>,"note":"<2–4 chars>"}]}]}],
  "packing":[{"text":"<item>","note":"<short reason>","by":"base|char","tick":"<optional: what you say when she ticks it off>"}],
  "budget":{"total":<n, for both>,"payer":"you|her|split","note":"<one line>"},
  "voucherNote":"<a short note you write on the ticket for her>",
@@ -1206,7 +1224,7 @@ function yCt(e, t) {
     var n, o, a;
     return [{
         role: "system",
-        content: ["You are planning this trip with her: the two of you, together. Produce the whole plan in one go.", `Destination: ${((n=t.dest)==null?void 0:n.name)||"(you choose)"}${(o=t.dest)!=null&&o.country?`, ${t.dest.country}`:""}. Setting out from: ${((a=t.origin)==null?void 0:a.name)||"(where you two live)"}. ${t.days} days starting ${t.startDate}. Pace: ${MHe[t.pace]||"normal"}.`, "- Everything is real or plausible for that place and season: real neighbourhoods, sights, roads, airlines / trains, realistic times, prices in CNY. Coordinates are approximate real ones (decimal degrees); they are used to draw the route.", "- days: only what you two do there (sights, meals, shops, free time). Do not add the outbound / return journey, check-in, check-out or going back to the hotel at night; those are added from the transport and stay you pick. Day 1 starts after arrival; the last day ends before the return.", "- How the days are shaped, who pays, what you note on the list: decided by who you are and how things are between you, not by a template. Your own lines (quote) appear only where you have something of your own to say; leave them out elsewhere.", "- transport.mode is the way you would choose to go. Give flight and train options either way when they exist for this route (empty arrays when they do not); cabin is the class you would book for the two of you on each; drivers says who drives on each day if you drive.", '- packing: what this place and season need, plus anything you would add for her (by:"you").', "- pick, tick, lines (lines.steps: as she comes to each part of getting ready) and depart.line are written now and appear later, at the moment she does that thing, as your chat message to her: each is what you yourself would say then. Leave one empty when you would not say anything.", "- depart.leave: the time on day 1 you two need to leave home for the outbound journey, worked out from how you travel, how far the station or airport is and how early you like to be.", KN, "Output only JSON in this shape:", rH].join(`
+        content: ["You are planning this trip with her: the two of you, together. Produce the whole plan in one go.", `Destination: ${((n=t.dest)==null?void 0:n.name)||"(you choose)"}${(o=t.dest)!=null&&o.country?`, ${t.dest.country}`:""}. Setting out from: ${((a=t.origin)==null?void 0:a.name)||"(where you two live)"}. ${t.days} days starting ${t.startDate}. Pace: ${MHe[t.pace]||"normal"}.`, "- Everything is real or plausible for that place and season: real neighbourhoods, sights, roads, airlines / trains, realistic times, prices in USD. Coordinates are approximate real ones (decimal degrees); they are used to draw the route.", "- days: only what you two do there (sights, meals, shops, free time). Do not add the outbound / return journey, check-in, check-out or going back to the hotel at night; those are added from the transport and stay you pick. Day 1 starts after arrival; the last day ends before the return.", "- How the days are shaped, who pays, what you note on the list: decided by who you are and how things are between you, not by a template. Your own lines (quote) appear only where you have something of your own to say; leave them out elsewhere.", "- transport.mode is the way you would choose to go. Give flight and train options either way when they exist for this route (empty arrays when they do not); cabin is the class you would book for the two of you on each; drivers says who drives on each day if you drive.", '- packing: what this place and season need, plus anything you would add for her (by:"you").', "- pick, tick, lines (lines.steps: as she comes to each part of getting ready) and depart.line are written now and appear later, at the moment she does that thing, as your chat message to her: each is what you yourself would say then. Leave one empty when you would not say anything.", "- depart.leave: the time on day 1 you two need to leave home for the outbound journey, worked out from how you travel, how far the station or airport is and how early you like to be.", KN, "Output only JSON in this shape:", rH].join(`
 `)
     }, {
         role: "user",
@@ -1460,7 +1478,7 @@ ${u.slice(-6).map(h=>`${h.who==="me"?a:h.who==="char"?o:"·"}: ${Lr(h.text,300)}
         }
     return [{
         role: "system",
-        content: ["The trip is over and you are home. Write, in your own voice:", "- postcard: a postcard to her about this trip, 40–90 Chinese characters, plain, about something that actually happened on it (not a summary, not a vow).", 'Output only JSON: {"postcard":"…"}'].filter(Boolean).join(`
+        content: ["The trip is over and you are home. Write, in your own voice:", "- postcard: a postcard to her about this trip, a few short sentences, plain, about something that actually happened on it (not a summary, not a vow).", 'Output only JSON: {"postcard":"…"}'].filter(Boolean).join(`
 `)
     }, {
         role: "user",
@@ -1488,7 +1506,7 @@ const Cge = ["none", "tape", "stamp", "grid", "perforation", "rule"];
 function CCt(e) {
     return [{
         role: "system",
-        content: ["Design a travel-journal page template from the direction she gives. You choose parameters only; a renderer draws the page.", `Output only JSON: {"name":"<2–4 Chinese characters>","sub":"<4–8 characters describing it>","layout":"${Tge.join("|")}","bg":"#hex","paper":"#hex (card / photo frame colour)","ink":"#hex","ink2":"#hex (secondary text)","accent":"#hex","font":"${Object.keys($_).join("|")}","titleFont":"${Object.keys($_).join("|")}","decor":"${Cge.join("|")}","radius":<0–20>,"tilt":<-3–3, degrees for cards>,"grain":<0–1>,"photoFilter":"none|film|warm|cool|fade|grayscale"}`, "Keep it refined and legible: enough contrast between ink and bg, a restrained palette."].join(`
+        content: ["Design a travel-journal page template from the direction she gives. You choose parameters only; a renderer draws the page.", `Output only JSON: {"name":"<short name>","sub":"<brief subtitle>","layout":"${Tge.join("|")}","bg":"#hex","paper":"#hex (card / photo frame colour)","ink":"#hex","ink2":"#hex (secondary text)","accent":"#hex","font":"${Object.keys($_).join("|")}","titleFont":"${Object.keys($_).join("|")}","decor":"${Cge.join("|")}","radius":<0–20>,"tilt":<-3–3, degrees for cards>,"grain":<0–1>,"photoFilter":"none|film|warm|cool|fade|grayscale"}`, "Keep it refined and legible: enough contrast between ink and bg, a restrained palette."].join(`
 `)
     }, {
         role: "user",
@@ -1504,8 +1522,8 @@ function _Ct(e) {
     return {
         id: `tpl${Date.now().toString(36)}`,
         ai: !0,
-        name: Lr(t.name, 6) || "自定义",
-        sub: Lr(t.sub, 12),
+        name: Lr(t.name, 24) || "自定义",
+        sub: Lr(t.sub, 48),
         layout: Tge.includes(t.layout) ? t.layout : "minimal",
         bg: n(t.bg, "#f7f7f5"),
         paper: n(t.paper, "#ffffff"),
@@ -1536,7 +1554,7 @@ function SCt(e){let t=String(e||"");const n={plan:[],photo:[],book:[],buy:[],tim
 function NCt(e,{item:t,day:n,rand:o=Math.random,p:a=.12}={}){if((e.events||[]).some(l=>l.day===n))return null;const i=WJe.filter(l=>l.when(t));if(!i.length||o()>=a)return null;const r=i[Math.floor(o()*i.length)];return{id:`ev${Date.now().toString(36)}`,k:r.k,title:r.title,line:r.line,day:n,itemId:(t==null?void 0:t.id)||null,at:Date.now()}}
 function T2t(e,{day:t,fromTime:n,toTime:o,itemId:a=null}){var d;const i=Xo(o);if(i==null)return o;const r=Xo(n)??0,l=rw(e,t).filter(u=>u.status!=="cancelled"&&u.id!==a&&(Xo(u.time)??0)>r).sort((u,h)=>(Xo(u.time)??0)-(Xo(h.time)??0))[0];if(!l||(((d=e.scenes)==null?void 0:d[`${t}:${l.id}`])||[]).length)return o;const c=Xo(l.time)??0;return i>c?wf(c):o}
 function GJe(e,t,{day:n}={}){var i;const o=String(t.op||"").toLowerCase();if(!["cancel","delay","replace","add","extend","end_day","extend_trip","restore"].includes(o))return null;let a=t.target?String(t.target):"";if(a&&!Jhe(e,a)){const r=a.replace(/[「」]/g,""),l=(((i=e.plan)==null?void 0:i.days)||[]).flatMap(c=>c.items).find(c=>c.title===r||c.title.includes(r)||r.includes(c.title));a=(l==null?void 0:l.id)||""}return["cancel","delay","replace","extend"].includes(o)&&!a?null:{op:o,target:a,day:Number(t.day)||n,time:t.time,title:Lr(t.title,30),kind:t.kind,place:Lr(t.place,30),lat:Number(t.lat)||void 0,lng:Number(t.lng)||void 0,minutes:Number(t.minutes)||void 0,note:Lr(t.why,60)}}
-function jCt({herName:e="her"}={}){return["=== WHAT YOU CAN DO ON THIS TRIP ===",`This trip belongs to both of you. You have the same say over it as ${e}: you can change the plan, book places and buy things on your own, and it takes effect at once (she can undo it). Each is a tag on its own line at the very end of the passage; the prose shows you doing it.`,"- Change the plan (ids are in the itinerary below):",'  `<plan>{"op":"cancel|delay|replace|add|extend|end_day|extend_trip","target":"<item id>","day":<n>,"time":"HH:MM","title":"<new item>","kind":"sight|meal|shop|free|stay","place":"<place>","lat":<approx>,"lng":<approx>,"minutes":<n>,"why":"<short>"}</plan>`',"  delay = move an item to time; replace = swap it for title/place; add = new item on day at time; extend = stay longer where you are (minutes), later items shift; end_day = drop the rest of today; extend_trip = one more day, the return moves back. A new place carries approximate real coordinates when you know them: the route and the road book are redrawn from the stops.",'- Never photograph the user, including in a joint photo, in narration or via a tag unless the user explicitly asks you to photograph them. For a photo: `<photo>{"of":"her|you|both|view","desc":"<what is in the frame, concrete>"}</photo>`','- Book a table: `<book>{"name":"<restaurant>","day":<n>,"time":"HH:MM","seat":"<seat>","note":"<note for the restaurant>"}</book>` (it is added to the plan and her wallet)','- Buy something: `<buy>{"item":"<thing>","price":<CNY>,"for":"her|you|both","secret":true|false,"card":"<words on the card, if it is a gift>"}</buy>` (secret: she only finds it in the journal after the trip)',"- Boundaries: a tag is the only way these happen. When you do one of these in the prose (including when she asks for one and you go along with it), the tag must be there or it did not happen. Do not write a tag the prose does not show. Spending is real money from the trip budget.","- A pet name or joke keeps its meaning inside a tag too: it still means the person, never a literal thing.","- What the world around you does (a delay, a closure, the weather turning) reaches this passage as SOMETHING HAPPENS NOW when it happens; without it, tickets and bookings run as booked. What the two of you choose to do is yours to change with the tags above."].join(`
+function jCt({herName:e="her"}={}){return["=== WHAT YOU CAN DO ON THIS TRIP ===",`This trip belongs to both of you. You have the same say over it as ${e}: you can change the plan, book places and buy things on your own, and it takes effect at once (she can undo it). Each is a tag on its own line at the very end of the passage; the prose shows you doing it.`,"- Change the plan (ids are in the itinerary below):",'  `<plan>{"op":"cancel|delay|replace|add|extend|end_day|extend_trip","target":"<item id>","day":<n>,"time":"HH:MM","title":"<new item>","kind":"sight|meal|shop|free|stay","place":"<place>","lat":<approx>,"lng":<approx>,"minutes":<n>,"why":"<short>"}</plan>`',"  delay = move an item to time; replace = swap it for title/place; add = new item on day at time; extend = stay longer where you are (minutes), later items shift; end_day = drop the rest of today; extend_trip = one more day, the return moves back. A new place carries approximate real coordinates when you know them: the route and the road book are redrawn from the stops.",'- Never photograph the user, including in a joint photo, in narration or via a tag unless the user explicitly asks you to photograph them. For a photo: `<photo>{"of":"her|you|both|view","desc":"<what is in the frame, concrete>"}</photo>`','- Book a table: `<book>{"name":"<restaurant>","day":<n>,"time":"HH:MM","seat":"<seat>","note":"<note for the restaurant>"}</book>` (it is added to the plan and her wallet)','- Buy something: `<buy>{"item":"<thing>","price":<USD>,"for":"her|you|both","secret":true|false,"card":"<words on the card, if it is a gift>"}</buy>` (secret: she only finds it in the journal after the trip)',"- Boundaries: a tag is the only way these happen. When you do one of these in the prose (including when she asks for one and you go along with it), the tag must be there or it did not happen. Do not write a tag the prose does not show. Spending is real money from the trip budget.","- A pet name or joke keeps its meaning inside a tag too: it still means the person, never a literal thing.","- What the world around you does (a delay, a closure, the weather turning) reaches this passage as SOMETHING HAPPENS NOW when it happens; without it, tickets and bookings run as booked. What the two of you choose to do is yours to change with the tags above."].join(`
 `)}
 function $Ct(e,{segKey:t,item:n,day:o,gapAfter:a=null,herName:i="her",event:r=null,now:l=Date.now(),opening:c=!1,bridgeTo:d=null}={}){var f,y,g,w,v;Xv(e,l);const u=((f=e.transport)==null?void 0:f.mode)==="drive"?ZHe(e):null,h=["=== THE TRIP ===",e.timeMode==="virtual"?`- ${e.title||"Trip"}: ${((y=e.origin)==null?void 0:y.name)||""} → ${((g=e.dest)==null?void 0:g.name)||""}, ${e.days} days on its own clock. Day ${o} of the trip now.`:`- ${e.title||"Trip"}: ${((w=e.origin)==null?void 0:w.name)||""} → ${((v=e.dest)==null?void 0:v.name)||""}, ${e.days} days from ${e.startDate}. Day ${o} now (${WU(HU(e,o))}).`,n?`- This passage: 「${n.title}」 (${Khe[n.kind]||n.kind}, planned ${n.time}${n.note?`; ${n.note}`:""}).`:`- This passage: free time between stops${a?`, after 「${a.title}」`:""}; nothing is planned for it.`,(n==null?void 0:n.kind)==="transit"||(n==null?void 0:n.kind)==="ret"?"- You are on the way: the journey itself is the scene (the seats, the window, the road, the waiting).":"",(n==null?void 0:n.kind)==="stay"&&/夜晚|回到/.test(n.title+n.note)?"- It is the night at the place you are staying.":"",e.timeMode==="virtual"?"- The trip runs on its own clock; the real time and date do not apply. Time moves with what happens.":"",(()=>{var x;const k=e.timeMode==="virtual"?qHe(e,{day:o,fromTime:((x=e.clock)==null?void 0:x.day)===o?e.clock.time:n==null?void 0:n.time,itemId:n==null?void 0:n.id}):null;return k?`- Next on the plan today: 「${k.title}」 at ${k.time}. This passage ends before it unless you two change the plan here.`:""})(),"","=== ITINERARY (current; ids for <plan>) ===",HO(e),u&&u.legs.length?`
 === ROAD BOOK (driving) ===

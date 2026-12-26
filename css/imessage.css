@@ -5124,6 +5124,7 @@ button.group-private-chat-detail-bubble {
 }
 
 .photo-batch-card.is-top { z-index: 100; }
+.photo-batch-stack > .im-reaction { z-index: 101; }
 
 .photo-batch-card img {
     width: 100%;
@@ -15128,27 +15129,15 @@ button.moment-private-chat-bubble.has-translation {
 .im-chat-char .im-quoted-row > .im-message-avatar {
     grid-row: 2;
 }
-.im-chat-char .im-quoted-row:has(> .user-header) {
-    grid-template-columns: auto minmax(0, 1fr) fit-content(35%) !important;
-}
-.im-chat-char .im-quoted-row:has(> .ai-header) {
-    grid-template-columns: auto fit-content(35%) minmax(0, 1fr) !important;
-}
 .im-chat-char .im-quoted-row > .chat-message-header {
+    grid-area: 1 / 2;
+}
+.im-chat-char .im-quoted-row:has(> .chat-message-header) > .im-quote-band {
     grid-row: 2;
-    height: 0;
-    align-self: start;
-    min-width: 0;
-    width: auto !important;
-    margin: 0 !important;
-    overflow-wrap: anywhere;
 }
-.im-chat-char .im-quoted-row > .user-header { grid-column: 3; padding-left: 6px; }
-.im-chat-char .im-quoted-row > .ai-header { grid-column: 2; padding-right: 6px; }
-.im-chat-char .im-quoted-row:has(> .ai-header) > :is(.im-quote-band, .im-quote-body) {
-    grid-column: 3;
+.im-chat-char .im-quoted-row:has(> .chat-message-header) > :is(.im-quote-body, .chat-checkbox-wrapper) {
+    grid-row: 3;
 }
-.im-chat-char .im-quoted-row .chat-header-info { min-width: 0; }
 .im-chat-char .im-quote-band {
     grid-area: 1 / 2;
     display: flex;

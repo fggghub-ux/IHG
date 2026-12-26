@@ -3,7 +3,7 @@
     let modules;
     function loadModules() {
         return modules ||= Promise.all([
-            import('./travel/react.js'), import('./travel/index.js?v=5'), import('./travel/host.js?v=3')
+            import('./travel/react.js'), import('./travel/index.js?v=6'), import('./travel/host.js?v=6')
         ]).catch(error => { modules = null; throw error; });
     }
     loadModules().catch(() => {});
@@ -156,13 +156,13 @@
     }
     async function receive(friend,action,runId){
         const m=pending(friend);
-        const adapter=await import('./travel/host.js?v=3');
+        const adapter=await import('./travel/host.js?v=6');
         if(action.kind==='travel_reply'){
             if(m?.role!=='user'||action.tripId!==m.tripId||typeof action.accept!=='boolean')return;
             return respond(friend,m,action.accept,action.message,runId);
         }
         if(m||!action.destination?.trim?.())return;
-        const model=await import('./travel/model.js?v=3');
+        const model=await import('./travel/model.js?v=6');
         const trip=model.ln({charId:String(friend.id),dest:{name:action.destination.trim()},days:Math.round(+action.days)||3});
         trip.invite={from:'char',status:'pending',note:action.message};
         trip.status='invited';
@@ -171,7 +171,7 @@
         return card;
     }
     async function respond(friend,m,accept,note,runId){
-        const adapter=await import('./travel/host.js?v=3');
+        const adapter=await import('./travel/host.js?v=6');
         const trip=await adapter.invitedTrip(m.tripId,friend.id);
         if(!trip||trip.invite?.status!=='pending')throw Error('此邀请已失效');
         const status=accept?'accepted':'rejected';

@@ -4,30 +4,18 @@ let isTrendingLoading = false,
     currentTrendingType = 'live';
 const trendFilterLive = document.getElementById('yt-trend-filter-live'),
     trendFilterSub = document.getElementById('yt-trend-filter-sub');
-trendFilterLive &&
-    trendFilterSub &&
-    (trendFilterLive.addEventListener('click', () => {
-        trendFilterLive.classList.add('active');
-        trendFilterSub.classList.remove('active');
-        currentTrendingType = 'live';
-        if (channelState.cachedTrendingLive && channelState.cachedTrendingLive.length > 0)
-            renderTrendingData(channelState.cachedTrendingLive);
-        else
-            trendList &&
-                (trendList.innerHTML =
-                    '<div style="text-align: center; color: #8e8e93; margin-top: 40px;">点击右上角魔法棒生成最新榜单</div>');
-    }),
-    trendFilterSub.addEventListener('click', () => {
-        trendFilterSub.classList.add('active');
-        trendFilterLive.classList.remove('active');
-        currentTrendingType = 'sub';
-        if (channelState.cachedTrendingSub && channelState.cachedTrendingSub.length > 0)
-            renderTrendingData(channelState.cachedTrendingSub);
-        else
-            trendList &&
-                (trendList.innerHTML =
-                    '<div style="text-align: center; color: #8e8e93; margin-top: 40px;">点击右上角魔法棒生成最新榜单</div>');
-    }));
+function restoreTrending(type) {
+    if (!trendList) return;
+    const live = channelState.cachedTrendingLive;
+    const sub = channelState.cachedTrendingSub;
+    currentTrendingType = type || (!live?.length && sub?.length ? 'sub' : 'live');
+    const showLive = currentTrendingType === 'live';
+    trendFilterLive?.classList.toggle('active', showLive);
+    trendFilterSub?.classList.toggle('active', !showLive);
+    renderTrendingData((showLive ? live : sub) || []);
+}
+trendFilterLive?.addEventListener('click', () => restoreTrending('live'));
+trendFilterSub?.addEventListener('click', () => restoreTrending('sub'));
 const mockTrendingData = [
     {
         rank: 1,
@@ -233,19 +221,9 @@ function renderTrendingData(trendingArray_3) {
         : (trendList.innerHTML =
               '<div style="text-align: center; color: #8e8e93; margin-top: 40px;">点击右上角魔法棒生成最新榜单</div>');
 }
-if (trendList) {
-    const initialTrending = channelState.cachedTrendingLive || channelState.cachedTrendingSub;
-    Array.isArray(initialTrending) &&
-        initialTrending.length > 0 &&
-        (!channelState.cachedTrendingLive &&
-            channelState.cachedTrendingSub &&
-            ((currentTrendingType = 'sub'),
-            trendFilterSub &&
-                trendFilterLive &&
-                (trendFilterSub.classList.add('active'),
-                trendFilterLive.classList.remove('active'))),
-        renderTrendingData(initialTrending));
-}
+window.youtubeDataReadyPromise.then(() => {
+    if (!isTrendingLoading) restoreTrending();
+});
 trendRefreshBtn &&
     trendList &&
     trendRefreshBtn.addEventListener('click', async (event) => {
@@ -260,6 +238,7 @@ trendRefreshBtn &&
         const wbContext = window.getYtWorldBookContext
             ? window.getYtWorldBookContext(currentTrendingType)
             : '';
+        const requestedType = currentTrendingType;
         isTrendingLoading = true;
         trendList.innerHTML =
             '<div style="text-align:center; padding: 40px; color:#8e8e93;"><i class="fas fa-spinner fa-spin" style="font-size:24px; margin-bottom:10px;"></i><p>正在拉取最新榜单数据...</p></div>';
@@ -382,7 +361,7 @@ trendRefreshBtn &&
             }
             if (trendingArray_4.length > 0) {
                 const persistTrendingCache_28 = persistTrendingCache(
-                    currentTrendingType,
+                    requestedType,
                     trendingArray_4,
                 );
                 renderTrendingData(persistTrendingCache_28);
@@ -395,5 +374,6 @@ trendRefreshBtn &&
                 '<div style="text-align:center; padding: 40px; color:#ff3b30;">生成失败，请重试</div>';
         } finally {
             isTrendingLoading = false;
+            if (requestedType !== currentTrendingType) restoreTrending(currentTrendingType);
         }
     });

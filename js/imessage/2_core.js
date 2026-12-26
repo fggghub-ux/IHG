@@ -46,15 +46,7 @@ window.imData = {
   momentMessagesLoaded: false,
   stickerMetadataLoaded: false,
   stickersLoaded: false
-}, window.imApp = window.imApp || {}, window.imApp.buildShopGiftCardHtml = function (chatCoreNewScope11 = {}) {
-  const chatCoreNewScope12 = chatCoreNewScope18 => String(chatCoreNewScope18 == null ? "" : chatCoreNewScope18).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"),
-    chatCoreNewScope13 = chatCoreNewScope11.senderRole === "assistant",
-    chatCoreNewScope14 = chatCoreNewScope12(chatCoreNewScope11.itemName || "商品"),
-    chatCoreNewScope15 = Number(chatCoreNewScope11.price),
-    chatCoreNewScope16 = Number.isFinite(chatCoreNewScope15) && chatCoreNewScope15 > 0 ? chatCoreNewScope15.toFixed(2) : "0.00",
-    chatCoreNewScope17 = chatCoreNewScope13 ? "由 " + chatCoreNewScope12(chatCoreNewScope11.senderName || "Char") + " 赠送" : "由 " + chatCoreNewScope12(chatCoreNewScope11.paymentMethod || "Pay") + " 支付";
-  return "\n        <div class=\"im-shop-gift-card\" role=\"group\" aria-label=\"" + (chatCoreNewScope13 ? "送你礼物" : "收到礼物") + "\">\n            <div class=\"im-shop-gift-heading\">\n                <span class=\"im-shop-gift-mark\" aria-hidden=\"true\"><i class=\"fas fa-gift\"></i></span>\n                <span class=\"im-shop-gift-heading-text\"><small>GIFT</small><strong>" + (chatCoreNewScope13 ? "送你礼物" : "收到礼物") + "</strong></span>\n            </div>\n            <div class=\"im-shop-gift-item\">" + chatCoreNewScope14 + "</div>\n            <div class=\"im-shop-gift-value\"><span>礼物价值</span><strong>$" + chatCoreNewScope16 + "</strong></div>\n            <div class=\"im-shop-gift-footer\">" + chatCoreNewScope17 + "</div>\n        </div>\n    ";
-}, window.imApp.getGroupUserIdentity = function (chatCoreScopeValue11, chatCoreScopeValue12 = {}) {
+}, window.imApp = window.imApp || {}, window.imApp.getGroupUserIdentity = function (chatCoreScopeValue11, chatCoreScopeValue12 = {}) {
   const chatCoreScopeValue13 = window.getUserState ? window.getUserState() : window.userState || {},
     chatCoreScopeValue14 = typeof window.getAccounts === "function" ? window.getAccounts() : [],
     chatCoreScopeValue15 = typeof window.getCurrentAccountId === "function" ? window.getCurrentAccountId() : null,

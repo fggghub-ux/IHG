@@ -879,6 +879,7 @@ dockIconYt && ytView && dockIconYt.addEventListener("click", scopeValue333 => {
     if (newScope353 !== navSwitchToken || !ytView.classList.contains("active")) return;
     document.getElementById("yt-home-tab")?.["classList"]["contains"]("active") && (renderSubscriptions(), renderVideos());
     if (document.getElementById("yt-messages-tab")?.["classList"]["contains"]("active")) renderMessagesList();
+    if (document.getElementById("yt-trending-tab")?.classList.contains("active") && !isTrendingLoading) restoreTrending(currentTrendingType);
     window.flushYtPlayerChatRows?.(), window.refreshYtUserLiveUi?.();
   }, 0));
 });
@@ -1253,7 +1254,10 @@ navItems.forEach(scopeValue405 => {
       const scopeValue410 = scopeValue407 === "yt-messages-tab" && msgListContainer?.["childElementCount"] ? 190 : 0;
       requestAnimationFrame(() => setTimeout(() => {
         if (scopeValue406 !== navSwitchToken || !ytView.classList.contains("active") || !document.getElementById(scopeValue407)?.["classList"]["contains"]("active")) return;
-        if (scopeValue407 === "yt-messages-tab") renderMessagesList();else renderSubscriptions(), renderVideos();
+        if (scopeValue407 === "yt-messages-tab") renderMessagesList();
+        else if (scopeValue407 === "yt-trending-tab") {
+          if (!isTrendingLoading) restoreTrending(currentTrendingType);
+        } else renderSubscriptions(), renderVideos();
       }, scopeValue410));
     }
   });

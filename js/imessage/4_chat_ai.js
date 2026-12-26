@@ -8369,12 +8369,15 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           const localValue3949 = Date.now(),
             localValue3950 = {};
           localValue3950.senderRole = "assistant", localValue3950.senderName = localValue3948.nickname || localValue3948.realName || "Char", localValue3950.itemName = localValue3824.itemName, localValue3950.price = localValue3824.price;
+          const giftText = "[赠送礼物]\n商品: " + localValue3950.itemName + "\n价值: $" + localValue3950.price.toFixed(2);
           const localValue3951 = {
             "id": window.imChat.createMessageId("shop-gift"),
             "role": "assistant",
-            "type": "html",
-            "text": "[赠送礼物]\n商品: " + localValue3950.itemName + "\n价值: $" + localValue3950.price.toFixed(2),
-            "content": window.imApp.buildShopGiftCardHtml(localValue3950),
+            "type": "gift",
+            "giftName": localValue3950.itemName,
+            "giftValue": localValue3950.price,
+            "text": giftText,
+            "content": giftText,
             "shopGift": localValue3950,
             "timestamp": localValue3949,
             "apiRunId": localValue2788

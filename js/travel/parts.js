@@ -26,10 +26,10 @@ import {
     ek as Zs,
     lP as tt,
     ne as Je
-} from "./model.js?v=3";
+} from "./model.js?v=6";
 import {
     genConsult as ct
-} from "./generate.js?v=3";
+} from "./generate.js?v=6";
 import {
     nameOf as xe,
     useTravel as Os,
@@ -38,7 +38,7 @@ import {
     ImageView as Le,
     Actions as As,
     upload
-} from "./host.js?v=3";
+} from "./host.js?v=6";
 
 function J() {
     const {
@@ -921,9 +921,9 @@ export {
     bt as A, jt as I, wt as P, Lt as R, Kt as S, ps as T, zt as V, _t as a, re as c, Ht as d, xs as e, Pe as f, ke as g, Nt as h, gt as j, Wt as k, J as u
 }
 
-import {picturePrompt as ds,readScene as Ze,sceneEvent as Vs,sceneTime as et,sceneChange as st,abilities as Xs,sceneContext as Gs,prose as nt,dialogue as at} from './model.js?v=3';
-import {generateScene} from './generate.js?v=3';
-import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=3';
+import {picturePrompt as ds,readScene as Ze,sceneEvent as Vs,sceneTime as et,sceneChange as st,abilities as Xs,sceneContext as Gs,prose as nt,dialogue as at} from './model.js?v=6';
+import {generateScene} from './generate.js?v=6';
+import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=6';
 function Vt({
     trip: s,
     char: t,
@@ -1866,7 +1866,7 @@ function It({
                         style: {
                             marginTop: 2
                         },
-                        children: m ? "返程后在手账中揭晓" : [(i == null ? void 0 : i.for) === "her" ? "送给你" : (i == null ? void 0 : i.for) === "char" ? `送给${l}` : (i == null ? void 0 : i.for) === "both" ? "一对" : "", i != null && i.price ? `¥${i.price}` : ""].filter(Boolean).join(" · ")
+                        children: m ? "返程后在手账中揭晓" : [(i == null ? void 0 : i.for) === "her" ? "送给你" : (i == null ? void 0 : i.for) === "char" ? `送给${l}` : (i == null ? void 0 : i.for) === "both" ? "一对" : "", i != null && i.price ? `$${i.price}` : ""].filter(Boolean).join(" · ")
                     })]
                 })
             })]
@@ -2060,7 +2060,7 @@ function At({
                             children: N.name
                         }), e.jsx("span", {
                             className: "tv-s",
-                            children: N.price
+                            children: String(N.price ?? '').replace(/[\u00a5\uffe5]/g, '$')
                         })]
                     }), e.jsx("span", {
                         className: "tv-s",
@@ -2235,7 +2235,7 @@ function Ft({
                     className: "tv-row",
                     children: [e.jsxs("span", {
                         className: "tv-s tn",
-                        children: ["¥", g.price]
+                        children: ["$", g.price]
                     }), e.jsx("span", {
                         className: "tv-s",
                         children: g.note
@@ -2413,7 +2413,7 @@ function Ut({
 
 export {Vt as Scene,Ut as Album};
 
-import {ShopSheet as WritingSheet} from './host.js?v=3';
+import {ShopSheet as WritingSheet} from './host.js?v=6';
 function SceneSettings({value={},close,save}) {
     const h = w.createElement;
     const [draft,setDraft] = w.useState(value);
