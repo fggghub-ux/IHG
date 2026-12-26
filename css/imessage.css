@@ -18710,6 +18710,9 @@ button.moment-private-chat-bubble.has-translation {
     box-sizing: border-box;
     margin-top: calc(12px * var(--theme-font-scale, 1)) !important;
 }
+.im-chat-char .ins-chat-messages.avatar-mode-two .chat-row.has-prev:has(> .im-message-avatar):not(.im-quoted-row):not(:has(.msg-reply-quote, .im-reaction-host)) {
+    margin-top: max(5px * var(--theme-font-scale, 1), var(--im-message-avatar-size) - 35px * var(--theme-font-scale, 1)) !important;
+}
 .im-chat-char .ins-chat-messages.avatar-mode-two .chat-row:has(> .im-message-avatar):first-child {
     margin-top: 0 !important;
 }
