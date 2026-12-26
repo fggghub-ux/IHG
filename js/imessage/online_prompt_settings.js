@@ -27,6 +27,7 @@
         punctuationToggle = chatOnlinePromptSheetElement.querySelector(
             '#online-prompt-punctuation-toggle',
         ),
+        elderToggle = chatOnlinePromptSheetElement.querySelector('#online-prompt-elder-toggle'),
         onlinePromptNoticeElement =
             chatOnlinePromptSheetElement.querySelector('.online-prompt-notice');
     if (
@@ -609,6 +610,8 @@
             punctuationToggle.checked =
                 value_153.builtinPunctuationEnabled ??
                 (value_153.builtinLivingVibeEnabled !== false);
+        elderToggle.parentElement.style.display = value_153.type === 'char' ? '' : 'none';
+        elderToggle.checked = value_153.builtinElderEnabled !== false;
         value_10 = document.activeElement;
         if (value_10?.matches?.('input, textarea, select, [contenteditable="true"]'))
             value_10.blur();
@@ -626,7 +629,7 @@
     function bindBuiltinToggle(toggle, field, save) {
         toggle?.addEventListener('change', () => {
             const friend = window.imApp.getFriendById(value_4);
-            const previous = friend?.[field] ?? (friend?.builtinLivingVibeEnabled !== false);
+            const previous = friend?.[field] ?? (field !== 'builtinPunctuationEnabled' || friend?.builtinLivingVibeEnabled !== false);
             const enabled = toggle.checked;
             if (inert_2 || value_9) {
                 toggle.checked = previous;
@@ -643,6 +646,7 @@
             });
         });
     }
+    bindBuiltinToggle(elderToggle, 'builtinElderEnabled', onlinePrompts_3.setBuiltinElderEnabled);
     bindBuiltinToggle(
         livingVibeToggle,
         'builtinLivingVibeEnabled',

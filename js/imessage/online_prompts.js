@@ -336,6 +336,7 @@
         const previousSettings = {
             builtinLivingVibeEnabled: _value3.builtinLivingVibeEnabled,
             builtinPunctuationEnabled: _value3.builtinPunctuationEnabled,
+            builtinElderEnabled: _value3.builtinElderEnabled,
         };
         try {
             const _value5 = await value.imApp.commitScopedFriendChange(
@@ -373,6 +374,9 @@
     }
     async function setBuiltinPunctuationEnabled(friendId, enabled) {
         return setBuiltinEntryEnabled(friendId, 'builtinPunctuationEnabled', enabled);
+    }
+    async function setBuiltinElderEnabled(friendId, enabled) {
+        return setBuiltinEntryEnabled(friendId, 'builtinElderEnabled', enabled);
     }
     async function deletePreset_2(value_117) {
         const handleAction_13_118 = normalizePresets_2(value.imData.onlinePromptPresets),
@@ -426,6 +430,7 @@
         applyPreset: applyPreset_2,
         setBuiltinLivingVibeEnabled,
         setBuiltinPunctuationEnabled,
+        setBuiltinElderEnabled,
         deletePreset: deletePreset_2,
     };
     value.imApp = value.imApp || {};
