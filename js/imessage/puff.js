@@ -1,6 +1,6 @@
 window.imPuff = (() => {
     const enabled = f => f?.type === 'char' && f.puff?.enabled === true;
-    const defaults = { userOn: '捏个user丸', userOff: 'user owo噜噜', charOn: '捏个char丸', charOff: 'char owo噜噜' };
+    const defaults = { userOn: '捏个user丸', userOff: 'user瘪叽叽', charOn: '捏个char丸', charOff: 'char瘪叽叽' };
     const sections = () => ['user', 'char'].map(side => {
         const title = side === 'user' ? '你的头像' : 'TA 的头像';
         return `<section class="puff-fields"><h3>${title}</h3>${['On','Off'].map(state => {
@@ -151,6 +151,7 @@ window.imPuff = (() => {
             press = {x:e.clientX, y:e.clientY, timer:setTimeout(() => {
                 const live = window.imData.currentActiveFriend;
                 if (live?.id !== friend.id || !enabled(live) || !avatar.isConnected || latest(container,target) !== avatar) return;
+                window.imFling.cancelPress(container);
                 suppress = avatar;
                 toggle(live, 'user', target).catch(() => false).then(ok => {
                     if (!ok) window.showToast('捏一捏保存失败');
@@ -168,6 +169,6 @@ window.imPuff = (() => {
         });
         bindings.set(container, {id:friend.id, stop() { cancel(); controller.abort(); }});
     }
-    return { enabled, sections, prompt, describe, parse, bind, decorate,
+    return { key: 'puff', title: '捏一捏', enabled, sections, prompt, describe, parse, bind, decorate,
         execute: (friend, action, run) => toggle(friend, 'char', action.target === 'self' ? 'char' : 'user', run) };
 })();

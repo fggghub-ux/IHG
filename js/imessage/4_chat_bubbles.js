@@ -473,6 +473,7 @@
         if (friend?.type === 'char') {
             window.imPat.bind(friend, container);
             window.imPuff.bind(friend, container);
+            window.imFling.bind(friend, container);
         }
         if ((isTwo && friend.avatarFrames) || container.hasAttribute('data-framed')) {
             window.imAvatarFrames.sync(friend, container);
@@ -1954,7 +1955,7 @@
             window.imChat.scrollToBottom(container_3);
             return row_6;
         }
-        const patNotice = noticeKind_2 === 'pat' || noticeKind_2 === 'pat_change' || noticeKind_2 === 'puff';
+        const patNotice = noticeKind_2 === 'pat' || noticeKind_2 === 'pat_change' || noticeKind_2 === 'puff' || noticeKind_2 === 'fling';
         if (noticeKind_2 === 'message_recalled' || patNotice) {
             const isUserRecall = msg_6.actorRole === 'user';
             const actorName_2 = String(

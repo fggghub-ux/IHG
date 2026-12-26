@@ -21769,7 +21769,7 @@ dialog.im-emoji-dialog {
     text-overflow: ellipsis;
 }
 
-#chat-avatar-options, #chat-pat-options, #chat-puff-options {
+#chat-avatar-options, #chat-pat-options, #chat-puff-options, #chat-fling-options {
     display: flex;
     align-items: center;
     min-height: 31px;
@@ -21780,7 +21780,7 @@ dialog.im-emoji-dialog {
     font-size: 16px;
     cursor: pointer;
 }
-#chat-avatar-options span, #chat-pat-options span, #chat-puff-options span { padding-right: 5px; }
+#chat-avatar-options span, #chat-pat-options span, #chat-puff-options span, #chat-fling-options span { padding-right: 5px; }
 #chat-avatar-sheet { z-index: 501; }
 #chat-avatar-sheet .bottom-sheet {
     width: 100%;
@@ -21972,13 +21972,13 @@ dialog.im-emoji-dialog {
 .af-editor footer button { flex: 1; border: 1px solid #e5e5e5; border-radius: 12px; height: 58px; }
 .af-editor footer button:last-child { background: #111; color: white; border-color: #111; }
 
-.im-chat-char :is(.pat-enabled,.puff-enabled) :is(.im-message-avatar, .chat-header-avatar) {
+.im-chat-char :is(.pat-enabled,.puff-enabled,.fling-enabled) :is(.im-message-avatar, .chat-header-avatar) {
     pointer-events: auto;
     touch-action: manipulation;
     cursor: pointer;
     -webkit-touch-callout: none;
 }
-.im-chat-char :is(.pat-enabled,.puff-enabled) :is(.im-message-avatar, .chat-header-avatar) img {
+.im-chat-char :is(.pat-enabled,.puff-enabled,.fling-enabled) :is(.im-message-avatar, .chat-header-avatar) img {
     pointer-events: none;
 }
 .im-pat-dialog .im-emoji-header button { display: grid; place-items: center; }
@@ -22047,7 +22047,22 @@ dialog.im-emoji-dialog {
 .im-chat-char .ins-chat-messages.avatar-mode-two.puff-enabled .chat-row[data-puffed="char"]:has(> .im-message-avatar) {
     padding-left: calc(var(--im-message-avatar-size) * 1.96 + var(--im-message-avatar-gap));
 }
-#chat-puff-options { flex: 1; justify-content: flex-end; }
+#chat-puff-options, #chat-fling-options { flex: 1; justify-content: flex-end; }
 .im-chat-char .ins-chat-messages.avatar-mode-two.puff-enabled .chat-row[data-puffed]:is(
     .has-prev:has(> [data-position="first"]), .has-next:has(> [data-position="last"])
 ) { min-height: 0; }
+
+.im-chat-char .ins-chat-messages.fling-enabled :is(.im-message-avatar,.chat-header-avatar) {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .im-chat-char .af-return { animation: afReturn .5s cubic-bezier(.34,1.56,.5,1) both; }
+}
+@keyframes afReturn {
+    from { transform: scale(0); opacity: 0; }
+    35% { opacity: 1; }
+    to { transform: scale(1); opacity: 1; }
+}

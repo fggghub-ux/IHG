@@ -111,6 +111,7 @@
         if (e_2.type === "mousedown" && Date.now() - featureValue150 < 700) return;
         const row = e_2.target.closest?.(".chat-row");
         if (!row || row.classList.contains('unblock-request-row')) return;
+        if (row.closest('.im-chat-char .fling-enabled') && e_2.target.closest('.im-message-avatar, .chat-header-avatar')) return;
         const featureValue157 = featureValue152(e_2);
         if (!featureValue157) return;
         const featureValue159 = featureValue145,

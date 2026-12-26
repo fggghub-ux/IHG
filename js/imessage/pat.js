@@ -9,8 +9,8 @@ window.imPat = (() => {
     const messages = id => document.getElementById('chat-interface-' + id)?.querySelector('.ins-chat-messages');
 
     function setup(commit, feature = null) {
-        const key = feature ? 'puff' : 'pat';
-        const title = feature ? '捏一捏' : '拍一拍';
+        const key = feature?.key || 'pat';
+        const title = feature?.title || '拍一拍';
         const button = document.getElementById('chat-' + key + '-options');
         function refresh(friend) {
             button.querySelector('span').textContent = (feature || window.imPat).enabled(friend) ? 'On' : 'Off';
@@ -70,7 +70,7 @@ window.imPat = (() => {
                 try {
                     if (!await commit(target => {
                         const next = { ...target[key], ...draft, enabled: on };
-                        if (feature && !on) delete next.starts;
+                        if (key === 'puff' && !on) delete next.starts;
                         target[key] = next;
                     }, { silent: true, syncActive: true })) throw Error();
                     refresh(current(friend.id));
@@ -105,7 +105,7 @@ window.imPat = (() => {
 
     async function append(friend, kind, payload, content, run) {
         const message = {
-            id: (kind === 'puff' ? 'puff-' : 'pat-') + (crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-')),
+            id: (kind === 'pat_change' ? 'pat' : kind) + '-' + (crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-')),
             role: 'system', type: 'system_notice', noticeKind: kind, timestamp: Date.now(),
             actorRole: payload.actor === 'user' ? 'user' : 'assistant', content, payload,
             ...(run ? { apiRunId: run } : {})
@@ -166,6 +166,10 @@ window.imPat = (() => {
         const avatar = event.target.closest('.im-message-avatar, .chat-header-avatar');
         if (!avatar) return;
         const container = event.currentTarget;
+        if (window.imFling.consumed(container)) {
+            taps.delete(container);
+            return;
+        }
         const previous = taps.get(container);
         if (previous?.avatar !== avatar || event.timeStamp - previous.time > 350) {
             taps.set(container, { avatar, time: event.timeStamp });
