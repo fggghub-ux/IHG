@@ -3165,7 +3165,15 @@ button.settings-item {
 }
 .api-console-mark::before { content: "!"; }
 .api-console-mark[data-status="success"]::before { content: "✓"; }
-.api-console-mark[data-status="pending"]::before { content: "···"; }
+.api-console-mark[data-status="pending"]::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: -5px 0 currentColor, 5px 0 currentColor;
+}
+.api-console-mark[data-status="failed"] { background: #fce8e8; color: #982528; }
 .api-console-mark[data-status="cancelled"]::before { content: "×"; }
 .api-console-mark[data-status="timeout"]::before { content: "◷"; }
 .api-console-record-title { display: block; font-size: 16px; }
