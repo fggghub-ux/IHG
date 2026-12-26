@@ -33,7 +33,7 @@ window.imApp.statusXNav = `
     <path fill="currentColor" stroke="none" d="M51 49V31q0-3 3-5l10-7q2-1.5 5 0l10 7q3 2 3 5v18q0 3-3 3h-9v-8a3.6 3.6 0 0 0-7.2 0v8H54q-3 0-3-3"/>
     <circle cx="79" cy="17" r="4.5" fill="var(--app-blue)" stroke="none"/>
     <circle cx="190" cy="34" r="12.5"/><path d="m199 43 8 8"/>
-    <path stroke="none" fill="currentColor" d="M298 55l26-31 14-7-26 30zM305 43a15 15 0 0 1 20-20l-3 3a11.8 11.8 0 0 0-14.5 14zM331 28a15 15 0 0 1-20 20l3-3a11.8 11.8 0 0 0 14.5-14z"/>
+    <path transform="translate(297.27 15.27) scale(1.72727)" stroke="none" fill="currentColor" fill-rule="evenodd" d="M23 1 17.7 9A7 7 0 0 1 8 18l-1.7 1.6A9 9 0 0 0 20 8.4ZM1 23l5.3-8A7 7 0 0 1 16 6l1.7-1.6A9 9 0 0 0 4 15.6ZM8.5 15.5 23 1l-6 9.5Z"/>
     <path d="M432 44c3-4 2-11 4-16a10 10 0 0 1 18 0c2 5 1 12 4 16zM440 45a5 5 0 0 0 10 0"/>
     <path d="M557 51l2-9a15 14.5 0 1 1 6 7z"/>
 </svg>`.trim();

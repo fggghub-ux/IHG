@@ -536,7 +536,10 @@ window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const savedHtml = typeof template.html === "string" ? template.html.trim() : "";
   if (savedHtml.length === 15063 && statusTemplateSignature(savedHtml) === 3173528782) {
     template = { ...template, html: defaults.html };
-  } else if (savedHtml.length === 19128 && window.imApp.statusXTemplate && statusTemplateSignature(savedHtml) === 1382063822) {
+  } else if (window.imApp.statusXTemplate && (
+    (savedHtml.length === 19128 && statusTemplateSignature(savedHtml) === 1382063822) ||
+    (savedHtml.length === 19777 && statusTemplateSignature(savedHtml) === 2577583291)
+  )) {
     template = { ...template, html: window.imApp.statusXTemplate.html };
   }
   const isPreviousDefault = template.prompt === window.imApp.DEFAULT_STATUS_PROMPT && template.regex === "(?<thought>[\\s\\S]+)" && /^<div class="chat-profile-status-page" data-selected-index="{{index}}">\s*<div class="chat-profile-status-time">{{time}}<\/div>\s*<div class="gmp-inner-voice chat-profile-panel-thought">{{thought}}<\/div>\s*<div class="chat-profile-status-counter"><span>{{index}}<\/span> \/ {{total}}<\/div>\s*<\/div>$/.test(String(template.html || "").trim());
