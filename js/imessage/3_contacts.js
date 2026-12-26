@@ -16,7 +16,7 @@
         contactCardActionStatusElement = document.getElementById('contact-card-action-status'),
         contactCardAddFriendElement = document.getElementById('contact-card-add-friend'),
         contactCardRequestFriendElement = document.getElementById('contact-card-request-friend');
-    const DEFAULT_CHAR_AVATAR_URL = 'assets/imessage/default-char-avatar.jpg';
+    const DEFAULT_CHAR_AVATAR_URL = window.U2_DEFAULT_CHAR_AVATAR_URL;
     let value_5 = null;
     function updateFriendRequestIndicators_2() {
         const some_34 = (window.imData.friendRequests || []).some(

@@ -848,8 +848,7 @@
         bindAccountDetailAvatarImg &&
             ((bindAccountDetailAvatarImg.src =
                 bindAccountDetailAvatarUrl ||
-                window.U2_DEFAULT_USER_AVATAR_URL ||
-                'assets/default-user-avatar.jpg'),
+                window.U2_DEFAULT_USER_AVATAR_URL),
             (bindAccountDetailAvatarImg.style.display = 'block'));
         bindAccountDetailAvatarIcon && (bindAccountDetailAvatarIcon.style.display = 'none');
     }

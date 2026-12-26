@@ -1,4 +1,4 @@
-import {Scene,Album} from "./parts.js?v=6";
+import {Scene,Album} from "./parts.js?v=20261226-avatar1";
 import {
     r as w,
     j as s,
@@ -63,7 +63,7 @@ import {
     h as gs,
     j as Ge,
     k as Je
-} from "./parts.js?v=6";
+} from "./parts.js?v=20261226-avatar1";
 import {
     genSuggest as Xe,
     genPrepTalk as Ze,
@@ -87,7 +87,7 @@ import {
     DiarySwitch,
     issuePictures,
     Back
-} from "./host.js?v=6";
+} from "./host.js?v=20261226-avatar1";
 
 function at({
     char: e,

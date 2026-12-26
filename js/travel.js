@@ -3,7 +3,7 @@
     let modules;
     function loadModules() {
         return modules ||= Promise.all([
-            import('./travel/react.js'), import('./travel/index.js?v=6'), import('./travel/host.js?v=6')
+            import('./travel/react.js'), import('./travel/index.js?v=20261226-avatar1'), import('./travel/host.js?v=20261226-avatar1')
         ]).catch(error => { modules = null; throw error; });
     }
     loadModules().catch(() => {});
@@ -156,7 +156,7 @@
     }
     async function receive(friend,action,runId){
         const m=pending(friend);
-        const adapter=await import('./travel/host.js?v=6');
+        const adapter=await import('./travel/host.js?v=20261226-avatar1');
         if(action.kind==='travel_reply'){
             if(m?.role!=='user'||action.tripId!==m.tripId||typeof action.accept!=='boolean')return;
             return respond(friend,m,action.accept,action.message,runId);
@@ -171,7 +171,7 @@
         return card;
     }
     async function respond(friend,m,accept,note,runId){
-        const adapter=await import('./travel/host.js?v=6');
+        const adapter=await import('./travel/host.js?v=20261226-avatar1');
         const trip=await adapter.invitedTrip(m.tripId,friend.id);
         if(!trip||trip.invite?.status!=='pending')throw Error('此邀请已失效');
         const status=accept?'accepted':'rejected';

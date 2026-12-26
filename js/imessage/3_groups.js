@@ -261,7 +261,7 @@
         if (group.avatarUrl) return '<img class="group-custom-face" alt="" src="' + escapeGroupHtml(group.avatarUrl) + '">';
         const members = getResolvedGroupMembers(group).filter(member => member.type === 'char').slice(0, 4);
         const photos = members.map(member => '<img alt="" src="' +
-            escapeGroupHtml(member.avatarUrl || 'assets/imessage/default-char-avatar.jpg') + '">');
+            escapeGroupHtml(member.avatarUrl || window.U2_DEFAULT_CHAR_AVATAR_URL) + '">');
         return '<span class="group-avatar-grid" data-count="' + members.length + '">' + photos.join('') + '</span>';
     }
     window.imApp.renderGroupAvatar = renderGroupAvatar;

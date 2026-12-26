@@ -38,7 +38,7 @@ import {
     ImageView as Le,
     Actions as As,
     upload
-} from "./host.js?v=6";
+} from "./host.js?v=20261226-avatar1";
 
 function J() {
     const {
@@ -923,7 +923,7 @@ export {
 
 import {picturePrompt as ds,readScene as Ze,sceneEvent as Vs,sceneTime as et,sceneChange as st,abilities as Xs,sceneContext as Gs,prose as nt,dialogue as at} from './model.js?v=6';
 import {generateScene} from './generate.js?v=6';
-import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=6';
+import {nameOf as Ne,userName as we,Confirm,picture,takePhoto,Photo as it} from './host.js?v=20261226-avatar1';
 function Vt({
     trip: s,
     char: t,
@@ -2413,7 +2413,7 @@ function Ut({
 
 export {Vt as Scene,Ut as Album};
 
-import {ShopSheet as WritingSheet} from './host.js?v=6';
+import {ShopSheet as WritingSheet} from './host.js?v=20261226-avatar1';
 function SceneSettings({value={},close,save}) {
     const h = w.createElement;
     const [draft,setDraft] = w.useState(value);

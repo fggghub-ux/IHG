@@ -1,4 +1,4 @@
-const YT_DEFAULT_USER_AVATAR_URL = window.U2_DEFAULT_USER_AVATAR_URL || "assets/default-user-avatar.jpg";
+const YT_DEFAULT_USER_AVATAR_URL = window.U2_DEFAULT_USER_AVATAR_URL;
 let mockVideos = [],
   currentChatHistory = [],
   mockSubscriptions = [],
@@ -220,7 +220,7 @@ function getPreferredAppleIdUser() {
     return {
       name: scopeValue173,
       handle: scopeValue170.handle || scopeValue171.handle || (scopeValue173 ? scopeValue173.toLowerCase().replace(/\s+/g, "") : "user"),
-      avatarUrl: scopeValue170.avatarUrl || scopeValue171.avatarUrl || scopeValue171.avatar || YT_DEFAULT_USER_AVATAR_URL,
+      avatarUrl: window.resolveSavedAvatar(scopeValue170.avatarUrl || scopeValue171.avatarUrl || scopeValue171.avatar || YT_DEFAULT_USER_AVATAR_URL),
       persona: scopeValue170.persona || scopeValue170.signature || scopeValue171.persona || "",
       subs: scopeValue171.subs || "0",
       videos: scopeValue171.videos || "0"
@@ -229,7 +229,7 @@ function getPreferredAppleIdUser() {
   return {
     name: scopeValue171.name || scopeValue171.realName || "User",
     handle: scopeValue171.handle || (scopeValue171.name ? scopeValue171.name.toLowerCase().replace(/\s+/g, "") : "user"),
-    avatarUrl: scopeValue171.avatarUrl || scopeValue171.avatar || YT_DEFAULT_USER_AVATAR_URL,
+    avatarUrl: window.resolveSavedAvatar(scopeValue171.avatarUrl || scopeValue171.avatar || YT_DEFAULT_USER_AVATAR_URL),
     persona: scopeValue171.persona || "",
     subs: scopeValue171.subs || "0",
     videos: scopeValue171.videos || "0"
@@ -240,7 +240,7 @@ function createYtUserStateFromAppleId() {
   return {
     name: scopeValue174.name || "User",
     handle: scopeValue174.handle || (scopeValue174.name ? scopeValue174.name.toLowerCase().replace(/\s+/g, "") : "user"),
-    avatarUrl: scopeValue174.avatarUrl || YT_DEFAULT_USER_AVATAR_URL,
+    avatarUrl: window.resolveSavedAvatar(scopeValue174.avatarUrl || YT_DEFAULT_USER_AVATAR_URL),
     persona: scopeValue174.persona || "",
     subs: scopeValue174.subs || "0",
     videos: scopeValue174.videos || "0"
@@ -253,7 +253,7 @@ function normalizeYtUserState(scopeValue175) {
   return {
     name: scopeValue178,
     handle: (scopeValue177.handle || (scopeValue178 ? scopeValue178.toLowerCase().replace(/\s+/g, "") : scopeValue176.handle || "user")).replace(/^@/, ""),
-    avatarUrl: scopeValue177.avatarUrl || scopeValue177.avatar || scopeValue176.avatarUrl || YT_DEFAULT_USER_AVATAR_URL,
+    avatarUrl: window.resolveSavedAvatar(scopeValue177.avatarUrl || scopeValue177.avatar || scopeValue176.avatarUrl || YT_DEFAULT_USER_AVATAR_URL),
     persona: scopeValue177.persona || scopeValue176.persona || "",
     subs: scopeValue177.subs || scopeValue176.subs || "0",
     videos: scopeValue177.videos || scopeValue176.videos || "0"

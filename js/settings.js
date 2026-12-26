@@ -1,6 +1,5 @@
 (function () {
-  const scopeValue0 = "assets/default-user-avatar.jpg";
-  window.U2_DEFAULT_USER_AVATAR_URL = scopeValue0;
+  const scopeValue0 = window.U2_DEFAULT_USER_AVATAR_URL;
   let scopeValue1 = [],
     scopeValue2 = null,
     scopeValue3 = {
@@ -321,6 +320,9 @@
         ...scopeValue3,
         ...scopeValue505
       });
+      for (const account of [...scopeValue1, scopeValue3]) {
+        if (account?.avatarUrl) account.avatarUrl = window.resolveSavedAvatar(account.avatarUrl);
+      }
       scopeValue2 && scopeValue5();
       const scopeValue506 = scopeValue46.themeState;
       scopeValue506 && (Array.isArray(scopeValue506.apps) && (scopeValue506.apps.forEach(scopeValue508 => {

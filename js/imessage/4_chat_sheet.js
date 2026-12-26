@@ -62,7 +62,7 @@
                 });
         };
     const OFFLINE_AUTO_IMAGE_MARKER = '【线下生图】';
-    const OFFLINE_DEFAULT_CHAR_AVATAR_URL = 'assets/imessage/default-char-avatar.jpg';
+    const OFFLINE_DEFAULT_CHAR_AVATAR_URL = window.U2_DEFAULT_CHAR_AVATAR_URL;
     const OFFLINE_CHAT_PROMPT_ORDER = [
         'role_identity',
         'data_zone',
@@ -282,7 +282,7 @@
                 String(source_2.name || source_2.realName || source_2.nickname || 'User').trim() ||
                 'User',
             handle: makeOfflineProfileHandle(source_2.handle || source_2.username || source_2.account, source_2.name || source_2.realName || source_2.nickname || 'User'),
-            avatarUrl: window.imApp?.getChatUserAvatarUrl?.(value_103, source_2) || source_2.avatarUrl || source_2.avatar || window.U2_DEFAULT_USER_AVATAR_URL || 'assets/default-user-avatar.jpg',
+            avatarUrl: window.imApp?.getChatUserAvatarUrl?.(value_103, source_2) || source_2.avatarUrl || source_2.avatar || window.U2_DEFAULT_USER_AVATAR_URL,
             signature: String(source_2.signature || '').trim(),
             persona: String(source_2.persona || '').trim(),
             boundAccountId: boundAccount?.id ?? null,

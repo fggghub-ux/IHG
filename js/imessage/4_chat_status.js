@@ -231,7 +231,7 @@
             xPostedAt: date ? statusXTimeFormat.format(date) + ' · ' + statusXDateFormat.format(date) : '—',
             xInnerName: inner.name,
             xInnerHandle: inner.handle,
-            xAvatar: friend?.avatarUrl || 'assets/imessage/default-char-avatar.jpg',
+            xAvatar: friend?.avatarUrl || window.U2_DEFAULT_CHAR_AVATAR_URL,
             xIconId: 'status-x-' + ++nextStatusXIconId,
         };
         for (const [key, raw] of Object.entries(groups)) {
@@ -1196,7 +1196,7 @@
                 applied: true,
                 isInstagram: true,
                 html: renderStatusTemplateHtml(window.imApp.statusInstagramTemplate.html, {
-                    avatar: friend_8.avatarUrl || 'assets/imessage/default-char-avatar.jpg',
+                    avatar: friend_8.avatarUrl || window.U2_DEFAULT_CHAR_AVATAR_URL,
                     remark: friend_8.nickname || friend_8.realName || 'Unknown',
                     ig_status: '暂无动态',
                     inner_voice: '生成新的聊天回复后，这里会保存完整状态记录。',

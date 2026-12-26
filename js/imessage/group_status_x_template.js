@@ -110,7 +110,7 @@ Generate in English, Also provide Chinese translations.
                 <input type="text" class="tw-reply-input" placeholder="Post your reply" readonly>
             </div>
         </div>
-        <div class="tw-nav-img"></div>
+        ${window.imApp.statusXNav}
     </div>
 
     <div class="tw-user-modal" hidden>

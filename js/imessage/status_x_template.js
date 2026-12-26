@@ -28,6 +28,16 @@ window.imApp.statusXHistoryRegex = String.raw`^\[TW: ` + statusXFields
     .map(field => field + String.raw`=(?<` + field + String.raw`>(?:(?! \|\| )[^\r\n])*?)`)
     .join(String.raw` \|\| `) + String.raw`\]$`;
 
+window.imApp.statusXNav = `
+<svg class="tw-nav-icons" viewBox="0 0 640 92.8" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="currentColor" stroke="none" d="M51 49V31q0-3 3-5l10-7q2-1.5 5 0l10 7q3 2 3 5v18q0 3-3 3h-9v-8a3.6 3.6 0 0 0-7.2 0v8H54q-3 0-3-3"/>
+    <circle cx="79" cy="17" r="4.5" fill="var(--app-blue)" stroke="none"/>
+    <circle cx="190" cy="34" r="12.5"/><path d="m199 43 8 8"/>
+    <path stroke="none" fill="currentColor" d="M298 55l26-31 14-7-26 30zM305 43a15 15 0 0 1 20-20l-3 3a11.8 11.8 0 0 0-14.5 14zM331 28a15 15 0 0 1-20 20l3-3a11.8 11.8 0 0 0 14.5-14z"/>
+    <path d="M432 44c3-4 2-11 4-16a10 10 0 0 1 18 0c2 5 1 12 4 16zM440 45a5 5 0 0 0 10 0"/>
+    <path d="M557 51l2-9a15 14.5 0 1 1 6 7z"/>
+</svg>`.trim();
+
 window.imApp.statusXTemplate = Object.freeze({
     enabled: true,
     prompt: `【推特(X) 双世界状态栏渲染指令】
@@ -154,7 +164,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
 
         <div class="tw-scroll-area">
             <div class="tw-comment-row">
-                <div class="tw-col-left"><img src="https://img.baibai.cv/f/N1Pzcg/IMG_1046.jpeg" class="tw-avatar-sub" alt=""><div class="tw-thread-line"></div></div>
+                <div class="tw-col-left"><img src="${window.U2_DEFAULT_USER_AVATAR_URL}" class="tw-avatar-sub" alt=""><div class="tw-thread-line"></div></div>
                 <div class="tw-col-right">
                     <div class="tw-cmt-head-wrap"><div class="tw-cmt-head"><span class="tw-name">{{n_u1}}</span> <span class="tw-handle">@{{n_i1}} · {{n_tm1}}</span></div><div class="tw-cmt-head-icons"><svg viewBox="0 0 24 24"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></div></div>
                     <div class="tw-content"><div class="tw-cmt-text">{{n_c1}}</div><div class="tw-trans-overlay"><span class="tw-trans-text">{{n_tc1}}</span></div></div>
@@ -170,7 +180,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                 </div>
             </div>
             <div class="tw-comment-row tw-border-top">
-                <div class="tw-col-left"><img src="https://img.baibai.cv/f/N1Pzcg/IMG_1046.jpeg" class="tw-avatar-sub" alt=""></div>
+                <div class="tw-col-left"><img src="${window.U2_DEFAULT_USER_AVATAR_URL}" class="tw-avatar-sub" alt=""></div>
                 <div class="tw-col-right">
                     <div class="tw-cmt-head-wrap"><div class="tw-cmt-head"><span class="tw-name">{{n_u2}}</span> <span class="tw-handle">@{{n_i2}} · {{n_tm2}}</span></div><div class="tw-cmt-head-icons"><svg viewBox="0 0 24 24"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></div></div>
                     <div class="tw-content"><div class="tw-cmt-text">{{n_c2}}</div><div class="tw-trans-overlay"><span class="tw-trans-text">{{n_tc2}}</span></div></div>
@@ -178,7 +188,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                 </div>
             </div>
             <div class="tw-comment-row tw-border-top">
-                <div class="tw-col-left"><img src="https://img.baibai.cv/f/N1Pzcg/IMG_1046.jpeg" class="tw-avatar-sub" alt=""></div>
+                <div class="tw-col-left"><img src="${window.U2_DEFAULT_USER_AVATAR_URL}" class="tw-avatar-sub" alt=""></div>
                 <div class="tw-col-right">
                     <div class="tw-cmt-head-wrap"><div class="tw-cmt-head"><span class="tw-name">{{n_u3}}</span> <span class="tw-handle">@{{n_i3}} · {{n_tm3}}</span></div><div class="tw-cmt-head-icons"><svg viewBox="0 0 24 24"><path d="M5 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm14 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-7 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></div></div>
                     <div class="tw-content"><div class="tw-cmt-text">{{n_c3}}</div><div class="tw-trans-overlay"><span class="tw-trans-text">{{n_tc3}}</span></div></div>
@@ -194,7 +204,7 @@ Generate in English, Also provide Chinese translations. For both worlds, write t
                 <input type="text" class="tw-reply-input" placeholder="Post your reply" readonly>
             </div>
         </div>
-        <div class="tw-nav-img"></div>
+        ${window.imApp.statusXNav}
     </div>
 
     <div class="tw-user-modal" hidden>

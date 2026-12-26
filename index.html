@@ -23,7 +23,7 @@
         />
         <link rel="preload" as="script" href="js/lock_screen_layout.js?v=20261217-9" fetchpriority="high" />
         <!-- Prepare iMessage Home images before its first open. -->
-        <link rel="preload" as="image" href="assets/default-user-avatar.jpg" fetchpriority="high" />
+        <script src="js/default_avatars.js?v=1"></script>
         <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-icon-192.png" />
         <link rel="icon" type="image/png" sizes="512x512" href="assets/icons/app-icon-512.png" />
@@ -1167,7 +1167,7 @@
         <link rel="stylesheet" href="css/worldbook.css?v=20261217-9" />
         <link rel="stylesheet" href="css/app_guide_modal.css?v=20261217-9" />
         <link rel="stylesheet" href="css/online_prompts.css?v=20261217-9" />
-        <link rel="stylesheet" href="css/imessage.css?v=20261226-2" />
+        <link rel="stylesheet" href="css/imessage.css?v=20261226-avatar1" />
         <link rel="stylesheet" href="css/imessage_presets/imessage.css?v=20261226-1" />
         <link rel="stylesheet" href="css/imessage_presets/imessage_gray.css?v=20261226-1" />
         <link id="group-chat-styles" rel="stylesheet" href="css/imessage_group.css?v=20261217-9" />
@@ -1235,8 +1235,8 @@
     <link rel="stylesheet" href="css/treasure.css">
     <link rel="stylesheet" href="css/imessage_shot.css">
     <link rel="stylesheet" href="css/travel.css?v=20261217-9">
-    <script src="js/travel.js?v=20261226-1"></script>
-    <link rel="modulepreload" href="js/travel/index.js?v=6">
+    <script src="js/travel.js?v=20261226-avatar1"></script>
+    <link rel="modulepreload" href="js/travel/index.js?v=20261226-avatar1">
         <div id="u2-login-screen" class="u2-login-screen is-checking" aria-hidden="true" inert>
             <div class="u2-login-shell">
                 <main class="u2-login-panel" aria-labelledby="u2-login-title">
@@ -7947,7 +7947,7 @@
                         </div>
                         <div class="line-profile-avatar">
                             <i class="fas fa-user" id="imessage-avatar-icon" style="display:none;"></i>
-                            <img id="imessage-avatar-img" src="assets/default-user-avatar.jpg" alt="" loading="eager" decoding="sync" fetchpriority="high">
+                            <img id="imessage-avatar-img" alt="" loading="eager" decoding="sync" fetchpriority="high">
                         </div>
                         <button class="im-home-cover" id="imessage-home-cover" type="button" aria-label="Change cover photo">
                             <span class="im-home-placeholder" aria-hidden="true">
@@ -8295,7 +8295,7 @@
                                     >User Name</div
                                 >
                                 <div class="moments-user-avatar" id="moments-user-avatar-wrapper" role="button" tabindex="0" aria-label="更换当前 Apple ID 头像" title="更换头像" style="width: 70px; height: 70px; border-radius: 8px; background-color: #f2f2f7; overflow: hidden; cursor: pointer; flex-shrink: 0; ">
-                                    <img src="assets/default-user-avatar.jpg" id="moments-user-avatar-img" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <img id="moments-user-avatar-img" style="width: 100%; height: 100%; object-fit: cover; display: block;">
                                     <i class="fas fa-user" id="moments-user-avatar-icon" style="font-size: 30px; color: #ccc; width: 100%; height: 100%; display: none; justify-content: center; align-items: center;"></i>
                                     <input type="file" id="moments-user-avatar-upload" accept="image/*" style="display:none;">
                                 </div>
@@ -21548,6 +21548,12 @@
             </section>
         </div>
 
+        <script>
+            for (const id of ['imessage-avatar-img', 'moments-user-avatar-img']) {
+                const image = document.getElementById(id);
+                if (image && !image.hasAttribute('src')) image.src = window.U2_DEFAULT_USER_AVATAR_URL;
+            }
+        </script>
         <script src="js/ios_backup.js?v=20261217-9"></script>
         <script src="js/vendor/native_bridge.js?v=20261217-9"></script>
         <script src="js/ios_navigation.js?v=20261217-9"></script>
@@ -21584,22 +21590,22 @@
 <script src="js/config_presets.js"></script>
 <script src="js/image_generation_support.js"></script>
         <script src="js/chat_mentions.js"></script>
-<script src="js/imessage/2_core.js?v=20261226-1"></script>
+<script src="js/imessage/2_core.js?v=20261226-avatar1"></script>
         <script src="js/imessage/tiktok_memory.js"></script>
         <script src="js/imessage/youtube_memory.js"></script>
         <script src="js/imessage/reset_content.js"></script>
         <script src="js/imessage/chat_api_config.js?v=20261217-9"></script>
         <script src="js/imessage/vector_memory.js?v=20261217-9"></script>
-        <script src="js/imessage/3_contacts.js?v=20261217-9"></script>
-    <script src="js/imessage/home_cover.js?v=20261218-20"></script>
+        <script src="js/imessage/3_contacts.js?v=20261226-avatar1"></script>
+    <script src="js/imessage/home_cover.js?v=20261226-avatar1"></script>
     <script src="js/imessage/chats_featured.js?v=20261217-9"></script>
-        <script src="js/imessage/3_groups.js?v=20261220-announce"></script>
+        <script src="js/imessage/3_groups.js?v=20261226-avatar1"></script>
         <script src="js/imessage/chat_record_forward.js?v=20261217-9"></script>
         <script src="js/imessage/4_chat_common.js?v=20261217-9"></script>
-        <script src="js/imessage/status_x_template.js?v=20261217-9"></script>
-        <script src="js/imessage/group_status_x_template.js?v=20261217-9"></script>
-        <script src="js/imessage/4_chat_status.js?v=20261217-9"></script>
-        <script src="js/imessage/group_status_x.js?v=20261217-9"></script>
+        <script src="js/imessage/status_x_template.js?v=20261226-avatar1"></script>
+        <script src="js/imessage/group_status_x_template.js?v=20261226-avatar1"></script>
+        <script src="js/imessage/4_chat_status.js?v=20261226-avatar1"></script>
+        <script src="js/imessage/group_status_x.js?v=20261226-avatar1"></script>
         <script src="js/imessage/4_chat_payment.js?v=20261217-9"></script>
         <script src="js/imessage/voice_message_audio.js?v=20261217-9"></script>
         <script src="js/treasure_data.js?v=20261217-9"></script>
@@ -21619,18 +21625,18 @@
         <script src="js/imessage/offline_reasoning.js?v=20261217-9"></script>
         <script src="js/imessage/offline_summary_errors.js?v=20261217-9"></script>
         <script src="js/imessage/offline_response.js?v=20261217-9"></script>
-        <script src="js/imessage/4_chat_sheet.js?v=20261218-1"></script>
+        <script src="js/imessage/4_chat_sheet.js?v=20261226-avatar1"></script>
         <script src="js/imessage/4_chat_file.js?v=20261217-9"></script>
         <script src="js/imessage/4_chat_link.js?v=20261217-9"></script>
-        <script src="js/imessage/4_chat_list.js?v=20261217-9"></script>
+        <script src="js/imessage/4_chat_list.js?v=20261226-avatar1"></script>
         <script src="js/imessage/4_chat_interface.js?v=20261221-shot"></script>
         <script src="js/imessage/4_chat_voice_call.js?v=20261217-9"></script>
         <script src="js/imessage/video_call.js?v=20261217-9"></script>
         <script src="js/imessage/4_chat_main.js?v=20261220-reaction1"></script>
         <script src="js/imessage/online_prompt_settings.js?v=20261226-3"></script>
         <script src="js/imessage/avatar_frames.js?v=20261220-3"></script>
-        <script src="js/imessage/5_settings.js?v=20261220-pat1"></script>
-        <script src="js/imessage/6_moments.js?v=20261217-9"></script>
+        <script src="js/imessage/5_settings.js?v=20261226-avatar1"></script>
+        <script src="js/imessage/6_moments.js?v=20261226-avatar1"></script>
 
         <script src="js/imessage/user_phone_access_ui.js?v=20261217-9"></script>
 
@@ -21647,7 +21653,7 @@
         <script src="js/lock_screen_editor.js?v=20261217-9"></script>
         <script src="js/lock_screen_settings.js?v=20261217-9"></script>
         <script src="js/calendar.js?v=20261219-cal2"></script>
-        <script src="js/settings.js?v=20261219-cal1"></script>
+        <script src="js/settings.js?v=20261226-avatar1"></script>
         <script src="js/api_console_view.js?v=20261226-1"></script>
         <script src="js/imessage/official_accounts.js?v=20261217-9"></script>
         <script src="js/vendor/mcp_client_sdk.js?v=20261217-9"></script>
@@ -21656,7 +21662,7 @@
         <script src="js/imessage/mcp_chat_config.js?v=20261217-9"></script>
         <script src="js/library.js?v=20261217-9"></script>
         <script src="js/loves.js?v=20261217-9"></script>
-        <script src="js/tiktok/2_core.js?v=20261217-9"></script>
+        <script src="js/tiktok/2_core.js?v=20261226-avatar1"></script>
         <script src="js/cphone_call.js?v=20261217-9"></script>
         <script src="js/cphone_lock.js?v=20261217-9"></script>
         <script src="js/cphone.js?v=20261217-9"></script>
@@ -21664,7 +21670,7 @@
         <script src="js/tiktok/4_chat.js?v=20261217-9"></script>
         <script src="js/tiktok/5_profile.js?v=20261217-9"></script>
         <script src="js/tiktok/6_image_generation.js?v=20261217-9"></script>
-        <script src="js/youtube/2_core.js?v=20261226-1"></script>
+        <script src="js/youtube/2_core.js?v=20261226-avatar1"></script>
         <script src="js/youtube/3_channel.js?v=20261217-9"></script>
         <script src="js/youtube/4_settings.js?v=20261217-9"></script>
         <script src="js/youtube/5_player.js?v=20261217-9"></script>
@@ -21686,7 +21692,7 @@
         <script src="js/cycle.js?v=20261217-9"></script>
         <script src="js/call.js?v=20261217-9"></script>
         <script src="js/mcp.js?v=20261217-9"></script>
-        <script src="js/diary.js?v=20261217-9"></script>
+        <script src="js/diary.js?v=20261226-avatar1"></script>
         <script src="js/ao3.js?v=20261217-9"></script>
         <script src="js/treasure.js?v=20261218-blue1"></script>
 <script src="js/home_desktop.js?v=20261219-cal2"></script>

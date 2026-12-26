@@ -95,7 +95,7 @@ export async function loadTravel() {
         characters,
         me: {
             name: self.name,
-            avatar: self.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL || 'assets/default-user-avatar.jpg'
+            avatar: self.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL
         },
         travel
     };

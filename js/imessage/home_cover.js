@@ -29,7 +29,7 @@
         const user = settings.currentAccountId
             ? accounts.find(account => String(account?.id) === String(settings.currentAccountId)) || {}
             : settings.userState || {};
-        avatar.src = user.avatarUrl || 'assets/default-user-avatar.jpg';
+        avatar.src = user.avatarUrl || window.U2_DEFAULT_USER_AVATAR_URL;
         avatar.style.display = 'block';
         const icon = document.getElementById('imessage-avatar-icon');
         if (icon) icon.style.display = 'none';

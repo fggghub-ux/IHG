@@ -5,7 +5,7 @@
     const template = window.imApp.groupStatusXTemplate;
     const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
     const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
-    const defaultAvatar = 'assets/imessage/default-char-avatar.jpg';
+    const defaultAvatar = window.U2_DEFAULT_CHAR_AVATAR_URL;
     const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     })[char]);

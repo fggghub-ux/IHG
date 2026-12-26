@@ -178,7 +178,7 @@
       schemaVersion: scopeValue0,
       profile: {
         name: scopeValue18(scopeValue148.name, scopeValue1) || scopeValue1,
-        avatarUrl: scopeValue18(scopeValue148.avatarUrl),
+        avatarUrl: window.resolveSavedAvatar(scopeValue18(scopeValue148.avatarUrl)),
         initialized: scopeValue148.initialized === true,
         sourceAccountId: scopeValue148.sourceAccountId == null ? null : String(scopeValue148.sourceAccountId),
         accountAvatarAtOverride: typeof scopeValue148.accountAvatarAtOverride === "string" ? scopeValue148.accountAvatarAtOverride : null
@@ -270,7 +270,7 @@
       profile.accountAvatarAtOverride === account.avatarUrl;
     return (customAvatar ? profile.avatarUrl : account.avatarUrl ||
       (account.sourceAccountId === null && profile.accountAvatarAtOverride == null ? profile.avatarUrl : "")) ||
-      window.U2_DEFAULT_USER_AVATAR_URL || "assets/default-user-avatar.jpg";
+      window.U2_DEFAULT_USER_AVATAR_URL;
   }
   function scopeValue41(scopeValue166) {
     return scopeValue166 ? "<img src=\"" + scopeValue40(scopeValue166) + "\" alt=\"\">" : "<i class=\"fas fa-user\" aria-hidden=\"true\"></i>";

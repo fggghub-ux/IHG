@@ -159,7 +159,7 @@
             return window.imApp.renderGroupAvatar(friend_3);
         if (friend_3.avatarUrl) return '<img src="' + friend_3.avatarUrl + '">';
         if (!friend_3.type || friend_3.type === 'char') {
-            return '<img src="assets/imessage/default-char-avatar.jpg">';
+            return '<img src="' + window.U2_DEFAULT_CHAR_AVATAR_URL + '">';
         }
         return '<i class="fas fa-user"></i>';
     }

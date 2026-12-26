@@ -414,10 +414,10 @@ Write five comments in varied styles from online commenters, and have Char respo
                 <div style="width: 11.5607cqw; height: 1.15607cqw; background: rgba(255,255,255,0.2); border-radius: 0.578035cqw;"></div>
             </div>
             <div class="ig-comment-scroll" style="flex: 1; overflow-y: auto; padding-bottom: 26.0116cqw; scrollbar-width: none;">
-                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">fan_011 <svg width="12" viewBox="0 0 24 24" fill="#0095f6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="cm-text">{{firstComment}}<span class="ig-trans-target-inline">{{firstCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
-                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">random_acc2</div><div class="cm-text">{{secondComment}}<span class="ig-trans-target-inline">{{secondCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="${window.U2_DEFAULT_USER_AVATAR_URL}"><div class="cm-body"><div class="cm-name">fan_011 <svg width="12" viewBox="0 0 24 24" fill="#0095f6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg></div><div class="cm-text">{{firstComment}}<span class="ig-trans-target-inline">{{firstCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="${window.U2_DEFAULT_USER_AVATAR_URL}"><div class="cm-body"><div class="cm-name">random_acc2</div><div class="cm-text">{{secondComment}}<span class="ig-trans-target-inline">{{secondCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
                 <div class="cm-row">
-                    <img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg">
+                    <img class="cm-avi" src="${window.U2_DEFAULT_USER_AVATAR_URL}">
                     <div class="cm-body">
                         <div class="cm-name">{{commenter}}</div>
                         <div class="cm-text">{{comment}}<span class="ig-trans-target-inline">{{commentTranslation}}</span></div>
@@ -446,8 +446,8 @@ Write five comments in varied styles from online commenters, and have Char respo
                         </div>
                     </div>
                 </div>
-                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">starlight_sky</div><div class="cm-text">{{fifthComment}}<span class="ig-trans-target-inline">{{fifthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
-                <div class="cm-row"><img class="cm-avi" src="https://i.postimg.cc/15dZ98Nk/IMG-4022.jpg"><div class="cm-body"><div class="cm-name">echoes99_</div><div class="cm-text">{{sixthComment}}<span class="ig-trans-target-inline">{{sixthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="${window.U2_DEFAULT_USER_AVATAR_URL}"><div class="cm-body"><div class="cm-name">starlight_sky</div><div class="cm-text">{{fifthComment}}<span class="ig-trans-target-inline">{{fifthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
+                <div class="cm-row"><img class="cm-avi" src="${window.U2_DEFAULT_USER_AVATAR_URL}"><div class="cm-body"><div class="cm-name">echoes99_</div><div class="cm-text">{{sixthComment}}<span class="ig-trans-target-inline">{{sixthCommentTranslation}}</span></div><div class="cm-actions"><span>Reply</span></div></div></div>
             </div>
             <div style="position: absolute; bottom: 0; left: 0; width: 100%; padding: 4.33526cqw; background: rgba(0,0,0,0.15); backdrop-filter: blur(5.78035cqw); -webkit-backdrop-filter: blur(5.78035cqw); border-top: 0.289017cqw solid rgba(255,255,255,0.08); box-sizing: border-box;">
                 <div style="display: flex; align-items: center; gap: 2.89017cqw;">
@@ -532,6 +532,13 @@ function isPreviousInstagramHtml(html) {
 }
 window.imApp.createDefaultStatusTemplate = function (template = {}) {
   const defaults = window.imApp.statusStoryTemplate;
+  // Upgrade saved copies of the built-in layouts without replacing edited templates.
+  const savedHtml = typeof template.html === "string" ? template.html.trim() : "";
+  if (savedHtml.length === 15063 && statusTemplateSignature(savedHtml) === 3173528782) {
+    template = { ...template, html: defaults.html };
+  } else if (savedHtml.length === 19128 && window.imApp.statusXTemplate && statusTemplateSignature(savedHtml) === 1382063822) {
+    template = { ...template, html: window.imApp.statusXTemplate.html };
+  }
   const isPreviousDefault = template.prompt === window.imApp.DEFAULT_STATUS_PROMPT && template.regex === "(?<thought>[\\s\\S]+)" && /^<div class="chat-profile-status-page" data-selected-index="{{index}}">\s*<div class="chat-profile-status-time">{{time}}<\/div>\s*<div class="gmp-inner-voice chat-profile-panel-thought">{{thought}}<\/div>\s*<div class="chat-profile-status-counter"><span>{{index}}<\/span> \/ {{total}}<\/div>\s*<\/div>$/.test(String(template.html || "").trim());
   const enabled = template.enabled === true;
   if (isPreviousDefault || isPreviousStoryTemplate(template)) return {
@@ -1810,7 +1817,7 @@ window.imApp.normalizeFriendData = function (chatCoreScopeValue511) {
   chatCoreScopeValue512.id = chatCoreScopeValue512.id != null ? chatCoreScopeValue512.id : Date.now(), chatCoreScopeValue512.type = chatCoreScopeValue512.type || "char";
   const chatCoreScopeValue513 = chatCoreScopeValue512.type === "group",
     chatCoreScopeValue514 = chatCoreScopeValue512.type === "official";
-  chatCoreScopeValue512.officialConversationActive = chatCoreScopeValue514 && chatCoreScopeValue512.officialConversationActive === true, chatCoreScopeValue512.officialApiPresetId = chatCoreScopeValue514 ? String(chatCoreScopeValue512.officialApiPresetId || "").trim() : "", chatCoreScopeValue512.realName = chatCoreScopeValue512.realName || "", chatCoreScopeValue512.nickname = chatCoreScopeValue512.nickname || (chatCoreScopeValue512.type === "npc" ? "New NPC" : "New Friend"), chatCoreScopeValue512.signature = chatCoreScopeValue512.signature || "No Signature", chatCoreScopeValue512.persona = chatCoreScopeValue512.persona || "", chatCoreScopeValue512.relationship = typeof chatCoreScopeValue512.relationship === "string" ? chatCoreScopeValue512.relationship.trim() : "", chatCoreScopeValue512.avatarUrl = chatCoreScopeValue512.avatarUrl || null, chatCoreScopeValue512.avatarAssetId = chatCoreScopeValue512.avatarAssetId || null, chatCoreScopeValue512.imageFaceReferenceUrl = chatCoreScopeValue512.imageFaceReferenceUrl || null, chatCoreScopeValue512.imageFaceReferenceAssetId = chatCoreScopeValue512.imageFaceReferenceAssetId || null, chatCoreScopeValue512.imageFaceReferenceFileName = chatCoreScopeValue512.imageFaceReferenceFileName || "";
+  chatCoreScopeValue512.officialConversationActive = chatCoreScopeValue514 && chatCoreScopeValue512.officialConversationActive === true, chatCoreScopeValue512.officialApiPresetId = chatCoreScopeValue514 ? String(chatCoreScopeValue512.officialApiPresetId || "").trim() : "", chatCoreScopeValue512.realName = chatCoreScopeValue512.realName || "", chatCoreScopeValue512.nickname = chatCoreScopeValue512.nickname || (chatCoreScopeValue512.type === "npc" ? "New NPC" : "New Friend"), chatCoreScopeValue512.signature = chatCoreScopeValue512.signature || "No Signature", chatCoreScopeValue512.persona = chatCoreScopeValue512.persona || "", chatCoreScopeValue512.relationship = typeof chatCoreScopeValue512.relationship === "string" ? chatCoreScopeValue512.relationship.trim() : "", chatCoreScopeValue512.avatarUrl = window.resolveSavedAvatar(chatCoreScopeValue512.avatarUrl) || null, chatCoreScopeValue512.avatarAssetId = chatCoreScopeValue512.avatarAssetId || null, chatCoreScopeValue512.imageFaceReferenceUrl = chatCoreScopeValue512.imageFaceReferenceUrl || null, chatCoreScopeValue512.imageFaceReferenceAssetId = chatCoreScopeValue512.imageFaceReferenceAssetId || null, chatCoreScopeValue512.imageFaceReferenceFileName = chatCoreScopeValue512.imageFaceReferenceFileName || "";
   const chatCoreScopeValue515 = chatCoreScopeValue512.imagePromptConfig && typeof chatCoreScopeValue512.imagePromptConfig === "object" ? chatCoreScopeValue512.imagePromptConfig : {},
     chatCoreScopeValue516 = new Set(),
     chatCoreScopeValue517 = (Array.isArray(chatCoreScopeValue515.presets) ? chatCoreScopeValue515.presets : []).map((chatCoreScopeValue531, chatCoreScopeValue532) => {
