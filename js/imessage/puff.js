@@ -2,7 +2,7 @@ window.imPuff = (() => {
     const enabled = f => f?.type === 'char' && f.puff?.enabled === true;
     const defaults = { userOn: '捏个user丸', userOff: 'user瘪叽叽', charOn: '捏个char丸', charOff: 'char瘪叽叽' };
     const sections = () => ['user', 'char'].map(side => {
-        const title = side === 'user' ? '你的头像' : 'TA 的头像';
+        const title = side === 'user' ? 'TA 捏你时' : '你捏 TA 时';
         return `<section class="puff-fields"><h3>${title}</h3>${['On','Off'].map(state => {
             const key = side + state;
             const label = state === 'On' ? '鼓起时' : '瘪回时';
