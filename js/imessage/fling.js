@@ -210,7 +210,7 @@ window.imFling = (() => {
 
     function sections() {
         return Object.keys(defaults).map(key => {
-            const title = key === 'user' ? '你的头像' : 'TA 的头像';
+            const title = key === 'user' ? 'TA 弹你时' : '你弹 TA 时';
             return `<section class="puff-fields"><h3>${title}</h3>
                 <label class="im-emoji-field"><input name="${key}" aria-label="${title}" placeholder="${defaults[key]}" maxlength="12"></label>
             </section>`;
