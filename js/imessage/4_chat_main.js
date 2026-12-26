@@ -127,7 +127,9 @@
             x: featureValue157.clientX,
             y: featureValue157.clientY
           };
-        featureValue148 = featureValue161, window.imData.longPressTimer = setTimeout(() => {
+        featureValue148 = featureValue161;
+        if (row.closest('.im-chat-char') && e_2.target.closest('.im-message-avatar, .chat-header-avatar')) return;
+        window.imData.longPressTimer = setTimeout(() => {
           if (featureValue148 !== featureValue161) return;
           if (!row.isConnected || window.imData.batchSelectMode) return featureValue151();
           window.imData.longPressTimer = null, featureValue148 = null, window.imChat.showContextMenu(row, {

@@ -18718,6 +18718,7 @@ button.moment-private-chat-bubble.has-translation {
 }
 .im-chat-char .ins-chat-messages.avatar-mode-two .chat-row > .im-message-avatar {
     display: block;
+    pointer-events: auto;
 }
 .im-chat-char .ins-chat-messages.avatar-mode-two .chat-row.user-row:has(> .im-message-avatar) {
     padding-right: calc(var(--im-message-avatar-size) + var(--im-message-avatar-gap));
