@@ -67,13 +67,16 @@
       heading = createElement("span", null, "api-console-record-title"),
       status = createElement("span", STATUS_LABELS[record.status], "api-console-status");
     status.dataset.status = record.status;
-    heading.append(createElement("strong", record.purpose), status);
-    summary.append(source, heading);
+    const mark = createElement("span", null, "api-console-mark");
+    mark.dataset.status = record.status;
+    mark.setAttribute("aria-hidden", "true");
+    heading.append(createElement("strong", record.purpose));
+    summary.append(mark, heading, source);
     const modelLabel = [record.provider, record.model].filter(Boolean).join(" · ") || "—",
       metadata = createElement("span", null, "api-console-meta"),
       time = createElement("time", dateFormat.format(record.startedAt));
     time.dateTime = new Date(record.startedAt).toISOString();
-    metadata.append(time, createElement("span", formatDuration(record.duration)));
+    metadata.append(time, status, createElement("span", formatDuration(record.duration)));
     summary.append(metadata, createElement("span", modelLabel, "api-console-model"));
     const usage = record.usage || {},
       hasUsage = [usage.input, usage.output, usage.total].some(value => value != null);
@@ -98,8 +101,8 @@
     deleteButton.dataset.deleteCall = record.id;
     deleteButton.setAttribute("aria-label", "删除记录 · " + record.purpose);
     deleteButton.title = "删除这条记录";
-    const icon = createElement("i", null, "fas fa-trash-can");
-    return icon.setAttribute("aria-hidden", "true"), deleteButton.append(icon), article.append(details, deleteButton), article;
+    article.append(details, deleteButton);
+    return article;
   }
   document.addEventListener("DOMContentLoaded", () => {
     const journal = window.u2ApiConsole,

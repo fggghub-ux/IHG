@@ -1199,7 +1199,7 @@
         <!-- App Styles -->
         <link
             rel="stylesheet"
-            href="css/settings.css?v=20261217-9"
+            href="css/settings.css?v=20261226-1"
         />
         <link
             rel="stylesheet"
@@ -10003,46 +10003,42 @@
 
             <!-- Data Management View -->
             <div class="app-view data-management-view api-console-view" id="api-console-view">
-                <header class="data-management-header">
-                    <button type="button" class="data-management-back" id="api-console-back" aria-label="返回设置" data-ios-back>
-                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
-                    </button>
-                    <h2>API Console</h2>
-                    <span class="data-management-header-spacer" aria-hidden="true"></span>
+                <header class="api-console-header">
+                    <button type="button" id="api-console-back" aria-label="返回设置" data-ios-back></button>
                 </header>
                 <div class="data-management-content api-console-content">
-                    <section class="api-console-overview" aria-label="调用记录筛选">
-                        <div class="api-console-overview-heading">
-                            <div>
-                                <h3 id="api-console-caption" role="status">调用记录</h3>
-                                <p id="api-console-storage">仅本机 · 保留全部记录</p>
+                    <div class="api-console-body">
+                        <p class="api-console-kicker">Settings</p>
+                        <h2>API Console</h2>
+                        <p id="api-console-storage">仅本机 · 保留全部记录</p>
+                        <section class="api-console-statistics" aria-labelledby="api-console-statistics-title">
+                            <div class="api-console-statistics-heading">
+                                <h3 id="api-console-statistics-title">调用统计</h3>
+                                <span id="api-console-statistics-scope">全部记录</span>
                             </div>
-                            <button type="button" id="api-console-clear" disabled>清空记录</button>
-                        </div>
+                            <dl class="api-console-stat-grid">
+                                <div><dt>成功</dt><dd id="api-console-stat-success">—</dd></div>
+                                <div><dt>失败 / 超时</dt><dd id="api-console-stat-failed">—</dd></div>
+                                <div><dt>平均耗时</dt><dd id="api-console-stat-duration">—</dd></div>
+                                <div><dt>已知总 Token</dt><dd id="api-console-stat-tokens">—</dd></div>
+                            </dl>
+                            <p id="api-console-stat-note" class="api-console-stat-note">总 Token 仅统计有用量数据的请求。</p>
+                        </section>
                         <div class="api-console-controls">
                             <select id="api-console-service" aria-label="按服务筛选"></select>
                             <select id="api-console-status" aria-label="按状态筛选"></select>
                         </div>
-                    </section>
-                    <section class="api-console-statistics" aria-labelledby="api-console-statistics-title">
-                        <div class="api-console-statistics-heading">
-                            <h3 id="api-console-statistics-title">调用统计</h3>
-                            <span id="api-console-statistics-scope">全部记录</span>
+                        <div class="api-console-heading">
+                            <h3 id="api-console-caption" role="status">调用记录</h3>
+                            <button type="button" id="api-console-clear" disabled>清空记录</button>
                         </div>
-                        <dl class="api-console-stat-grid">
-                            <div><dt>成功</dt><dd id="api-console-stat-success">—</dd></div>
-                            <div><dt>失败 / 超时</dt><dd id="api-console-stat-failed">—</dd></div>
-                            <div><dt>平均耗时</dt><dd id="api-console-stat-duration">—</dd></div>
-                            <div><dt>已知总 Token</dt><dd id="api-console-stat-tokens">—</dd></div>
-                        </dl>
-                        <p id="api-console-stat-note" class="api-console-stat-note">总 Token 仅统计有用量数据的请求。</p>
-                    </section>
-                    <div id="api-console-list" class="api-console-list" tabindex="-1"></div>
+                        <div id="api-console-list" class="api-console-list" tabindex="-1"></div>
+                    </div>
                 </div>
                 <nav class="api-console-pagination" aria-label="调用记录分页">
-                    <button type="button" id="api-console-previous" disabled><i class="fas fa-chevron-left" aria-hidden="true"></i> 上一页</button>
+                    <button type="button" id="api-console-previous" disabled>上一页</button>
                     <span id="api-console-page" aria-live="polite">1 / 1 页</span>
-                    <button type="button" id="api-console-next" disabled>下一页 <i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    <button type="button" id="api-console-next" disabled>下一页</button>
                 </nav>
             </div>
 
@@ -21652,7 +21648,7 @@
         <script src="js/lock_screen_settings.js?v=20261217-9"></script>
         <script src="js/calendar.js?v=20261219-cal2"></script>
         <script src="js/settings.js?v=20261219-cal1"></script>
-        <script src="js/api_console_view.js?v=20261217-9"></script>
+        <script src="js/api_console_view.js?v=20261226-1"></script>
         <script src="js/imessage/official_accounts.js?v=20261217-9"></script>
         <script src="js/vendor/mcp_client_sdk.js?v=20261217-9"></script>
         <script src="js/mcp_relay_config.js?v=20261217-9"></script>
