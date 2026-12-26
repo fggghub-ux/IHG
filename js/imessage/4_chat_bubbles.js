@@ -470,7 +470,10 @@
             friend?.showAvatar === true && friend?.avatarDisplayMode === 'two');
         container.classList.toggle('avatar-mode-two', isTwo);
         if (friend?.type === 'group') return;
-        if (friend?.type === 'char') window.imPat.bind(friend, container);
+        if (friend?.type === 'char') {
+            window.imPat.bind(friend, container);
+            window.imPuff.bind(friend, container);
+        }
         if ((isTwo && friend.avatarFrames) || container.hasAttribute('data-framed')) {
             window.imAvatarFrames.sync(friend, container);
         }
@@ -585,6 +588,7 @@
         friendId: friend_5?.id,
         historyToken: featureValue1224
       }), decorateMessageRowAvatar(row_3, friend_5, message_4); if (friend_5.type === 'group') decorateGroupMessage(row_3, friend_5, message_4);
+            if (window.imPuff.enabled(friend_5)) window.imPuff.decorate(row_3, friend_5, message_4);
             if (message_4.bubbleReaction) renderBubbleReaction(row_3, message_4.bubbleReaction);
             if (message_4.deliveryStatus === 'blocked' && !row_3.querySelector('.chat-delivery-failed')) {
                 const failure = document.createElement('span');
@@ -1950,7 +1954,7 @@
             window.imChat.scrollToBottom(container_3);
             return row_6;
         }
-        const patNotice = noticeKind_2 === 'pat' || noticeKind_2 === 'pat_change';
+        const patNotice = noticeKind_2 === 'pat' || noticeKind_2 === 'pat_change' || noticeKind_2 === 'puff';
         if (noticeKind_2 === 'message_recalled' || patNotice) {
             const isUserRecall = msg_6.actorRole === 'user';
             const actorName_2 = String(

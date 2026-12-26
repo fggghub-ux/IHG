@@ -3385,6 +3385,7 @@
     return localValue1754.map(localValue1809 => {
       if (!localValue1809 || typeof localValue1809 !== "object") return null;
       const localValue1810 = localValue1756.jtsut(typeof localValue1809.type, "string") ? localValue1809.type.trim().toLowerCase() : "";
+      if (localValue1809.type === "puff") return window.imPuff.parse(localValue1809, localValue1755.allowPuff);
       if (localValue1809.type === "pat" || localValue1809.type === "pat_update") return window.imPat.parse(localValue1809, localValue1755.allowPat);
       if (localValue1755.chatType === "group" && ["group_rename", "group_mute", "group_unmute", "group_unmute_request", "group_unmute_decision"].includes(localValue1810)) {
         const action = {
@@ -6994,7 +6995,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       const currentReactions = [];
       const allowReactions = ["char", "group"].includes(localValue2768.type) && !localValue3079 && !localValue2771.userPhoneAuto;
       localValue3191.forEach(localValue3617 => {
-        if (allowReactions && localValue3617._contextTraceMessageId && !localValue3617._contextTraceMessageId.startsWith("pat-") && ["user", "assistant"].includes(localValue3617.role)) {
+        if (allowReactions && localValue3617._contextTraceMessageId && !/^(pat|puff)-/.test(localValue3617._contextTraceMessageId) && ["user", "assistant"].includes(localValue3617.role)) {
           const number = reactionTargets.size + 1;
           reactionTargets.set(number, localValue3617._contextTraceMessageId);
           const pending = newReactions?.get(localValue3617._contextTraceMessageId);
@@ -7073,6 +7074,8 @@ Clear-headed / restrained: Can participate in social situations and develop rela
       localValue3190.push(window.imApp.applyGroupThoughtPreference?.(localValue3201, localValue2768) ?? localValue3201);
       if (localValue2.NuPIt(localValue2768.type, "group") && !localValue3147) localValue3190.push("Member thoughts are disabled. Omit thought fields from every output object. Do not generate inner thoughts or profile status updates.");
       if (reactionTargets.size) localValue3190.push(reactionPrompt(localValue2768.type === "group"));
+      const allowPuff = allowReactions && window.imPuff.enabled(localValue2768);
+      if (allowPuff) localValue3190.push(window.imPuff.prompt(localValue2768));
       const allowPat = window.imPat.enabled(localValue2768) && allowReactions;
       if (allowPat) localValue3190.push(window.imPat.prompt(localValue2768));
       const localValue3202 = localValue3190.filter(Boolean).join("\n\n"),
@@ -7202,7 +7205,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
           localValue3215 ? window.imChat.parseJsonArrayFromText(localValue3215) : null, reactionTargets
         );
       let localValue3217 = localValue96(localValue3216, {
-        allowPat, chatType: localValue2768.type,
+        allowPat, allowPuff, chatType: localValue2768.type,
         "requireFileTranslation": localValue3647 => window.imChat.fileOutputNeedsTranslation(localValue3647, localValue2768),
         resolveGalleryPhoto: photoId => resolveSharedGalleryPhoto(localValue5(localValue2768.id) || localValue2768, photoId, localValue3153)
       });
@@ -7627,6 +7630,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         const parseBubble = localValue3764 => {
           if (!localValue3764 || typeof localValue3764 !== "object") return null;
           const localValue3765 = typeof localValue3764.type === "string" ? localValue3764.type.trim().toLowerCase() : "";
+          if (localValue3764.type === "puff") return window.imPuff.parse(localValue3764, allowPuff);
           if (localValue3764.type === "pat" || localValue3764.type === "pat_update") return window.imPat.parse(localValue3764, allowPat);
           if (["group_rename", "group_mute", "group_unmute", "group_unmute_request", "group_unmute_decision"].includes(localValue3765)) {
             if (localValue2768.type !== "group") return null;
@@ -7870,7 +7874,7 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         }
       }
       if (!localValue2792()) return;
-      if (localValue3171 && (!reactionActions.length || localValue3217.length) && (!allowPat || localValue3217.some(item => item.kind !== "pat")) && !localValue3219 && !localValue3217.some(localValue3799 => localValue3799 && localValue3799.kind === "action_narration")) {
+      if (localValue3171 && (!reactionActions.length || localValue3217.length) && (!(allowPat || allowPuff) || localValue3217.some(item => !["pat", "puff"].includes(item.kind))) && !localValue3219 && !localValue3217.some(localValue3799 => localValue3799 && localValue3799.kind === "action_narration")) {
         const localValue3800 = localValue2.Lxtjt(localValue2768.type, "group") ? localValue2768.nickname || "群聊" : localValue2768.nickname || localValue2768.realName || "TA",
           localValue3801 = localValue2768.type === "group" ? "群里安静片刻，消息光标轻轻闪动。" : localValue3800 + "垂下眼，周围的空气静了静。";
         localValue3217.unshift({
@@ -7967,8 +7971,9 @@ Clear-headed / restrained: Can participate in social situations and develop rela
         if (!localValue2792()) return false;
         const localValue3824 = localValue3217[localValue3262] || {},
           localValue3825 = localValue5(localValue2768.id) || localValue2768;
-        if (localValue3824.kind === "pat") {
-          if (await window.imPat.execute(localValue3825, localValue3824.action, localValue2788)) reacted = true;
+        if (localValue3824.kind === "pat" || localValue3824.kind === "puff") {
+          const interaction = localValue3824.kind === "pat" ? window.imPat : window.imPuff;
+          if (await interaction.execute(localValue3825, localValue3824.action, localValue2788)) reacted = true;
           localValue3262++;
           return localValue2792();
         }

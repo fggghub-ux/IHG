@@ -8,19 +8,21 @@ window.imPat = (() => {
     const current = id => window.imData.friends.find(f => String(f.id) === String(id));
     const messages = id => document.getElementById('chat-interface-' + id)?.querySelector('.ins-chat-messages');
 
-    function setup(commit) {
-        const button = document.getElementById('chat-pat-options');
+    function setup(commit, feature = null) {
+        const key = feature ? 'puff' : 'pat';
+        const title = feature ? '捏一捏' : '拍一拍';
+        const button = document.getElementById('chat-' + key + '-options');
         function refresh(friend) {
-            button.querySelector('span').textContent = enabled(friend) ? 'On' : 'Off';
+            button.querySelector('span').textContent = (feature || window.imPat).enabled(friend) ? 'On' : 'Off';
             const container = messages(friend.id);
-            if (container) bind(friend, container);
+            if (container) (feature || window.imPat).bind(friend, container);
         }
         button.onclick = () => {
             const friend = window.imData.currentSettingsFriend;
             if (friend?.type !== 'char') return;
             const dialog = document.createElement('dialog');
             dialog.className = 'im-emoji-dialog im-pat-dialog';
-            dialog.setAttribute('aria-label', '拍一拍');
+            dialog.setAttribute('aria-label', title);
             const section = (actor, target, title, object, hint) => `
                 <section>
                     <h3>${title}</h3><output></output>
@@ -33,11 +35,10 @@ window.imPat = (() => {
             dialog.innerHTML = `<form autocomplete="off" tabindex="-1" autofocus>
                 <div class="im-emoji-header">
                     <button type="button" aria-label="填写说明"></button>
-                    <h2>拍一拍</h2>
+                    <h2>${title}</h2>
                     <button type="button" aria-label="取消"><i class="fas fa-times"></i></button>
                 </div>
-                ${section('char','user','TA 拍你时','你','的小腹')}
-                ${section('user','char','你拍 TA 时','TA','的脸')}
+                ${feature ? feature.sections() : section('char','user','TA 拍你时','你','的小腹') + section('user','char','你拍 TA 时','TA','的脸')}
                 <div class="im-emoji-actions"><button type="button">关闭</button><button type="submit">保存并应用</button></div>
             </form><div class="toast-bubble" role="status"></div>`;
             const form = dialog.querySelector('form');
@@ -51,23 +52,27 @@ window.imPat = (() => {
                 timer = setTimeout(() => toast.classList.remove('show'), 4000);
             }
             help.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v6"/><circle cx="10" cy="6" r=".5"/></svg>';
-            help.onclick = () => hint('动作填动词，最多 6 字，留空默认“拍了拍”。后缀填被拍的部位或短句，最多 12 字。拍自己时用自己的动作和后缀，TA 也可修改双方设置。');
+            help.onclick = () => hint(feature ? '最多 12 字' : '动作填动词，最多 6 字，留空默认“拍了拍”。后缀填被拍的部位或短句，最多 12 字。拍自己时用自己的动作和后缀，TA 也可修改双方设置。');
             const fields = form.querySelectorAll('input');
-            for (const input of fields) input.value = friend.pat?.[input.name] || '';
+            for (const input of fields) input.value = friend[key]?.[input.name] || '';
             const [a,b] = form.querySelectorAll('output');
             const data = () => Object.fromEntries(Array.from(fields, input => [input.name, clean(input.value, input.maxLength)]));
-            form.oninput = () => {
+            if (!feature) form.oninput = () => {
                 const draft = data();
                 a.textContent = '"' + name(friend) + '" ' + verb(draft,'char') + '你' + draft.userSuffix;
                 b.textContent = '你' + verb(draft,'user') + ' "' + name(friend) + '"' + draft.charSuffix;
             };
-            form.oninput();
+            form.oninput?.();
             async function apply(on) {
                 if (window.imData.currentSettingsFriend?.id !== friend.id || save.disabled) return;
-                const pat = on ? { ...data(), enabled: true } : { ...current(friend.id).pat, enabled: false };
+                const draft = on ? data() : {};
                 save.disabled = off.disabled = true;
                 try {
-                    if (!await commit(target => { target.pat = pat; }, { silent: true, syncActive: true })) throw Error();
+                    if (!await commit(target => {
+                        const next = { ...target[key], ...draft, enabled: on };
+                        if (feature && !on) delete next.starts;
+                        target[key] = next;
+                    }, { silent: true, syncActive: true })) throw Error();
                     refresh(current(friend.id));
                     dialog.close();
                 } catch {
@@ -100,7 +105,7 @@ window.imPat = (() => {
 
     async function append(friend, kind, payload, content, run) {
         const message = {
-            id: 'pat-' + (crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-')),
+            id: (kind === 'puff' ? 'puff-' : 'pat-') + (crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-')),
             role: 'system', type: 'system_notice', noticeKind: kind, timestamp: Date.now(),
             actorRole: payload.actor === 'user' ? 'user' : 'assistant', content, payload,
             ...(run ? { apiRunId: run } : {})
@@ -185,5 +190,5 @@ window.imPat = (() => {
         if (action.type === 'pat_update' && typeof action.verb !== 'string' && typeof action.suffix !== 'string') return null;
         return { kind: 'pat', action };
     }
-    return { setup, parse, bind, describe, prompt, enabled, execute };
+    return { setup, append, parse, bind, describe, prompt, enabled, execute };
 })();
